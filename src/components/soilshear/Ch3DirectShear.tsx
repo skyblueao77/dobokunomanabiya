@@ -24,6 +24,7 @@ export const Ch3DirectShear: React.FC<Ch3Props> = ({
   const [density, setDensity] = useState<SoilDensityState>('dense');
   const [sigma0Kpa, setSigma0Kpa] = useState(100);
   const [phiCvDeg, setPhiCvDeg] = useState(32);
+  const [cKpa, setCKpa] = useState(0);
   const [deltaMm, setDeltaMm] = useState(2.2);
   const [showAreaCorrected, setShowAreaCorrected] = useState(false);
 
@@ -34,9 +35,10 @@ export const Ch3DirectShear: React.FC<Ch3Props> = ({
         density,
         sigma0Kpa,
         phiCvDeg,
+        cKpa,
         deltaMm,
       }),
-    [boundary, density, sigma0Kpa, phiCvDeg, deltaMm]
+    [boundary, density, sigma0Kpa, phiCvDeg, cKpa, deltaMm]
   );
 
   // Also compute opposite density curve for direct visual comparison
@@ -47,9 +49,10 @@ export const Ch3DirectShear: React.FC<Ch3Props> = ({
         density: density === 'dense' ? 'loose' : 'dense',
         sigma0Kpa,
         phiCvDeg,
+        cKpa,
         deltaMm,
       }).curve,
-    [boundary, density, sigma0Kpa, phiCvDeg, deltaMm]
+    [boundary, density, sigma0Kpa, phiCvDeg, cKpa, deltaMm]
   );
 
   const exercises: ContinuumExercise[] = [
@@ -94,6 +97,7 @@ export const Ch3DirectShear: React.FC<Ch3Props> = ({
       onApplyPreset: () => {
         setBoundary('constant-volume');
         setDensity('dense');
+        setCKpa(0);
         setDeltaMm(4.0);
       },
     },
@@ -122,9 +126,11 @@ export const Ch3DirectShear: React.FC<Ch3Props> = ({
       answerSummary: '67.7 kPa',
       onApplyPreset: () => {
         setBoundary('constant-pressure');
+        setDensity('loose');
         setSigma0Kpa(100);
         setPhiCvDeg(30);
-        setDeltaMm(2.0);
+        setCKpa(10);
+        setDeltaMm(8.0);
       },
     },
   ];
@@ -295,6 +301,16 @@ export const Ch3DirectShear: React.FC<Ch3Props> = ({
             max={38}
             step={1}
             onChange={setPhiCvDeg}
+          />
+          <SliderInput
+            label="粘着力"
+            symbol="c"
+            unit="kPa"
+            value={cKpa}
+            min={0}
+            max={30}
+            step={2}
+            onChange={setCKpa}
           />
           <SliderInput
             label="せん断変位"

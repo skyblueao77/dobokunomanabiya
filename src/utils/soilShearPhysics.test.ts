@@ -99,6 +99,16 @@ describe('soilShearPhysics', () => {
     });
     expect(looseCv.current.deltaHMm).toBe(0);
     expect(looseCv.current.sigmaKpa).toBeLessThan(100);
+
+    const cohesiveCp = calculateDirectShearResponse({
+      boundary: 'constant-pressure',
+      density: 'loose',
+      sigma0Kpa: 100,
+      phiCvDeg: 30,
+      cKpa: 10,
+      deltaMm: 8.0,
+    });
+    expect(cohesiveCp.current.tauNomKpa).toBeCloseTo(10 + 100 * Math.tan((30 * Math.PI) / 180), 0);
   });
 
   it('models triaxial CD vs CU-bar pore pressure and effective stress paths', () => {
@@ -115,21 +125,25 @@ describe('soilShearPhysics', () => {
     });
     expect(cd.deltaU).toBe(0);
     expect(cd.pPrime).toBeCloseTo(100 + cd.q / 3, 1);
+    expect(cd.isFailureUnbounded).toBe(false);
 
     const cuNc = calculateTriaxialResponse({
       testType: 'CU-bar',
       soilHistory: 'nc-loose',
       sigmaCPrimeKpa: 100,
-      backPressureKpa: 50,
+      backPressureKpa: 0,
       skemptonB: 1.0,
-      skemptonAf: 0.8,
+      skemptonAf: 0.75,
       phiPrimeDeg: 30,
       cPrimeKpa: 0,
       loadRatio: 1.0,
     });
-    expect(cuNc.deltaU).toBeGreaterThan(0);
-    expect(cuNc.sigma3Prime).toBeLessThan(100);
-    expect(cuNc.skemptonAInstant).toBeCloseTo(0.8, 2);
+    expect(cuNc.qFailure).toBe(80);
+    expect(cuNc.deltaU).toBe(60);
+    expect(cuNc.sigma1Prime).toBe(120);
+    expect(cuNc.sigma3Prime).toBe(40);
+    expect(cuNc.skemptonAInstant).toBe(0.75);
+    expect(cuNc.isAtFailure).toBe(true);
 
     const cuOc = calculateTriaxialResponse({
       testType: 'CU-bar',
@@ -145,5 +159,19 @@ describe('soilShearPhysics', () => {
     expect(cuOc.deltaU).toBeLessThan(0);
     expect(cuOc.sigma3Prime).toBeGreaterThan(100);
     expect(cuOc.qFailure).toBeGreaterThan(cuNc.qFailure);
+
+    const unbounded = calculateTriaxialResponse({
+      testType: 'CU-bar',
+      soilHistory: 'oc-dense',
+      sigmaCPrimeKpa: 100,
+      backPressureKpa: 40,
+      skemptonB: 1.0,
+      skemptonAf: -0.35,
+      phiPrimeDeg: 40,
+      cPrimeKpa: 0,
+      loadRatio: 1.0,
+    });
+    expect(unbounded.isFailureUnbounded).toBe(true);
+    expect(unbounded.isAtFailure).toBe(false);
   });
 });

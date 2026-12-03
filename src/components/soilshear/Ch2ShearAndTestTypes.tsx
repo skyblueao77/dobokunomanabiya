@@ -141,6 +141,7 @@ export const Ch2ShearAndTestTypes: React.FC<Ch2Props> = ({
   const mOriginX = 32;
   const mOriginY = 158;
   const tanPhi = Math.tan((phiDeg * Math.PI) / 180);
+  const envLen = Math.min(205, (mOriginY - 15) / Math.max(0.01, tanPhi));
 
   return (
     <div className="space-y-6">
@@ -457,8 +458,8 @@ export const Ch2ShearAndTestTypes: React.FC<Ch2Props> = ({
                   <line
                     x1={mOriginX}
                     y1={mOriginY}
-                    x2={mOriginX + 205}
-                    y2={Math.max(15, mOriginY - 205 * tanPhi)}
+                    x2={mOriginX + envLen}
+                    y2={mOriginY - envLen * tanPhi}
                     stroke="var(--diagram-red)"
                     strokeWidth="1.8"
                     strokeDasharray="5 3"

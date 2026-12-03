@@ -57,33 +57,34 @@ export const Ch4TriaxialShear: React.FC<Ch4Props> = ({
       title: '問1：側圧一定非排水三軸試験からのスケンプトン係数 A と有効主応力算出',
       category: 'スケンプトンの間隙水圧係数',
       statement:
-        '完全飽和粘土（B = 1.0）の側圧一定 CŪ 試験において、等方圧密状態（σ_r = 100 kPa, u₀ = 0 kPa）から側圧を保ったまま軸圧を σ_a = 220 kPa まで増加させたところ、過剰間隙水圧が Δu = 90 kPa 発生した。このときのスケンプトン係数 A を求めよ。',
+        '完全飽和粘土（B = 1.0, φ′ = 30°）の側圧一定 CŪ 試験において、等方圧密状態（σ_r = 100 kPa, u₀ = 0 kPa）から側圧を保ったまま軸圧を σ_a = 180 kPa まで増加させたところ、過剰間隙水圧が Δu = 60 kPa 発生して破壊に至った。このときのスケンプトン係数 A を求めよ。',
       kind: 'numeric',
       expectedValue: 0.75,
       tolerance: 0.02,
       unit: '',
       inputHint: 'B = 1.0、Δσ₃ = 0 より A = Δu / Δσ₁ で算出します。',
-      hint: 'Δσ₁ = σ_a - σ_r = 220 - 100 = 120 kPa であり、A = Δu / Δσ₁ = 90 / 120 となります。また有効主応力は σ′₁ = 130 kPa, σ′₃ = 10 kPa です。',
+      hint: 'Δσ₁ = σ_a - σ_r = 180 - 100 = 80 kPa であり、A = Δu / Δσ₁ = 60 / 80 となります。また有効主応力は σ′₁ = 120 kPa, σ′₃ = 40 kPa です。',
       steps: [
         {
           label: '軸応力増分 Δσ₁（側圧一定 Δσ₃ = 0）を求める',
-          math: '\\Delta\\sigma_1 = \\sigma_a - \\sigma_r = 220 - 100 = 120\\text{ kPa},\\qquad \\Delta\\sigma_3 = 0',
+          math: '\\Delta\\sigma_1 = \\sigma_a - \\sigma_r = 180 - 100 = 80\\text{ kPa},\\qquad \\Delta\\sigma_3 = 0',
         },
         {
           label: 'スケンプトンの式から係数 A を算出する',
-          math: '\\Delta u = B[\\Delta\\sigma_3 + A(\\Delta\\sigma_1 - \\Delta\\sigma_3)] \\implies A = \\frac{\\Delta u}{\\Delta\\sigma_1} = \\frac{90}{120} = 0.75',
+          math: '\\Delta u = B[\\Delta\\sigma_3 + A(\\Delta\\sigma_1 - \\Delta\\sigma_3)] \\implies A = \\frac{\\Delta u}{\\Delta\\sigma_1} = \\frac{60}{80} = 0.75',
         },
         {
           label: '有効主応力 σ′₁, σ′₃ を確認する',
-          math: '\\sigma\'_1 = 220 - 90 = 130\\text{ kPa},\\qquad \\sigma\'_3 = 100 - 90 = 10\\text{ kPa}',
+          math: '\\sigma\'_1 = 180 - 60 = 120\\text{ kPa},\\qquad \\sigma\'_3 = 100 - 60 = 40\\text{ kPa}',
         },
       ],
-      answerSummary: 'A = 0.75（有効主応力 σ′₁ = 130 kPa, σ′₃ = 10 kPa）',
+      answerSummary: 'A = 0.75（有効主応力 σ′₁ = 120 kPa, σ′₃ = 40 kPa）',
       onApplyPreset: () => {
         setTestType('CU-bar');
         setSoilHistory('nc-loose');
         setSigmaCPrimeKpa(100);
         setBackPressureKpa(0);
+        setPhiPrimeDeg(30);
         setSkemptonB(1.0);
         setSkemptonAf(0.75);
         setLoadPct(100);
@@ -142,6 +143,7 @@ export const Ch4TriaxialShear: React.FC<Ch4Props> = ({
   const mOriginY = 152;
   const scaleSig = 205 / maxSig;
   const tanPhi = Math.tan((phiPrimeDeg * Math.PI) / 180);
+  const envLen = Math.min(205, (mOriginY - 14) / Math.max(0.01, tanPhi));
 
   const rTotal = (res.sigma1Total - res.sigma3Total) / 2;
   const rPrime = (res.sigma1Prime - res.sigma3Prime) / 2;
@@ -390,9 +392,14 @@ export const Ch4TriaxialShear: React.FC<Ch4Props> = ({
               過剰間隙水圧 Δu = {res.deltaU > 0 ? `+${res.deltaU}` : res.deltaU} kPa（全水圧 u = {res.uTotal} kPa）
             </div>
             <div>
-              軸差応力 q = {res.q} kPa（破壊時 q_f = {res.qFailure} kPa）
+              軸差応力 q = {res.q} kPa（{res.isFailureUnbounded ? `上限表示 q = ${res.qFailure} kPa` : `破壊時 q_f = ${res.qFailure} kPa`}）
               {isDrained ? ` / 体積ひずみ ε_v = ${res.epsVolPct}%` : ` / 即時 A = ${res.skemptonAInstant}`}
             </div>
+            {res.isFailureUnbounded && (
+              <div className="font-sans text-amber-700 dark:text-amber-300 font-semibold">
+                ※ 負の過剰間隙水圧が大きく、理論上は非排水破壊に達しない（キャビテーション限界超過）条件です。
+              </div>
+            )}
           </div>
         </aside>
 
@@ -495,8 +502,8 @@ export const Ch4TriaxialShear: React.FC<Ch4Props> = ({
                   <line
                     x1={mOriginX}
                     y1={mOriginY}
-                    x2={mOriginX + 205}
-                    y2={Math.max(14, mOriginY - 205 * tanPhi)}
+                    x2={mOriginX + envLen}
+                    y2={mOriginY - envLen * tanPhi}
                     stroke="var(--diagram-red)"
                     strokeWidth="1.7"
                     strokeDasharray="5 3"

@@ -217,6 +217,7 @@ export interface DirectShearInput {
   density: SoilDensityState;
   sigma0Kpa: number; // initial normal stress σ_0 (kPa)
   phiCvDeg: number; // critical state friction angle φ_cv (deg)
+  cKpa?: number; // cohesion c (kPa, default 0)
   deltaMm: number; // horizontal shear displacement δ (0 ~ 8 mm)
 }
 
@@ -257,15 +258,16 @@ export function calculateDirectShearResponse(input: DirectShearInput): DirectShe
   const phiCvDeg = Math.max(20, Math.min(42, input.phiCvDeg));
   const phiCvRad = (phiCvDeg * Math.PI) / 180;
   const tanPhiCv = Math.tan(phiCvRad);
+  const baseCohesion = Math.max(0, input.cKpa ?? 0);
   const psiPeakDeg = input.density === 'dense' ? 10 : 0;
   const phiPeakDeg = phiCvDeg + psiPeakDeg;
-  const cApparentKpa = input.density === 'dense' ? 12 : 0;
+  const cApparentKpa = baseCohesion + (input.density === 'dense' ? 12 : 0);
 
   const evalPoint = (d: number): DirectShearPoint => {
     const areaRatio = directShearContactAreaRatio(d, 60);
     if (input.boundary === 'constant-pressure') {
       const sigma = sigma0;
-      const tauCv = sigma * tanPhiCv;
+      const tauCv = baseCohesion + sigma * tanPhiCv;
       let tauNom: number;
       let deltaHMm: number;
 
@@ -273,7 +275,7 @@ export function calculateDirectShearResponse(input: DirectShearInput): DirectShe
         // Peak around δ = 1.6 mm then softens to τ_cv
         const rise = 1 - Math.exp(-d / 0.55);
         const peakBump = (d / 1.6) * Math.exp(1 - d / 1.6);
-        const peakExtra = sigma * (Math.tan((phiPeakDeg * Math.PI) / 180) - tanPhiCv) + cApparentKpa;
+        const peakExtra = sigma * (Math.tan((phiPeakDeg * Math.PI) / 180) - tanPhiCv) + 12;
         tauNom = tauCv * rise + peakExtra * Math.pow(peakBump, 1.35) * (d <= 0 ? 0 : 1);
         // Slight initial compression then strong dilation (+ΔH)
         const initComp = -0.06 * Math.exp(-Math.pow((d - 0.35) / 0.35, 2));
@@ -305,7 +307,7 @@ export function calculateDirectShearResponse(input: DirectShearInput): DirectShe
       sigma = Math.max(10, sigma0 * (1 - 0.48 * (1 - Math.exp(-d / 1.5))));
     }
     const mobilization = 1 - Math.exp(-d / (input.density === 'dense' ? 0.8 : 1.1));
-    const tauNom = sigma * tanPhiCv * mobilization;
+    const tauNom = (baseCohesion + sigma * tanPhiCv) * mobilization;
     return {
       deltaMm: round2(d),
       tauNomKpa: round2(tauNom),
@@ -375,6 +377,7 @@ export interface TriaxialResult {
   epsVolPct: number; // CD test volume strain (compression positive, %)
   skemptonAInstant: number;
   isAtFailure: boolean;
+  isFailureUnbounded: boolean;
   espPoints: TriaxialPathPoint[];
 }
 
@@ -392,27 +395,20 @@ export function calculateTriaxialResponse(input: TriaxialInput): TriaxialResult 
   const criticalSlopeM = (6 * sinPhi) / (3 - sinPhi);
   const cPrime = Math.max(0, input.cPrimeKpa);
 
-  // Instantaneous Skempton A factor along loading (0 -> 1)
-  const calcDeltaU = (qVal: number, ratio: number): number => {
-    if (input.testType === 'CD') return 0;
-    // For OC/dense soils, small positive A initially, then drops toward negative Af
-    const aVal =
-      input.soilHistory === 'oc-dense'
-        ? 0.25 * (1 - ratio) + input.skemptonAf * ratio
-        : 0.35 * (1 - ratio) + input.skemptonAf * ratio;
-    return B * aVal * qVal;
-  };
+  // Direct closed-form Mohr-Coulomb failure load with Δu = B * A_f * q:
+  // q_f [1 + (2 B A_f - 1) sinφ'] = 2 c' cosφ' + 2 σ'_c sinφ'
+  const effectiveBA = input.testType === 'CD' ? 0 : B * input.skemptonAf;
+  const numerator = 2 * cPrime * cosPhi + 2 * sigmaC * sinPhi;
+  const denom = 1 + (2 * effectiveBA - 1) * sinPhi;
+  const isFailureUnbounded = denom <= 0.05;
+  const qFailure = isFailureUnbounded
+    ? Math.max(10, Math.min(sigmaC * 6, numerator / 0.05))
+    : Math.max(10, numerator / denom);
 
-  // Solve failure deviator stress q_f iteratively where Mohr-Coulomb is reached:
-  // q = [2 c' cosφ' + 2 (σ'_c - Δu(q)) sinφ'] / (1 - sinφ')
-  let qFailure = (2 * cPrime * cosPhi + 2 * sigmaC * sinPhi) / (1 - sinPhi);
-  for (let iter = 0; iter < 30; iter++) {
-    const duAtFail = input.testType === 'CD' ? 0 : B * input.skemptonAf * qFailure;
-    const sig3Eff = Math.max(5, sigmaC - duAtFail);
-    const nextQf = (2 * cPrime * cosPhi + 2 * sig3Eff * sinPhi) / (1 - sinPhi);
-    qFailure = 0.5 * qFailure + 0.5 * nextQf;
-  }
-  qFailure = Math.max(10, qFailure);
+  const calcDeltaU = (qVal: number): number => {
+    if (input.testType === 'CD') return 0;
+    return B * input.skemptonAf * qVal;
+  };
 
   const ratio = Math.max(0, Math.min(1, input.loadRatio));
   const espPoints: TriaxialPathPoint[] = [];
@@ -422,7 +418,7 @@ export function calculateTriaxialResponse(input: TriaxialInput): TriaxialResult 
     const r = (i / steps) * ratio;
     const qi = qFailure * r;
     const pTot = sigmaC + u0 + qi / 3;
-    const du = calcDeltaU(qi, r);
+    const du = calcDeltaU(qi);
     const pEff = sigmaC + qi / 3 - du;
     const epsV =
       input.testType === 'CD'
@@ -462,7 +458,8 @@ export function calculateTriaxialResponse(input: TriaxialInput): TriaxialResult 
     criticalSlopeM: round3(criticalSlopeM),
     epsVolPct: round2(last.epsVolPct),
     skemptonAInstant: round3(skemptonAInstant),
-    isAtFailure: ratio >= 0.99,
+    isAtFailure: !isFailureUnbounded && ratio >= 0.99,
+    isFailureUnbounded,
     espPoints,
   };
 }
