@@ -176,8 +176,8 @@ export const Ch2CauchyTransform: React.FC<Ch2Props> = ({
       </section>
 
       {/* 2. 想像 */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <aside className="lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
+      <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
           <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2 gap-2 flex-wrap">
             <h2 className="text-sm font-bold">2. 想像：断面法線・座標回転シミュレーター</h2>
             <div className="inline-flex rounded-lg border border-[var(--border-control)] overflow-hidden text-xs">

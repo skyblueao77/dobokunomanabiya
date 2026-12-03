@@ -283,8 +283,8 @@ export const LpCh1Graphical: React.FC<LpCh1Props> = ({
       </section>
 
       {/* 2. 想像パート */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <aside className="lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
+      <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
             2. 想像：2変数 LP インタラクティブ図解
           </h2>
@@ -565,7 +565,12 @@ export const LpCh1Graphical: React.FC<LpCh1Props> = ({
                 すべての制約条件と非負条件を同時に満たす領域がありません。制約を緩めてください。
               </p>
             ) : (
-              <div className="overflow-x-auto">
+              <div
+                tabIndex={0}
+                role="region"
+                aria-label="実行可能領域の端点一覧"
+                className="overflow-x-auto touch-pan-x overscroll-x-contain"
+              >
                 <table className="w-full border-collapse text-xs font-mono-num">
                   <thead>
                     <tr className="app-surface-subtle border-b border-[var(--border-subtle)]">

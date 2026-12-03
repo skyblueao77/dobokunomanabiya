@@ -163,8 +163,8 @@ export const NlpCh3Newton: React.FC<NlpCh3Props> = ({
       </section>
 
       {/* 2. 想像パート */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <aside className="lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
+      <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
             2. 想像：ニュートン反復と最急降下法の軌跡比較
           </h2>
@@ -321,7 +321,12 @@ export const NlpCh3Newton: React.FC<NlpCh3Props> = ({
               </div>
 
               {/* 反復履歴テーブル */}
-              <div className="overflow-x-auto rounded-lg border border-[var(--border-subtle)]">
+              <div
+                tabIndex={0}
+                role="region"
+                aria-label="反復履歴テーブル"
+                className="overflow-x-auto touch-pan-x overscroll-x-contain rounded-lg border border-[var(--border-subtle)]"
+              >
                 <table className="w-full border-collapse text-xs font-mono-num">
                   <thead>
                     <tr className="app-surface-subtle border-b border-[var(--border-subtle)]">

@@ -249,7 +249,7 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                             .join(' ') || undefined
                         }
                         placeholder="例: 120"
-                        className="app-surface rounded-lg px-3 py-1.5 text-sm font-mono-num w-40"
+                        className="app-surface rounded-lg px-3 py-1.5 text-sm font-mono-num w-36 sm:w-44 max-w-full"
                       />
                       {ex.unit && (
                         <span className="text-xs font-semibold app-text-muted">{ex.unit}</span>

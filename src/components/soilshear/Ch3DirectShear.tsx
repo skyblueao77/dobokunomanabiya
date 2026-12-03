@@ -216,8 +216,8 @@ export const Ch3DirectShear: React.FC<Ch3Props> = ({
       </section>
 
       {/* 2. 想像 */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <aside className="lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
+      <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
             2. 想像：一面せん断インタラクティブ実験室
           </h2>

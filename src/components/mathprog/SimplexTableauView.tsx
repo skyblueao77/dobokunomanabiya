@@ -29,7 +29,12 @@ export const SimplexTableauView: React.FC<SimplexTableauViewProps> = ({
   const basisSet = new Set(step.basis);
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-[var(--border-subtle)]">
+    <div
+      tabIndex={0}
+      role="region"
+      aria-label={caption ?? 'シンプレックス・タブロー'}
+      className="overflow-x-auto touch-pan-x overscroll-x-contain rounded-lg border border-[var(--border-subtle)]"
+    >
       <table className="w-full border-collapse text-xs font-mono-num">
         {caption && <caption className="sr-only">{caption}</caption>}
         <thead>

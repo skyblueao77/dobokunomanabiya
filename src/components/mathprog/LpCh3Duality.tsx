@@ -280,9 +280,14 @@ export const LpCh3Duality: React.FC<LpCh3Props> = ({
           />
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
           {/* 相補性条件テーブル */}
-          <div className="lg:col-span-7 overflow-x-auto rounded-lg border border-[var(--border-subtle)]">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label="相補性条件テーブル"
+            className="lg:col-span-7 overflow-x-auto touch-pan-x overscroll-x-contain rounded-lg border border-[var(--border-subtle)]"
+          >
             <table className="w-full border-collapse text-xs font-mono-num">
               <thead>
                 <tr className="app-surface-subtle border-b border-[var(--border-subtle)]">
