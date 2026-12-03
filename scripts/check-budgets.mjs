@@ -41,6 +41,7 @@ if (entryJsGzip > BUDGETS.entryJsGzipMaxBytes) {
 // 2. Course shell chunk raw budgets (verifies chapter-level lazy splitting stays intact)
 for (const prefix of [
   'GeomechanicsCourseModule',
+  'SoilStrainShearCourseModule',
   'LinearProgrammingCourseModule',
   'NonlinearProgrammingCourseModule',
 ]) {

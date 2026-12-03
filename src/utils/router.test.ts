@@ -131,7 +131,7 @@ describe('HTML5 History API router & legacy hash compatibility', () => {
 });
 
 describe('SEO & AEO metadata / JSON-LD parity', () => {
-  it('generates unique titles, descriptions, valid live canonicals, and JSON-LD for all 16 routes', () => {
+  it('generates unique titles, descriptions, valid live canonicals, and JSON-LD for all 17 routes', () => {
     const routesToCheck: Array<{ route: AppRoute; subject: SubjectId }> = [
       { route: 'home', subject: 'all' },
       ...SUBJECTS.map((s) => ({ route: 'home' as const, subject: s.id })),
@@ -140,7 +140,7 @@ describe('SEO & AEO metadata / JSON-LD parity', () => {
       { route: 'legal', subject: 'all' },
     ];
 
-    expect(routesToCheck).toHaveLength(16);
+    expect(routesToCheck).toHaveLength(17);
 
     const titles = new Set<string>();
     const canonicals = new Set<string>();
@@ -161,8 +161,8 @@ describe('SEO & AEO metadata / JSON-LD parity', () => {
       expect((graph as unknown[]).length).toBeGreaterThanOrEqual(2);
     }
 
-    expect(titles.size).toBe(16);
-    expect(canonicals.size).toBe(16);
+    expect(titles.size).toBe(17);
+    expect(canonicals.size).toBe(17);
   });
 
   it('includes WebSite JSON-LD with alternateName only on the home route (/)', () => {

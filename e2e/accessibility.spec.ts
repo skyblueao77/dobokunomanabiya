@@ -10,6 +10,7 @@ const A11Y_ROUTES = [
   '/unit/rankine-earth-pressure',
   '/unit/mohr-circle',
   '/unit/geomechanics-continuum',
+  '/unit/soil-strain-shear',
   '/unit/lp-optimization',
   '/unit/nlp-optimization',
   '/reference',

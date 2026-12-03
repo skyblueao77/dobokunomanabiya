@@ -572,7 +572,7 @@ ${unitLines}
 ${mdLines}
 
 ## 全単元統合ガイド
-- [llms-full.txt](${siteUrl}/llms-full.txt): 全4科目・全7単元の主要公式、符号規約、学習目標、FAQ の統合ドキュメント
+- [llms-full.txt](${siteUrl}/llms-full.txt): 全${Object.keys(catalog.subjects).length}科目・全${Object.keys(catalog.units).length}単元の主要公式、符号規約、学習目標、FAQ の統合ドキュメント
 
 ## Optional
 - [利用規約・免責事項・プライバシーポリシー・技術者倫理](${siteUrl}/legal): 開発中注記、実務利用禁止、localStorage利用、WCAG 2.2 AA方針、OSSライセンス

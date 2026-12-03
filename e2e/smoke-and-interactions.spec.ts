@@ -7,6 +7,7 @@ const CORE_ROUTES = [
   '/subject/soil',
   '/subject/math-programming',
   '/unit/geomechanics-continuum',
+  '/unit/soil-strain-shear',
   '/unit/mohr-circle',
   '/unit/rankine-earth-pressure',
   '/unit/beam-sfd-bmd',
@@ -20,7 +21,7 @@ const CORE_ROUTES = [
 ];
 
 test.describe('Core routes & interactive simulators E2E', () => {
-  test('all 16 routes render cleanly with zero console, page, or CSP errors', async ({ page }) => {
+  test('all 17 routes render cleanly with zero console, page, or CSP errors', async ({ page }) => {
     const errors: string[] = [];
     await page.addInitScript(() => {
       window.addEventListener('securitypolicyviolation', (e) => {
@@ -196,5 +197,38 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await dialog.getByRole('button', { name: '進捗をリセットする' }).click();
     await expect(dialog).toBeHidden();
     await expect(page.getByText('演習達成: 0 / 3')).toBeVisible();
+  });
+
+  test('SoilStrainShearCourseModule supports chapter navigation, interactive toggles, and auto-graded exercises', async ({
+    page,
+  }) => {
+    await page.goto('/subject/soil');
+    await expect(
+      page.getByRole('heading', { name: 'ひずみの定義と土のせん断特性（一面せん断・三軸試験）' })
+    ).toBeVisible();
+
+    await page.goto('/unit/soil-strain-shear');
+    await expect(page.locator('h1#main-content')).toContainText('ひずみの定義と土のせん断特性');
+
+    // Ch1: toggle sign convention and auto-grade Q1 (ε_a = 2.5 %)
+    await page.getByRole('button', { name: '構造力学（引張正）' }).click();
+    await expect(page.getByText('現在：構造力学規約')).toBeVisible();
+    const ch1Q1 = page.locator('#ans-shear-ch1-q1');
+    await ch1Q1.fill('2.5');
+    await ch1Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await expect(page.locator('span.font-medium', { hasText: /正解です！ \(\+2\.5 %/ })).toBeVisible();
+
+    // Navigate to Ch3 (一面せん断) and Ch4 (三軸せん断)
+    await page.getByRole('tab', { name: /3\. 一面せん断/ }).click();
+    await expect(page).toHaveURL(/ch=3/);
+    await page.getByRole('button', { name: /等体積条件/ }).click();
+    await expect(page.getByText('垂直応力－せん断変位曲線 (σ − δ)')).toBeVisible();
+
+    await page.getByRole('tab', { name: /4\. 三軸せん断/ }).click();
+    await expect(page).toHaveURL(/ch=4/);
+    const ch4Q1 = page.locator('#ans-shear-ch4-q1');
+    await ch4Q1.fill('0.75');
+    await ch4Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await expect(page.locator('span.font-medium', { hasText: /正解です！ \(A = 0\.75/ })).toBeVisible();
   });
 });

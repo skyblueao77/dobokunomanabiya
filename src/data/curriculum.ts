@@ -2,6 +2,7 @@ export type SubjectId = 'all' | 'soil' | 'structural' | 'hydraulics' | 'math-pro
 
 export type UnitId =
   | 'geomechanics-continuum'
+  | 'soil-strain-shear'
   | 'mohr-circle'
   | 'rankine-earth-pressure'
   | 'beam-sfd-bmd'
@@ -69,6 +70,18 @@ export const LEARNING_UNITS: LearningUnit[] = [
     tags: ['応力テンソル', 'コーシーの公式', '主応力・不変量', '用極法', 'Boussinesq', '演習12問'],
     hasPracticeSet: true,
     exerciseCount: 12,
+  },
+  {
+    id: 'soil-strain-shear',
+    subjectId: 'soil',
+    title: 'ひずみの定義と土のせん断特性（一面せん断・三軸試験）',
+    subtitle:
+      '圧縮正規約によるひずみの定義・せん断とは？（圧密との対比・ダイレイタンシー）・直接せん断（一面せん断）・間接せん断（三軸試験とスケンプトン係数）（全4章）',
+    level: '重要単元',
+    estimatedMinutes: 45,
+    tags: ['ひずみの定義', '圧縮正', 'ダイレイタンシー', '一面せん断', '三軸せん断', '有効応力経路', '演習8問'],
+    hasPracticeSet: true,
+    exerciseCount: 8,
   },
   {
     id: 'mohr-circle',
@@ -177,6 +190,16 @@ export const UNIT_EXERCISE_IDS: Record<UnitId, readonly string[]> = {
     'ch6-q1',
     'ch6-q2',
   ],
+  'soil-strain-shear': [
+    'shear-ch1-q1',
+    'shear-ch1-q2',
+    'shear-ch2-q1',
+    'shear-ch2-q2',
+    'shear-ch3-q1',
+    'shear-ch3-q2',
+    'shear-ch4-q1',
+    'shear-ch4-q2',
+  ],
   'mohr-circle': ['1', '2', '3'],
   'rankine-earth-pressure': ['rankine-q1', 'rankine-q2', 'rankine-q3'],
   'beam-sfd-bmd': ['beam-q1', 'beam-q2', 'beam-q3'],
@@ -220,7 +243,7 @@ export function getUnitExerciseProgress(
   let solved = 0;
   if (unitId === 'mohr-circle') {
     solved = expected.filter((id) => progress.completedProblemIds.includes(Number(id))).length;
-  } else if (unitId === 'geomechanics-continuum') {
+  } else if (unitId === 'geomechanics-continuum' || unitId === 'soil-strain-shear') {
     solved = expected.filter((id) => progress.completedContinuumExerciseIds.includes(id)).length;
   } else if (unitId === 'lp-optimization' || unitId === 'nlp-optimization') {
     solved = expected.filter((id) => progress.completedMathProgExerciseIds.includes(id)).length;
