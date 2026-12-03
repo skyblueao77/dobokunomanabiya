@@ -364,11 +364,11 @@ export const CantileverBeamModule: React.FC<CantileverBeamModuleProps> = ({
         </span>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         {/* 左：荷重＆断面入力 */}
         <section
           aria-label="片持ち梁の荷重・断面条件設定"
-          className="lg:col-span-4 app-surface rounded-xl p-4 shadow-sm space-y-4"
+          className="simulator-controls lg:col-span-4 app-surface rounded-xl p-4 shadow-sm space-y-4"
         >
           <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2.5">
             <h2 className="text-sm font-bold">荷重・断面・材料条件</h2>

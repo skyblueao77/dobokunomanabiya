@@ -95,11 +95,11 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
     selectedSubject === 'all' ? null : seoHomeCatalog.subjects[selectedSubject];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5 sm:space-y-8">
       {/* ポータル概要 + 進捗トラッカー */}
-      <section className="app-surface rounded-2xl p-6 sm:p-8 shadow-sm">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-2xl">
+      <section className="app-surface rounded-2xl p-4 sm:p-6 lg:p-8 shadow-sm">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 sm:gap-6">
+          <div className="space-y-2 max-w-2xl min-w-0">
             <p className="text-xs font-semibold tracking-wider text-blue-700 dark:text-blue-400">
               {activeSubjectMeta
                 ? `${activeSubjectMeta.name}（${activeSubjectMeta.englishName}）｜${seoHomeCatalog.siteName}`
@@ -113,9 +113,9 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
             </p>
           </div>
 
-          <div className="app-surface-subtle rounded-xl p-4 min-w-[260px] space-y-3">
+          <div className="app-surface-subtle rounded-xl p-4 w-full lg:w-auto lg:min-w-[260px] space-y-3">
             <div className="space-y-1">
-              <div className="flex items-center justify-between text-xs font-semibold">
+              <div className="flex items-center justify-between text-xs font-semibold gap-2">
                 <span>単元マスター進捗</span>
                 <span className="font-mono-num">
                   {progress.completedUnits.length} / {LEARNING_UNITS.length} ({completionRatio}%)
@@ -129,7 +129,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
               />
             </div>
             <div className="space-y-1">
-              <div className="flex items-center justify-between text-xs font-semibold">
+              <div className="flex items-center justify-between text-xs font-semibold gap-2">
                 <span>演習問題達成</span>
                 <span className="font-mono-num">
                   {totalExercises.solved} / {totalExercises.total} 問 ({exerciseRatio}%)
@@ -192,7 +192,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
             })}
           </div>
 
-          <div className="relative sm:w-64">
+          <div className="relative w-full sm:w-64">
             <label htmlFor="unit-search" className="visually-hidden">
               単元・キーワード検索
             </label>
@@ -223,7 +223,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
             一致する学習単元が見つかりませんでした。検索条件を変更してください。
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
             {filteredUnits.map((unit) => {
               const subject = getSubjectMeta(unit.subjectId);
               const isDone = progress.completedUnits.includes(unit.id);
@@ -234,7 +234,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
               return (
                 <article
                   key={unit.id}
-                  className="unit-card-wrapper app-surface rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between gap-4"
+                  className="unit-card-wrapper app-surface rounded-xl p-4 sm:p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between gap-4"
                 >
                   <div className="unit-card-body">
                     <div className="unit-card-meta-row flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -288,7 +288,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between pt-3 border-t border-[var(--border-subtle)]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[var(--border-subtle)]">
                     <span className="inline-flex items-center gap-1 text-xs app-text-muted font-mono-num">
                       <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                       目安 {unit.estimatedMinutes}分
@@ -317,7 +317,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
       </section>
 
       {/* AEO セクション1：収録4科目・主要公式リファレンス */}
-      <section aria-labelledby="formula-reference-heading" className="app-surface rounded-2xl p-6 shadow-sm space-y-4">
+      <section aria-labelledby="formula-reference-heading" className="app-surface rounded-2xl p-4 sm:p-6 shadow-sm space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
           <h2 id="formula-reference-heading" className="text-base sm:text-lg font-bold inline-flex items-center gap-2">
             <BookOpen className="h-5 w-5 text-blue-700 dark:text-blue-400" aria-hidden="true" />
@@ -330,8 +330,13 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
           本ポータルでは、構造力学・水理学・土質力学・数理計画の重要単元について、日本の教科書規約（土質力学：圧縮正、BMD：下側引張正）に沿った図解と計算途中式を提供しています。
         </p>
 
-        <div className="overflow-x-auto rounded-xl border border-[var(--border-subtle)]">
-          <table className="w-full border-collapse text-xs sm:text-sm">
+        <div
+          tabIndex={0}
+          role="region"
+          aria-labelledby="formula-reference-heading"
+          className="table-scroll-region rounded-xl border border-[var(--border-subtle)]"
+        >
+          <table className="responsive-data-table w-full border-collapse text-xs sm:text-sm">
             <thead>
               <tr className="app-surface-subtle border-b border-[var(--border-subtle)]">
                 <th scope="col" className="px-3.5 py-2.5 text-left font-bold whitespace-nowrap">科目・対象</th>
@@ -361,8 +366,8 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                       </a>
                       <span className="text-xs font-normal app-text-muted">{sSeo.educationalLevel}</span>
                     </th>
-                    <td className="px-3.5 py-3">
-                      <ul className="space-y-1">
+                    <td data-label="収録単元" className="px-3.5 py-3">
+                      <ul className="space-y-1 mt-1 sm:mt-0">
                         {units.map((u) => (
                           <li key={u.id}>
                             <a
@@ -381,7 +386,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                         ))}
                       </ul>
                     </td>
-                    <td className="px-3.5 py-3 space-y-1.5">
+                    <td data-label="代表的な公式・手法" className="px-3.5 py-3 space-y-1.5">
                       {sSeo.keyFormulas.map((kf) => (
                         <div key={kf.name} className="text-xs">
                           <span className="font-semibold">{kf.name}：</span>
@@ -398,7 +403,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
       </section>
 
       {/* AEO セクション2：よくある質問（JSON-LD FAQPage と 100% 同一テキスト） */}
-      <section aria-labelledby="portal-faq-heading" className="app-surface rounded-2xl p-6 shadow-sm space-y-4">
+      <section aria-labelledby="portal-faq-heading" className="app-surface rounded-2xl p-4 sm:p-6 shadow-sm space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
           <h2 id="portal-faq-heading" className="text-base sm:text-lg font-bold inline-flex items-center gap-2">
             <HelpCircle className="h-5 w-5 text-blue-700 dark:text-blue-400" aria-hidden="true" />

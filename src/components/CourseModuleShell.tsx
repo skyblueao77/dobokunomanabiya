@@ -231,38 +231,38 @@ export function CourseModuleShell<TChapter extends number>({
                   </Suspense>
 
                   {/* 前後章ナビゲーション */}
-                  <div className="app-surface rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+                  <div className="app-surface rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     {prevChapter ? (
                       <button
                         type="button"
                         onClick={() => selectChapter(prevChapter.id)}
-                        className="interactive-btn app-surface-subtle inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold cursor-pointer"
+                        className="interactive-btn app-surface-subtle inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold cursor-pointer w-full sm:w-auto"
                       >
-                        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                        前の章へ（{prevChapter.shortTitle}）
+                        <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <span>前の章へ（{prevChapter.shortTitle}）</span>
                       </button>
                     ) : (
-                      <span />
+                      <span className="hidden sm:inline" />
                     )}
 
                     {nextChapter ? (
                       <button
                         type="button"
                         onClick={() => selectChapter(nextChapter.id)}
-                        className="interactive-btn inline-flex items-center gap-1.5 rounded-lg bg-blue-700 text-white px-4 py-2 text-xs sm:text-sm font-semibold cursor-pointer"
+                        className="interactive-btn inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-700 text-white px-4 py-2 text-xs sm:text-sm font-semibold cursor-pointer w-full sm:w-auto"
                       >
-                        次の章へ（{nextChapter.shortTitle}）
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        <span>次の章へ（{nextChapter.shortTitle}）</span>
+                        <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                       </button>
                     ) : (
                       ch.id === lastChapterId && (
                         <button
                           type="button"
                           onClick={onToggleUnitComplete}
-                          className="interactive-btn inline-flex items-center gap-1.5 rounded-lg bg-emerald-700 text-white px-4 py-2 text-xs sm:text-sm font-semibold cursor-pointer"
+                          className="interactive-btn inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-700 text-white px-4 py-2 text-xs sm:text-sm font-semibold cursor-pointer w-full sm:w-auto"
                         >
-                          <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                          {isCompleted ? '単元完了済み' : 'コース完了として記録する'}
+                          <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          <span>{isCompleted ? '単元完了済み' : 'コース完了として記録する'}</span>
                         </button>
                       )
                     )}

@@ -227,7 +227,7 @@ export const ReferencePage: React.FC<ReferencePageProps> = ({
             <span aria-hidden="true">/</span>
             <span>公式チートシート＆単位換算</span>
           </div>
-          <h1 id="main-content" tabIndex={-1} className="text-xl sm:text-2xl font-bold outline-none">
+          <h1 id="main-content" tabIndex={-1} className="portal-h1 font-bold outline-none">
             土木工学・数理計画 公式チートシート＆単位換算ツール
           </h1>
           <p className="text-xs sm:text-sm app-text-muted mt-1">
@@ -255,7 +255,7 @@ export const ReferencePage: React.FC<ReferencePageProps> = ({
       </div>
 
       {/* 1. インタラクティブ単位換算ツール */}
-      <section aria-labelledby="converter-heading" className="app-surface rounded-2xl p-5 shadow-sm space-y-4">
+      <section aria-labelledby="converter-heading" className="app-surface rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 id="converter-heading" className="text-base font-bold flex items-center gap-2">
@@ -326,7 +326,7 @@ export const ReferencePage: React.FC<ReferencePageProps> = ({
                   : 'app-surface-subtle'
               }`}
             >
-              <div className="text-[11px] app-text-muted">{row.label}</div>
+              <div className="text-xs app-text-muted">{row.label}</div>
               <div className="text-base font-bold font-mono-num mt-0.5">{row.display}</div>
             </div>
           ))}
@@ -334,45 +334,50 @@ export const ReferencePage: React.FC<ReferencePageProps> = ({
       </section>
 
       {/* 2. 科目別の符号規約比較表 */}
-      <section aria-labelledby="sign-convention-heading" className="app-surface rounded-2xl p-5 shadow-sm space-y-3">
+      <section aria-labelledby="sign-convention-heading" className="app-surface rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
         <h2 id="sign-convention-heading" className="text-base font-bold flex items-center gap-2">
           <Scale className="h-4 w-4 text-[var(--accent-color)]" aria-hidden="true" />
           科目ごとの符号規約まとめ（日本の大学・高専標準）
         </h2>
-        <div className="overflow-x-auto rounded-xl border border-[var(--border-subtle)]" tabIndex={0}>
-          <table className="w-full text-left border-collapse text-xs sm:text-sm">
+        <div
+          tabIndex={0}
+          role="region"
+          aria-labelledby="sign-convention-heading"
+          className="table-scroll-region rounded-xl border border-[var(--border-subtle)]"
+        >
+          <table className="responsive-data-table w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
               <tr className="app-surface-subtle border-b border-[var(--border-subtle)]">
-                <th className="px-3.5 py-2.5 font-bold">分野</th>
-                <th className="px-3.5 py-2.5 font-bold">物理量</th>
-                <th className="px-3.5 py-2.5 font-bold">本サイトの正 (+) 規約</th>
-                <th className="px-3.5 py-2.5 font-bold">注意点（他分野との違い）</th>
+                <th scope="col" className="px-3.5 py-2.5 font-bold">分野</th>
+                <th scope="col" className="px-3.5 py-2.5 font-bold">物理量</th>
+                <th scope="col" className="px-3.5 py-2.5 font-bold">本サイトの正 (+) 規約</th>
+                <th scope="col" className="px-3.5 py-2.5 font-bold">注意点（他分野との違い）</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--border-subtle)]">
               <tr>
-                <td className="px-3.5 py-2.5 font-semibold">土質力学</td>
-                <td className="px-3.5 py-2.5">垂直応力 σ / 有効応力 σ&apos;</td>
-                <td className="px-3.5 py-2.5">圧縮正（+）・引張負（−）</td>
-                <td className="px-3.5 py-2.5 app-text-muted">機械工学・金属材料力学は一般に引張正</td>
+                <th scope="row" className="px-3.5 py-2.5 font-semibold text-left">土質力学</th>
+                <td data-label="物理量" className="px-3.5 py-2.5">垂直応力 σ / 有効応力 σ&apos;</td>
+                <td data-label="本サイトの正 (+) 規約" className="px-3.5 py-2.5">圧縮正（+）・引張負（−）</td>
+                <td data-label="注意点" className="px-3.5 py-2.5 app-text-muted">機械工学・金属材料力学は一般に引張正</td>
               </tr>
               <tr>
-                <td className="px-3.5 py-2.5 font-semibold">構造力学</td>
-                <td className="px-3.5 py-2.5">曲げモーメント図 (BMD)</td>
-                <td className="px-3.5 py-2.5">下側引張を正として下側に描画</td>
-                <td className="px-3.5 py-2.5 app-text-muted">片持ち梁は上側引張（負値）のため上側に描画</td>
+                <th scope="row" className="px-3.5 py-2.5 font-semibold text-left">構造力学</th>
+                <td data-label="物理量" className="px-3.5 py-2.5">曲げモーメント図 (BMD)</td>
+                <td data-label="本サイトの正 (+) 規約" className="px-3.5 py-2.5">下側引張を正として下側に描画</td>
+                <td data-label="注意点" className="px-3.5 py-2.5 app-text-muted">片持ち梁は上側引張（負値）のため上側に描画</td>
               </tr>
               <tr>
-                <td className="px-3.5 py-2.5 font-semibold">構造力学</td>
-                <td className="px-3.5 py-2.5">たわみ δ(x)</td>
-                <td className="px-3.5 py-2.5">鉛直下向きを正（EI y&Prime; = −M）</td>
-                <td className="px-3.5 py-2.5 app-text-muted">上向き座標系では EI y&Prime; = +M となる教科書もあり</td>
+                <th scope="row" className="px-3.5 py-2.5 font-semibold text-left">構造力学</th>
+                <td data-label="物理量" className="px-3.5 py-2.5">たわみ δ(x)</td>
+                <td data-label="本サイトの正 (+) 規約" className="px-3.5 py-2.5">鉛直下向きを正（EI y&Prime; = −M）</td>
+                <td data-label="注意点" className="px-3.5 py-2.5 app-text-muted">上向き座標系では EI y&Prime; = +M となる教科書もあり</td>
               </tr>
               <tr>
-                <td className="px-3.5 py-2.5 font-semibold">水理学</td>
-                <td className="px-3.5 py-2.5">重力加速度 g・勾配 I</td>
-                <td className="px-3.5 py-2.5">g = 9.80665 m/s²、下り勾配を正</td>
-                <td className="px-3.5 py-2.5 app-text-muted">1/1000 は I = 0.001（1‰ = 0.1%）</td>
+                <th scope="row" className="px-3.5 py-2.5 font-semibold text-left">水理学</th>
+                <td data-label="物理量" className="px-3.5 py-2.5">重力加速度 g・勾配 I</td>
+                <td data-label="本サイトの正 (+) 規約" className="px-3.5 py-2.5">g = 9.80665 m/s²、下り勾配を正</td>
+                <td data-label="注意点" className="px-3.5 py-2.5 app-text-muted">1/1000 は I = 0.001（1‰ = 0.1%）</td>
               </tr>
             </tbody>
           </table>

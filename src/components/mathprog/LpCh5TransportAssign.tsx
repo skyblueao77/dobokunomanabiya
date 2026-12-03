@@ -199,7 +199,7 @@ export const LpCh5TransportAssign: React.FC<LpCh5Props> = ({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <div className="lg:col-span-5 space-y-3">
             {PLANT_NAMES.map((pName, idx) => (
               <SliderInput
@@ -371,7 +371,12 @@ export const LpCh5TransportAssign: React.FC<LpCh5Props> = ({
             </div>
 
             {/* 輸送費＆最適輸送量テーブル */}
-            <div className="overflow-x-auto rounded-lg border border-[var(--border-subtle)]">
+            <div
+              tabIndex={0}
+              role="region"
+              aria-label="輸送費および最適輸送量テーブル"
+              className="overflow-x-auto overscroll-x-contain rounded-lg border border-[var(--border-subtle)]"
+            >
               <table className="w-full border-collapse text-xs font-mono-num">
                 <thead>
                   <tr className="app-surface-subtle border-b border-[var(--border-subtle)]">
@@ -437,7 +442,7 @@ export const LpCh5TransportAssign: React.FC<LpCh5Props> = ({
           </button>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <div className="lg:col-span-5 space-y-3">
             <div className="flex flex-wrap gap-1.5">
               {(
@@ -495,7 +500,12 @@ export const LpCh5TransportAssign: React.FC<LpCh5Props> = ({
             </div>
 
             {/* マンハッタン距離表 */}
-            <div className="overflow-x-auto rounded-lg border border-[var(--border-subtle)]">
+            <div
+              tabIndex={0}
+              role="region"
+              aria-label="マンハッタン距離表"
+              className="overflow-x-auto overscroll-x-contain rounded-lg border border-[var(--border-subtle)]"
+            >
               <table className="w-full border-collapse text-xs font-mono-num">
                 <thead>
                   <tr className="app-surface-subtle border-b border-[var(--border-subtle)]">

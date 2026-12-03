@@ -49,15 +49,16 @@ export const SliderInput: React.FC<SliderInputProps> = ({
   };
 
   return (
-    <div className="space-y-1.5">
-      <div className="flex items-center justify-between gap-2 text-xs">
-        <label htmlFor={numId} className="font-medium">
+    <div className="space-y-1">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs">
+        <label htmlFor={numId} className="font-medium min-w-0">
           {label} <span className="font-mono-num app-text-muted">({symbol})</span>
         </label>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 shrink-0">
           <input
             id={numId}
             type="number"
+            inputMode={min < 0 ? undefined : 'decimal'}
             value={displayedDraft}
             min={min}
             max={max}
@@ -99,7 +100,7 @@ export const SliderInput: React.FC<SliderInputProps> = ({
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full h-2 rounded-lg cursor-pointer accent-[var(--accent-color)]"
+        className="app-range-input"
       />
     </div>
   );

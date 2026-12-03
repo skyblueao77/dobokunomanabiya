@@ -257,8 +257,8 @@ export const Ch4TriaxialShear: React.FC<Ch4Props> = ({
       </section>
 
       {/* 2. 想像 */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <aside className="lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
+      <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
             2. 想像：三軸試験・有効応力円＆応力経路シミュレーター
           </h2>

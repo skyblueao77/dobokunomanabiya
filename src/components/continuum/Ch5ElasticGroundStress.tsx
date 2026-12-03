@@ -253,8 +253,8 @@ export const Ch5ElasticGroundStress: React.FC<Ch5Props> = ({
         </div>
 
         {subMode === 'equilibrium' && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <aside className="lg:col-span-4 app-surface rounded-xl p-4 space-y-3.5 shadow-sm">
+          <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+            <aside className="simulator-controls lg:col-span-4 app-surface rounded-xl p-4 space-y-3.5 shadow-sm">
               <h3 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
                 地盤パラメータと評価深さ
               </h3>
@@ -378,8 +378,8 @@ export const Ch5ElasticGroundStress: React.FC<Ch5Props> = ({
         )}
 
         {subMode === 'boussinesq' && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <aside className="lg:col-span-4 app-surface rounded-xl p-4 space-y-3.5 shadow-sm">
+          <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+            <aside className="simulator-controls lg:col-span-4 app-surface rounded-xl p-4 space-y-3.5 shadow-sm">
               <h3 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
                 集中荷重・観測点パラメータ
               </h3>
@@ -456,8 +456,8 @@ export const Ch5ElasticGroundStress: React.FC<Ch5Props> = ({
         )}
 
         {subMode === 'superposition' && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <aside className="lg:col-span-4 app-surface rounded-xl p-4 space-y-3.5 shadow-sm">
+          <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+            <aside className="simulator-controls lg:col-span-4 app-surface rounded-xl p-4 space-y-3.5 shadow-sm">
               <h3 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
                 帯荷重・重ね合わせ分割数パラメータ
               </h3>

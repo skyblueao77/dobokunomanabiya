@@ -292,8 +292,8 @@ export const RankineEarthModule: React.FC<RankineEarthModuleProps> = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <aside className="lg:col-span-4 app-surface rounded-xl p-4 space-y-4">
+      <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+        <aside className="simulator-controls lg:col-span-4 app-surface rounded-xl p-4 space-y-4">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
             擁壁・背面土パラメータ
           </h2>

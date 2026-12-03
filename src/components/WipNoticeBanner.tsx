@@ -25,7 +25,7 @@ export const WipNoticeBanner: React.FC<WipNoticeBannerProps> = ({
           <span className="app-notice-badge inline-flex items-center rounded-md px-2 py-0.5 text-xs font-bold tracking-wide shrink-0">
             開発中（WIP）
           </span>
-          <span className="font-bold flex-1 min-w-[12rem]">
+          <span className="font-bold flex-1 min-w-0">
             教育・学習補助専用（実務設計への利用禁止・教科書との照合必須）
           </span>
           <span className="inline-flex items-center gap-1 text-xs font-semibold app-notice-accent shrink-0">

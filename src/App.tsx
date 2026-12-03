@@ -350,7 +350,7 @@ export function App({ initialLocation }: AppProps = {}) {
       : undefined;
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-dvh flex flex-col">
       <PortalHeader
         activeRoute={route}
         activeSubject={selectedSubject}
@@ -363,7 +363,7 @@ export function App({ initialLocation }: AppProps = {}) {
         onResetProgress={handleResetProgress}
       />
 
-      <main ref={mainRef} className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 py-6">
+      <main ref={mainRef} className="app-main flex-1 mx-auto w-full max-w-7xl py-4 sm:py-6">
         {updateAvailable && (
           <UpdateAvailableBanner
             onReload={() => window.location.reload()}
@@ -523,7 +523,7 @@ export function App({ initialLocation }: AppProps = {}) {
         )}
       </main>
 
-      <footer className="border-t border-[var(--border-subtle)] py-5 px-4 sm:px-6 text-xs app-text-muted">
+      <footer className="app-footer border-t border-[var(--border-subtle)] pt-5 text-xs app-text-muted">
         <div className="mx-auto max-w-7xl flex flex-wrap items-center justify-between gap-2">
           <span>
             土木の学び舎 — 土木工学・数理計画インタラクティブ学習ポータル（現在開発中・多くの誤りを含む可能性あり）
