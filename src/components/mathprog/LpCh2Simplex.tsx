@@ -269,7 +269,7 @@ export const LpCh2Simplex: React.FC<LpCh2Props> = ({
         </div>
 
         <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-          <div className="lg:col-span-4 app-surface-subtle rounded-lg p-3 overflow-x-auto touch-pan-x overscroll-x-contain">
+          <div className="lg:col-span-4 app-surface-subtle rounded-lg p-3 overflow-x-auto overscroll-x-contain">
             <MathFormula
               block
               math={`\\begin{pmatrix} 2 & 0 & 1 \\\\ 0 & 4 & 0 \\\\ 1 & 2 & 0 \\end{pmatrix}\\begin{pmatrix} x_1 \\\\ x_2 \\\\ x_3 \\end{pmatrix} = \\begin{pmatrix} 11 \\\\ 12 \\\\ 9 \\end{pmatrix}`}
@@ -283,7 +283,7 @@ export const LpCh2Simplex: React.FC<LpCh2Props> = ({
             tabIndex={0}
             role="region"
             aria-label="ガウス・ジョルダン法 拡大係数行列"
-            className="lg:col-span-8 overflow-x-auto touch-pan-x overscroll-x-contain rounded-lg border border-[var(--border-subtle)]"
+            className="lg:col-span-8 overflow-x-auto overscroll-x-contain rounded-lg border border-[var(--border-subtle)]"
           >
             <table className="w-full border-collapse text-xs font-mono-num">
               <thead>

@@ -286,7 +286,7 @@ export const LpCh3Duality: React.FC<LpCh3Props> = ({
             tabIndex={0}
             role="region"
             aria-label="相補性条件テーブル"
-            className="lg:col-span-7 overflow-x-auto touch-pan-x overscroll-x-contain rounded-lg border border-[var(--border-subtle)]"
+            className="lg:col-span-7 overflow-x-auto overscroll-x-contain rounded-lg border border-[var(--border-subtle)]"
           >
             <table className="w-full border-collapse text-xs font-mono-num">
               <thead>

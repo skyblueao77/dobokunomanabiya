@@ -569,7 +569,7 @@ export const LpCh1Graphical: React.FC<LpCh1Props> = ({
                 tabIndex={0}
                 role="region"
                 aria-label="実行可能領域の端点一覧"
-                className="overflow-x-auto touch-pan-x overscroll-x-contain"
+                className="overflow-x-auto overscroll-x-contain"
               >
                 <table className="w-full border-collapse text-xs font-mono-num">
                   <thead>

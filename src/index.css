@@ -883,7 +883,6 @@ dialog::backdrop {
     inset-block-start: 4.75rem;
     max-block-size: calc(100dvh - 5.75rem);
     overflow-y: auto;
-    overscroll-behavior-y: contain;
     scrollbar-width: thin;
   }
 }
@@ -1076,6 +1075,12 @@ dialog::backdrop {
   .app-surface-subtle {
     box-shadow: none !important;
     border-color: #cbd5e1 !important;
+  }
+
+  .simulator-controls {
+    position: static;
+    max-block-size: none;
+    overflow: visible;
   }
 
   section,

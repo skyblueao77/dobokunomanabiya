@@ -375,7 +375,7 @@ export const LpCh5TransportAssign: React.FC<LpCh5Props> = ({
               tabIndex={0}
               role="region"
               aria-label="輸送費および最適輸送量テーブル"
-              className="overflow-x-auto touch-pan-x overscroll-x-contain rounded-lg border border-[var(--border-subtle)]"
+              className="overflow-x-auto overscroll-x-contain rounded-lg border border-[var(--border-subtle)]"
             >
               <table className="w-full border-collapse text-xs font-mono-num">
                 <thead>
@@ -504,7 +504,7 @@ export const LpCh5TransportAssign: React.FC<LpCh5Props> = ({
               tabIndex={0}
               role="region"
               aria-label="マンハッタン距離表"
-              className="overflow-x-auto touch-pan-x overscroll-x-contain rounded-lg border border-[var(--border-subtle)]"
+              className="overflow-x-auto overscroll-x-contain rounded-lg border border-[var(--border-subtle)]"
             >
               <table className="w-full border-collapse text-xs font-mono-num">
                 <thead>

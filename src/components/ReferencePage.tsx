@@ -291,7 +291,6 @@ export const ReferencePage: React.FC<ReferencePageProps> = ({
             <input
               id="unit-conv-value"
               type="number"
-              inputMode="decimal"
               step="any"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}

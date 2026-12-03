@@ -37,7 +37,7 @@ export const MathFormula: React.FC<MathFormulaProps> = ({
       tabIndex={block ? 0 : undefined}
       className={`${
         block
-          ? 'block my-2 min-h-[1.75rem] max-w-full overflow-x-auto overflow-y-hidden pb-1 touch-pan-x overscroll-x-contain rounded text-[clamp(0.8rem,0.75rem+0.25vw,0.95rem)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-color)]'
+          ? 'block my-2 min-h-[1.75rem] max-w-full overflow-x-auto overflow-y-hidden pb-1 overscroll-x-contain rounded text-[clamp(0.8rem,0.75rem+0.25vw,0.95rem)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-color)]'
           : 'inline align-baseline'
       } ${className}`}
     />
