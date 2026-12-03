@@ -37,6 +37,9 @@ const UnitFaqSection = lazy(() =>
 const GeomechanicsCourseModule = lazy(
   () => import('./components/modules/GeomechanicsCourseModule')
 );
+const SoilStrainShearCourseModule = lazy(
+  () => import('./components/modules/SoilStrainShearCourseModule')
+);
 const MohrCircleModule = lazy(() => import('./components/modules/MohrCircleModule'));
 const RankineEarthModule = lazy(() => import('./components/modules/RankineEarthModule'));
 const BeamDiagramModule = lazy(() => import('./components/modules/BeamDiagramModule'));
@@ -408,6 +411,16 @@ export function App({ initialLocation }: AppProps = {}) {
                 onMarkExerciseDone={markContinuumExerciseDone}
                 onBackToPortal={() => navigate('home')}
                 onOpenUnit={(id) => navigate(id)}
+              />
+            )}
+            {route === 'soil-strain-shear' && (
+              <SoilStrainShearCourseModule
+                isCompleted={progress.completedUnits.includes('soil-strain-shear')}
+                onToggleUnitComplete={() => toggleUnitComplete('soil-strain-shear')}
+                completedExerciseIds={progress.completedContinuumExerciseIds}
+                onToggleExerciseDone={toggleContinuumExerciseDone}
+                onMarkExerciseDone={markContinuumExerciseDone}
+                onBackToPortal={() => navigate('home')}
               />
             )}
             {route === 'mohr-circle' && (

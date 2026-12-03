@@ -140,6 +140,13 @@ const MASTER_FORMULAS: {
   },
   {
     subjectId: 'soil',
+    unitId: 'soil-strain-shear',
+    name: 'ひずみの定義（圧縮正）とスケンプトンの間隙水圧係数',
+    formula: '\\varepsilon_a = -\\frac{\\Delta H}{H_0},\\quad \\varepsilon_v = -\\frac{\\Delta e}{1+e_0},\\quad \\Delta u = B[\\Delta\\sigma_3 + A(\\Delta\\sigma_1 - \\Delta\\sigma_3)]',
+    note: '工学せん断ひずみ γ はフックの法則 τ = Gγ、テンソル成分 γ/2 はモールひずみ円に対応。',
+  },
+  {
+    subjectId: 'soil',
     unitId: 'mohr-circle',
     name: 'モールの応力円とモール・クーロン破壊規準',
     formula: '\\sigma_\\theta = \\frac{\\sigma_1+\\sigma_3}{2} + \\frac{\\sigma_1-\\sigma_3}{2}\\cos 2\\theta,\\quad \\tau_f = c + \\sigma\'\\tan\\phi',

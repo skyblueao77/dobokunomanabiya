@@ -31,6 +31,7 @@ describe('curriculum', () => {
     ]);
     expect(getUnitsBySubject('soil').map((u) => u.id)).toEqual([
       'geomechanics-continuum',
+      'soil-strain-shear',
       'mohr-circle',
       'rankine-earth-pressure',
     ]);
@@ -46,22 +47,23 @@ describe('curriculum', () => {
     }
   });
 
-  it('enables practice sets on all 9 units and aggregates 46 total exercises accurately', () => {
-    expect(LEARNING_UNITS).toHaveLength(9);
+  it('enables practice sets on all 10 units and aggregates 54 total exercises accurately', () => {
+    expect(LEARNING_UNITS).toHaveLength(10);
     for (const unit of LEARNING_UNITS) {
       expect(unit.hasPracticeSet).toBe(true);
       expect(unit.exerciseCount).toBe(UNIT_EXERCISE_IDS[unit.id].length);
     }
     const snapshot = {
       completedProblemIds: [1, 3],
-      completedContinuumExerciseIds: ['ch1-q1', 'ch2-q2'],
+      completedContinuumExerciseIds: ['ch1-q1', 'ch2-q2', 'shear-ch1-q1'],
       completedMathProgExerciseIds: ['lp-ch1-q1', 'nlp-ch1-q1'],
       completedBasicExerciseIds: ['beam-q1', 'cantilever-q1', 'channel-q1', 'energy-q1', 'rankine-q1'],
     };
     expect(getUnitExerciseProgress('beam-sfd-bmd', snapshot)).toEqual({ solved: 1, total: 3 });
     expect(getUnitExerciseProgress('cantilever-beam', snapshot)).toEqual({ solved: 1, total: 3 });
     expect(getUnitExerciseProgress('specific-energy-jump', snapshot)).toEqual({ solved: 1, total: 3 });
+    expect(getUnitExerciseProgress('soil-strain-shear', snapshot)).toEqual({ solved: 1, total: 8 });
     expect(getUnitExerciseProgress('mohr-circle', snapshot)).toEqual({ solved: 2, total: 3 });
-    expect(getTotalExerciseProgress(snapshot)).toEqual({ solved: 11, total: 46 });
+    expect(getTotalExerciseProgress(snapshot)).toEqual({ solved: 12, total: 54 });
   });
 });
