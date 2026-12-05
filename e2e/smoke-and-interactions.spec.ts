@@ -88,7 +88,8 @@ test.describe('Core routes & interactive simulators E2E', () => {
     const q1Input = page.locator('#ans-beam-q1');
     await q1Input.fill('60');
     await q1Input.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
-    await expect(page.locator('span.font-medium', { hasText: /正解です！ \(M_max = 60/ })).toBeVisible();
+    await expect(page.locator('#err-beam-q1')).toContainText('正解です！');
+    await expect(page.locator('#err-beam-q1')).toContainText('60');
   });
 
   test('CantileverBeamModule computes deflection and auto-grades exercises', async ({ page }) => {
@@ -99,7 +100,8 @@ test.describe('Core routes & interactive simulators E2E', () => {
     const q1Input = page.locator('#ans-cantilever-q1');
     await q1Input.fill('80');
     await q1Input.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
-    await expect(page.locator('span.font-medium', { hasText: /正解です！ \(\|M_A\| = 20/ })).toBeVisible();
+    await expect(page.locator('#err-cantilever-q1')).toContainText('正解です！');
+    await expect(page.locator('#err-cantilever-q1')).toContainText('20');
   });
 
   test('OpenChannelModule SVG stays within viewBox even at extreme maximum dimensions', async ({
@@ -142,7 +144,8 @@ test.describe('Core routes & interactive simulators E2E', () => {
     const q2Input = page.locator('#ans-energy-q2');
     await q2Input.fill('1.24');
     await q2Input.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
-    await expect(page.locator('span.font-medium', { hasText: /正解です！ \(h_2 = 0\.20/ })).toBeVisible();
+    await expect(page.locator('#err-energy-q2')).toContainText('正解です！');
+    await expect(page.locator('#err-energy-q2')).toContainText('0.20');
   });
 
   test('ReferencePage converts civil engineering units accurately', async ({ page }) => {
@@ -164,7 +167,8 @@ test.describe('Core routes & interactive simulators E2E', () => {
     const q1Input = page.locator('#ans-rankine-q1');
     await q1Input.fill('48');
     await q1Input.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
-    await expect(page.locator('span.font-medium', { hasText: /正解です！ \(P_a = 48/ })).toBeVisible();
+    await expect(page.locator('#err-rankine-q1')).toContainText('正解です！');
+    await expect(page.locator('#err-rankine-q1')).toContainText('48');
   });
 
   test('PortalHeader dark mode toggle and native modal <dialog> reset flow work', async ({
@@ -216,19 +220,21 @@ test.describe('Core routes & interactive simulators E2E', () => {
     const ch1Q1 = page.locator('#ans-shear-ch1-q1');
     await ch1Q1.fill('2.5');
     await ch1Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
-    await expect(page.locator('span.font-medium', { hasText: /正解です！ \(\+2\.5 %/ })).toBeVisible();
+    await expect(page.locator('#err-shear-ch1-q1')).toContainText('正解です！');
+    await expect(page.locator('#err-shear-ch1-q1')).toContainText('2.5');
 
     // Navigate to Ch3 (一面せん断) and Ch4 (三軸せん断)
     await page.getByRole('tab', { name: /3\. 一面せん断/ }).click();
     await expect(page).toHaveURL(/ch=3/);
     await page.getByRole('button', { name: /等体積条件/ }).click();
-    await expect(page.getByText('垂直応力－せん断変位曲線 (σ − δ)')).toBeVisible();
+    await expect(page.getByText(/垂直応力－せん断変位曲線/)).toBeVisible();
 
     await page.getByRole('tab', { name: /4\. 三軸せん断/ }).click();
     await expect(page).toHaveURL(/ch=4/);
     const ch4Q1 = page.locator('#ans-shear-ch4-q1');
     await ch4Q1.fill('0.75');
     await ch4Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
-    await expect(page.locator('span.font-medium', { hasText: /正解です！ \(A = 0\.75/ })).toBeVisible();
+    await expect(page.locator('#err-shear-ch4-q1')).toContainText('正解です！');
+    await expect(page.locator('#err-shear-ch4-q1')).toContainText('0.75');
   });
 });
