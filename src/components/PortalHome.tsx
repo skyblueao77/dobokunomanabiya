@@ -51,11 +51,15 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
     if (MathFormulaComp) return;
     let active = true;
     const loadMathFormula = () => {
-      void import('./MathFormula').then((m) => {
-        if (active) {
-          setMathFormulaComp(() => m.MathFormula);
-        }
-      });
+      void import('./MathFormula')
+        .then((m) => {
+          if (active) {
+            setMathFormulaComp(() => m.MathFormula);
+          }
+        })
+        .catch(() => {
+          // Optional enhancement: keep the accessible code fallback if offline/chunk fails.
+        });
     };
 
     const el = formulaSectionRef.current;
