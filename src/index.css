@@ -273,6 +273,7 @@
   h3 {
     text-wrap: balance;
     line-break: strict;
+    overflow-wrap: anywhere;
   }
 
   @supports (word-break: auto-phrase) {
@@ -282,6 +283,7 @@
     .portal-h1,
     .dropdown-link {
       word-break: auto-phrase;
+      overflow-wrap: anywhere;
     }
   }
 

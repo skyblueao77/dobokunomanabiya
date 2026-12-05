@@ -96,9 +96,9 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
         </nav>
       </div>
 
-      <header className="app-surface rounded-xl p-6 space-y-2">
-        <h1 id="main-content" tabIndex={-1} className="text-xl sm:text-2xl font-bold">
-          利用規約・免責事項・プライバシーポリシー・技術者倫理・アクセシビリティ方針
+      <header className="app-surface rounded-xl p-4 sm:p-6 space-y-2">
+        <h1 id="main-content" tabIndex={-1} className="text-lg sm:text-2xl font-bold">
+          利用規約・<wbr />免責事項・<wbr />プライバシーポリシー・<wbr />技術者倫理・<wbr />アクセシビリティ方針
         </h1>
         <p className="text-sm app-text-muted">
           「土木の学び舎」（以下「本サイト」といいます）をご利用いただくにあたり、法的・倫理的・アクセシビリティの観点から以下の事項をご確認ください。本サイトを利用した時点で、これらの内容に同意したものとみなします。
@@ -109,7 +109,7 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
       </header>
 
       {/* 1. 免責事項 */}
-      <section id="disclaimer" className="app-surface rounded-xl p-6 space-y-4 scroll-mt-24">
+      <section id="disclaimer" className="app-surface rounded-xl p-4 sm:p-6 space-y-4 scroll-mt-24">
         <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] pb-3">
           <ShieldAlert className="h-5 w-5 text-amber-700 dark:text-amber-400 shrink-0" aria-hidden="true" />
           <h2 className="text-lg font-bold">1. 免責事項（実務設計への使用禁止）</h2>
@@ -160,7 +160,7 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
       </section>
 
       {/* 2. 利用規約 */}
-      <section id="terms" className="app-surface rounded-xl p-6 space-y-4 scroll-mt-24">
+      <section id="terms" className="app-surface rounded-xl p-4 sm:p-6 space-y-4 scroll-mt-24">
         <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] pb-3">
           <Scale className="h-5 w-5 text-blue-600 dark:text-blue-400 shrink-0" aria-hidden="true" />
           <h2 className="text-lg font-bold">2. 利用規約</h2>
@@ -191,7 +191,7 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
       </section>
 
       {/* 3. プライバシーポリシー・外部送信 */}
-      <section id="privacy" className="app-surface rounded-xl p-6 space-y-4 scroll-mt-24">
+      <section id="privacy" className="app-surface rounded-xl p-4 sm:p-6 space-y-4 scroll-mt-24">
         <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] pb-3">
           <Lock className="h-5 w-5 text-emerald-700 dark:text-emerald-400 shrink-0" aria-hidden="true" />
           <h2 className="text-lg font-bold">3. プライバシーポリシーおよび外部送信について</h2>
@@ -222,7 +222,7 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
       </section>
 
       {/* 4. 技術者倫理・学術的誠実性 */}
-      <section id="ethics" className="app-surface rounded-xl p-6 space-y-4 scroll-mt-24">
+      <section id="ethics" className="app-surface rounded-xl p-4 sm:p-6 space-y-4 scroll-mt-24">
         <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] pb-3">
           <BookOpen className="h-5 w-5 text-indigo-600 dark:text-indigo-400 shrink-0" aria-hidden="true" />
           <h2 className="text-lg font-bold">4. 技術者倫理と学術的誠実性</h2>
@@ -254,7 +254,7 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
       </section>
 
       {/* 5. ウェブアクセシビリティ方針 */}
-      <section id="accessibility" className="app-surface rounded-xl p-6 space-y-4 scroll-mt-24">
+      <section id="accessibility" className="app-surface rounded-xl p-4 sm:p-6 space-y-4 scroll-mt-24">
         <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] pb-3">
           <Accessibility className="h-5 w-5 text-blue-700 dark:text-blue-400 shrink-0" aria-hidden="true" />
           <h2 className="text-lg font-bold">5. ウェブアクセシビリティ方針（合理的配慮）</h2>
@@ -292,7 +292,7 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
       </section>
 
       {/* 6. 著作権表記およびオープンソースライセンス */}
-      <section className="app-surface rounded-xl p-6 space-y-3 text-sm app-text-muted">
+      <section className="app-surface rounded-xl p-4 sm:p-6 space-y-3 text-sm app-text-muted">
         <h2 className="text-base font-bold text-[var(--text-primary)]">
           6. 著作権表記およびオープンソースソフトウェア（OSS）ライセンス
         </h2>
