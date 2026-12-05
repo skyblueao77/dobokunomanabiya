@@ -1,8 +1,10 @@
 import React, { useId, useState } from 'react';
+import { MathFormula } from './MathFormula';
 
 interface SliderInputProps {
   label: string;
   symbol: string;
+  symbolTex?: string;
   unit: string;
   value: number;
   min: number;
@@ -14,6 +16,7 @@ interface SliderInputProps {
 export const SliderInput: React.FC<SliderInputProps> = ({
   label,
   symbol,
+  symbolTex,
   unit,
   value,
   min,
@@ -52,7 +55,10 @@ export const SliderInput: React.FC<SliderInputProps> = ({
     <div className="space-y-1">
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs">
         <label htmlFor={numId} className="font-medium min-w-0">
-          {label} <span className="font-mono-num app-text-muted">({symbol})</span>
+          {label}{' '}
+          <span className="font-mono-num app-text-muted">
+            ({symbolTex ? <MathFormula math={symbolTex} /> : symbol})
+          </span>
         </label>
         <div className="flex items-center gap-1 shrink-0">
           <input
