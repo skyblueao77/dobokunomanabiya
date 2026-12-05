@@ -415,6 +415,7 @@ export function App({ initialLocation }: AppProps = {}) {
                 selectedSubject={selectedSubject}
                 onSelectSubject={handleSelectSubjectOnHome}
                 onOpenUnit={(id) => navigate(id)}
+                onOpenReference={() => navigate('reference')}
               />
             )}
             {route === 'geomechanics-continuum' && (
@@ -528,7 +529,7 @@ export function App({ initialLocation }: AppProps = {}) {
             {route === 'legal' && <LegalPage onBackToPortal={() => navigate('home')} />}
             {route === 'not-found' && <NotFoundPage onNavigate={navigate} />}
             {activeUnit && (
-              <div className="mt-6">
+              <div className="mt-6 deferred-section">
                 <UnitFaqSection unitId={activeUnit.id} />
               </div>
             )}
@@ -551,7 +552,7 @@ export function App({ initialLocation }: AppProps = {}) {
                   navigate('reference');
                 }
               }}
-              className="underline hover:text-[var(--text-primary)] cursor-pointer"
+              className="inline-flex items-center min-h-6 py-0.5 underline hover:text-[var(--text-primary)] cursor-pointer"
             >
               公式チートシート・単位換算
             </a>
@@ -563,7 +564,7 @@ export function App({ initialLocation }: AppProps = {}) {
                   navigate('legal');
                 }
               }}
-              className="underline hover:text-[var(--text-primary)] cursor-pointer"
+              className="inline-flex items-center min-h-6 py-0.5 underline hover:text-[var(--text-primary)] cursor-pointer"
             >
               利用規約・免責事項・プライバシーポリシー・技術者倫理・アクセシビリティ方針
             </a>

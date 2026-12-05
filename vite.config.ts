@@ -1,11 +1,28 @@
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { defineConfig } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+
+function katexFontDisplaySwapPlugin(): Plugin {
+  return {
+    name: 'katex-font-display-swap',
+    enforce: 'pre',
+    transform(code, id) {
+      if (/[\\/]katex[\\/].*\.css(?:\?.*)?$/i.test(id)) {
+        return {
+          code: code.replace(/font-display\s*:\s*block\b/g, 'font-display:swap'),
+          map: null,
+        }
+      }
+      return null
+    },
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
+    katexFontDisplaySwapPlugin(),
     react(),
     tailwindcss(),
     VitePWA({

@@ -2,7 +2,7 @@
   "siteName": "土木の学び舎",
   "siteSubtitle": "土木工学インタラクティブ学習ポータル",
   "defaultSiteUrl": "https://dobokunomanabiya.skyblueao77.workers.dev",
-  "lastModified": "2026-11-24",
+  "lastModified": "2026-12-05",
   "ogImagePath": "/og-image.png",
   "repositoryUrl": "https://github.com/skyblueao77/dobokunomanabiya",
   "routes": {
@@ -23,10 +23,14 @@
         "SFD BMD",
         "マニングの公式",
         "シンプレックス法",
+        "片持ち梁",
+        "比エネルギー",
+        "跳水",
+        "三軸試験",
         "学習シミュレーター"
       ],
       "educationalLevel": "大学・高専（学部基礎〜応用）",
-      "timeRequired": "PT180M",
+      "timeRequired": "PT310M",
       "keyFormulas": [
         {
           "name": "主応力と応力変換（圧縮正）",
@@ -80,22 +84,25 @@
       "path": "/subject/structural",
       "name": "構造力学",
       "englishName": "Structural Mechanics",
-      "title": "構造力学の学習単元一覧（SFD・BMD解析）｜土木の学び舎",
-      "description": "構造力学の基礎となる単純梁の支点反力、せん断力図 (SFD)、曲げモーメント図 (BMD) を集中荷重・等分布荷重スライダーとリアルタイムグラフで学べます。",
+      "title": "構造力学の学習単元一覧（単純梁・片持ち梁のSFD・BMD・たわみ解析）｜土木の学び舎",
+      "description": "構造力学の基礎・応用となる単純梁および片持ち梁の支点反力、せん断力図 (SFD)、曲げモーメント図 (BMD)、断面二次モーメントと弾性曲線によるたわみ解析をリアルタイム図解と演習で学べます。",
       "h1": "構造力学｜インタラクティブ学習単元",
-      "lead": "集中荷重 P と等分布荷重 w が作用する静定単純梁について、つりあい条件から支点反力・SFD・BMD・最大曲げモーメントをリアルタイムに図解・検証できます。",
+      "lead": "集中荷重 P・等分布荷重 w・集中モーメント M0 が作用する静定ばり（単純梁・片持ち梁）について、つりあい条件から反力・SFD・BMD・たわみをリアルタイムに図解・検証できます。",
       "keywords": [
         "構造力学",
         "単純梁",
+        "片持ち梁",
         "SFD",
         "BMD",
         "せん断力図",
         "曲げモーメント図",
         "支点反力",
+        "たわみ解析",
+        "断面二次モーメント",
         "静定構造"
       ],
       "educationalLevel": "大学1〜2年・高専基礎",
-      "timeRequired": "PT15M",
+      "timeRequired": "PT35M",
       "keyFormulas": [
         {
           "name": "単純梁の支点反力",
@@ -108,6 +115,12 @@
           "formula": "dM(x)/dx = V(x), dV(x)/dx = −w(x)",
           "tex": "\\frac{dM(x)}{dx} = V(x),\\quad \\frac{dV(x)}{dx} = -w(x)",
           "meaning": "SFD がゼロを横切る断面で曲げモーメントが極大・極小をとります。"
+        },
+        {
+          "name": "片持ち梁の断面二次モーメントと弾性曲線方程式",
+          "formula": "I = bh³/12, EI y″(x) = −M(x)",
+          "tex": "I = \\frac{bh^3}{12},\\quad EI\\,y''(x) = -M(x)",
+          "meaning": "長方形断面の曲げ剛性 EI と曲げモーメント分布からたわみ角・たわみ量を求めます。"
         }
       ],
       "learningObjectives": [
@@ -119,22 +132,25 @@
       "path": "/subject/hydraulics",
       "name": "水理学",
       "englishName": "Hydraulics",
-      "title": "水理学の学習単元一覧（開水路等流・マニング公式）｜土木の学び舎",
-      "description": "水理学の開水路等流における通水断面積・潤辺・径深、マニングの平均流速公式、流量、フルード数による常流・限界流・射流の判定を図解で学べます。",
+      "title": "水理学の学習単元一覧（開水路等流・マニング公式・比エネルギー・跳水）｜土木の学び舎",
+      "description": "水理学の開水路等流（マニングの平均流速公式・径深・フルード数による常流・射流判定）および比エネルギー曲線・限界水深・ベランジェ式による跳水とエネルギー損失をリアルタイム図解と演習で学べます。",
       "h1": "水理学｜インタラクティブ学習単元",
-      "lead": "台形・長方形断面の開水路を対象に、水路諸元・粗度係数・勾配から等流の平均流速・流量およびフルード数に基づく流況区分を対話的に確認できます。",
+      "lead": "台形・長方形断面の開水路を対象に、マニング公式による等流の流速・流量・流況区分に加え、比エネルギー E-h 曲線、限界水深、跳水による共役水深と減勢損失を対話的に確認できます。",
       "keywords": [
         "水理学",
         "開水路等流",
         "マニングの公式",
         "径深",
         "フルード数",
+        "比エネルギー",
+        "限界水深",
+        "跳水",
         "常流",
         "射流",
         "流量計算"
       ],
       "educationalLevel": "大学1〜2年・高専基礎",
-      "timeRequired": "PT12M",
+      "timeRequired": "PT35M",
       "keyFormulas": [
         {
           "name": "マニングの公式",
@@ -149,6 +165,12 @@
           "tex": "Fr = \\frac{v}{\\sqrt{g\\,(A / T)}}",
           "meaning": "Fr < 1 が常流、Fr = 1 が限界流、Fr > 1 が射流を表します。",
           "meaningMath": "$Fr < 1$ が常流、$Fr = 1$ が限界流、$Fr > 1$ が射流を表します。"
+        },
+        {
+          "name": "比エネルギーと跳水（ベランジェの式）",
+          "formula": "E = h + q²/(2gh²), h₂ = (h₁/2)(√(1 + 8Fr₁²) − 1)",
+          "tex": "E = h + \\frac{q^2}{2gh^2},\\quad h_2 = \\frac{h_1}{2}\\left(\\sqrt{1 + 8\\mathrm{Fr}_1^2} - 1\\right)",
+          "meaning": "最小比エネルギーを与える限界水深と、射流から常流へ遷移する跳水の共役水深を算定します。"
         }
       ],
       "learningObjectives": [
@@ -179,7 +201,7 @@
         "ランキン土圧"
       ],
       "educationalLevel": "大学2〜3年・高専応用",
-      "timeRequired": "PT137M",
+      "timeRequired": "PT140M",
       "keyFormulas": [
         {
           "name": "圧縮正の軸ひずみ・体積ひずみと工学せん断ひずみ",

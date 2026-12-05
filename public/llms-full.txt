@@ -4,7 +4,7 @@
 
 - 公開URL: https://dobokunomanabiya.skyblueao77.workers.dev/
 - サイトマップ: https://dobokunomanabiya.skyblueao77.workers.dev/sitemap.xml
-- 最終更新日: 2026-11-24
+- 最終更新日: 2026-12-05
 - 注意事項: 本サイトは現在開発中（WIP）であり、掲載内容・計算結果に誤りを含む可能性があります。教育・学習補助目的のみに利用し、実務設計・施工・意思決定には使用しないでください。
 
 ## ポータル全体 FAQ

@@ -97,6 +97,12 @@ test.describe('KaTeX / SVG math notation consistency across all routes', () => {
       await page.goto(route, { waitUntil: 'networkidle' });
       await expect(page.locator('h1#main-content')).toBeVisible();
 
+      if (route === '/' || route.startsWith('/subject/')) {
+        const refHeading = page.locator('#formula-reference-heading');
+        await refHeading.scrollIntoViewIfNeeded();
+        await expect(page.locator('.katex').first()).toBeVisible({ timeout: 10_000 });
+      }
+
       if (route.startsWith('/unit/')) {
         const chapterTabs = page.locator('[role="tablist"] [role="tab"]');
         const tabCount = await chapterTabs.count();
