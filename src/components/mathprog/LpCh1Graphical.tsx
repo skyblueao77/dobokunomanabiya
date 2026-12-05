@@ -8,6 +8,8 @@ import {
 } from '../../utils/mathProgramming';
 import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
+import { MathText } from '../MathText';
+import { SvgMathText } from '../svg/SvgMathText';
 import { ChapterExercisePanel, type ContinuumExercise } from '../continuum/ChapterExercisePanel';
 
 interface LpCh1Props {
@@ -48,8 +50,8 @@ const PRESETS: Record<PresetId, GraphicalPreset> = {
     c1Coeffs: [2, 1],
     c2Coeffs: [1, 2],
     c3: { a1: 1, a2: 0, op: '<=', b: 7, label: 'x1 ≤ 7 (骨材供給)' },
-    a1Label: '型枠工数 (2x₁+x₂)',
-    a2Label: '養生槽容量 (x₁+2x₂)',
+    a1Label: '第1制約：型枠工数の上限',
+    a2Label: '第2制約：養生槽容量の上限',
     op: '<=',
     unitProfit: '百万円',
     maxAxis: 14,
@@ -65,8 +67,8 @@ const PRESETS: Record<PresetId, GraphicalPreset> = {
     c1Coeffs: [3, 1],
     c2Coeffs: [1, 2],
     c3: { a1: 0, a2: 1, op: '>=', b: 1, label: 'x2 ≥ 1 (最低混和量)' },
-    a1Label: '一軸圧縮強度 (3x₁+x₂)',
-    a2Label: '長期安定成分 (x₁+2x₂)',
+    a1Label: '第1制約：一軸圧縮強度の下限',
+    a2Label: '第2制約：長期安定成分の下限',
     op: '>=',
     unitProfit: '万円',
     maxAxis: 10,
@@ -160,7 +162,7 @@ export const LpCh1Graphical: React.FC<LpCh1Props> = ({
       title: '問1：コンクリート二次製品の生産配分（最大化）',
       category: '図解法（最大化）',
       statement:
-        'プレキャスト製品 A（1日あたり生産量 x₁）と製品 B（生産量 x₂）を生産する。1単位あたりの利益は A が 5 百万円、B が 4 百万円である。制約条件が 2x₁ + x₂ ≤ 18（型枠工数）、x₁ + 2x₂ ≤ 18（養生槽容量）、x₁ ≤ 7（骨材供給上限）、x₁ ≥ 0, x₂ ≥ 0 のとき、利益の最大値を求めよ。',
+        'プレキャスト製品 A（1日あたり生産量 $x_1$）と製品 B（生産量 $x_2$）を生産する。1単位あたりの利益は A が 5 百万円、B が 4 百万円である。制約条件が $2x_1 + x_2 \\le 18$（型枠工数）、$x_1 + 2x_2 \\le 18$（養生槽容量）、$x_1 \\le 7$（骨材供給上限）、$x_1 \\ge 0,\\; x_2 \\ge 0$ のとき、利益の最大値を求めよ。',
       mathContext:
         '\\max_{x_1, x_2} 5x_1 + 4x_2 \\quad\\text{s.t. } 2x_1 + x_2 \\le 18,\\; x_1 + 2x_2 \\le 18,\\; x_1 \\le 7,\\; x_1, x_2 \\ge 0',
       kind: 'numeric',
@@ -168,18 +170,18 @@ export const LpCh1Graphical: React.FC<LpCh1Props> = ({
       tolerance: 0.2,
       unit: '百万円',
       inputHint: '制約境界線の交点をすべて求め、実行可能領域の各頂点で目的関数値を評価します。',
-      hint: '2x₁ + x₂ = 18 と x₁ + 2x₂ = 18 の交点は (x₁, x₂) = (6, 6) であり、x₁ ≤ 7 も満たします。',
+      hint: '$2x_1 + x_2 = 18$ と $x_1 + 2x_2 = 18$ の交点は $(x_1, x_2) = (6, 6)$ であり、$x_1 \\le 7$ も満たします。',
       steps: [
         {
           label: '実行可能領域の頂点（端点）を列挙する',
           math: '(0,0),\\ (7,0),\\ (7,4),\\ (6,6),\\ (0,9)',
         },
         {
-          label: '各頂点で目的関数 z = 5x₁ + 4x₂ を比較する',
+          label: '各頂点で目的関数 $z = 5x_1 + 4x_2$ を比較する',
           math: 'z(6,6) = 5(6) + 4(6) = 54 > z(7,4) = 51 > z(0,9) = 36 > z(7,0) = 35',
         },
       ],
-      answerSummary: '54 百万円（最適生産量 x₁ = 6, x₂ = 6）',
+      answerSummary: '54 百万円（最適生産量 $x_1 = 6,\\; x_2 = 6$）',
       onApplyPreset: () => loadPreset('concrete-mix'),
     },
     {
@@ -187,7 +189,7 @@ export const LpCh1Graphical: React.FC<LpCh1Props> = ({
       title: '問2：軟弱地盤改良固化材の配合（最小化）',
       category: '図解法（最小化）',
       statement:
-        '固化材 C₁（配合量 x₁）と固化材 C₂（配合量 x₂）を混合する。1単位あたりの費用は C₁ が 4 万円、C₂ が 5 万円である。所要品質の制約が 3x₁ + x₂ ≥ 9、x₁ + 2x₂ ≥ 8、x₂ ≥ 1、x₁ ≥ 0, x₂ ≥ 0 のとき、合計費用の最小値を求めよ。',
+        '固化材 $C_1$（配合量 $x_1$）と固化材 $C_2$（配合量 $x_2$）を混合する。1単位あたりの費用は $C_1$ が 4 万円、$C_2$ が 5 万円である。所要品質の制約が $3x_1 + x_2 \\ge 9$、$x_1 + 2x_2 \\ge 8$、$x_2 \\ge 1$、$x_1 \\ge 0,\\; x_2 \\ge 0$ のとき、合計費用の最小値を求めよ。',
       mathContext:
         '\\min_{x_1, x_2} 4x_1 + 5x_2 \\quad\\text{s.t. } 3x_1 + x_2 \\ge 9,\\; x_1 + 2x_2 \\ge 8,\\; x_2 \\ge 1,\\; x_1, x_2 \\ge 0',
       kind: 'numeric',
@@ -195,29 +197,29 @@ export const LpCh1Graphical: React.FC<LpCh1Props> = ({
       tolerance: 0.2,
       unit: '万円',
       inputHint: '最小化問題なので、実行可能領域の下側境界の端点で目的関数を最小にする点を探します。',
-      hint: '3x₁ + x₂ = 9 と x₁ + 2x₂ = 8 を連立させると (x₁, x₂) = (2, 3) が得られます。',
+      hint: '$3x_1 + x_2 = 9$ と $x_1 + 2x_2 = 8$ を連立させると $(x_1, x_2) = (2, 3)$ が得られます。',
       steps: [
         {
           label: '実行可能領域の頂点（下側境界の端点）を求める',
           math: '(6,1),\\ (2,3),\\ (0,9)',
         },
         {
-          label: '各頂点で費用 w = 4x₁ + 5x₂ を計算して最小値を求める',
+          label: '各頂点で費用 $w = 4x_1 + 5x_2$ を計算して最小値を求める',
           math: 'w(6,1) = 29,\\quad w(2,3) = 4(2)+5(3)=23,\\quad w(0,9) = 45',
         },
       ],
-      answerSummary: '23 万円（最適配合量 x₁ = 2, x₂ = 3）',
+      answerSummary: '23 万円（最適配合量 $x_1 = 2,\\; x_2 = 3$）',
       onApplyPreset: () => loadPreset('soil-stabilizer'),
     },
   ];
 
   // SVG 座標系
   const w = 540;
-  const h = 380;
+  const h = 396;
   const padL = 48;
   const padR = 24;
-  const padT = 22;
-  const padB = 40;
+  const padT = 34;
+  const padB = 42;
   const plotW = w - padL - padR;
   const plotH = h - padT - padB;
   const maxVal = preset.maxAxis;
@@ -250,34 +252,36 @@ export const LpCh1Graphical: React.FC<LpCh1Props> = ({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm leading-relaxed">
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2">
-            <h3 className="font-bold text-sm">定式化の4ステップ</h3>
-            <ol className="text-xs sm:text-sm app-text-muted list-decimal pl-4 space-y-1">
-              <li>
-                <strong>決定変数</strong>：操作できる量（生産量・配合量など）を <MathFormula math="x_1, x_2" /> とおく。
-              </li>
-              <li>
-                <strong>目的関数</strong>：最大化・最小化したい指標を1次式 <MathFormula math="z = c_1 x_1 + c_2 x_2" /> で表す。
-              </li>
-              <li>
-                <strong>制約条件</strong>：資源上限（<MathFormula math="\le" />）や品質下限（<MathFormula math="\ge" />）を1次不等式で表す。
-              </li>
-              <li>
-                <strong>非負条件</strong>：物理的な量が負にならない制約 <MathFormula math="x_1 \ge 0,\ x_2 \ge 0" /> を付す。
-              </li>
-            </ol>
-          </div>
+        <div className="@container">
+          <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4 text-sm leading-relaxed">
+            <div className="app-surface-subtle rounded-lg p-4 space-y-2">
+              <h3 className="font-bold text-sm">定式化の4ステップ</h3>
+              <ol className="text-xs sm:text-sm app-text-muted list-decimal pl-4 space-y-1">
+                <li>
+                  <strong>決定変数</strong>：操作できる量（生産量・配合量など）を <MathFormula math="x_1, x_2" /> とおく。
+                </li>
+                <li>
+                  <strong>目的関数</strong>：最大化・最小化したい指標を1次式 <MathFormula math="z = c_1 x_1 + c_2 x_2" /> で表す。
+                </li>
+                <li>
+                  <strong>制約条件</strong>：資源上限（<MathFormula math="\le" />）や品質下限（<MathFormula math="\ge" />）を1次不等式で表す。
+                </li>
+                <li>
+                  <strong>非負条件</strong>：物理的な量が負にならない制約 <MathFormula math="x_1 \ge 0,\ x_2 \ge 0" /> を付す。
+                </li>
+              </ol>
+            </div>
 
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2">
-            <h3 className="font-bold text-sm">なぜ最適解は「頂点（端点）」にあるのか？</h3>
-            <p className="text-xs sm:text-sm app-text-muted">
-              1次不等式の共通部分である<strong>実行可能領域</strong>は、すべての辺が直線で囲まれた凸多角形（または凸多面体）になります。目的関数 <MathFormula math="c_1 x_1 + c_2 x_2 = z" /> の等高線は互いに平行な直線群であり、<MathFormula math="z" /> を動かして領域と最後に接する位置は（境界が平行な場合を除き）必ず<strong>多角形の端点</strong>に現れます。
-            </p>
-            <MathFormula
-              block
-              math={`\\text{勾配方向 } \\nabla z = (c_1, c_2) \\text{ へ等高線を平行移動（最小化では逆向き）}`}
-            />
+            <div className="app-surface-subtle rounded-lg p-4 space-y-2">
+              <h3 className="font-bold text-sm">なぜ最適解は「頂点（端点）」にあるのか？</h3>
+              <p className="text-xs sm:text-sm app-text-muted">
+                1次不等式の共通部分である<strong>実行可能領域</strong>は、すべての辺が直線で囲まれた凸多角形（または凸多面体）になります。目的関数 <MathFormula math="c_1 x_1 + c_2 x_2 = z" /> の等高線は互いに平行な直線群であり、<MathFormula math="z" /> を動かして領域と最後に接する位置は（境界が平行な場合を除き）必ず<strong>多角形の端点</strong>に現れます。
+              </p>
+              <MathFormula
+                wrap
+                math={`\\text{勾配方向 } \\nabla z = (c_1, c_2) \\text{ へ等高線を平行移動（最小化では逆向き）}`}
+              />
+            </div>
           </div>
         </div>
       </section>
@@ -311,15 +315,16 @@ export const LpCh1Graphical: React.FC<LpCh1Props> = ({
 
           <div className="app-surface-subtle rounded-lg p-3 overflow-x-auto">
             <MathFormula
-              block
+              wrap
               math={`\\${preset.sense === 'max' ? 'max' : 'min'}\\; ${c1}x_1 + ${c2}x_2 \\quad \\text{s.t. } ${preset.c1Coeffs[0]}x_1 + ${preset.c1Coeffs[1]}x_2 ${preset.op === '<=' ? '\\le' : '\\ge'} ${b1},\\; ${preset.c2Coeffs[0]}x_1 + ${preset.c2Coeffs[1]}x_2 ${preset.op === '<=' ? '\\le' : '\\ge'} ${b2}`}
             />
           </div>
 
           <div className="space-y-3">
             <SliderInput
-              label="変数 x₁ の目的係数"
-              symbol="c₁"
+              label="第1変数の目的係数"
+              symbol="c1"
+              symbolTex="c_1"
               unit={preset.unitProfit}
               value={c1}
               min={1}
@@ -328,8 +333,9 @@ export const LpCh1Graphical: React.FC<LpCh1Props> = ({
               onChange={setC1}
             />
             <SliderInput
-              label="変数 x₂ の目的係数"
-              symbol="c₂"
+              label="第2変数の目的係数"
+              symbol="c2"
+              symbolTex="c_2"
               unit={preset.unitProfit}
               value={c2}
               min={1}
@@ -339,7 +345,8 @@ export const LpCh1Graphical: React.FC<LpCh1Props> = ({
             />
             <SliderInput
               label={preset.a1Label}
-              symbol="b₁"
+              symbol="b1"
+              symbolTex="b_1"
               unit=""
               value={b1}
               min={4}
@@ -349,7 +356,8 @@ export const LpCh1Graphical: React.FC<LpCh1Props> = ({
             />
             <SliderInput
               label={preset.a2Label}
-              symbol="b₂"
+              symbol="b2"
+              symbolTex="b_2"
               unit=""
               value={b2}
               min={4}
@@ -362,6 +370,7 @@ export const LpCh1Graphical: React.FC<LpCh1Props> = ({
               <SliderInput
                 label="等高線の水準（平行移動）"
                 symbol="z"
+                symbolTex="z"
                 unit={preset.unitProfit}
                 value={zProbe}
                 min={0}
@@ -395,7 +404,8 @@ export const LpCh1Graphical: React.FC<LpCh1Props> = ({
                   <span className="text-amber-700 dark:text-amber-300 font-bold">非有界</span>
                 ) : (
                   <span className="text-emerald-700 dark:text-emerald-300 font-bold">
-                    最適解 ({formatRational(lpRes.optimalPoint!.x1)}, {formatRational(lpRes.optimalPoint!.x2)}), z* = {formatRational(lpRes.optimalValue!)} {preset.unitProfit}
+                    最適解 ({formatRational(lpRes.optimalPoint!.x1)}, {formatRational(lpRes.optimalPoint!.x2)}),{' '}
+                    <MathFormula math={`z^* = ${formatRational(lpRes.optimalValue!)}`} /> {preset.unitProfit}
                   </span>
                 )}
               </span>
@@ -449,12 +459,20 @@ export const LpCh1Graphical: React.FC<LpCh1Props> = ({
                 {/* 座標軸 */}
                 <line x1={padL} y1={padT + plotH} x2={padL + plotW} y2={padT + plotH} stroke="currentColor" strokeWidth="1.5" />
                 <line x1={padL} y1={padT} x2={padL} y2={padT + plotH} stroke="currentColor" strokeWidth="1.5" />
-                <text x={padL + plotW - 4} y={padT + plotH + 30} textAnchor="end" className="text-xs font-bold fill-current">
-                  x₁
-                </text>
-                <text x={padL - 28} y={padT + 10} className="text-xs font-bold fill-current">
-                  x₂
-                </text>
+                <SvgMathText
+                  x={padL + plotW}
+                  y={padT + plotH + 32}
+                  textAnchor="end"
+                  className="text-xs font-bold fill-current"
+                  text="x_1"
+                />
+                <SvgMathText
+                  x={padL}
+                  y={padT - 14}
+                  textAnchor="middle"
+                  className="text-xs font-bold fill-current"
+                  text="x_2"
+                />
 
                 {/* 実行可能領域ポリゴン */}
                 {lpRes.feasible && polyPoints && (
@@ -526,8 +544,9 @@ export const LpCh1Graphical: React.FC<LpCh1Props> = ({
                       />
                       {v.isOptimal && (
                         <text
-                          x={px + 8}
-                          y={py - 8}
+                          x={px > padL + plotW - 95 ? px - 10 : px + 10}
+                          y={py < padT + 22 ? py + 18 : py - 10}
+                          textAnchor={px > padL + plotW - 95 ? 'end' : 'start'}
                           className="text-xs font-bold fill-[var(--diagram-emerald)] font-mono-num"
                         >
                           最適 ({formatRational(v.x1)}, {formatRational(v.x2)})
@@ -545,7 +564,7 @@ export const LpCh1Graphical: React.FC<LpCh1Props> = ({
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span className="h-0.5 w-4 bg-[var(--diagram-amber)] inline-block" aria-hidden="true" />
-                  操作中の等高線 (z={zProbe})
+                  <MathText text={`操作中の等高線 ($z = ${zProbe}$)`} />
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span className="h-0.5 w-4 bg-[var(--diagram-emerald)] inline-block" aria-hidden="true" />
@@ -574,9 +593,11 @@ export const LpCh1Graphical: React.FC<LpCh1Props> = ({
                 <table className="w-full border-collapse text-xs font-mono-num">
                   <thead>
                     <tr className="app-surface-subtle border-b border-[var(--border-subtle)]">
-                      <th scope="col" className="px-3 py-1.5 text-left">端点 (x₁, x₂)</th>
+                      <th scope="col" className="px-3 py-1.5 text-left">
+                        <MathText text="端点 $(x_1, x_2)$" />
+                      </th>
                       <th scope="col" className="px-3 py-1.5 text-right">
-                        目的関数値 ({c1}x₁ + {c2}x₂)
+                        <MathText text={`目的関数値 ($${c1}x_1 + ${c2}x_2$)`} />
                       </th>
                       <th scope="col" className="px-3 py-1.5 text-center">判定</th>
                     </tr>

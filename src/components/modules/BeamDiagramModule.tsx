@@ -9,6 +9,8 @@ import {
 } from '../../utils/router';
 import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
+import { MathText } from '../MathText';
+import { SvgMathText } from '../svg/SvgMathText';
 import { CopyShareButton } from '../CopyShareButton';
 import {
   ChapterExercisePanel,
@@ -113,24 +115,24 @@ export const BeamDiagramModule: React.FC<BeamDiagramModuleProps> = ({
         category: '集中荷重の基本',
         title: '問1：中央集中荷重を受ける単純梁の最大曲げモーメント',
         statement:
-          'スパン L = 6 m の単純梁の中央（a = 3 m）に集中荷重 P = 40 kN（等分布荷重 w = 0）が作用している。最大曲げモーメント M_max（kN·m）を求めよ。',
+          'スパン $L = 6$ m の単純梁の中央（$a = 3$ m）に集中荷重 $P = 40$ kN（等分布荷重 $w = 0$）が作用している。最大曲げモーメント $M_{\\max}$（kN·m）を求めよ。',
         kind: 'numeric',
         expectedValue: 60,
         tolerance: 0.5,
         unit: 'kN·m',
-        inputHint: '例: 60',
-        hint: '対称載荷なので支点反力は R_A = R_B = P/2 となり、中央断面での曲げモーメントは M_max = PL/4 です。',
+        inputHint: '例: 45',
+        hint: '対称載荷なので支点反力は $R_A = R_B = P/2$ となり、中央断面での曲げモーメントは $M_{\\max} = PL/4$ です。',
         steps: [
           {
             label: '支点反力を求める',
             math: 'R_A = R_B = \\frac{P}{2} = \\frac{40}{2} = 20\\text{ kN}',
           },
           {
-            label: '中央断面 x = 3 m の曲げモーメントを計算する',
+            label: '中央断面 $x = 3$ m の曲げモーメントを計算する',
             math: 'M_{\\max} = R_A \\cdot \\frac{L}{2} = \\frac{PL}{4} = \\frac{40 \\times 6}{4} = 60\\text{ kN}\\cdot\\text{m}',
           },
         ],
-        answerSummary: 'M_max = 60 kN·m',
+        answerSummary: '$M_{\\max} = 60$ kN·m',
         onApplyPreset: () => applyPresetAndScroll({ span: 6, pointLoad: 40, loadPos: 3, udl: 0 }),
       },
       {
@@ -138,24 +140,24 @@ export const BeamDiagramModule: React.FC<BeamDiagramModuleProps> = ({
         category: '等分布荷重',
         title: '問2：全スパン等分布荷重を受ける単純梁の最大曲げモーメント',
         statement:
-          'スパン L = 8 m の単純梁に全スパン等分布荷重 w = 6 kN/m（集中荷重 P = 0）が作用している。最大曲げモーメント M_max（kN·m）を求めよ。',
+          'スパン $L = 8$ m の単純梁に全スパン等分布荷重 $w = 6$ kN/m（集中荷重 $P = 0$）が作用している。最大曲げモーメント $M_{\\max}$（kN·m）を求めよ。',
         kind: 'numeric',
         expectedValue: 48,
         tolerance: 0.5,
         unit: 'kN·m',
-        inputHint: '例: 48',
-        hint: '等分布荷重のみの単純梁では中央（x = L/2）で V = 0 となり、M_max = wL²/8 となります。',
+        inputHint: '例: 36',
+        hint: '等分布荷重のみの単純梁では中央（$x = L/2$）で $V = 0$ となり、$M_{\\max} = wL^2/8$ となります。',
         steps: [
           {
             label: '支点反力を求める',
             math: 'R_A = R_B = \\frac{wL}{2} = \\frac{6 \\times 8}{2} = 24\\text{ kN}',
           },
           {
-            label: '中央断面 x = 4 m の曲げモーメントを求める',
+            label: '中央断面 $x = 4$ m の曲げモーメントを求める',
             math: 'M_{\\max} = \\frac{wL^2}{8} = \\frac{6 \\times 8^2}{8} = 48\\text{ kN}\\cdot\\text{m}',
           },
         ],
-        answerSummary: 'M_max = 48 kN·m',
+        answerSummary: '$M_{\\max} = 48$ kN·m',
         onApplyPreset: () => applyPresetAndScroll({ span: 8, pointLoad: 0, loadPos: 4, udl: 6 }),
       },
       {
@@ -163,24 +165,24 @@ export const BeamDiagramModule: React.FC<BeamDiagramModuleProps> = ({
         category: '複合荷重・支点反力',
         title: '問3：偏心集中荷重と等分布荷重が同時作用するときの左支点反力',
         statement:
-          'スパン L = 6 m の単純梁において、左端から a = 2 m の位置に集中荷重 P = 30 kN、全スパンに等分布荷重 w = 4 kN/m が同時に作用している。左支点反力 R_A（kN）を求めよ。',
+          'スパン $L = 6$ m の単純梁において、左端から $a = 2$ m の位置に集中荷重 $P = 30$ kN、全スパンに等分布荷重 $w = 4$ kN/m が同時に作用している。左支点反力 $R_A$（kN）を求めよ。',
         kind: 'numeric',
         expectedValue: 32,
         tolerance: 0.2,
         unit: 'kN',
-        inputHint: '例: 32',
-        hint: '右支点 B まわりのモーメントのつり合い ΣM_B = 0 から R_A = P(L−a)/L + wL/2 を計算します。',
+        inputHint: '例: 25',
+        hint: '右支点 B まわりのモーメントのつり合い $\\Sigma M_B = 0$ から $R_A = P(L - a)/L + wL/2$ を計算します。',
         steps: [
           {
             label: '支点 B まわりのモーメントのつり合い式を立てる',
             math: 'R_A \\cdot L - P(L - a) - wL \\cdot \\frac{L}{2} = 0',
           },
           {
-            label: '数値を代入して R_A を求める',
+            label: '数値を代入して $R_A$ を求める',
             math: 'R_A = \\frac{30 \\times (6 - 2)}{6} + \\frac{4 \\times 6}{2} = 20 + 12 = 32\\text{ kN}',
           },
         ],
-        answerSummary: 'R_A = 32 kN',
+        answerSummary: '$R_A = 32$ kN',
         onApplyPreset: () => applyPresetAndScroll({ span: 6, pointLoad: 30, loadPos: 2, udl: 4 }),
       },
     ],
@@ -196,11 +198,11 @@ export const BeamDiagramModule: React.FC<BeamDiagramModuleProps> = ({
 
   const beamY = 82;
   const maxV = Math.max(res.maxShear, 1);
-  const sfdZeroY = 196;
+  const sfdZeroY = 212;
   const sfdScale = 44 / maxV;
 
   const maxM = Math.max(res.maxMoment, 1);
-  const bmdZeroY = 286;
+  const bmdZeroY = 302;
   const bmdScale = 64 / maxM;
 
   const sfdPoints = [
@@ -244,7 +246,7 @@ export const BeamDiagramModule: React.FC<BeamDiagramModuleProps> = ({
             構造力学｜単純梁の SFD・BMD 解析
           </h1>
           <p className="text-xs sm:text-sm app-text-muted">
-            集中荷重 P と等分布荷重 w が同時に作用する単純梁の支点反力、せん断力図 (SFD)、曲げモーメント図 (BMD) を描画します。
+            <MathText text="集中荷重 $P$ と等分布荷重 $w$ が同時に作用する単純梁の支点反力、せん断力図 (SFD)、曲げモーメント図 (BMD) を描画します。" />
           </p>
         </div>
 
@@ -297,6 +299,7 @@ export const BeamDiagramModule: React.FC<BeamDiagramModuleProps> = ({
           <SliderInput
             label="スパン長"
             symbol="L"
+            symbolTex="L"
             unit="m"
             value={inputs.span}
             min={2}
@@ -313,6 +316,7 @@ export const BeamDiagramModule: React.FC<BeamDiagramModuleProps> = ({
           <SliderInput
             label="集中荷重"
             symbol="P"
+            symbolTex="P"
             unit="kN"
             value={inputs.pointLoad}
             min={0}
@@ -323,6 +327,7 @@ export const BeamDiagramModule: React.FC<BeamDiagramModuleProps> = ({
           <SliderInput
             label="集中荷重位置"
             symbol="a"
+            symbolTex="a"
             unit="m"
             value={inputs.loadPos}
             min={0}
@@ -333,6 +338,7 @@ export const BeamDiagramModule: React.FC<BeamDiagramModuleProps> = ({
           <SliderInput
             label="等分布荷重"
             symbol="w"
+            symbolTex="w"
             unit="kN/m"
             value={inputs.udl}
             min={0}
@@ -347,15 +353,15 @@ export const BeamDiagramModule: React.FC<BeamDiagramModuleProps> = ({
             <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-semibold">構造モデル・SFD・BMD（下側引張正）</h2>
               <span className="text-xs font-mono-num font-bold text-blue-700 dark:text-blue-300">
-                M_max = {res.maxMoment} kN·m (x = {res.maxMomentPos} m)
+                <MathText text={`$M_{\\max} = ${res.maxMoment}$ kN·m ($x = ${res.maxMomentPos}$ m)`} />
               </span>
             </div>
 
             <svg
-              viewBox={`0 0 ${svgW} 388`}
+              viewBox={`0 0 ${svgW} 420`}
               className="w-full h-auto block select-none"
               role="img"
-              aria-label={`スパン ${inputs.span} m の単純梁における構造モデル・SFD・BMD。RA=${res.ra} kN、RB=${res.rb} kN、最大曲げモーメント M_max=${res.maxMoment} kN·m（x=${res.maxMomentPos} m）。`}
+              aria-label={`スパン ${inputs.span} m の単純梁における構造モデル・SFD・BMD。左支点反力 ${res.ra} kN、右支点反力 ${res.rb} kN、最大曲げモーメント ${res.maxMoment} kN·m（位置 x=${res.maxMomentPos} m）。`}
             >
               <defs>
                 <marker
@@ -399,7 +405,7 @@ export const BeamDiagramModule: React.FC<BeamDiagramModuleProps> = ({
                   x1={loadX}
                   y1={beamY + 4}
                   x2={loadX}
-                  y2="365"
+                  y2={bmdZeroY + 68}
                   stroke="var(--diagram-red)"
                   strokeOpacity="0.28"
                   strokeDasharray="4 3"
@@ -411,7 +417,7 @@ export const BeamDiagramModule: React.FC<BeamDiagramModuleProps> = ({
                   x1={maxMomentX}
                   y1={sfdZeroY - 40}
                   x2={maxMomentX}
-                  y2="365"
+                  y2={bmdZeroY + 68}
                   stroke="var(--diagram-blue)"
                   strokeOpacity="0.35"
                   strokeDasharray="4 3"
@@ -531,14 +537,13 @@ export const BeamDiagramModule: React.FC<BeamDiagramModuleProps> = ({
                 strokeWidth="2"
                 markerEnd={`url(#${arrowEmeraldId})`}
               />
-              <text
+              <SvgMathText
                 x={xStart}
                 y={beamY + 54}
                 textAnchor="middle"
                 className="text-[11px] font-bold fill-[var(--diagram-emerald)] font-mono-num"
-              >
-                RA = {res.ra} kN
-              </text>
+                text={`R_A = ${res.ra} kN`}
+              />
 
               <line
                 x1={xEnd}
@@ -549,14 +554,13 @@ export const BeamDiagramModule: React.FC<BeamDiagramModuleProps> = ({
                 strokeWidth="2"
                 markerEnd={`url(#${arrowEmeraldId})`}
               />
-              <text
+              <SvgMathText
                 x={xEnd}
                 y={beamY + 54}
                 textAnchor="middle"
                 className="text-[11px] font-bold fill-[var(--diagram-emerald)] font-mono-num"
-              >
-                RB = {res.rb} kN
-              </text>
+                text={`R_B = ${res.rb} kN`}
+              />
 
               <text
                 x={(xStart + xEnd) / 2}
@@ -628,14 +632,13 @@ export const BeamDiagramModule: React.FC<BeamDiagramModuleProps> = ({
               {res.maxMoment > 0 && (
                 <g>
                   <circle cx={maxMomentX} cy={maxMomentY} r="3.5" fill="var(--diagram-blue)" />
-                  <text
-                    x={Math.max(xStart + 58, Math.min(xEnd - 58, maxMomentX))}
-                    y={maxMomentY + 15}
+                  <SvgMathText
+                    x={Math.max(xStart + 72, Math.min(xEnd - 72, maxMomentX))}
+                    y={maxMomentY + 19}
                     textAnchor="middle"
                     className="text-[11px] font-bold fill-[var(--diagram-blue)] font-mono-num"
-                  >
-                    M_max = {res.maxMoment} kN·m (x = {res.maxMomentPos} m)
-                  </text>
+                    text={`M_{max} = ${res.maxMoment} kN·m (x = ${res.maxMomentPos} m)`}
+                  />
                 </g>
               )}
             </svg>
@@ -646,39 +649,39 @@ export const BeamDiagramModule: React.FC<BeamDiagramModuleProps> = ({
                 <ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
               </summary>
               <dl className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 pb-1 font-mono-num">
-                <div><dt className="app-text-muted">左支点反力 R_A</dt><dd className="font-bold">{res.ra} kN</dd></div>
-                <div><dt className="app-text-muted">右支点反力 R_B</dt><dd className="font-bold">{res.rb} kN</dd></div>
-                <div><dt className="app-text-muted">最大せん断力 |V|_max</dt><dd className="font-bold">{res.maxShear} kN</dd></div>
-                <div><dt className="app-text-muted">載荷点直前 V(a⁻)</dt><dd className="font-bold">{res.shearAtLoadLeft} kN</dd></div>
-                <div><dt className="app-text-muted">載荷点直後 V(a⁺)</dt><dd className="font-bold">{res.shearAtLoadRight} kN</dd></div>
-                <div><dt className="app-text-muted">最大モーメント M_max</dt><dd className="font-bold">{res.maxMoment} kN·m (x={res.maxMomentPos}m)</dd></div>
+                <div><dt className="app-text-muted"><MathText text="左支点反力 $R_A$" /></dt><dd className="font-bold">{res.ra} kN</dd></div>
+                <div><dt className="app-text-muted"><MathText text="右支点反力 $R_B$" /></dt><dd className="font-bold">{res.rb} kN</dd></div>
+                <div><dt className="app-text-muted"><MathText text="最大せん断力 $|V|_{\\max}$" /></dt><dd className="font-bold">{res.maxShear} kN</dd></div>
+                <div><dt className="app-text-muted"><MathText text="載荷点直前 $V(a^-)$" /></dt><dd className="font-bold">{res.shearAtLoadLeft} kN</dd></div>
+                <div><dt className="app-text-muted"><MathText text="載荷点直後 $V(a^+)$" /></dt><dd className="font-bold">{res.shearAtLoadRight} kN</dd></div>
+                <div><dt className="app-text-muted"><MathText text="最大モーメント $M_{\\max}$" /></dt><dd className="font-bold"><MathText text={`${res.maxMoment} kN·m ($x = ${res.maxMomentPos}$ m)`} /></dd></div>
               </dl>
             </details>
           </div>
 
-          <section className="app-surface rounded-xl p-4 space-y-3">
+          <section className="@container app-surface rounded-xl p-4 space-y-3">
             <h2 className="text-sm font-semibold">途中計算ステップ（リアルタイム検算）</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-              <div className="app-surface-subtle rounded-lg p-3 space-y-1">
+            <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-3 text-sm">
+              <div className="app-surface-subtle rounded-lg p-3 space-y-1 min-w-0">
                 <h3 className="text-xs font-semibold app-text-muted">1. モーメントのつり合いと支点反力</h3>
                 <MathFormula
-                  block
-                  math={`R_A = \\frac{P(L-a)}{L} + \\frac{wL}{2} = \\frac{${inputs.pointLoad}(${inputs.span}-${inputs.loadPos})}{${inputs.span}} + \\frac{${inputs.udl}\\times${inputs.span}}{2} = ${res.ra}\\text{ kN}`}
+                  wrap
+                  math={`\\begin{aligned} R_A &= \\frac{P(L-a)}{L} + \\frac{wL}{2} \\\\ &= \\frac{${inputs.pointLoad}(${inputs.span}-${inputs.loadPos})}{${inputs.span}} + \\frac{${inputs.udl}\\times${inputs.span}}{2} = ${res.ra}\\text{ kN} \\end{aligned}`}
                 />
                 <MathFormula
-                  block
-                  math={`R_B = \\frac{Pa}{L} + \\frac{wL}{2} = \\frac{${inputs.pointLoad}\\times${inputs.loadPos}}{${inputs.span}} + \\frac{${inputs.udl}\\times${inputs.span}}{2} = ${res.rb}\\text{ kN}`}
+                  wrap
+                  math={`\\begin{aligned} R_B &= \\frac{Pa}{L} + \\frac{wL}{2} \\\\ &= \\frac{${inputs.pointLoad}\\times${inputs.loadPos}}{${inputs.span}} + \\frac{${inputs.udl}\\times${inputs.span}}{2} = ${res.rb}\\text{ kN} \\end{aligned}`}
                 />
               </div>
-              <div className="app-surface-subtle rounded-lg p-3 space-y-1">
+              <div className="app-surface-subtle rounded-lg p-3 space-y-1 min-w-0">
                 <h3 className="text-xs font-semibold app-text-muted">2. せん断力段差と最大曲げモーメント</h3>
                 <MathFormula
-                  block
-                  math={`V(a^-) = ${res.shearAtLoadLeft}\\text{ kN},\\quad V(a^+) = ${res.shearAtLoadRight}\\text{ kN}`}
+                  wrap
+                  math={`\\begin{aligned} V(a^-) &= ${res.shearAtLoadLeft}\\text{ kN} \\\\ V(a^+) &= ${res.shearAtLoadRight}\\text{ kN} \\end{aligned}`}
                 />
                 <MathFormula
-                  block
-                  math={`M_{\\max} = ${res.maxMoment}\\text{ kN}\\cdot\\text{m}\\quad (x = ${res.maxMomentPos}\\text{ m}),\\quad |V|_{\\max} = ${res.maxShear}\\text{ kN}`}
+                  wrap
+                  math={`\\begin{aligned} M_{\\max} &= ${res.maxMoment}\\text{ kN}\\cdot\\text{m}\\quad (x = ${res.maxMomentPos}\\text{ m}) \\\\ |V|_{\\max} &= ${res.maxShear}\\text{ kN} \\end{aligned}`}
                 />
               </div>
             </div>

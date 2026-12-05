@@ -9,6 +9,7 @@ import {
 } from '../../utils/mathProgramming';
 import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
+import { MathText } from '../MathText';
 import { ChapterExercisePanel, type ContinuumExercise } from '../continuum/ChapterExercisePanel';
 
 interface LpCh5Props {
@@ -111,14 +112,14 @@ export const LpCh5TransportAssign: React.FC<LpCh5Props> = ({
       title: '問2：3×3 正方割当問題（パトロール車 3 台 → 橋梁 3 箇所）の最小合計距離',
       category: '割当問題（マンハッタン距離）',
       statement:
-        '緊急パトロール車 A(1,1), B(2,5), C(5,5) から、点検対象橋梁 P(4,5), Q(7,7), R(1,4) へ各車 1 箇所ずつ（1 対 1）割り当てる。マンハッタン距離 d((x₁,y₁),(x₂,y₂)) = |x₁−x₂| + |y₁−y₂| に基づく全体最適解の合計移動距離の最小値（km）を求めよ。',
+        '緊急パトロール車 $\\mathrm{A}(1,1),\\; \\mathrm{B}(2,5),\\; \\mathrm{C}(5,5)$ から、点検対象橋梁 $\\mathrm{P}(4,5),\\; \\mathrm{Q}(7,7),\\; \\mathrm{R}(1,4)$ へ各車 1 箇所ずつ（1 対 1）割り当てる。マンハッタン距離 $d((x_1,y_1),(x_2,y_2)) = |x_1 - x_2| + |y_1 - y_2|$ に基づく全体最適解の合計移動距離の最小値（km）を求めよ。',
       mathContext:
         'd_{AP}=7,\\ d_{AQ}=12,\\ d_{AR}=3,\\quad d_{BP}=2,\\ d_{BQ}=7,\\ d_{BR}=2,\\quad d_{CP}=1,\\ d_{CQ}=4,\\ d_{CR}=5',
       kind: 'numeric',
       expectedValue: 9,
       tolerance: 0.1,
       unit: 'km',
-      inputHint: '近い順に C→P (1 km) を確定する貪欲法（合計 15 km）ではなく、全 6 通りの組合せを比較します。',
+      inputHint: '近い順に $\\mathrm{C} \\to \\mathrm{P}$ (1 km) を確定する貪欲法（合計 15 km）ではなく、全 6 通りの組合せを比較します。',
       hint: '車Aは橋梁Qから非常に遠い（12 km）ため、車Cを橋梁Q(4 km)に回し、車Aを橋梁R(3 km)、車Bを橋梁P(2 km)へ割り当てます。',
       steps: [
         {
@@ -152,19 +153,21 @@ export const LpCh5TransportAssign: React.FC<LpCh5Props> = ({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm leading-relaxed">
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2">
-            <h3 className="font-bold text-sm">輸送問題とシャドー・プライスの投資判断</h3>
-            <p className="text-xs app-text-muted">
-              各拠点 <MathFormula math="i" /> の供給上限 <MathFormula math="S_i" /> と需要地 <MathFormula math="j" /> の要求量 <MathFormula math="D_j" /> を満たしつつ総輸送費 <MathFormula math="\sum c_{ij} x_{ij}" /> を最小化する問題です。供給制約のシャドー・プライスは「能力を1単位増強したときに輸送費がいくら減るか」を示し、設備増強コストとの比較に直結します（ただし大幅増強時は基底が変化します）。
-            </p>
-          </div>
+        <div className="@container">
+          <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4 text-sm leading-relaxed">
+            <div className="app-surface-subtle rounded-lg p-4 space-y-2">
+              <h3 className="font-bold text-sm">輸送問題とシャドー・プライスの投資判断</h3>
+              <p className="text-xs app-text-muted">
+                各拠点 <MathFormula math="i" /> の供給上限 <MathFormula math="S_i" /> と需要地 <MathFormula math="j" /> の要求量 <MathFormula math="D_j" /> を満たしつつ総輸送費 <MathFormula math="\sum c_{ij} x_{ij}" /> を最小化する問題です。供給制約のシャドー・プライスは「能力を1単位増強したときに輸送費がいくら減るか」を示し、設備増強コストとの比較に直結します（ただし大幅増強時は基底が変化します）。
+              </p>
+            </div>
 
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2">
-            <h3 className="font-bold text-sm">割当問題：なぜ「近い順」は失敗するのか？</h3>
-            <p className="text-xs app-text-muted">
-              1対1の配車・割当で「最も近いペアを1組確定して次を選ぶ」<strong>貪欲法</strong>は、他の対象にとって重要な担い手を先に奪ってしまい、残された対象の距離が跳ね上がることがあります。全体最適ではすべての組合せを同時に評価します。
-            </p>
+            <div className="app-surface-subtle rounded-lg p-4 space-y-2">
+              <h3 className="font-bold text-sm">割当問題：なぜ「近い順」は失敗するのか？</h3>
+              <p className="text-xs app-text-muted">
+                1対1の配車・割当で「最も近いペアを1組確定して次を選ぶ」<strong>貪欲法</strong>は、他の対象にとって重要な担い手を先に奪ってしまい、残された対象の距離が跳ね上がることがあります。全体最適ではすべての組合せを同時に評価します。
+              </p>
+            </div>
           </div>
         </div>
 
@@ -173,7 +176,7 @@ export const LpCh5TransportAssign: React.FC<LpCh5Props> = ({
             技術者倫理とモデル化の限界（効率性 vs 公平性・安全性・レジリエンス）
           </div>
           <p className="app-text-muted">
-            数理計画における「最適解」は、設定した<strong>単一の目的関数と確定的な前提のもとでの最適</strong>に過ぎません。たとえば緊急点検配車では「総移動距離の最小化（効率性）」と「最も遅れる現場への最大到着時間の最小化・重要度の高い老朽橋梁の優先（公平性・安全性）」が対立し得ます。また、輸送計画でも費用だけでなく環境負荷（CO₂・騒音）、労務時間規制、需要変動や災害時の冗長能力（レジリエンス）を含めた総合的な技術的判断が求められます。
+            数理計画における「最適解」は、設定した<strong>単一の目的関数と確定的な前提のもとでの最適</strong>に過ぎません。たとえば緊急点検配車では「総移動距離の最小化（効率性）」と「最も遅れる現場への最大到着時間の最小化・重要度の高い老朽橋梁の優先（公平性・安全性）」が対立し得ます。また、輸送計画でも費用だけでなく環境負荷（<MathFormula math="\mathrm{CO}_2" />・騒音）、労務時間規制、需要変動や災害時の冗長能力（レジリエンス）を含めた総合的な技術的判断が求められます。
           </p>
         </div>
       </section>
@@ -205,7 +208,8 @@ export const LpCh5TransportAssign: React.FC<LpCh5Props> = ({
               <SliderInput
                 key={pName}
                 label={`${pName} 出荷能力`}
-                symbol={`S_${idx + 1}`}
+                symbol={`S${idx + 1}`}
+                symbolTex={`S_{${idx + 1}}`}
                 unit="台"
                 value={supply[idx]}
                 min={10}
@@ -222,7 +226,8 @@ export const LpCh5TransportAssign: React.FC<LpCh5Props> = ({
             <div className="app-surface-subtle rounded-lg p-3.5 space-y-2 border-t border-[var(--border-subtle)]">
               <SliderInput
                 label="プラント丙 追加増強テスト"
-                symbol="+ΔS₃"
+                symbol="+ΔS3"
+                symbolTex="+\Delta S_3"
                 unit="台"
                 value={expandC}
                 min={1}
@@ -429,7 +434,7 @@ export const LpCh5TransportAssign: React.FC<LpCh5Props> = ({
               2B. 想像：格子道路網での緊急パトロール車割当（全体最適 vs 貪欲法）
             </h2>
             <p className="text-xs app-text-muted">
-              車両と橋梁のマンハッタン距離 |x₁−x₂| + |y₁−y₂| を使い、順番確定の貪欲法と全体最適の差を比較します。
+              <MathText text="車両と橋梁のマンハッタン距離 $|x_1 - x_2| + |y_1 - y_2|$ を使い、順番確定の貪欲法と全体最適の差を比較します。" />
             </p>
           </div>
           <button
@@ -471,7 +476,8 @@ export const LpCh5TransportAssign: React.FC<LpCh5Props> = ({
               <div className="text-xs font-bold">車C（橋梁Pに近い待機車両）の座標調整</div>
               <SliderInput
                 label="車C の x 座標"
-                symbol="x_C"
+                symbol="xC"
+                symbolTex="x_C"
                 unit="km"
                 value={vehicles[2].x}
                 min={0}
@@ -485,7 +491,8 @@ export const LpCh5TransportAssign: React.FC<LpCh5Props> = ({
               />
               <SliderInput
                 label="車C の y 座標"
-                symbol="y_C"
+                symbol="yC"
+                symbolTex="y_C"
                 unit="km"
                 value={vehicles[2].y}
                 min={0}
@@ -535,26 +542,28 @@ export const LpCh5TransportAssign: React.FC<LpCh5Props> = ({
             </div>
 
             {/* 結果比較カード */}
-            <div className="grid grid-cols-2 gap-2.5 text-xs font-mono-num">
-              <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3 space-y-1">
-                <div className="font-bold text-emerald-800 dark:text-emerald-200">
-                  全体最適：{assignRes.optimal.totalDistance} km
-                </div>
-                {assignRes.optimal.pairs.map((p) => (
-                  <div key={`op-${p.targetIndex}`}>
-                    {p.vehicleLabel} → {p.targetLabel} ({p.distance} km)
+            <div className="@container">
+              <div className="grid grid-cols-1 @sm:grid-cols-2 gap-2.5 text-xs font-mono-num">
+                <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3 space-y-1">
+                  <div className="font-bold text-emerald-800 dark:text-emerald-200">
+                    全体最適：{assignRes.optimal.totalDistance} km
                   </div>
-                ))}
-              </div>
-              <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 space-y-1">
-                <div className="font-bold text-amber-800 dark:text-amber-200">
-                  貪欲法：{assignRes.greedy.totalDistance} km
+                  {assignRes.optimal.pairs.map((p) => (
+                    <div key={`op-${p.targetIndex}`}>
+                      {p.vehicleLabel} → {p.targetLabel} ({p.distance} km)
+                    </div>
+                  ))}
                 </div>
-                {assignRes.greedy.pairs.map((p) => (
-                  <div key={`gr-${p.targetIndex}`}>
-                    {p.vehicleLabel} → {p.targetLabel} ({p.distance} km)
+                <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 space-y-1">
+                  <div className="font-bold text-amber-800 dark:text-amber-200">
+                    貪欲法：{assignRes.greedy.totalDistance} km
                   </div>
-                ))}
+                  {assignRes.greedy.pairs.map((p) => (
+                    <div key={`gr-${p.targetIndex}`}>
+                      {p.vehicleLabel} → {p.targetLabel} ({p.distance} km)
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
@@ -647,7 +656,12 @@ export const LpCh5TransportAssign: React.FC<LpCh5Props> = ({
                         stroke="var(--diagram-halo)"
                         strokeWidth="2"
                       />
-                      <text x={gx(v.x) + 10} y={gy(v.y) + 4} className="text-xs font-bold fill-current">
+                      <text
+                        x={v.x >= 7 ? gx(v.x) - 10 : gx(v.x) + 10}
+                        y={gy(v.y) + 4}
+                        textAnchor={v.x >= 7 ? 'end' : 'start'}
+                        className="text-xs font-bold fill-current"
+                      >
                         {v.label}
                       </text>
                     </g>

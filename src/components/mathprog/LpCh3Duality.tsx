@@ -10,8 +10,16 @@ import {
 } from '../../utils/mathProgramming';
 import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
+import { MathText } from '../MathText';
 import { SimplexTableauView } from './SimplexTableauView';
 import { ChapterExercisePanel, type ContinuumExercise } from '../continuum/ChapterExercisePanel';
+
+function formatDualTextTokens(src: string): string {
+  return src.replace(
+    /×\s*([xy])(\d+)/g,
+    (_, sym: string, idx: string) => `$\\times ${sym}_{${idx}}$`
+  );
+}
 
 interface LpCh3Props {
   completedIds: string[];
@@ -122,29 +130,29 @@ export const LpCh3Duality: React.FC<LpCh3Props> = ({
   const exercises: ContinuumExercise[] = [
     {
       id: 'lp-ch3-q1',
-      title: '問1：相補性条件から生産配分問題の双対解 y₁* を求める',
+      title: '問1：相補性条件から生産配分問題の双対解 $y_1^*$ を求める',
       category: '双対理論・相補性条件',
       statement:
-        '最大型の主問題（max 5x₁ + 4x₂, s.t. 2x₁ + x₂ ≤ 18, x₁ + 2x₂ ≤ 18, x₁ ≤ 7, x₁,x₂ ≥ 0）において、主問題の最適解が (x₁*, x₂*) = (6, 6) であることが分かっている。相補性条件を用いて双対最適解 (y₁*, y₂*, y₃*) を求め、第1制約に対応する双対変数 y₁* の値を答えよ。',
+        '最大型の主問題（$\\max 5x_1 + 4x_2,\\; \\text{s.t. } 2x_1 + x_2 \\le 18,\\; x_1 + 2x_2 \\le 18,\\; x_1 \\le 7,\\; x_1, x_2 \\ge 0$）において、主問題の最適解が $(x_1^*, x_2^*) = (6, 6)$ であることが分かっている。相補性条件を用いて双対最適解 $(y_1^*, y_2^*, y_3^*)$ を求め、第1制約に対応する双対変数 $y_1^*$ の値を答えよ。',
       mathContext:
         '\\text{主最適解 } (x_1^*, x_2^*) = (6, 6),\\quad \\text{双対制約 } 2y_1 + y_2 + y_3 \\ge 5,\\; y_1 + 2y_2 \\ge 4',
       kind: 'numeric',
       expectedValue: 2,
       tolerance: 0.05,
       unit: '',
-      inputHint: '第3制約 x₁ ≤ 7 は x₁*=6 < 7 で余裕があるため、相補性条件より y₃* = 0 となります。',
-      hint: 'x₁* > 0, x₂* > 0 より双対の2本の制約はともに等号で成立し、y₃* = 0 から 2y₁ + y₂ = 5, y₁ + 2y₂ = 4 を解けます。',
+      inputHint: '第3制約 $x_1 \\le 7$ は $x_1^* = 6 < 7$ で余裕があるため、相補性条件より $y_3^* = 0$ となります。',
+      hint: '$x_1^* > 0,\\; x_2^* > 0$ より双対の2本の制約はともに等号で成立し、$y_3^* = 0$ から $2y_1 + y_2 = 5,\\; y_1 + 2y_2 = 4$ を解けます。',
       steps: [
         {
-          label: '主制約3に余裕 (7 - 6 = 1 > 0) があるため、相補性条件より y₃* = 0',
+          label: '主制約3に余裕 ($7 - 6 = 1 > 0$) があるため、相補性条件より $y_3^* = 0$',
           math: '(7 - x_1^*) y_3^* = 1 \\cdot y_3^* = 0 \\implies y_3^* = 0',
         },
         {
-          label: 'x₁* > 0, x₂* > 0 より双対制約1・2は等号成立。連立方程式を解く',
+          label: '$x_1^* > 0,\\; x_2^* > 0$ より双対制約1・2は等号成立。連立方程式を解く',
           math: '2y_1^* + y_2^* = 5,\\quad y_1^* + 2y_2^* = 4 \\implies (y_1^*, y_2^*, y_3^*) = (2,\\ 1,\\ 0)',
         },
       ],
-      answerSummary: 'y₁* = 2（y₂* = 1, y₃* = 0）',
+      answerSummary: '$y_1^* = 2$（$y_2^* = 1,\\; y_3^* = 0$）',
       onApplyPreset: () => selectPreset('concrete-mix'),
     },
     {
@@ -152,22 +160,22 @@ export const LpCh3Duality: React.FC<LpCh3Props> = ({
       title: '問2：シャドー・プライスによる制約右辺変化の影響予測',
       category: 'シャドー・プライス（潜在価格）',
       statement:
-        '最小型の配合問題（min 4x₁ + 5x₂, s.t. 3x₁ + x₂ ≥ 9, x₁ + 2x₂ ≥ 8, x₂ ≥ 1, x₁,x₂ ≥ 0）において、主最適解は (x₁*, x₂*) = (2, 3) であり、双対最適解は (y₁*, y₂*, y₃*) = (0.6, 2.2, 0) である。第2制約 x₁ + 2x₂ ≥ 8 の右辺（必要下限）が Δb₂ = 0.5 だけ増えたとき、最適総費用はいくら増えるか。',
+        '最小型の配合問題（$\\min 4x_1 + 5x_2,\\; \\text{s.t. } 3x_1 + x_2 \\ge 9,\\; x_1 + 2x_2 \\ge 8,\\; x_2 \\ge 1,\\; x_1, x_2 \\ge 0$）において、主最適解は $(x_1^*, x_2^*) = (2, 3)$ であり、双対最適解は $(y_1^*, y_2^*, y_3^*) = (0.6, 2.2, 0)$ である。第2制約 $x_1 + 2x_2 \\ge 8$ の右辺（必要下限）が $\\Delta b_2 = 0.5$ だけ増えたとき、最適総費用はいくら増えるか。',
       mathContext:
         '\\Delta w^* = y_2^* \\cdot \\Delta b_2 \\quad (\\text{ただし } \\Delta b_2 = 0.5)',
       kind: 'numeric',
       expectedValue: 1.1,
       tolerance: 0.05,
       unit: '万円',
-      inputHint: '微小変化 Δb₂ に対する目的関数最適値の変化量は、対応する双対最適値 y₂* を掛けて求めます。',
-      hint: '双対変数 y₂* = 2.2 は「第2制約の右辺が 1 増えたときの最小費用の増分」を表します。2.2 × 0.5 を計算してください。',
+      inputHint: '微小変化 $\\Delta b_2$ に対する目的関数最適値の変化量は、対応する双対最適値 $y_2^*$ を掛けて求めます。',
+      hint: '双対変数 $y_2^* = 2.2$ は「第2制約の右辺が $1$ 増えたときの最小費用の増分」を表します。$2.2 \\times 0.5$ を計算してください。',
       steps: [
         {
           label: '強双対定理と双対最適解の意味を確認する',
           math: 'w^* = 9y_1^* + 8y_2^* + 1y_3^* \\implies \\frac{\\partial w^*}{\\partial b_2} = y_2^* = 2.2',
         },
         {
-          label: '右辺増分 Δb₂ = 0.5 を掛ける',
+          label: '右辺増分 $\\Delta b_2 = 0.5$ を掛ける',
           math: '\\Delta w^* = 2.2 \\times 0.5 = 1.1\\text{ 万円}',
         },
       ],
@@ -206,7 +214,7 @@ export const LpCh3Duality: React.FC<LpCh3Props> = ({
             <p className="text-xs app-text-muted">
               主制約に余裕（スラック <MathFormula math=">0" />）があれば、対応する双対変数は必ず <MathFormula math="0" />。逆に双対変数 <MathFormula math="y_i^* > 0" /> なら主制約 <MathFormula math="i" /> は等号でギリギリ成立します。
             </p>
-            <MathFormula block math={`(\\text{主制約余裕}_i) \\cdot y_i^* = 0,\\quad (\\text{双対余裕}_j) \\cdot x_j^* = 0`} />
+            <MathFormula wrap math={`(\\text{主制約余裕}_i) \\cdot y_i^* = 0,\\quad (\\text{双対余裕}_j) \\cdot x_j^* = 0`} />
           </div>
 
           <div className="app-surface-subtle rounded-lg p-4 space-y-2">
@@ -253,25 +261,27 @@ export const LpCh3Duality: React.FC<LpCh3Props> = ({
           ))}
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="app-surface-subtle rounded-lg p-3.5 overflow-x-auto space-y-1">
-            <div className="text-xs font-bold text-blue-700 dark:text-blue-300">
-              主問題 (Primal) — 解: ({sim.primalSolution.map((v) => formatRational(v)).join(', ')})
+        <div className="@container">
+          <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4">
+            <div className="app-surface-subtle rounded-lg p-3.5 overflow-x-auto space-y-1">
+              <div className="text-xs font-bold text-blue-700 dark:text-blue-300">
+                主問題 (Primal) — 解: ({sim.primalSolution.map((v) => formatRational(v)).join(', ')})
+              </div>
+              <MathFormula wrap math={preset.primalLatex} />
             </div>
-            <MathFormula block math={preset.primalLatex} />
-          </div>
-          <div className="app-surface-subtle rounded-lg p-3.5 overflow-x-auto space-y-1">
-            <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300">
-              双対問題 (Dual) — 解: ({sim.dualSolution.map((v) => formatRational(v)).join(', ')})
+            <div className="app-surface-subtle rounded-lg p-3.5 overflow-x-auto space-y-1">
+              <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                双対問題 (Dual) — 解: ({sim.dualSolution.map((v) => formatRational(v)).join(', ')})
+              </div>
+              <MathFormula wrap math={preset.dualLatex} />
             </div>
-            <MathFormula block math={preset.dualLatex} />
           </div>
         </div>
 
         {/* 最適タブローとスラック列ハイライト */}
         <div className="space-y-2">
           <div className="text-xs font-bold app-text-muted">
-            主問題の最適タブロー（緑色のスラック/余剰列の z 行が双対最適解 y* に一致）
+            <MathText text="主問題の最適タブロー（緑色のスラック／余剰列の $z$ 行が双対最適解 $y^*$ に一致）" />
           </div>
           <SimplexTableauView
             step={optStep}
@@ -302,7 +312,7 @@ export const LpCh3Duality: React.FC<LpCh3Props> = ({
                 {csRows.map((row, idx) => (
                   <tr key={`cs-${idx}`}>
                     <th scope="row" className="px-3 py-2 text-left font-medium">
-                      {row.label}
+                      <MathText text={formatDualTextTokens(row.label)} />
                     </th>
                     <td className="px-3 py-2 text-right">{formatRational(row.slackValue)}</td>
                     <td className="px-3 py-2 text-right">{formatRational(row.multiplierValue)}</td>
@@ -315,7 +325,7 @@ export const LpCh3Duality: React.FC<LpCh3Props> = ({
                             : 'bg-red-500/15 text-red-700 dark:text-red-300'
                         }`}
                       >
-                        {row.isSatisfied ? '成立 (=0)' : '不一致'}
+                        {row.isSatisfied ? <MathText text="成立 ($=0$)" /> : '不一致'}
                       </span>
                     </td>
                   </tr>
@@ -327,7 +337,7 @@ export const LpCh3Duality: React.FC<LpCh3Props> = ({
           {/* 微小変化Δb予測パネル */}
           <div className="lg:col-span-5 app-surface-subtle rounded-lg p-4 space-y-3">
             <h3 className="text-xs font-bold">
-              シャドー・プライスによる微小変化予測 (Δb)
+              <MathText text="シャドー・プライスによる微小変化予測 ($\Delta b$)" />
             </h3>
             <div className="flex flex-wrap gap-1.5">
               {preset.problem.constraints.map((_, idx) => (
@@ -341,7 +351,9 @@ export const LpCh3Duality: React.FC<LpCh3Props> = ({
                       : 'app-surface border-[var(--border-control)]'
                   }`}
                 >
-                  制約 {idx + 1} (y{idx + 1}*={formatRational(sim.dualSolution[idx] ?? 0)})
+                  <MathText
+                    text={`制約 ${idx + 1} ($y_{${idx + 1}}^* = ${formatRationalLatex(sim.dualSolution[idx] ?? 0)}$)`}
+                  />
                 </button>
               ))}
             </div>
@@ -349,6 +361,7 @@ export const LpCh3Duality: React.FC<LpCh3Props> = ({
             <SliderInput
               label={`第${safeConIdx + 1}制約 右辺の変化量`}
               symbol="Δb"
+              symbolTex="\Delta b"
               unit=""
               value={deltaB}
               min={-2}
@@ -359,7 +372,7 @@ export const LpCh3Duality: React.FC<LpCh3Props> = ({
 
             <div className="app-surface rounded-md p-3 text-xs space-y-1 font-mono-num">
               <MathFormula
-                block
+                wrap
                 math={`\\Delta ${preset.problem.sense === 'max' ? 'z' : 'w'}^* \\approx y_{${safeConIdx + 1}}^* \\cdot \\Delta b = ${formatRationalLatex(shadowPrice)} \\times (${deltaB}) = ${round3(predictedDeltaOpt)}`}
               />
               <p className="app-text-muted">

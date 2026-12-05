@@ -9,6 +9,8 @@ import {
 } from '../../utils/continuumPhysics';
 import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
+import { MathText } from '../MathText';
+import { SvgMathText } from '../svg/SvgMathText';
 import { ChapterExercisePanel, type ContinuumExercise } from './ChapterExercisePanel';
 
 interface Ch5Props {
@@ -110,23 +112,23 @@ export const Ch5ElasticGroundStress: React.FC<Ch5Props> = ({
   const exercises: ContinuumExercise[] = [
     {
       id: 'ch5-q1',
-      title: '問1：Boussinesq の解による集中荷重直下の鉛直応力増分 Δσ_z',
+      title: '問1：Boussinesq の解による集中荷重直下の鉛直応力増分 $\\Delta\\sigma_z$',
       category: 'Boussinesq 集中荷重解',
       statement:
-        '半無限弾性地盤の地表面に集中荷重 P = 1000 kN が作用している。荷重点の直下（水平距離 r = 0 m）、深さ z = 2.0 m の位置における鉛直応力増分 Δσ_z を求めよ。',
+        '半無限弾性地盤の地表面に集中荷重 $P = 1000$ kN が作用している。荷重点の直下（水平距離 $r = 0$ m）、深さ $z = 2.0$ m の位置における鉛直応力増分 $\\Delta\\sigma_z$ を求めよ。',
       kind: 'numeric',
       expectedValue: 119.37,
       tolerance: 1.0,
       unit: 'kPa',
-      inputHint: 'r = 0 より R = z となり、影響係数は 3/(2π) ≈ 0.4775 になります。',
-      hint: 'Δσ_z = (3P / (2π z²)) × [1 + (r/z)²]^(-5/2) に r = 0, z = 2.0, P = 1000 を代入します。',
+      inputHint: '$r = 0$ より $R = z$ となり、影響係数は $\\frac{3}{2\\pi} \\approx 0.4775$ になります。',
+      hint: '$\\Delta\\sigma_z = \\frac{3P}{2\\pi z^2}\\left[1 + (r/z)^2\\right]^{-5/2}$ に $r = 0, z = 2.0, P = 1000$ を代入します。',
       steps: [
         {
-          label: 'r = 0 における Boussinesq の公式を整理する',
+          label: '$r = 0$ における Boussinesq の公式を整理する',
           math: '\\Delta\\sigma_z = \\frac{3P}{2\\pi z^2}\\left[1 + \\left(\\frac{r}{z}\\right)^2\\right]^{-5/2} = \\frac{3P}{2\\pi z^2}',
         },
         {
-          label: 'P = 1000 kN, z = 2.0 m を代入する',
+          label: '$P = 1000$ kN, $z = 2.0$ m を代入する',
           math: '\\Delta\\sigma_z = \\frac{3 \\times 1000}{2\\pi \\times 2.0^2} = \\frac{3000}{8\\pi} \\approx 119.37\\text{ kPa}',
         },
       ],
@@ -140,19 +142,19 @@ export const Ch5ElasticGroundStress: React.FC<Ch5Props> = ({
     },
     {
       id: 'ch5-q2',
-      title: '問2：線荷重の積分（重ね合わせ）で得られる帯荷重中心直下の Δσ_z',
+      title: '問2：線荷重の積分（重ね合わせ）で得られる帯荷重中心直下の $\\Delta\\sigma_z$',
       category: '重ね合わせと帯荷重解',
       statement:
-        '地表面に幅 B = 4.0 m の帯状等分布荷重 q = 100 kPa が作用している。中心軸上（x = 0 m）、深さ z = 2.0 m における鉛直応力増分 Δσ_z を求めよ。',
+        '地表面に幅 $B = 4.0$ m の帯状等分布荷重 $q = 100$ kPa が作用している。中心軸上（$x = 0$ m）、深さ $z = 2.0$ m における鉛直応力増分 $\\Delta\\sigma_z$ を求めよ。',
       kind: 'numeric',
       expectedValue: 81.83,
       tolerance: 1.0,
       unit: 'kPa',
-      inputHint: '中心軸上 x=0 では見込み角 α = 2 arctan((B/2)/z) となります。',
-      hint: 'z = 2 m, b = B/2 = 2 m より見込み半角 β = arctan(2/2) = 45° (= π/4 rad) です。Δσ_z = (q/π)(2β + sin(2β)) に代入します。',
+      inputHint: '中心軸上 $x=0$ では見込み角 $\\alpha = 2\\arctan((B/2)/z)$ となります。',
+      hint: '$z = 2$ m, $b = B/2 = 2$ m より見込み半角 $\\beta = \\arctan(2/2) = 45^\\circ$ ($= \\pi/4$ rad) です。$\\Delta\\sigma_z = \\frac{q}{\\pi}(2\\beta + \\sin 2\\beta)$ に代入します。',
       steps: [
         {
-          label: '見込み角 α = 2β と方向角 δ を求める',
+          label: '見込み角 $\\alpha = 2\\beta$ と方向角 $\\delta$ を求める',
           math: '\\beta = \\arctan\\left(\\frac{B/2}{z}\\right) = \\arctan(1) = \\frac{\\pi}{4}\\text{ rad},\\quad \\alpha = 2\\beta = \\frac{\\pi}{2},\\quad \\delta = 0',
         },
         {
@@ -203,7 +205,7 @@ export const Ch5ElasticGroundStress: React.FC<Ch5Props> = ({
               半無限等方弾性体表面への点荷重 <MathFormula math="P" /> に対する厳密解。深さ <MathFormula math="z" /> の2乗に反比例して急減し、圧力球根を作ります。
             </p>
             <MathFormula
-              block
+              wrap
               math={`\\Delta\\sigma_z = \\frac{3P}{2\\pi z^2}\\left[1+\\left(\\frac{r}{z}\\right)^2\\right]^{-5/2}`}
             />
           </div>
@@ -214,7 +216,7 @@ export const Ch5ElasticGroundStress: React.FC<Ch5Props> = ({
               線形弾性体では解の重ね合わせ（積分）が成立！点荷重を奥行きに積分すると<strong>線荷重（Flamant）</strong>、さらに幅 <MathFormula math="B" /> に積分すると<strong>帯荷重</strong>になります。
             </p>
             <MathFormula
-              block
+              wrap
               math={`\\Delta\\sigma_z = \\frac{q}{\\pi}\\left(\\alpha + \\sin\\alpha\\cos 2\\delta\\right)`}
             />
           </div>
@@ -258,36 +260,52 @@ export const Ch5ElasticGroundStress: React.FC<Ch5Props> = ({
               <h3 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
                 地盤パラメータと評価深さ
               </h3>
-              <SliderInput label="地下水面上の単位体積重量" symbol="γ" unit="kN/m³" value={gamma} min={14} max={21} step={0.5} onChange={setGamma} />
-              <SliderInput label="飽和単位体積重量" symbol="γ_sat" unit="kN/m³" value={gammaSat} min={16} max={23} step={0.5} onChange={setGammaSat} />
-              <SliderInput label="地下水位の深さ" symbol="z_w" unit="m" value={waterZ} min={0} max={10} step={0.5} onChange={setWaterZ} />
-              <SliderInput label="静止土圧係数" symbol="K₀" unit="" value={k0} min={0.3} max={1.0} step={0.05} onChange={setK0} />
-              <SliderInput label="注目する深さ" symbol="z" unit="m" value={evalZGeo} min={0.5} max={10} step={0.5} onChange={setEvalZGeo} />
+              <SliderInput label="地下水面上の単位体積重量" symbol="γ" symbolTex="\gamma" unit="kN/m³" value={gamma} min={14} max={21} step={0.5} onChange={setGamma} />
+              <SliderInput label="飽和単位体積重量" symbol="γsat" symbolTex="\gamma_{\mathrm{sat}}" unit="kN/m³" value={gammaSat} min={16} max={23} step={0.5} onChange={setGammaSat} />
+              <SliderInput label="地下水位の深さ" symbol="zw" symbolTex="z_w" unit="m" value={waterZ} min={0} max={10} step={0.5} onChange={setWaterZ} />
+              <SliderInput label="静止土圧係数" symbol="K0" symbolTex="K_0" unit="" value={k0} min={0.3} max={1.0} step={0.05} onChange={setK0} />
+              <SliderInput label="注目する深さ" symbol="z" symbolTex="z" unit="m" value={evalZGeo} min={0.5} max={10} step={0.5} onChange={setEvalZGeo} />
             </aside>
 
-            <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="@container lg:col-span-8 grid grid-cols-1 @2xl:grid-cols-2 gap-4">
               {/* 微分つり合い要素SVG */}
-              <div className="app-surface rounded-xl p-4 space-y-2 shadow-sm">
+              <div className="app-surface rounded-xl p-4 space-y-2 shadow-sm min-w-0">
                 <h3 className="text-xs font-bold">微小要素の応力勾配と自重のつり合い</h3>
                 <svg viewBox="-12 0 304 230" className="w-full h-auto select-none" role="img" aria-label="微分形の力のつり合い条件を示す微小土要素">
                   <rect x="85" y="65" width="110" height="90" fill="var(--diagram-blue)" fillOpacity="0.08" stroke="currentColor" strokeWidth="1.8" />
-                  <text x="140" y="34" textAnchor="middle" className="text-xs font-bold fill-[var(--diagram-blue)]">
-                    σ_z (上端)
-                  </text>
+                  <SvgMathText
+                    x="140"
+                    y="34"
+                    textAnchor="middle"
+                    className="text-xs font-bold fill-[var(--diagram-blue)]"
+                    text="σ_z (上端)"
+                  />
                   <line x1="140" y1="40" x2="140" y2="62" stroke="var(--diagram-blue)" strokeWidth="2.2" />
                   <line x1="140" y1="184" x2="140" y2="158" stroke="var(--diagram-blue)" strokeWidth="2.2" />
-                  <text x="140" y="200" textAnchor="middle" className="text-xs font-bold fill-[var(--diagram-blue)]">
-                    σ_z + (∂σ_z/∂z)dz
-                  </text>
+                  <SvgMathText
+                    x="140"
+                    y="200"
+                    textAnchor="middle"
+                    className="text-xs font-bold fill-[var(--diagram-blue)]"
+                    text="σ_z + (∂σ_z/∂z)dz"
+                  />
                   <text x="140" y="114" textAnchor="middle" className="text-xs font-bold fill-[var(--diagram-amber)]">
                     自重 γ·dx·dz ↓
                   </text>
-                  <text x="38" y="112" textAnchor="middle" className="text-xs font-semibold fill-[var(--diagram-teal)]">
-                    τ_xz
-                  </text>
-                  <text x="238" y="112" textAnchor="middle" className="text-xs font-semibold fill-[var(--diagram-teal)]">
-                    τ_xz+(∂τ/∂x)dx
-                  </text>
+                  <SvgMathText
+                    x="38"
+                    y="112"
+                    textAnchor="middle"
+                    className="text-xs font-semibold fill-[var(--diagram-teal)]"
+                    text="τ_{xz}"
+                  />
+                  <SvgMathText
+                    x="238"
+                    y="112"
+                    textAnchor="middle"
+                    className="text-xs font-semibold fill-[var(--diagram-teal)]"
+                    text="τ_{xz}+(∂τ/∂x)dx"
+                  />
                 </svg>
                 <p className="text-xs app-text-muted leading-relaxed">
                   水平一様地盤（<MathFormula math="\partial/\partial x=0,\ \tau_{xz}=0" />）では <MathFormula math="\frac{d\sigma_z}{dz} = \gamma" /> となり、積分すると自重応力 <MathFormula math="\sigma_v = \int\gamma\,dz" /> が導かれます。
@@ -295,7 +313,7 @@ export const Ch5ElasticGroundStress: React.FC<Ch5Props> = ({
               </div>
 
               {/* 深度分布プロット */}
-              <div className="app-surface rounded-xl p-4 space-y-2 shadow-sm">
+              <div className="app-surface rounded-xl p-4 space-y-2 shadow-sm min-w-0">
                 <h3 className="text-xs font-bold">深度別 全応力・水圧・有効応力プロファイル</h3>
                 <svg viewBox="-12 0 292 230" className="w-full h-auto select-none" role="img" aria-label="深さ方向の全応力・間隙水圧・有効応力分布図">
                   {/* 座標軸 */}
@@ -314,9 +332,13 @@ export const Ch5ElasticGroundStress: React.FC<Ch5Props> = ({
                     strokeDasharray="4 3"
                     strokeWidth="1.3"
                   />
-                  <text x="256" y={21 + (waterZ / 10) * 180} textAnchor="end" className="text-xs fill-[var(--diagram-sky)]">
-                    地下水位 z_w={waterZ}m
-                  </text>
+                  <SvgMathText
+                    x="256"
+                    y={21 + (waterZ / 10) * 180}
+                    textAnchor="end"
+                    className="text-xs fill-[var(--diagram-sky)]"
+                    text={`地下水位 z_w=${waterZ}m`}
+                  />
 
                   {/* ポリライン描画 (max stress ~240 kPa) */}
                   {(['sigmaVTotal', 'sigmaVEff', 'poreWaterU', 'sigmaHEff'] as const).map((key) => {
@@ -364,12 +386,12 @@ export const Ch5ElasticGroundStress: React.FC<Ch5Props> = ({
 
                 <div className="grid grid-cols-2 gap-2 text-xs font-mono-num">
                   <div className="app-surface-subtle rounded p-2">
-                    σ_v = {round2(geoEval.sigmaVTotal)} kPa<br />
-                    u = {round2(geoEval.poreWaterU)} kPa
+                    <MathText text={`$\\sigma_v = ${round2(geoEval.sigmaVTotal)}$ kPa`} /><br />
+                    <MathText text={`$u = ${round2(geoEval.poreWaterU)}$ kPa`} />
                   </div>
                   <div className="app-surface-subtle rounded p-2">
-                    σ'_v = {round2(geoEval.sigmaVEff)} kPa<br />
-                    σ'_h = {round2(geoEval.sigmaHEff)} kPa
+                    <MathText text={`$\\sigma'_v = ${round2(geoEval.sigmaVEff)}$ kPa`} /><br />
+                    <MathText text={`$\\sigma'_h = ${round2(geoEval.sigmaHEff)}$ kPa`} />
                   </div>
                 </div>
               </div>
@@ -383,17 +405,21 @@ export const Ch5ElasticGroundStress: React.FC<Ch5Props> = ({
               <h3 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
                 集中荷重・観測点パラメータ
               </h3>
-              <SliderInput label="集中荷重" symbol="P" unit="kN" value={loadP} min={100} max={3000} step={50} onChange={setLoadP} />
-              <SliderInput label="水平距離" symbol="r" unit="m" value={evalR} min={0} max={6} step={0.2} onChange={setEvalR} />
-              <SliderInput label="深さ" symbol="z" unit="m" value={evalZB} min={0.5} max={8} step={0.2} onChange={setEvalZB} />
-              <SliderInput label="ポアソン比" symbol="ν" unit="" value={nuB} min={0.0} max={0.49} step={0.01} onChange={setNuB} />
+              <SliderInput label="集中荷重" symbol="P" symbolTex="P" unit="kN" value={loadP} min={100} max={3000} step={50} onChange={setLoadP} />
+              <SliderInput label="水平距離" symbol="r" symbolTex="r" unit="m" value={evalR} min={0} max={6} step={0.2} onChange={setEvalR} />
+              <SliderInput label="深さ" symbol="z" symbolTex="z" unit="m" value={evalZB} min={0.5} max={8} step={0.2} onChange={setEvalZB} />
+              <SliderInput label="ポアソン比" symbol="ν" symbolTex="\nu" unit="" value={nuB} min={0.0} max={0.49} step={0.01} onChange={setNuB} />
             </aside>
 
             <div className="lg:col-span-8 space-y-4">
               <div className="app-surface rounded-xl overflow-hidden shadow-sm">
                 <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2 flex items-center justify-between text-xs font-semibold">
-                  <span>Boussinesq の解による「圧力球根（Δσ_z 分布ヒートマップ）」</span>
-                  <span className="font-mono-num">P = {loadP} kN</span>
+                  <span>
+                    <MathText text="Boussinesq の解による「圧力球根（$\Delta\sigma_z$ 分布ヒートマップ）」" />
+                  </span>
+                  <span className="font-mono-num">
+                    <MathText text={`$P = ${loadP}$ kN`} />
+                  </span>
                 </div>
                 <svg viewBox="0 0 520 290" className="w-full h-auto block select-none" role="img" aria-label="Boussinesq 集中荷重による地中鉛直応力増分の圧力球根図">
                   {/* 地表面ライン */}
@@ -427,27 +453,42 @@ export const Ch5ElasticGroundStress: React.FC<Ch5Props> = ({
                   {/* 観測点マーカー */}
                   <line x1="260" y1="36" x2={260 + evalR * 36} y2={36 + evalZB * 28} stroke="var(--diagram-amber)" strokeWidth="1.5" strokeDasharray="4 3" />
                   <circle cx={260 + evalR * 36} cy={36 + evalZB * 28} r="5.5" fill="var(--diagram-amber)" stroke="var(--diagram-halo)" strokeWidth="1.5" />
-                  <text x={260 + evalR * 36 + 8} y={36 + evalZB * 28 + 4} className="text-xs font-bold fill-[var(--diagram-amber)] font-mono-num">
-                    (r={evalR}m, z={evalZB}m): Δσ_z={round2(bouss.deltaSigmaZ)} kPa
-                  </text>
+                  <SvgMathText
+                    x={260 + evalR * 36 + (evalR > 2.8 ? -8 : 8)}
+                    y={36 + evalZB * 28 + 4}
+                    textAnchor={evalR > 2.8 ? 'end' : 'start'}
+                    stroke="var(--diagram-halo)"
+                    strokeWidth={4}
+                    paintOrder="stroke"
+                    className="text-xs font-bold fill-[var(--diagram-amber)] font-mono-num"
+                    text={`(r=${evalR}m, z=${evalZB}m): Δσ_z=${round2(bouss.deltaSigmaZ)} kPa`}
+                  />
                 </svg>
               </div>
 
               <div className="app-surface rounded-xl p-4 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                 <div className="app-surface-subtle rounded-lg p-2.5">
-                  <div className="app-text-muted">鉛直増分 Δσ_z</div>
+                  <div className="app-text-muted">
+                    <MathText text="鉛直増分 $\Delta\sigma_z$" />
+                  </div>
                   <div className="font-bold font-mono-num text-blue-700 dark:text-blue-300 text-sm">{round2(bouss.deltaSigmaZ)} kPa</div>
                 </div>
                 <div className="app-surface-subtle rounded-lg p-2.5">
-                  <div className="app-text-muted">半径方向 Δσ_r</div>
+                  <div className="app-text-muted">
+                    <MathText text="半径方向 $\Delta\sigma_r$" />
+                  </div>
                   <div className="font-bold font-mono-num text-sm">{round2(bouss.deltaSigmaR)} kPa</div>
                 </div>
                 <div className="app-surface-subtle rounded-lg p-2.5">
-                  <div className="app-text-muted">円周方向 Δσ_θ</div>
+                  <div className="app-text-muted">
+                    <MathText text="円周方向 $\Delta\sigma_\theta$" />
+                  </div>
                   <div className="font-bold font-mono-num text-sm">{round2(bouss.deltaSigmaTheta)} kPa</div>
                 </div>
                 <div className="app-surface-subtle rounded-lg p-2.5">
-                  <div className="app-text-muted">せん断増分 Δτ_rz</div>
+                  <div className="app-text-muted">
+                    <MathText text="せん断増分 $\Delta\tau_{rz}$" />
+                  </div>
                   <div className="font-bold font-mono-num text-teal-700 dark:text-teal-300 text-sm">{round2(bouss.deltaTauRZ)} kPa</div>
                 </div>
               </div>
@@ -461,13 +502,14 @@ export const Ch5ElasticGroundStress: React.FC<Ch5Props> = ({
               <h3 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
                 帯荷重・重ね合わせ分割数パラメータ
               </h3>
-              <SliderInput label="等分布荷重強度" symbol="q" unit="kPa" value={stripQ} min={20} max={300} step={10} onChange={setStripQ} />
-              <SliderInput label="載荷幅" symbol="B" unit="m" value={stripB} min={1} max={8} step={0.5} onChange={setStripB} />
-              <SliderInput label="評価水平位置" symbol="x" unit="m" value={stripX} min={-5} max={5} step={0.2} onChange={setStripX} />
-              <SliderInput label="評価深さ" symbol="z" unit="m" value={stripZ} min={0.4} max={8} step={0.2} onChange={setStripZ} />
+              <SliderInput label="等分布荷重強度" symbol="q" symbolTex="q" unit="kPa" value={stripQ} min={20} max={300} step={10} onChange={setStripQ} />
+              <SliderInput label="載荷幅" symbol="B" symbolTex="B" unit="m" value={stripB} min={1} max={8} step={0.5} onChange={setStripB} />
+              <SliderInput label="評価水平位置" symbol="x" symbolTex="x" unit="m" value={stripX} min={-5} max={5} step={0.2} onChange={setStripX} />
+              <SliderInput label="評価深さ" symbol="z" symbolTex="z" unit="m" value={stripZ} min={0.4} max={8} step={0.2} onChange={setStripZ} />
               <SliderInput
                 label="離散線荷重への分割数"
                 symbol="N"
+                symbolTex="N"
                 unit="本"
                 value={divisions}
                 min={1}
@@ -483,7 +525,9 @@ export const Ch5ElasticGroundStress: React.FC<Ch5Props> = ({
             <div className="lg:col-span-8 space-y-4">
               <div className="app-surface rounded-xl overflow-hidden shadow-sm">
                 <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
-                  <span>線荷重 N={divisions} 本の重ね合わせ vs 積分（帯荷重）解（深さ z={stripZ} m）</span>
+                  <span>
+                    <MathText text={`線荷重 $N=${divisions}$ 本の重ね合わせ vs 積分（帯荷重）解（深さ $z=${stripZ}$ m）`} />
+                  </span>
                   <span className="font-mono-num text-emerald-700 dark:text-emerald-300">
                     相対誤差: {round2(superRes.relativeErrorPct)}%
                   </span>
@@ -522,7 +566,7 @@ export const Ch5ElasticGroundStress: React.FC<Ch5Props> = ({
                   <line x1="40" y1="245" x2="500" y2="245" stroke="currentColor" strokeOpacity="0.5" />
                   <line x1="270" y1="80" x2="270" y2="250" stroke="currentColor" strokeOpacity="0.25" strokeDasharray="3 3" />
                   <text x="500" y="262" textAnchor="end" className="text-xs fill-current">水平距離 x (m)</text>
-                  <text x="46" y="92" className="text-xs fill-current">Δσ_z (kPa)</text>
+                  <SvgMathText x="46" y="92" className="text-xs fill-current" text="Δσ_z (kPa)" />
 
                   {/* 厳密帯荷重曲線 (実線青) */}
                   <polyline
@@ -576,21 +620,25 @@ export const Ch5ElasticGroundStress: React.FC<Ch5Props> = ({
 
               <div className="app-surface rounded-xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                 <div className="app-surface-subtle rounded-lg p-3">
-                  <div className="app-text-muted">単一線荷重 (Flamant, q_L=qB)</div>
+                  <div className="app-text-muted">
+                    <MathText text="単一線荷重 (Flamant, $q_L=qB$)" />
+                  </div>
                   <div className="font-bold font-mono-num text-sm">
-                    Δσ_z = {round2(flamantEquiv.deltaSigmaZ)} kPa
+                    <MathText text={`$\\Delta\\sigma_z = ${round2(flamantEquiv.deltaSigmaZ)}$ kPa`} />
                   </div>
                 </div>
                 <div className="app-surface-subtle rounded-lg p-3">
-                  <div className="app-text-muted">重ね合わせ和 (N={divisions}本)</div>
+                  <div className="app-text-muted">
+                    <MathText text={`重ね合わせ和 ($N=${divisions}$本)`} />
+                  </div>
                   <div className="font-bold font-mono-num text-red-700 dark:text-red-300 text-sm">
-                    Δσ_z = {round2(superRes.superposed.deltaSigmaZ)} kPa
+                    <MathText text={`$\\Delta\\sigma_z = ${round2(superRes.superposed.deltaSigmaZ)}$ kPa`} />
                   </div>
                 </div>
                 <div className="app-surface-subtle rounded-lg p-3">
                   <div className="app-text-muted">帯荷重 厳密積分解</div>
                   <div className="font-bold font-mono-num text-blue-700 dark:text-blue-300 text-sm">
-                    Δσ_z = {round2(superRes.analytical.deltaSigmaZ)} kPa
+                    <MathText text={`$\\Delta\\sigma_z = ${round2(superRes.analytical.deltaSigmaZ)}$ kPa`} />
                   </div>
                 </div>
               </div>

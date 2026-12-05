@@ -8,6 +8,8 @@ import {
 } from '../../utils/mathProgramming';
 import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
+import { MathText } from '../MathText';
+import { SvgMathText } from '../svg/SvgMathText';
 import { NlpContourPlot } from './NlpContourPlot';
 import { ChapterExercisePanel, type ContinuumExercise } from '../continuum/ChapterExercisePanel';
 
@@ -60,53 +62,55 @@ export const NlpCh2ConvexSensitivity: React.FC<NlpCh2Props> = ({
       title: '問1：包絡線定理による最適値関数 F*(θ) の微分値',
       category: '包絡線定理 (Envelope Theorem)',
       statement:
-        '対数障壁・2次配分モデル f(x₁, x₂; θ) = θx₁² + 2x₂² - 6 ln x₁ - 2 ln x₂ - x₁x₂（x₁, x₂ > 0, θ > 0.25）において、θ = 1 のときの最適解は x*(1) = (2, 1) である。最適値関数 F*(θ) = f(x*(θ); θ) について、包絡線定理を用いて θ = 1 における微分係数 dF*/dθ|_(θ=1) を求めよ。',
+        '対数障壁・2次配分モデル $f(x_1, x_2; \\theta) = \\theta x_1^2 + 2x_2^2 - 6\\ln x_1 - 2\\ln x_2 - x_1 x_2$（$x_1, x_2 > 0,\\; \\theta > 0.25$）において、$\\theta = 1$ のときの最適解は $\\mathbf{x}^*(1) = (2, 1)$ である。最適値関数 $F^*(\\theta) = f(\\mathbf{x}^*(\\theta); \\theta)$ について、包絡線定理を用いて $\\theta = 1$ における微分係数 $\\left.\\frac{dF^*}{d\\theta}\\right|_{\\theta=1}$ を求めよ。',
       mathContext:
         '\\frac{dF^*}{d\\theta}(\\theta) = \\left.\\frac{\\partial f(x_1, x_2; \\theta)}{\\partial\\theta}\\right|_{\\mathbf{x}=\\mathbf{x}^*(\\theta)}',
       kind: 'numeric',
       expectedValue: 4,
       tolerance: 0.05,
       unit: '',
-      inputHint: '一階の最適性条件 ∇f = 0 により、dx*/dθ を経由する項が消えて ∂f/∂θ のみが残ります。',
-      hint: 'f を θ で偏微分すると ∂f/∂θ = x₁² になります。これに x₁*(1) = 2 を代入してください。',
+      inputHint:
+        '一階の最適性条件 $\\nabla f = \\mathbf{0}$ により、$d\\mathbf{x}^*/d\\theta$ を経由する項が消えて $\\partial f/\\partial\\theta$ のみが残ります。',
+      hint: '$f$ を $\\theta$ で偏微分すると $\\partial f/\\partial\\theta = x_1^2$ になります。これに $x_1^*(1) = 2$ を代入してください。',
       steps: [
         {
-          label: '包絡線定理を適用し、連鎖律の項 ∇f · (dx*/dθ) = 0 を消去する',
+          label: '包絡線定理を適用し、連鎖律の項 $\\nabla f \\cdot (d\\mathbf{x}^*/d\\theta) = 0$ を消去する',
           math: '\\frac{dF^*}{d\\theta} = \\nabla_{\\mathbf{x}} f(\\mathbf{x}^*)\\cdot\\frac{d\\mathbf{x}^*}{d\\theta} + \\frac{\\partial f}{\\partial\\theta}(\\mathbf{x}^*;\\theta) = \\left(x_1^*(\\theta)\\right)^2',
         },
         {
-          label: 'θ = 1 における x₁*(1) = 2 を代入する',
+          label: '$\\theta = 1$ における $x_1^*(1) = 2$ を代入する',
           math: '\\left.\\frac{dF^*}{d\\theta}\\right|_{\\theta=1} = 2^2 = 4',
         },
       ],
-      answerSummary: 'dF*/dθ|_(θ=1) = 4',
+      answerSummary: '$\\left.\\frac{dF^*}{d\\theta}\\right|_{\\theta=1} = 4$',
       onApplyPreset: () => selectModel('log-quad', 1),
     },
     {
       id: 'nlp-ch2-q2',
-      title: '問2：陰関数定理による最適解の感度 dx₁*/dθ の計算',
+      title: '問2：陰関数定理による最適解の感度 $dx_1^*/d\\theta$ の計算',
       category: '陰関数定理と感度分析',
       statement:
-        '問1と同じモデル f(x₁, x₂; θ) = θx₁² + 2x₂² - 6 ln x₁ - 2 ln x₂ - x₁x₂ の一階の最適性条件 ∇f(x*(θ); θ) = 0 の両辺を θ で微分して線形連立方程式を立て、θ = 1（x* = (2, 1)）における最適解の感度 dx₁*/dθ|_(θ=1) を求めよ（小数で回答可）。',
+        '問1と同じモデル $f(x_1, x_2; \\theta) = \\theta x_1^2 + 2x_2^2 - 6\\ln x_1 - 2\\ln x_2 - x_1 x_2$ の一階の最適性条件 $\\nabla f(\\mathbf{x}^*(\\theta); \\theta) = \\mathbf{0}$ の両辺を $\\theta$ で微分して線形連立方程式を立て、$\\theta = 1$（$\\mathbf{x}^* = (2, 1)$）における最適解の感度 $\\left.\\frac{dx_1^*}{d\\theta}\\right|_{\\theta=1}$ を求めよ（小数で回答可）。',
       mathContext:
         'H(\\mathbf{x}^*; 1)\\begin{pmatrix} dx_1^*/d\\theta \\\\ dx_2^*/d\\theta \\end{pmatrix} = -\\frac{\\partial \\nabla f}{\\partial\\theta}(\\mathbf{x}^*; 1)',
       kind: 'numeric',
       expectedValue: -1.2,
       tolerance: 0.02,
       unit: '',
-      inputHint: 'H(2,1) = [[3.5, -1], [-1, 6]]、右辺ベクトルは (-2x₁*, 0)ᵀ = (-4, 0)ᵀ となります。',
-      hint: '3.5 (dx₁*/dθ) - (dx₂*/dθ) = -4 と -(dx₁*/dθ) + 6 (dx₂*/dθ) = 0 を連立します。det(H) = 21 - 1 = 20 です。',
+      inputHint:
+        '$H(2,1) = [[3.5, -1], [-1, 6]]$、右辺ベクトルは $(-2x_1^*, 0)^T = (-4, 0)^T$ となります。',
+      hint: '$3.5 (dx_1^*/d\\theta) - (dx_2^*/d\\theta) = -4$ と $-(dx_1^*/d\\theta) + 6 (dx_2^*/d\\theta) = 0$ を連立します。$\\det(H) = 21 - 1 = 20$ です。',
       steps: [
         {
-          label: '一階条件の両辺を θ で微分して連立方程式を作る',
+          label: '一階条件の両辺を $\\theta$ で微分して連立方程式を作る',
           math: '\\begin{pmatrix} 2\\theta + 6/x_1^2 & -1 \\\\ -1 & 4 + 2/x_2^2 \\end{pmatrix}\\begin{pmatrix} dx_1^*/d\\theta \\\\ dx_2^*/d\\theta \\end{pmatrix} = \\begin{pmatrix} -2x_1^* \\\\ 0 \\end{pmatrix}',
         },
         {
-          label: 'θ = 1, (x₁*, x₂*) = (2, 1) を代入して解く',
+          label: '$\\theta = 1,\\; (x_1^*, x_2^*) = (2, 1)$ を代入して解く',
           math: '\\begin{pmatrix} 7/2 & -1 \\\\ -1 & 6 \\end{pmatrix}\\begin{pmatrix} dx_1^*/d\\theta \\\\ dx_2^*/d\\theta \\end{pmatrix} = \\begin{pmatrix} -4 \\\\ 0 \\end{pmatrix} \\implies \\frac{dx_1^*}{d\\theta} = -\\frac{24}{20} = -1.2\\quad \\left(\\frac{dx_2^*}{d\\theta} = -0.2\\right)',
         },
       ],
-      answerSummary: 'dx₁*/dθ|_(θ=1) = -1.2（= -6/5）',
+      answerSummary: '$\\left.\\frac{dx_1^*}{d\\theta}\\right|_{\\theta=1} = -1.2$（$= -6/5$）',
       onApplyPreset: () => selectModel('log-quad', 1),
     },
   ];
@@ -151,27 +155,29 @@ export const NlpCh2ConvexSensitivity: React.FC<NlpCh2Props> = ({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm leading-relaxed">
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2">
+          <div className="app-surface-subtle rounded-lg p-4 space-y-2 min-w-0">
             <h3 className="font-bold text-sm">① 狭義凸性と大域的最小点の一意性</h3>
             <p className="text-xs app-text-muted">
               定義域全域でヘッセ行列 <MathFormula math="H(\mathbf{x})" /> が正定値（<MathFormula math="D_1 > 0, D_2 > 0" />）ならば関数は<strong>狭義凸</strong>であり、<MathFormula math="\nabla f(\mathbf{x}^*) = \mathbf{0}" /> を満たす点は<strong>ただ1つの大域的最小点</strong>になります。
             </p>
           </div>
 
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2">
-            <h3 className="font-bold text-sm">② 陰関数定理による解の感度 dx*/dθ</h3>
+          <div className="app-surface-subtle rounded-lg p-4 space-y-2 min-w-0">
+            <h3 className="font-bold text-sm">
+              ② 陰関数定理による解の感度 <MathFormula math="d\mathbf{x}^*/d\theta" />
+            </h3>
             <p className="text-xs app-text-muted">
               パラメータ <MathFormula math="\theta" /> を含む一階条件 <MathFormula math="\nabla f(\mathbf{x}^*(\theta); \theta) = \mathbf{0}" /> の両辺を <MathFormula math="\theta" /> で全微分すると、感度ベクトルに関する線形連立方程式が得られます。
             </p>
-            <MathFormula block math={`H(\\mathbf{x}^*;\\theta)\\frac{d\\mathbf{x}^*}{d\\theta} = -\\frac{\\partial \\nabla f}{\\partial\\theta}`} />
+            <MathFormula wrap math={`H(\\mathbf{x}^*;\\theta)\\frac{d\\mathbf{x}^*}{d\\theta} = -\\frac{\\partial \\nabla f}{\\partial\\theta}`} />
           </div>
 
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2">
+          <div className="app-surface-subtle rounded-lg p-4 space-y-2 min-w-0">
             <h3 className="font-bold text-sm">③ 包絡線定理（Envelope Theorem）</h3>
             <p className="text-xs app-text-muted">
               最適値関数 <MathFormula math="F^*(\theta) = f(\mathbf{x}^*(\theta);\theta)" /> の微分では、<MathFormula math="\nabla f(\mathbf{x}^*)=\mathbf{0}" /> のおかげで <MathFormula math="d\mathbf{x}^*/d\theta" /> を求めなくても直接偏微分だけで傾きが求まります！
             </p>
-            <MathFormula block math={`\\frac{dF^*}{d\\theta} = \\frac{\\partial f}{\\partial\\theta}(\\mathbf{x}^*(\\theta);\\theta)`} />
+            <MathFormula wrap math={`\\frac{dF^*}{d\\theta} = \\frac{\\partial f}{\\partial\\theta}(\\mathbf{x}^*(\\theta);\\theta)`} />
           </div>
         </div>
 
@@ -184,7 +190,7 @@ export const NlpCh2ConvexSensitivity: React.FC<NlpCh2Props> = ({
       <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
-            2. 想像：パラメータ θ の変化と感度・包絡線定理
+            <MathText text="2. 想像：パラメータ $\theta$ の変化と感度・包絡線定理" />
           </h2>
 
           <div className="flex flex-col gap-1.5">
@@ -205,16 +211,17 @@ export const NlpCh2ConvexSensitivity: React.FC<NlpCh2Props> = ({
           </div>
 
           <div className="app-surface-subtle rounded-lg p-3 overflow-x-auto space-y-1.5">
-            <MathFormula block math={model.formulaLatex} />
+            <MathFormula wrap math={model.formulaLatex} />
             <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300">
               定義域全域で狭義凸となる根拠（シルベスター判定）：
             </div>
-            <MathFormula block math={CONVEX_PROOF_LATEX[modelId]} />
+            <MathFormula wrap math={CONVEX_PROOF_LATEX[modelId]} />
           </div>
 
           <SliderInput
             label="コスト・重みパラメータ"
             symbol="θ"
+            symbolTex="\theta"
             unit=""
             value={theta}
             min={model.thetaMin}
@@ -226,22 +233,27 @@ export const NlpCh2ConvexSensitivity: React.FC<NlpCh2Props> = ({
           {/* 陰関数定理と包絡線定理の数値パネル */}
           <div className="app-surface-subtle rounded-lg p-3.5 space-y-2 text-xs font-mono-num">
             <div>
-              最適解 x*(θ) = (<strong>{round4(optRes.xStar[0])}</strong>,{' '}
-              <strong>{round4(optRes.xStar[1])}</strong>) ／ F*(θ) ={' '}
-              <strong>{round4(optRes.fStar)}</strong>
+              最適解{' '}
+              <MathFormula
+                math={`\\mathbf{x}^*(\\theta) = (${round4(optRes.xStar[0])},\\; ${round4(optRes.xStar[1])})`}
+              />{' '}
+              ／ <MathFormula math={`F^*(\\theta) = ${round4(optRes.fStar)}`} />
             </div>
             <div className="border-t border-[var(--border-subtle)] pt-2">
               <div className="font-bold text-blue-700 dark:text-blue-300 mb-1">
                 陰関数定理の連立方程式と解（感度）：
               </div>
               <MathFormula
-                block
+                wrap
                 math={`\\begin{pmatrix} ${round3(optRes.hessianAtOpt[0][0])} & ${round3(optRes.hessianAtOpt[0][1])} \\\\ ${round3(optRes.hessianAtOpt[1][0])} & ${round3(optRes.hessianAtOpt[1][1])} \\end{pmatrix}\\begin{pmatrix} dx_1^*/d\\theta \\\\ dx_2^*/d\\theta \\end{pmatrix} = \\begin{pmatrix} ${round3(-optRes.dGradDtheta[0])} \\\\ ${round3(-optRes.dGradDtheta[1])} \\end{pmatrix} \\implies \\begin{pmatrix} ${round4(optRes.dxDtheta[0])} \\\\ ${round4(optRes.dxDtheta[1])} \\end{pmatrix}`}
               />
             </div>
             <div className="border-t border-[var(--border-subtle)] pt-2">
               <span className="font-bold text-emerald-700 dark:text-emerald-300">
-                包絡線定理 dF*/dθ = ∂f/∂θ = {round4(optRes.dFDtheta)}
+                包絡線定理{' '}
+                <MathFormula
+                  math={`\\frac{dF^*}{d\\theta} = \\frac{\\partial f}{\\partial\\theta} = ${round4(optRes.dFDtheta)}`}
+                />
               </span>
             </div>
           </div>
@@ -252,7 +264,7 @@ export const NlpCh2ConvexSensitivity: React.FC<NlpCh2Props> = ({
           <div className="app-surface rounded-xl overflow-hidden shadow-sm">
             <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm font-semibold">
-                θ による等高線の変化と最適解軌跡 x*(θ)（青緑の線）
+                <MathText text="$\theta$ による等高線の変化と最適解軌跡 $\mathbf{x}^*(\theta)$（青緑の線）" />
               </span>
             </div>
             <div className="p-4">
@@ -271,7 +283,9 @@ export const NlpCh2ConvexSensitivity: React.FC<NlpCh2Props> = ({
           <div className="app-surface rounded-xl overflow-hidden shadow-sm">
             <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm font-semibold">
-                最適値関数 F*(θ) と包絡線定理の接線（傾き = {round3(optRes.dFDtheta)}）
+                <MathText
+                  text={`最適値関数 $F^*(\\theta)$ と包絡線定理の接線（傾き $= ${round3(optRes.dFDtheta)}$）`}
+                />
               </span>
             </div>
             <div className="p-4 flex flex-col items-center">
@@ -304,9 +318,12 @@ export const NlpCh2ConvexSensitivity: React.FC<NlpCh2Props> = ({
                 <text x={padL + pW} y={padT + pH + 22} textAnchor="end" className="text-xs font-bold fill-current font-mono-num">
                   θ = {round2(theta)}
                 </text>
-                <text x={padL + 6} y={padT + 12} className="text-xs font-bold fill-current">
-                  F*(θ)
-                </text>
+                <SvgMathText
+                  x={padL + 6}
+                  y={padT + 14}
+                  text="F^*(θ)"
+                  className="text-xs font-bold fill-current"
+                />
               </svg>
             </div>
           </div>

@@ -13,6 +13,8 @@ import {
 } from '../../utils/civilPhysics';
 import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
+import { MathText } from '../MathText';
+import { SvgMathText } from '../svg/SvgMathText';
 import { CopyShareButton } from '../CopyShareButton';
 import { ChapterExercisePanel, type ContinuumExercise } from '../continuum/ChapterExercisePanel';
 import { getSearchParamFromLocation } from '../../utils/router';
@@ -60,7 +62,7 @@ const CANTILEVER_PRESETS: CantileverPreset[] = [
   },
   {
     label: '全スパン等分布荷重',
-    description: 'L=4m, w=10kN/m, M_A = -wL²/2, δ = wL⁴/(8EI)',
+    description: 'L=4m, w=10kN/m, 固定端モーメント -wL²/2, たわみ wL⁴/(8EI)',
     values: {
       span: 4,
       pointLoad: 0,
@@ -94,18 +96,18 @@ function buildCantileverExercises(
   return [
     {
       id: 'cantilever-q1',
-      title: '問1：自由端集中荷重による固定端曲げモーメント |M_A|',
+      title: '問1：自由端集中荷重による固定端曲げモーメント $|M_A|$',
       category: '固定端反力',
       statement:
-        'スパン L = 4 m の片持ち梁の自由端（a = 4 m）に集中荷重 P = 20 kN が作用する（w = 0, M0 = 0）。固定端 A の曲げモーメントの大きさ |M_A| (kN·m) を求めよ。',
+        'スパン $L = 4$ m の片持ち梁の自由端（$a = 4$ m）に集中荷重 $P = 20$ kN が作用する（$w = 0, M_0 = 0$）。固定端 A の曲げモーメントの大きさ $|M_A|$ (kN·m) を求めよ。',
       mathContext: '|M_A| = P L',
       kind: 'numeric',
       unit: 'kN·m',
-      inputHint: '例: 80',
+      inputHint: '例: 65',
       expectedValue: 80,
       tolerance: 0.2,
-      answerSummary: '|M_A| = 20 × 4 = 80 kN·m（下側引張正では M_A = -80 kN·m）',
-      hint: '固定端回りのモーメントのつり合いより、腕の長さ a = L = 4 m を掛けます。',
+      answerSummary: '$|M_A| = 20 \\times 4 = 80$ kN·m（下側引張正では $M_A = -80$ kN·m）',
+      hint: '固定端回りのモーメントのつり合いより、腕の長さ $a = L = 4$ m を掛けます。',
       steps: [
         {
           label: '1. 固定端反力とモーメントのつり合い',
@@ -120,25 +122,25 @@ function buildCantileverExercises(
     },
     {
       id: 'cantilever-q2',
-      title: '問2：等分布荷重を受ける片持ち梁の自由端たわみ δ_max',
+      title: '問2：等分布荷重を受ける片持ち梁の自由端たわみ $\\delta_{\\max}$',
       category: '弾性曲線・たわみ',
       statement:
-        'スパン L = 4 m、RC矩形断面 b = 0.30 m, h = 0.50 m, E = 25 GPa（EI = 78,125 kN·m²）の片持ち梁に、等分布荷重 w = 10 kN/m のみが作用する。自由端たわみ δ_max (mm) を求めよ。',
+        'スパン $L = 4$ m、RC矩形断面 $b = 0.30$ m, $h = 0.50$ m, $E = 25$ GPa（$EI = 78,125$ kN·m²）の片持ち梁に、等分布荷重 $w = 10$ kN/m のみが作用する。自由端たわみ $\\delta_{\\max}$ (mm) を求めよ。',
       mathContext: '\\delta_{\\max} = \\frac{w L^4}{8 E I}',
       kind: 'numeric',
       unit: 'mm',
-      inputHint: '例: 4.1',
+      inputHint: '例: 2.5',
       expectedValue: 4.1,
       tolerance: 0.1,
-      answerSummary: 'δ_max = 10 × 4⁴ / (8 × 78125) = 0.004096 m ≈ 4.10 mm',
-      hint: 'I = bh³/12 = 0.003125 m⁴、1 GPa = 10⁶ kN/m² より EI = 78,125 kN·m²。m を mm に換算（×1000）します。',
+      answerSummary: '$\\delta_{\\max} = 10 \\times 4^4 / (8 \\times 78125) = 0.004096$ m $\\approx 4.10$ mm',
+      hint: '$I = bh^3/12 = 0.003125$ m⁴、$1\\text{ GPa} = 10^6$ kN/m² より $EI = 78,125$ kN·m²。m を mm に換算（$\\times 1000$）します。',
       steps: [
         {
           label: '1. 断面二次モーメントと曲げ剛性',
           math: 'I = \\frac{0.30 \\times 0.50^3}{12} = 0.003125\\text{ m}^4,\\quad EI = 25\\times 10^6 \\times 0.003125 = 78125\\text{ kN}\\cdot\\text{m}^2',
         },
         {
-          label: '2. 自由端たわみ（wL⁴ / 8EI）',
+          label: '2. 自由端たわみ（$wL^4 / (8EI)$）',
           math: '\\delta_{\\max} = \\frac{10 \\times 4^4}{8 \\times 78125} = 0.004096\\text{ m} \\approx 4.10\\text{ mm}',
         },
       ],
@@ -146,18 +148,18 @@ function buildCantileverExercises(
     },
     {
       id: 'cantilever-q3',
-      title: '問3：中間集中荷重＋先端モーメントの固定端モーメント |M_A|',
+      title: '問3：中間集中荷重＋先端モーメントの固定端モーメント $|M_A|$',
       category: '重ね合わせ',
       statement:
-        'スパン L = 4 m の片持ち梁において、x = 2 m に集中荷重 P = 30 kN、自由端 x = 4 m に時計回りモーメント M0 = 15 kN·m が作用する（w = 0）。固定端曲げモーメントの大きさ |M_A| (kN·m) を求めよ。',
+        'スパン $L = 4$ m の片持ち梁において、$x = 2$ m に集中荷重 $P = 30$ kN、自由端 $x = 4$ m に時計回りモーメント $M_0 = 15$ kN·m が作用する（$w = 0$）。固定端曲げモーメントの大きさ $|M_A|$ (kN·m) を求めよ。',
       mathContext: '|M_A| = P a + M_0',
       kind: 'numeric',
       unit: 'kN·m',
-      inputHint: '例: 75',
+      inputHint: '例: 55',
       expectedValue: 75,
       tolerance: 0.2,
-      answerSummary: '|M_A| = 30 × 2 + 15 = 75 kN·m',
-      hint: '集中モーメント M0 は作用位置によらず梁全体（0 ≤ x ≤ L）に一定の曲げモーメント −M0 を加えます。',
+      answerSummary: '$|M_A| = 30 \\times 2 + 15 = 75$ kN·m',
+      hint: '集中モーメント $M_0$ は作用位置によらず梁全体（$0 \\le x \\le L$）に一定の曲げモーメント $-M_0$ を加えます。',
       steps: [
         {
           label: '1. 集中荷重による寄与',
@@ -249,18 +251,18 @@ export const CantileverBeamModule: React.FC<CantileverBeamModuleProps> = ({
 
   // SVG 座標変換
   const svgW = 640;
-  const svgH = 445;
+  const svgH = 456;
   const leftX = 78;
   const rightX = 590;
   const plotW = rightX - leftX;
   const toX = (x: number) => leftX + (x / inputs.span) * plotW;
 
-  const modelY = 66;
-  const sfdZeroY = 172;
+  const modelY = 72;
+  const sfdZeroY = 180;
   const sfdHalfH = 42;
   const bmdZeroY = 286;
   const bmdHalfH = 46;
-  const deflZeroY = 368;
+  const deflZeroY = 364;
   const deflMaxH = 46;
 
   const vScale = sfdHalfH / Math.max(res.maxShear, 1);
@@ -385,6 +387,7 @@ export const CantileverBeamModule: React.FC<CantileverBeamModuleProps> = ({
           <SliderInput
             label="スパン長"
             symbol="L"
+            symbolTex="L"
             value={inputs.span}
             min={1}
             max={8}
@@ -397,6 +400,7 @@ export const CantileverBeamModule: React.FC<CantileverBeamModuleProps> = ({
           <SliderInput
             label="集中荷重"
             symbol="P"
+            symbolTex="P"
             value={inputs.pointLoad}
             min={0}
             max={80}
@@ -407,6 +411,7 @@ export const CantileverBeamModule: React.FC<CantileverBeamModuleProps> = ({
           <SliderInput
             label="集中荷重の作用位置"
             symbol="a"
+            symbolTex="a"
             value={inputs.loadPos}
             min={0.5}
             max={inputs.span}
@@ -417,6 +422,7 @@ export const CantileverBeamModule: React.FC<CantileverBeamModuleProps> = ({
           <SliderInput
             label="等分布荷重"
             symbol="w"
+            symbolTex="w"
             value={inputs.udl}
             min={0}
             max={30}
@@ -427,6 +433,7 @@ export const CantileverBeamModule: React.FC<CantileverBeamModuleProps> = ({
           <SliderInput
             label="自由端モーメント（時計回り）"
             symbol="M₀"
+            symbolTex="M_0"
             value={inputs.endMoment}
             min={0}
             max={60}
@@ -437,7 +444,9 @@ export const CantileverBeamModule: React.FC<CantileverBeamModuleProps> = ({
 
           <div className="border-t border-[var(--border-subtle)] pt-3 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-bold">曲げ剛性 EI（矩形断面）</span>
+              <span className="text-xs font-bold">
+                <MathText text="曲げ剛性 $EI$（矩形断面）" />
+              </span>
               <div className="flex gap-1 no-print">
                 {[
                   { label: 'RC 25GPa', e: 25 },
@@ -462,6 +471,7 @@ export const CantileverBeamModule: React.FC<CantileverBeamModuleProps> = ({
             <SliderInput
               label="ヤング率"
               symbol="E"
+              symbolTex="E"
               value={inputs.elasticModulusGPa}
               min={5}
               max={210}
@@ -472,6 +482,7 @@ export const CantileverBeamModule: React.FC<CantileverBeamModuleProps> = ({
             <SliderInput
               label="断面幅"
               symbol="b"
+              symbolTex="b"
               value={inputs.sectionWidth}
               min={0.1}
               max={0.8}
@@ -482,6 +493,7 @@ export const CantileverBeamModule: React.FC<CantileverBeamModuleProps> = ({
             <SliderInput
               label="断面高さ"
               symbol="h"
+              symbolTex="h"
               value={inputs.sectionHeight}
               min={0.15}
               max={1.0}
@@ -493,34 +505,34 @@ export const CantileverBeamModule: React.FC<CantileverBeamModuleProps> = ({
 
           <div className="app-surface-subtle rounded-lg p-3 text-xs space-y-1.5 font-mono-num">
             <div className="flex justify-between">
-              <span className="app-text-muted">固定端反力 R_A:</span>
+              <span className="app-text-muted"><MathText text="固定端反力 $R_A$:" /></span>
               <span className="font-bold text-blue-700 dark:text-blue-300">
                 {res.reactionForce} kN
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="app-text-muted">固定端モーメント M_A:</span>
+              <span className="app-text-muted"><MathText text="固定端モーメント $M_A$:" /></span>
               <span className="font-bold text-teal-800 dark:text-teal-300">
                 {res.reactionMoment} kN·m
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="app-text-muted">断面二次モーメント I:</span>
+              <span className="app-text-muted"><MathText text="断面二次モーメント $I$:" /></span>
               <span className="font-bold">{res.momentOfInertia.toFixed(6)} m⁴</span>
             </div>
             <div className="flex justify-between">
-              <span className="app-text-muted">曲げ剛性 EI:</span>
+              <span className="app-text-muted"><MathText text="曲げ剛性 $EI$:" /></span>
               <span className="font-bold">{res.flexuralRigidity.toLocaleString()} kN·m²</span>
             </div>
             <div className="flex justify-between border-t border-[var(--border-subtle)] pt-1.5">
-              <span className="app-text-muted">自由端たわみ δ_max:</span>
+              <span className="app-text-muted"><MathText text="自由端たわみ $\\delta_{\\max}$:" /></span>
               <span className="font-bold text-violet-700 dark:text-violet-300">
                 {res.tipDeflectionMm} mm
-                {res.deflectionRatio ? ` (L/${res.deflectionRatio})` : ''}
+                {res.deflectionRatio ? <MathText text={` ($L/${res.deflectionRatio}$)`} /> : ''}
               </span>
             </div>
             <div className="flex justify-between">
-              <span className="app-text-muted">自由端たわみ角 θ_max:</span>
+              <span className="app-text-muted"><MathText text="自由端たわみ角 $\\theta_{\\max}$:" /></span>
               <span className="font-bold">{res.tipSlopeMrad} mrad</span>
             </div>
           </div>
@@ -536,7 +548,7 @@ export const CantileverBeamModule: React.FC<CantileverBeamModuleProps> = ({
               構造モデル・SFD・BMD（下側引張正）・弾性たわみ曲線
             </h2>
             <span className="text-xs app-text-muted font-mono-num">
-              M_A = {res.reactionMoment} kN·m / δ_max = {res.tipDeflectionMm} mm
+              <MathText text={`$M_A = ${res.reactionMoment}$ kN·m / $\\delta_{\\max} = ${res.tipDeflectionMm}$ mm`} />
             </span>
           </div>
           <div className="p-3">
@@ -658,9 +670,21 @@ export const CantileverBeamModule: React.FC<CantileverBeamModuleProps> = ({
                     />
                   ))}
                   <text
-                    x={leftX + plotW * 0.5}
+                    x={
+                      inputs.pointLoad > 0
+                        ? toX(inputs.loadPos) < leftX + plotW * 0.5
+                          ? rightX - 6
+                          : leftX + 6
+                        : leftX + plotW * 0.5
+                    }
                     y={modelY - 34}
-                    textAnchor="middle"
+                    textAnchor={
+                      inputs.pointLoad > 0
+                        ? toX(inputs.loadPos) < leftX + plotW * 0.5
+                          ? 'end'
+                          : 'start'
+                        : 'middle'
+                    }
                     className="text-xs font-bold fill-[var(--diagram-amber)] font-mono-num"
                   >
                     w = {inputs.udl} kN/m
@@ -681,7 +705,7 @@ export const CantileverBeamModule: React.FC<CantileverBeamModuleProps> = ({
                     markerEnd="url(#canti-arrow-red)"
                   />
                   <text
-                    x={Math.min(svgW - 45, toX(inputs.loadPos))}
+                    x={Math.max(leftX + 60, Math.min(svgW - 64, toX(inputs.loadPos)))}
                     y={modelY - 52}
                     textAnchor="middle"
                     className="text-xs font-bold fill-[var(--diagram-red)] font-mono-num"
@@ -701,14 +725,13 @@ export const CantileverBeamModule: React.FC<CantileverBeamModuleProps> = ({
                     strokeWidth="2.2"
                     markerEnd="url(#canti-arrow-violet)"
                   />
-                  <text
-                    x={rightX + 6}
-                    y={modelY - 22}
+                  <SvgMathText
+                    x={rightX + 10}
+                    y={modelY + 34}
                     textAnchor="end"
                     className="text-xs font-bold fill-[var(--diagram-violet)] font-mono-num"
-                  >
-                    M₀={inputs.endMoment}
-                  </text>
+                    text={`M_0 = ${inputs.endMoment} kN·m`}
+                  />
                 </g>
               )}
 
@@ -722,13 +745,12 @@ export const CantileverBeamModule: React.FC<CantileverBeamModuleProps> = ({
                 strokeWidth="2.2"
                 markerEnd="url(#canti-arrow-blue)"
               />
-              <text
+              <SvgMathText
                 x={leftX + 20}
                 y={modelY + 34}
                 className="text-xs font-bold fill-[var(--diagram-blue)] font-mono-num"
-              >
-                R_A={res.reactionForce}kN, M_A={res.reactionMoment}kN·m
-              </text>
+                text={`R_A = ${res.reactionForce} kN, M_A = ${res.reactionMoment} kN·m`}
+              />
 
               {/* SFD */}
               <text x="12" y={sfdZeroY - 26} className="text-xs font-bold fill-[var(--diagram-blue)]">
@@ -784,13 +806,12 @@ export const CantileverBeamModule: React.FC<CantileverBeamModuleProps> = ({
                 stroke="var(--diagram-teal)"
                 strokeWidth="2.5"
               />
-              <text
+              <SvgMathText
                 x={leftX + 6}
                 y={bmdZeroY + res.reactionMoment * mScale - 6}
                 className="text-xs font-bold fill-[var(--diagram-teal)] font-mono-num"
-              >
-                M_A = {res.reactionMoment} kN·m（上側引張）
-              </text>
+                text={`M_A = ${res.reactionMoment} kN·m（上側引張）`}
+              />
 
               {/* たわみ曲線 δ(x) */}
               <text x="12" y={deflZeroY + 4} className="text-xs font-bold fill-[var(--diagram-violet)]">
@@ -820,14 +841,13 @@ export const CantileverBeamModule: React.FC<CantileverBeamModuleProps> = ({
                 r="4.5"
                 fill="var(--diagram-violet)"
               />
-              <text
+              <SvgMathText
                 x={rightX - 6}
-                y={deflZeroY + res.tipDeflectionMm * dScale + 16}
+                y={deflZeroY + res.tipDeflectionMm * dScale + 18}
                 textAnchor="end"
                 className="text-xs font-bold fill-[var(--diagram-violet)] font-mono-num"
-              >
-                δ_max = {res.tipDeflectionMm} mm
-              </text>
+                text={`δ_{max} = ${res.tipDeflectionMm} mm`}
+              />
             </svg>
 
             <details className="mt-2 app-surface-subtle rounded-lg px-3 py-2 text-xs">
@@ -845,19 +865,25 @@ export const CantileverBeamModule: React.FC<CantileverBeamModuleProps> = ({
                   </thead>
                   <tbody>
                     <tr className="border-b border-[var(--border-subtle)]">
-                      <td className="py-1 pr-3">固定端鉛直反力 R_A / 曲げモーメント M_A</td>
+                      <td className="py-1 pr-3">
+                        <MathText text="固定端鉛直反力 $R_A$ / 曲げモーメント $M_A$" />
+                      </td>
                       <td className="py-1">
                         {res.reactionForce} kN / {res.reactionMoment} kN·m
                       </td>
                     </tr>
                     <tr className="border-b border-[var(--border-subtle)]">
-                      <td className="py-1 pr-3">断面二次モーメント I / 曲げ剛性 EI</td>
+                      <td className="py-1 pr-3">
+                        <MathText text="断面二次モーメント $I$ / 曲げ剛性 $EI$" />
+                      </td>
                       <td className="py-1">
                         {res.momentOfInertia.toFixed(6)} m⁴ / {res.flexuralRigidity.toLocaleString()} kN·m²
                       </td>
                     </tr>
                     <tr>
-                      <td className="py-1 pr-3">自由端たわみ δ_max / たわみ角 θ_max</td>
+                      <td className="py-1 pr-3">
+                        <MathText text="自由端たわみ $\\delta_{\\max}$ / たわみ角 $\\theta_{\\max}$" />
+                      </td>
                       <td className="py-1">
                         {res.tipDeflectionMm} mm / {res.tipSlopeMrad} mrad
                       </td>
@@ -871,23 +897,23 @@ export const CantileverBeamModule: React.FC<CantileverBeamModuleProps> = ({
       </div>
 
       {/* 途中式・検算パネル */}
-      <section className="app-surface rounded-xl shadow-sm overflow-hidden">
+      <section className="@container app-surface rounded-xl shadow-sm overflow-hidden">
         <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex items-center justify-between">
           <h2 className="text-sm font-semibold">途中式・検算パネル（重ね合わせの原理）</h2>
           <span className="text-xs app-text-muted">下側引張正 / たわみ下向き正</span>
         </div>
-        <div className="p-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+        <div className="p-4 grid grid-cols-1 @2xl:grid-cols-2 @5xl:grid-cols-3 gap-4 text-sm">
           <div className="app-surface-subtle rounded-lg p-3.5 min-w-0">
             <h3 className="text-xs font-semibold app-text-muted mb-1.5">
               1. 固定端反力（つり合い式）
             </h3>
             <MathFormula
-              block
-              math={`R_A = P + wL = ${inputs.pointLoad} + ${inputs.udl}\\times ${inputs.span} = ${res.reactionForce}\\text{ kN}`}
+              wrap
+              math={`\\begin{aligned} R_A &= P + wL \\\\ &= ${inputs.pointLoad} + ${inputs.udl}\\times ${inputs.span} = ${res.reactionForce}\\text{ kN} \\end{aligned}`}
             />
             <MathFormula
-              block
-              math={`M_A = -\\left(Pa + \\frac{wL^2}{2} + M_0\\right) = ${res.reactionMoment}\\text{ kN}\\cdot\\text{m}`}
+              wrap
+              math={`\\begin{aligned} M_A &= -\\left(Pa + \\frac{wL^2}{2} + M_0\\right) \\\\ &= ${res.reactionMoment}\\text{ kN}\\cdot\\text{m} \\end{aligned}`}
             />
           </div>
           <div className="app-surface-subtle rounded-lg p-3.5 min-w-0">
@@ -895,12 +921,12 @@ export const CantileverBeamModule: React.FC<CantileverBeamModuleProps> = ({
               2. 断面二次モーメントと曲げ剛性
             </h3>
             <MathFormula
-              block
-              math={`I = \\frac{bh^3}{12} = \\frac{${inputs.sectionWidth}\\times ${inputs.sectionHeight}^3}{12} = ${res.momentOfInertia.toFixed(6)}\\text{ m}^4`}
+              wrap
+              math={`\\begin{aligned} I &= \\frac{bh^3}{12} = \\frac{${inputs.sectionWidth}\\times ${inputs.sectionHeight}^3}{12} \\\\ &= ${res.momentOfInertia.toFixed(6)}\\text{ m}^4 \\end{aligned}`}
             />
             <MathFormula
-              block
-              math={`EI = ${inputs.elasticModulusGPa}\\times 10^6 \\times I = ${res.flexuralRigidity.toLocaleString()}\\text{ kN}\\cdot\\text{m}^2`}
+              wrap
+              math={`\\begin{aligned} EI &= ${inputs.elasticModulusGPa}\\times 10^6 \\times I \\\\ &= ${res.flexuralRigidity.toLocaleString()}\\text{ kN}\\cdot\\text{m}^2 \\end{aligned}`}
             />
           </div>
           <div className="app-surface-subtle rounded-lg p-3.5 min-w-0">
@@ -908,12 +934,12 @@ export const CantileverBeamModule: React.FC<CantileverBeamModuleProps> = ({
               3. 自由端たわみの重ね合わせ
             </h3>
             <MathFormula
-              block
-              math={`\\delta_{\\max} = \\frac{Pa^2(3L-a)}{6EI} + \\frac{wL^4}{8EI} + \\frac{M_0 L^2}{2EI}`}
+              wrap
+              math={`\\begin{aligned} \\delta_{\\max} &= \\frac{Pa^2(3L-a)}{6EI} \\\\ &\\quad + \\frac{wL^4}{8EI} + \\frac{M_0 L^2}{2EI} \\end{aligned}`}
             />
             <MathFormula
-              block
-              math={`\\delta_{\\max} = ${res.tipDeflectionMm}\\text{ mm},\\quad \\theta_{\\max} = ${res.tipSlopeMrad}\\text{ mrad}`}
+              wrap
+              math={`\\begin{aligned} \\delta_{\\max} &= ${res.tipDeflectionMm}\\text{ mm} \\\\ \\theta_{\\max} &= ${res.tipSlopeMrad}\\text{ mrad} \\end{aligned}`}
             />
           </div>
         </div>

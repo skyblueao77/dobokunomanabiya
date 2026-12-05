@@ -1,5 +1,7 @@
 import React from 'react';
 import { degToRad, type MohrInputs, type MohrResult } from '../utils/mohrPhysics';
+import { MathText } from './MathText';
+import { SvgMathText } from './svg/SvgMathText';
 
 interface MohrCircleSVGProps {
   inputs: MohrInputs;
@@ -90,7 +92,7 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
           </span>
           {inputs.useEffectiveStress && (
             <span className="rounded-full bg-indigo-500/15 px-2.5 py-0.5 text-xs font-medium text-indigo-800 dark:text-indigo-300 border border-indigo-500/30">
-              有効応力モード (u = {inputs.u} kPa)
+              <MathText text={`有効応力モード ($u = ${inputs.u}$ kPa)`} />
             </span>
           )}
         </div>
@@ -274,33 +276,51 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
           </text>
 
           <circle cx={toX(result.activeSigma3)} cy={originY} r="4" fill={circleColor} />
-          <text
+          <SvgMathText
             x={toX(result.activeSigma3)}
             y={originY - 10}
             textAnchor="middle"
             className="text-xs font-semibold fill-current"
-          >
-            {inputs.useEffectiveStress ? "σ'₃" : 'σ₃'}
-          </text>
+            text={inputs.useEffectiveStress ? "σ'_3" : 'σ_3'}
+          />
 
           <circle cx={toX(result.activeSigma1)} cy={originY} r="4" fill={circleColor} />
-          <text
+          <SvgMathText
             x={toX(result.activeSigma1)}
             y={originY - 10}
             textAnchor="middle"
             className="text-xs font-semibold fill-current"
-          >
-            {inputs.useEffectiveStress ? "σ'₁" : 'σ₁'}
-          </text>
+            text={inputs.useEffectiveStress ? "σ'_1" : 'σ_1'}
+          />
 
           <circle cx={ptX} cy={ptY} r="5.5" fill="var(--diagram-teal)" stroke="var(--diagram-halo)" strokeWidth="1.5" />
-          <text
-            x={ptX + 8}
-            y={ptY - 8}
-            className="text-xs font-bold fill-[var(--diagram-teal)] font-mono-num"
-          >
-            ({result.activeSigmaTheta}, {result.tauTheta})
-          </text>
+          {(() => {
+            const nearSigma1 =
+              Math.abs(ptY - originY) < 18 && Math.abs(ptX - toX(result.activeSigma1)) < 54;
+            const nearSigma3 =
+              Math.abs(ptY - originY) < 18 && Math.abs(ptX - toX(result.activeSigma3)) < 54;
+            const labelAnchorEnd = ptX > width - padRight - 84;
+            const labelX = labelAnchorEnd ? ptX - 8 : ptX + 8;
+            const labelY =
+              nearSigma1 || nearSigma3
+                ? originY - 26
+                : ptY < padTop + 20
+                  ? ptY + 16
+                  : ptY - 8;
+            return (
+              <text
+                x={labelX}
+                y={labelY}
+                textAnchor={labelAnchorEnd ? 'end' : 'start'}
+                className="text-xs font-bold fill-[var(--diagram-teal)] font-mono-num"
+                stroke="var(--diagram-halo)"
+                strokeWidth="3"
+                paintOrder="stroke"
+              >
+                ({result.activeSigmaTheta}, {result.tauTheta})
+              </text>
+            );
+          })()}
 
           {inputs.theta > 4 && rPx > 20 && (
             <text
@@ -319,7 +339,7 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
       <div className="app-surface-subtle border-x-0 border-b-0 px-4 py-2 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs app-text-muted">
         <span className="inline-flex items-center gap-1.5">
           <span className="h-0.5 w-4 bg-[var(--diagram-amber)] inline-block" aria-hidden="true" />
-          破壊包絡線 (τ_f = c + σ tanφ)
+          <MathText text="破壊包絡線 ($\tau_f = c + \sigma\tan\phi$)" />
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span
@@ -340,7 +360,7 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
         )}
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-full bg-[var(--diagram-teal)] inline-block" aria-hidden="true" />
-          任意角の応力点 (2θ 回転)
+          <MathText text="任意角の応力点 ($2\theta$ 回転)" />
         </span>
       </div>
     </div>
