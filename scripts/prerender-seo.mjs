@@ -78,7 +78,7 @@ function buildAllRouteDescriptors(buildRouteSeoData) {
     const rootHtml = `
       <header class="mx-auto max-w-7xl px-4 py-4 border-b">
         <nav aria-label="主要ナビゲーション">
-          <a href="/"><strong>${escapeHtml(catalog.siteName)}</strong></a> ｜ ${navLinks} ｜ <a href="/legal">免責・利用規約</a>
+          <a href="/"><strong>${escapeHtml(catalog.siteName)}</strong></a> ｜ ${navLinks} ｜ <a href="/reference">公式チートシート・単位換算</a> ｜ <a href="/legal">利用規約・免責事項・プライバシーポリシー・技術者倫理・アクセシビリティ方針</a>
         </nav>
       </header>
       <main id="main-content" class="mx-auto max-w-7xl px-4 py-6 space-y-6">
@@ -247,7 +247,7 @@ function buildAllRouteDescriptors(buildRouteSeoData) {
     const rootHtml = `
       <header class="site-header border-b border-[var(--border-subtle)] bg-[var(--surface-card)]">
         <div class="mx-auto max-w-7xl px-4 py-3 text-xs app-text-muted">
-          <nav aria-label="パンくずリスト"><a href="/">ホーム</a> &gt; <span>利用規約・免責事項・プライバシーポリシー</span></nav>
+          <nav aria-label="パンくずリスト"><a href="/">ホーム</a> &gt; <span>利用規約・免責事項・プライバシーポリシー・技術者倫理・アクセシビリティ方針</span></nav>
         </div>
       </header>
       <main id="main-content" class="mx-auto max-w-4xl px-4 sm:px-6 py-6 space-y-6">
@@ -401,55 +401,55 @@ function renderHtmlFromTemplate(template, descriptor, renderRouteToHtml) {
 
   html = html.replace(
     /(<meta\s+name="description"\s+content=")[^"]*(")/i,
-    `$1${escapeHtml(descriptor.description)}$2`
+    (_m, p1, p2) => `${p1}${escapeHtml(descriptor.description)}${p2}`
   );
   if (descriptor.robots) {
     html = html.replace(
       /(<meta\s+name="robots"\s+content=")[^"]*(")/i,
-      `$1${escapeHtml(descriptor.robots)}$2`
+      (_m, p1, p2) => `${p1}${escapeHtml(descriptor.robots)}${p2}`
     );
   }
   html = html.replace(
     /(<link\s+rel="canonical"\s+href=")[^"]*(")/i,
-    `$1${escapeHtml(descriptor.canonicalUrl)}$2`
+    (_m, p1, p2) => `${p1}${escapeHtml(descriptor.canonicalUrl)}${p2}`
   );
   html = html.replace(
     /(<link\b[^>]*rel="alternate"[^>]*type="text\/markdown"[^>]*href=")[^"]*(")/i,
-    `$1${escapeHtml(descriptor.alternateMarkdownUrl)}$2`
+    (_m, p1, p2) => `${p1}${escapeHtml(descriptor.alternateMarkdownUrl)}${p2}`
   );
 
   html = html.replace(
     /(<meta\s+property="og:type"\s+content=")[^"]*(")/i,
-    `$1${escapeHtml(descriptor.ogType)}$2`
+    (_m, p1, p2) => `${p1}${escapeHtml(descriptor.ogType)}${p2}`
   );
   html = html.replace(
     /(<meta\s+property="og:url"\s+content=")[^"]*(")/i,
-    `$1${escapeHtml(descriptor.canonicalUrl)}$2`
+    (_m, p1, p2) => `${p1}${escapeHtml(descriptor.canonicalUrl)}${p2}`
   );
   html = html.replace(
     /(<meta\s+property="og:title"\s+content=")[^"]*(")/i,
-    `$1${escapeHtml(descriptor.title)}$2`
+    (_m, p1, p2) => `${p1}${escapeHtml(descriptor.title)}${p2}`
   );
   html = html.replace(
     /(<meta\s+property="og:description"\s+content=")[^"]*(")/i,
-    `$1${escapeHtml(descriptor.description)}$2`
+    (_m, p1, p2) => `${p1}${escapeHtml(descriptor.description)}${p2}`
   );
   html = html.replace(
     /(<meta\s+property="og:image"\s+content=")[^"]*(")/i,
-    `$1${escapeHtml(ogImageUrl)}$2`
+    (_m, p1, p2) => `${p1}${escapeHtml(ogImageUrl)}${p2}`
   );
 
   html = html.replace(
     /(<meta\s+name="twitter:title"\s+content=")[^"]*(")/i,
-    `$1${escapeHtml(descriptor.title)}$2`
+    (_m, p1, p2) => `${p1}${escapeHtml(descriptor.title)}${p2}`
   );
   html = html.replace(
     /(<meta\s+name="twitter:description"\s+content=")[^"]*(")/i,
-    `$1${escapeHtml(descriptor.description)}$2`
+    (_m, p1, p2) => `${p1}${escapeHtml(descriptor.description)}${p2}`
   );
   html = html.replace(
     /(<meta\s+name="twitter:image"\s+content=")[^"]*(")/i,
-    `$1${escapeHtml(ogImageUrl)}$2`
+    (_m, p1, p2) => `${p1}${escapeHtml(ogImageUrl)}${p2}`
   );
 
   const jsonLdEl = extractScriptElements(html).find((el) =>
@@ -573,6 +573,9 @@ ${mdLines}
 
 ## 全単元統合ガイド
 - [llms-full.txt](${siteUrl}/llms-full.txt): 全${Object.keys(catalog.subjects).length}科目・全${Object.keys(catalog.units).length}単元の主要公式、符号規約、学習目標、FAQ の統合ドキュメント
+
+## リファレンス・単位換算
+- [公式チートシート・単位換算ツール](${siteUrl}/reference): ${catalog.routes.reference.description}
 
 ## Optional
 - [利用規約・免責事項・プライバシーポリシー・技術者倫理・アクセシビリティ方針](${siteUrl}/legal): 開発中注記、実務利用禁止、localStorage利用、WCAG 2.2 AA方針、OSSライセンス

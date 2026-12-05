@@ -31,6 +31,7 @@ interface PortalHomeProps {
   selectedSubject: SubjectId;
   onSelectSubject: (subject: SubjectId) => void;
   onOpenUnit: (unitId: UnitId) => void;
+  onOpenReference?: () => void;
 }
 
 export const PortalHome: React.FC<PortalHomeProps> = ({
@@ -38,23 +39,49 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
   selectedSubject,
   onSelectSubject,
   onOpenUnit,
+  onOpenReference,
 }) => {
   const [query, setQuery] = useState('');
   const [MathFormulaComp, setMathFormulaComp] = useState<MathFormulaComponent | null>(null);
   const tabBaseId = useId();
   const tabRefs = useRef<Partial<Record<SubjectId, HTMLButtonElement | null>>>({});
+  const formulaSectionRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
+    if (MathFormulaComp) return;
     let active = true;
-    void import('./MathFormula').then((m) => {
-      if (active) {
-        setMathFormulaComp(() => m.MathFormula);
-      }
-    });
+    const loadMathFormula = () => {
+      void import('./MathFormula').then((m) => {
+        if (active) {
+          setMathFormulaComp(() => m.MathFormula);
+        }
+      });
+    };
+
+    const el = formulaSectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      loadMathFormula();
+      return () => {
+        active = false;
+      };
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          loadMathFormula();
+        }
+      },
+      { rootMargin: '250px' }
+    );
+    observer.observe(el);
+
     return () => {
       active = false;
+      observer.disconnect();
     };
-  }, []);
+  }, [MathFormulaComp]);
 
   const filteredUnits = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -179,7 +206,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                     onOpenUnit(progress.lastVisitedUnit!);
                   }
                 }}
-                className="text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                className="text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline inline-flex items-center gap-1 min-h-6 py-0.5 cursor-pointer"
               >
                 前回の続きを開く
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -275,7 +302,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                               onSelectSubject(subject.id);
                             }
                           }}
-                          className="font-semibold text-blue-700 dark:text-blue-400 hover:underline truncate"
+                          className="inline-flex items-center min-h-6 font-semibold text-blue-700 dark:text-blue-400 hover:underline truncate"
                         >
                           {subject.name}
                         </a>
@@ -352,13 +379,32 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
       </section>
 
       {/* AEO セクション1：収録4科目・主要公式リファレンス */}
-      <section aria-labelledby="formula-reference-heading" className="app-surface rounded-2xl p-4 sm:p-6 shadow-sm space-y-4">
+      <section
+        ref={formulaSectionRef}
+        aria-labelledby="formula-reference-heading"
+        className={`app-surface rounded-2xl p-4 sm:p-6 shadow-sm space-y-4${selectedSubject === 'all' ? ' deferred-section' : ''}`}
+      >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
           <h2 id="formula-reference-heading" className="text-base sm:text-lg font-bold inline-flex items-center gap-2">
             <BookOpen className="h-5 w-5 text-blue-700 dark:text-blue-400" aria-hidden="true" />
             収録4科目・主要公式リファレンス
           </h2>
-          <span className="text-xs app-text-muted">大学・高専標準カリキュラム対応</span>
+          <div className="flex flex-wrap items-center gap-3 text-xs">
+            <span className="app-text-muted">大学・高専標準カリキュラム対応</span>
+            <a
+              href={buildRoutePath('reference')}
+              onClick={(e) => {
+                if (onOpenReference && isPlainLeftClick(e)) {
+                  e.preventDefault();
+                  onOpenReference();
+                }
+              }}
+              className="inline-flex items-center gap-1 min-h-6 font-semibold text-blue-700 dark:text-blue-400 hover:underline"
+            >
+              公式チートシート・単位換算
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </a>
+          </div>
         </div>
 
         <p className="text-xs sm:text-sm app-text-muted leading-relaxed">
@@ -395,14 +441,14 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                             window.scrollTo({ top: 0, behavior: 'smooth' });
                           }
                         }}
-                        className="font-bold text-blue-700 dark:text-blue-400 hover:underline block"
+                        className="font-bold text-blue-700 dark:text-blue-400 hover:underline inline-flex items-center min-h-6"
                       >
                         {subject.name}
                       </a>
-                      <span className="text-xs font-normal app-text-muted">{sSeo.educationalLevel}</span>
+                      <span className="block text-xs font-normal app-text-muted">{sSeo.educationalLevel}</span>
                     </th>
                     <td data-label="収録単元" className="px-3.5 py-3">
-                      <ul className="space-y-1 mt-1 sm:mt-0">
+                      <ul className="space-y-1.5 mt-1 sm:mt-0">
                         {units.map((u) => (
                           <li key={u.id}>
                             <a
@@ -413,7 +459,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                                   onOpenUnit(u.id);
                                 }
                               }}
-                              className="font-medium hover:underline text-[var(--text-primary)]"
+                              className="inline-flex items-center min-h-6 py-0.5 font-medium hover:underline text-[var(--text-primary)] leading-snug"
                             >
                               {u.title}
                             </a>
@@ -432,9 +478,9 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                                 <MathFormulaComp math={kf.tex ?? kf.formula} />
                               </span>
                             ) : (
-                              <span className="font-mono-num text-blue-700 dark:text-blue-300">
+                              <code className="font-mono-num text-blue-700 dark:text-blue-300 bg-transparent p-0">
                                 {kf.formula}
-                              </span>
+                              </code>
                             )}
                           </div>
                         );
@@ -449,7 +495,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
       </section>
 
       {/* AEO セクション2：よくある質問（JSON-LD FAQPage と 100% 同一テキスト） */}
-      <section aria-labelledby="portal-faq-heading" className="app-surface rounded-2xl p-4 sm:p-6 shadow-sm space-y-4">
+      <section aria-labelledby="portal-faq-heading" className="app-surface rounded-2xl p-4 sm:p-6 shadow-sm space-y-4 deferred-section">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
           <h2 id="portal-faq-heading" className="text-base sm:text-lg font-bold inline-flex items-center gap-2">
             <HelpCircle className="h-5 w-5 text-blue-700 dark:text-blue-400" aria-hidden="true" />

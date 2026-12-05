@@ -94,7 +94,10 @@ export function buildRouteSeoData(
     const meta = seoUnitsCatalog.routes[route];
     const canonicalUrl = `${cleanSiteUrl}${meta.path}`;
     const crumbName =
-      route === 'legal' ? '利用規約・免責事項・プライバシーポリシー' : '公式チートシート・単位換算';
+      route === 'legal'
+        ? '利用規約・免責事項・プライバシーポリシー・技術者倫理・アクセシビリティ方針'
+        : '公式チートシート・単位換算';
+    const isReference = route === 'reference';
     return {
       path: meta.path,
       title: meta.title,
@@ -109,7 +112,7 @@ export function buildRouteSeoData(
         '@graph': [
           providerOrg,
           {
-            '@type': 'WebPage',
+            '@type': isReference ? ['WebPage', 'LearningResource'] : 'WebPage',
             '@id': canonicalUrl,
             url: canonicalUrl,
             name: meta.h1,
@@ -117,6 +120,16 @@ export function buildRouteSeoData(
             inLanguage: 'ja',
             dateModified: seoHomeCatalog.lastModified,
             isPartOf: { '@id': `${cleanSiteUrl}/#website` },
+            keywords: meta.keywords.join(', '),
+            ...(isReference
+              ? {
+                  isAccessibleForFree: true,
+                  educationalLevel: meta.educationalLevel,
+                  timeRequired: meta.timeRequired,
+                  teaches: meta.learningObjectives,
+                  provider: { '@id': `${cleanSiteUrl}/#organization` },
+                }
+              : {}),
           },
           {
             '@type': 'BreadcrumbList',
@@ -165,6 +178,11 @@ export function buildRouteSeoData(
               description: sMeta.description,
               inLanguage: 'ja',
               dateModified: seoHomeCatalog.lastModified,
+              isPartOf: { '@id': `${cleanSiteUrl}/#website` },
+              publisher: { '@id': `${cleanSiteUrl}/#organization` },
+              keywords: sMeta.keywords.join(', '),
+              educationalLevel: sMeta.educationalLevel,
+              timeRequired: sMeta.timeRequired,
               about: { '@type': 'Thing', name: `${sMeta.name} (${sMeta.englishName})` },
               mainEntity: {
                 '@type': 'ItemList',
@@ -220,11 +238,14 @@ export function buildRouteSeoData(
             '@id': `${cleanSiteUrl}/#webapp`,
             name: seoHomeCatalog.siteName,
             url: canonicalUrl,
+            image: ogImageUrl,
             description: homeMeta.description,
             applicationCategory: 'EducationalApplication',
             operatingSystem: 'Web',
             browserRequirements: 'Requires JavaScript',
             inLanguage: 'ja',
+            dateModified: seoHomeCatalog.lastModified,
+            keywords: homeMeta.keywords.join(', '),
             isAccessibleForFree: true,
             publisher: { '@id': `${cleanSiteUrl}/#organization` },
             offers: {
@@ -279,6 +300,7 @@ export function buildRouteSeoData(
           '@type': ['LearningResource', 'Course'],
           '@id': canonicalUrl,
           url: canonicalUrl,
+          image: ogImageUrl,
           name: uMeta.shortTitle,
           headline: uMeta.h1,
           description: uMeta.description,
@@ -291,6 +313,7 @@ export function buildRouteSeoData(
           teaches: uMeta.learningObjectives,
           keywords: uMeta.keywords.join(', '),
           provider: { '@id': `${cleanSiteUrl}/#organization` },
+          publisher: { '@id': `${cleanSiteUrl}/#organization` },
           isPartOf: { '@id': `${cleanSiteUrl}/#website` },
           about: {
             '@type': 'Thing',
