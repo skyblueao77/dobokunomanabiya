@@ -6,6 +6,7 @@ import {
 } from '../../utils/soilShearPhysics';
 import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
+import { MathText } from '../MathText';
 import { ChapterExercisePanel, type ContinuumExercise } from '../continuum/ChapterExercisePanel';
 
 interface Ch2Props {
@@ -45,12 +46,12 @@ export const Ch2ShearAndTestTypes: React.FC<Ch2Props> = ({
       title: '問1：圧密とせん断の本質的違い（応力比による区別）',
       category: 'せん断の定義',
       statement:
-        '一次元圧密（K₀ 圧密）とせん断載荷では、いずれも主応力差 q が増大し得る。両者を応力比に着目して区別する現象論的定義として正しいものはどれか。',
+        '一次元圧密（$K_0$ 圧密）とせん断載荷では、いずれも主応力差 $q$ が増大し得る。両者を応力比に着目して区別する現象論的定義として正しいものはどれか。',
       kind: 'choice',
       choices: [
         {
           id: 'a',
-          label: '圧密は応力比（τ/σ′ や q/p′）が一定のまま応力が増大する過程、せん断は応力比が増大して破壊に向かう過程',
+          label: '圧密は応力比（$\\tau/\\sigma\'$ や $q/p\'$）が一定のまま応力が増大する過程、せん断は応力比が増大して破壊に向かう過程',
         },
         {
           id: 'b',
@@ -58,7 +59,7 @@ export const Ch2ShearAndTestTypes: React.FC<Ch2Props> = ({
         },
         {
           id: 'c',
-          label: '圧密はせん断応力 τ が常にゼロの過程、せん断は垂直応力 σ がゼロの過程',
+          label: '圧密はせん断応力 $\\tau$ が常にゼロの過程、せん断は垂直応力 $\\sigma$ がゼロの過程',
         },
         {
           id: 'd',
@@ -66,7 +67,7 @@ export const Ch2ShearAndTestTypes: React.FC<Ch2Props> = ({
         },
       ],
       correctChoiceId: 'a',
-      hint: 'K₀ 圧密では水平有効応力と鉛直有効応力の比 σ′_r / σ′_a = K₀ が一定のまま圧密（密実化）が進むため、破壊線には到達しません。',
+      hint: '$K_0$ 圧密では水平有効応力と鉛直有効応力の比 $\\sigma\'_r / \\sigma\'_a = K_0$ が一定のまま圧密（密実化）が進むため、破壊線には到達しません。',
       steps: [
         {
           label: '圧密過程の応力比を確認する',
@@ -131,17 +132,17 @@ export const Ch2ShearAndTestTypes: React.FC<Ch2Props> = ({
 
   // p'-q plot coordinates
   const maxP = Math.max(260, res.pPrime * 1.15);
-  const maxQ = Math.max(220, res.criticalSlopeM * maxP * 0.9);
+  const maxQ = Math.max(220, res.criticalSlopeM * maxP * 1.05);
   const mapP = (p: number) => 36 + (p / maxP) * 208;
-  const mapQ = (q: number) => 162 - (q / maxQ) * 132;
+  const mapQ = (q: number) => 162 - (q / maxQ) * 120;
 
   // Mohr circle coordinates
   const maxSig = Math.max(320, res.sigmaA * 1.15);
   const scaleSig = 205 / maxSig;
   const mOriginX = 32;
-  const mOriginY = 158;
+  const mOriginY = 166;
   const tanPhi = Math.tan((phiDeg * Math.PI) / 180);
-  const envLen = Math.min(205, (mOriginY - 15) / Math.max(0.01, tanPhi));
+  const envLen = Math.min(205, (mOriginY - 42) / Math.max(0.01, tanPhi));
 
   return (
     <div className="space-y-6">
@@ -160,7 +161,7 @@ export const Ch2ShearAndTestTypes: React.FC<Ch2Props> = ({
           <div className="app-surface-subtle rounded-lg p-4 space-y-2">
             <h3 className="font-bold text-sm">① 「せん断」の力学的・現象論的定義</h3>
             <p className="text-xs app-text-muted">
-              地盤内部の任意の面に<strong>せん断応力 τ</strong> が作用して形状変化（せん断変形）が生じ、進行とともに局所的なズレ（<strong>せん断面・すべり面</strong>）が顕在化します。抵抗の限界値が<strong>せん断強度 τ_f</strong> です。
+              地盤内部の任意の面に<strong>せん断応力 <MathFormula math="\tau" /></strong> が作用して形状変化（せん断変形）が生じ、進行とともに局所的なズレ（<strong>せん断面・すべり面</strong>）が顕在化します。抵抗の限界値が<strong>せん断強度 <MathFormula math="\tau_f" /></strong> です。
             </p>
             <ul className="text-xs app-text-muted list-disc pl-4 space-y-1">
               <li>
@@ -193,7 +194,7 @@ export const Ch2ShearAndTestTypes: React.FC<Ch2Props> = ({
               室内せん断試験は、せん断応力を供試体に与える機構によって<strong>直接せん断試験</strong>（一面せん断など）と<strong>間接せん断試験</strong>（三軸圧縮試験など）に大別されます。
             </p>
             <MathFormula
-              block
+              wrap
               math={`\\text{直接: } \\tau = \\frac{T}{A} \\quad\\text{vs}\\quad \\text{間接: } q = \\sigma_a - \\sigma_r`}
             />
           </div>
@@ -221,10 +222,10 @@ export const Ch2ShearAndTestTypes: React.FC<Ch2Props> = ({
               <tr>
                 <th scope="row" className="px-3.5 py-2.5 font-semibold">せん断応力の与え方</th>
                 <td data-label="直接せん断" className="px-3.5 py-2.5">
-                  設定したせん断面にせん断応力 τ を<strong>直接</strong>作用・計測する
+                  設定したせん断面にせん断応力 <MathFormula math="\tau" /> を<strong>直接</strong>作用・計測する
                 </td>
                 <td data-label="間接せん断" className="px-3.5 py-2.5">
-                  軸圧 σ_a と側圧 σ_r の差（q = σ_a − σ_r）を制御し、モール円を介して<strong>間接的</strong>に τ を発生させる
+                  軸圧 <MathFormula math="\sigma_a" /> と側圧 <MathFormula math="\sigma_r" /> の差（<MathFormula math="q = \sigma_a - \sigma_r" />）を制御し、モール円を介して<strong>間接的</strong>に <MathFormula math="\tau" /> を発生させる
                 </td>
               </tr>
               <tr>
@@ -242,7 +243,7 @@ export const Ch2ShearAndTestTypes: React.FC<Ch2Props> = ({
                   せん断中に主応力方向が回転し、全応力・有効応力の厳密な分離が難しい
                 </td>
                 <td data-label="間接せん断" className="px-3.5 py-2.5">
-                  2主応力（σ₁, σ₃）と間隙水圧 u を独立制御・計測でき、応力経路（p′−q 空間）を厳密追跡可能
+                  2主応力（<MathFormula math="\sigma_1, \sigma_3" />）と間隙水圧 <MathFormula math="u" /> を独立制御・計測でき、応力経路（<MathFormula math="p'" />−<MathFormula math="q" /> 空間）を厳密追跡可能
                 </td>
               </tr>
               <tr>
@@ -263,7 +264,7 @@ export const Ch2ShearAndTestTypes: React.FC<Ch2Props> = ({
       <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
-            2. 想像：圧密 vs せん断（p′−q 経路＆モール円連動）
+            <MathText text="2. 想像：圧密 vs せん断（$p'$−$q$ 経路＆モール円連動）" />
           </h2>
 
           <div className="space-y-1.5">
@@ -279,7 +280,7 @@ export const Ch2ShearAndTestTypes: React.FC<Ch2Props> = ({
                     : 'app-surface-subtle border-[var(--border-control)]'
                 }`}
               >
-                K₀ 圧密（応力比一定）
+                <MathText text="$K_0$ 圧密（応力比一定）" />
               </button>
               <button
                 type="button"
@@ -329,6 +330,7 @@ export const Ch2ShearAndTestTypes: React.FC<Ch2Props> = ({
           <SliderInput
             label="初期有効平均応力"
             symbol="p′₀"
+            symbolTex="p'_0"
             unit="kPa"
             value={p0Kpa}
             min={50}
@@ -339,6 +341,7 @@ export const Ch2ShearAndTestTypes: React.FC<Ch2Props> = ({
           <SliderInput
             label="内部摩擦角"
             symbol="φ′"
+            symbolTex="\\phi'"
             unit="°"
             value={phiDeg}
             min={24}
@@ -349,6 +352,7 @@ export const Ch2ShearAndTestTypes: React.FC<Ch2Props> = ({
           <SliderInput
             label="載荷進行度"
             symbol="step"
+            symbolTex="\\text{step}"
             unit="%"
             value={progressPct}
             min={0}
@@ -358,29 +362,35 @@ export const Ch2ShearAndTestTypes: React.FC<Ch2Props> = ({
           />
 
           <div className="app-surface-subtle rounded-lg p-3 text-xs space-y-1 font-mono-num">
-            <div>σ′_a = {res.sigmaA} kPa, σ′_r = {res.sigmaR} kPa</div>
-            <div>p′ = {res.pPrime} kPa, q = {res.q} kPa</div>
-            <div className="font-bold text-blue-700 dark:text-blue-300">
-              応力比 q/p′ = {res.stressRatioEta}（破壊線 M = {res.criticalSlopeM}）
+            <div>
+              <MathText text={`$\\sigma'_a = ${res.sigmaA}$ kPa, $\\sigma'_r = ${res.sigmaR}$ kPa`} />
             </div>
             <div>
-              体積ひずみ ε_v = {res.volumetricStrainPct}%（
-              {res.dilatancyTendency === 'dilation'
-                ? '膨張・吸水'
-                : res.dilatancyTendency === 'densification'
-                  ? '圧密・密実化'
-                  : '収縮・排水'}
-              ）
+              <MathText text={`$p' = ${res.pPrime}$ kPa, $q = ${res.q}$ kPa`} />
+            </div>
+            <div className="font-bold text-blue-700 dark:text-blue-300">
+              <MathText text={`応力比 $q/p' = ${res.stressRatioEta}$（破壊線 $M = ${res.criticalSlopeM}$）`} />
+            </div>
+            <div>
+              <MathText
+                text={`体積ひずみ $\\varepsilon_v = ${res.volumetricStrainPct}\\%$（${
+                  res.dilatancyTendency === 'dilation'
+                    ? '膨張・吸水'
+                    : res.dilatancyTendency === 'densification'
+                      ? '圧密・密実化'
+                      : '収縮・排水'
+                }）`}
+              />
             </div>
           </div>
         </aside>
 
-        <div className="lg:col-span-7 space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="@container lg:col-span-7 space-y-4">
+          <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4">
             {/* p'-q 応力経路 SVG */}
             <div className="app-surface rounded-xl overflow-hidden shadow-sm">
               <div className="app-surface-subtle border-x-0 border-t-0 px-3 py-2 text-xs font-semibold">
-                p′−q 空間の応力経路と限界状態線 M
+                <MathText text="$p'$−$q$ 空間の応力経路と限界状態線 $M$" />
               </div>
               <div className="p-3">
                 <svg
@@ -404,7 +414,7 @@ export const Ch2ShearAndTestTypes: React.FC<Ch2Props> = ({
                     strokeWidth="1.8"
                     strokeDasharray="5 3"
                   />
-                  <text x="244" y="34" textAnchor="end" className="text-[10px] fill-[var(--diagram-red)] font-bold">
+                  <text x="246" y="30" textAnchor="end" className="text-[10px] fill-[var(--diagram-red)] font-bold">
                     破壊線 q = M p′
                   </text>
 
@@ -440,19 +450,19 @@ export const Ch2ShearAndTestTypes: React.FC<Ch2Props> = ({
             {/* モールの応力円 SVG */}
             <div className="app-surface rounded-xl overflow-hidden shadow-sm">
               <div className="app-surface-subtle border-x-0 border-t-0 px-3 py-2 text-xs font-semibold">
-                モールの応力円と破壊包絡線 τ_f = σ′ tanφ′
+                <MathText text="モールの応力円と破壊包絡線 $\tau_f = \sigma' \tan\phi'$" />
               </div>
               <div className="p-3">
                 <svg
-                  viewBox="0 0 265 185"
+                  viewBox="0 0 265 192"
                   className="w-full h-auto select-none"
                   role="img"
                   aria-label="圧密過程とせん断過程におけるモールの応力円と破壊包絡線の変化図"
                 >
                   <line x1={mOriginX} y1={mOriginY} x2="250" y2={mOriginY} stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.3" />
-                  <line x1={mOriginX} y1="18" x2={mOriginX} y2={mOriginY} stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.3" />
-                  <text x="248" y="173" textAnchor="end" className="text-[11px] fill-current">σ′ (kPa)</text>
-                  <text x={mOriginX + 5} y="25" className="text-[11px] fill-current">τ (kPa)</text>
+                  <line x1={mOriginX} y1="28" x2={mOriginX} y2={mOriginY} stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.3" />
+                  <text x="248" y="181" textAnchor="end" className="text-[11px] fill-current">σ′ (kPa)</text>
+                  <text x={mOriginX + 5} y="36" className="text-[11px] fill-current">τ (kPa)</text>
 
                   {/* Failure envelope */}
                   <line
@@ -472,7 +482,7 @@ export const Ch2ShearAndTestTypes: React.FC<Ch2Props> = ({
                     stroke={res.isFailureReached ? 'var(--diagram-red)' : 'var(--diagram-blue)'}
                     strokeWidth="2.4"
                   />
-                  <text x="148" y="28" textAnchor="middle" className="text-xs font-bold fill-current">
+                  <text x="133" y="18" textAnchor="middle" className="text-[11px] font-bold fill-current">
                     {process === 'consolidation'
                       ? '圧密：相似拡大し破壊線に接しない'
                       : res.isFailureReached
@@ -487,32 +497,32 @@ export const Ch2ShearAndTestTypes: React.FC<Ch2Props> = ({
           {/* 粒子構造とダイレイタンシー模式図 */}
           <div className="app-surface rounded-xl p-4 shadow-sm flex flex-col sm:flex-row items-center gap-4">
             <svg
-              viewBox="0 0 180 95"
-              className="w-44 shrink-0 h-auto select-none"
+              viewBox="0 0 190 95"
+              className="w-48 shrink-0 h-auto select-none"
               role="img"
               aria-label="砂粒子の噛み合わせとダイレイタンシー（体積膨張または体積収縮）の模式図"
             >
               {density === 'dense' && process === 'shear' ? (
                 <>
                   {/* Dense particles riding over each other -> expansion */}
-                  <circle cx="48" cy="66" r="14" fill="var(--diagram-blue-fill)" stroke="var(--diagram-blue)" strokeWidth="1.8" />
-                  <circle cx="78" cy="66" r="14" fill="var(--diagram-blue-fill)" stroke="var(--diagram-blue)" strokeWidth="1.8" />
-                  <circle cx="108" cy="66" r="14" fill="var(--diagram-blue-fill)" stroke="var(--diagram-blue)" strokeWidth="1.8" />
-                  <circle cx="74" cy="36" r="14" fill="var(--diagram-emerald)" fillOpacity="0.25" stroke="var(--diagram-emerald)" strokeWidth="2" />
-                  <circle cx="104" cy="38" r="14" fill="var(--diagram-emerald)" fillOpacity="0.25" stroke="var(--diagram-emerald)" strokeWidth="2" />
-                  <path d="M 142 54 L 142 22 M 136 28 L 142 22 L 148 28" stroke="var(--diagram-emerald)" strokeWidth="2.2" fill="none" />
-                  <text x="142" y="72" textAnchor="middle" className="text-[10px] font-bold fill-[var(--diagram-emerald)]">膨張・吸水</text>
+                  <circle cx="44" cy="66" r="14" fill="var(--diagram-blue-fill)" stroke="var(--diagram-blue)" strokeWidth="1.8" />
+                  <circle cx="74" cy="66" r="14" fill="var(--diagram-blue-fill)" stroke="var(--diagram-blue)" strokeWidth="1.8" />
+                  <circle cx="104" cy="66" r="14" fill="var(--diagram-blue-fill)" stroke="var(--diagram-blue)" strokeWidth="1.8" />
+                  <circle cx="70" cy="36" r="14" fill="var(--diagram-emerald)" fillOpacity="0.25" stroke="var(--diagram-emerald)" strokeWidth="2" />
+                  <circle cx="100" cy="38" r="14" fill="var(--diagram-emerald)" fillOpacity="0.25" stroke="var(--diagram-emerald)" strokeWidth="2" />
+                  <path d="M 156 54 L 156 22 M 150 28 L 156 22 L 162 28" stroke="var(--diagram-emerald)" strokeWidth="2.2" fill="none" />
+                  <text x="156" y="74" textAnchor="middle" className="text-[10px] font-bold fill-[var(--diagram-emerald)]">膨張・吸水</text>
                 </>
               ) : (
                 <>
                   {/* Loose or consolidation -> particles drop into voids / densify */}
-                  <circle cx="46" cy="66" r="14" fill="var(--diagram-amber)" fillOpacity="0.22" stroke="var(--diagram-amber)" strokeWidth="1.8" />
-                  <circle cx="84" cy="66" r="14" fill="var(--diagram-amber)" fillOpacity="0.22" stroke="var(--diagram-amber)" strokeWidth="1.8" />
-                  <circle cx="116" cy="66" r="14" fill="var(--diagram-amber)" fillOpacity="0.22" stroke="var(--diagram-amber)" strokeWidth="1.8" />
-                  <circle cx="65" cy="46" r="13" fill="var(--diagram-blue-fill)" stroke="var(--diagram-blue)" strokeWidth="1.8" />
-                  <circle cx="99" cy="48" r="13" fill="var(--diagram-blue-fill)" stroke="var(--diagram-blue)" strokeWidth="1.8" />
-                  <path d="M 142 22 L 142 54 M 136 48 L 142 54 L 148 48" stroke="var(--diagram-amber)" strokeWidth="2.2" fill="none" />
-                  <text x="142" y="72" textAnchor="middle" className="text-[10px] font-bold fill-[var(--diagram-amber)]">収縮・排水</text>
+                  <circle cx="42" cy="66" r="14" fill="var(--diagram-amber)" fillOpacity="0.22" stroke="var(--diagram-amber)" strokeWidth="1.8" />
+                  <circle cx="80" cy="66" r="14" fill="var(--diagram-amber)" fillOpacity="0.22" stroke="var(--diagram-amber)" strokeWidth="1.8" />
+                  <circle cx="112" cy="66" r="14" fill="var(--diagram-amber)" fillOpacity="0.22" stroke="var(--diagram-amber)" strokeWidth="1.8" />
+                  <circle cx="61" cy="46" r="13" fill="var(--diagram-blue-fill)" stroke="var(--diagram-blue)" strokeWidth="1.8" />
+                  <circle cx="95" cy="48" r="13" fill="var(--diagram-blue-fill)" stroke="var(--diagram-blue)" strokeWidth="1.8" />
+                  <path d="M 156 22 L 156 54 M 150 48 L 156 54 L 162 48" stroke="var(--diagram-amber)" strokeWidth="2.2" fill="none" />
+                  <text x="156" y="74" textAnchor="middle" className="text-[10px] font-bold fill-[var(--diagram-amber)]">収縮・排水</text>
                 </>
               )}
             </svg>
@@ -525,11 +535,15 @@ export const Ch2ShearAndTestTypes: React.FC<Ch2Props> = ({
                     : '負のダイレイタンシー（緩い砂のせん断）'}
               </div>
               <p className="app-text-muted leading-relaxed">
-                {process === 'consolidation'
-                  ? '応力比 q/p′ が一定のまま等方・K₀ 圧縮されるため、モールの応力円は破壊包絡線に接することなく密実化（体積収縮 ε_v > 0）のみが進行します。'
-                  : density === 'dense'
-                    ? '密に噛み合った土粒子同士がせん断に伴って乗り越え合うため、体積が膨張（ε_v < 0）し、排水条件では周囲から水を吸い込みます。'
-                    : '緩く詰まった粒子がせん断により空隙へ落ち込むため、体積が単調に収縮（ε_v > 0）し、排水条件では間隙水が外部へ絞り出されます。'}
+                <MathText
+                  text={
+                    process === 'consolidation'
+                      ? "応力比 $q/p'$ が一定のまま等方・$K_0$ 圧縮されるため、モールの応力円は破壊包絡線に接することなく密実化（体積収縮 $\\varepsilon_v > 0$）のみが進行します。"
+                      : density === 'dense'
+                        ? '密に噛み合った土粒子同士がせん断に伴って乗り越え合うため、体積が膨張（$\\varepsilon_v < 0$）し、排水条件では周囲から水を吸い込みます。'
+                        : '緩く詰まった粒子がせん断により空隙へ落ち込むため、体積が単調に収縮（$\\varepsilon_v > 0$）し、排水条件では間隙水が外部へ絞り出されます。'
+                  }
+                />
               </p>
             </div>
           </div>

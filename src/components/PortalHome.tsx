@@ -1,4 +1,4 @@
-import React, { useId, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, CheckCircle2, Clock, HelpCircle, Search } from 'lucide-react';
 import seoHomeCatalog from '../data/seoHomeCatalog.json';
 import {
@@ -12,6 +12,19 @@ import {
 } from '../data/curriculum';
 import { buildRoutePath, isPlainLeftClick } from '../utils/router';
 import { type StudyProgress } from '../utils/storage';
+import { PhraseText } from './PhraseText';
+
+type MathFormulaComponent = React.ComponentType<{
+  math: string;
+  block?: boolean;
+  wrap?: boolean;
+  className?: string;
+}>;
+
+type RichHomeFormula =
+  (typeof seoHomeCatalog.subjects)[Exclude<SubjectId, 'all'>]['keyFormulas'][number] & {
+    tex?: string;
+  };
 
 interface PortalHomeProps {
   progress: StudyProgress;
@@ -27,8 +40,21 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
   onOpenUnit,
 }) => {
   const [query, setQuery] = useState('');
+  const [MathFormulaComp, setMathFormulaComp] = useState<MathFormulaComponent | null>(null);
   const tabBaseId = useId();
   const tabRefs = useRef<Partial<Record<SubjectId, HTMLButtonElement | null>>>({});
+
+  useEffect(() => {
+    let active = true;
+    void import('./MathFormula').then((m) => {
+      if (active) {
+        setMathFormulaComp(() => m.MathFormula);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const filteredUnits = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -106,7 +132,9 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                 : '土木工学・数理計画 インタラクティブ学習ポータル'}
             </p>
             <h1 id="main-content" tabIndex={-1} className="portal-h1 font-bold tracking-tight">
-              {activeSubjectMeta ? activeSubjectMeta.h1 : seoHomeCatalog.routes.home.h1}
+              <PhraseText
+                text={activeSubjectMeta ? activeSubjectMeta.h1 : seoHomeCatalog.routes.home.h1}
+              />
             </h1>
             <p className="text-sm sm:text-base app-text-muted leading-relaxed">
               {activeSubjectMeta ? activeSubjectMeta.lead : seoHomeCatalog.routes.home.lead}
@@ -223,7 +251,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
             一致する学習単元が見つかりませんでした。検索条件を変更してください。
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+          <div className="unit-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
             {filteredUnits.map((unit) => {
               const subject = getSubjectMeta(unit.subjectId);
               const isDone = progress.completedUnits.includes(unit.id);
@@ -237,43 +265,50 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                   className="unit-card-wrapper app-surface rounded-xl p-4 sm:p-5 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between gap-4"
                 >
                   <div className="unit-card-body">
-                    <div className="unit-card-meta-row flex flex-wrap items-center justify-between gap-2 text-xs">
-                      <a
-                        href={buildRoutePath('home', subject.id)}
-                        onClick={(e) => {
-                          if (isPlainLeftClick(e)) {
-                            e.preventDefault();
-                            onSelectSubject(subject.id);
-                          }
-                        }}
-                        className="inline-flex items-center gap-1.5 font-semibold text-blue-700 dark:text-blue-400 hover:underline"
-                      >
-                        {subject.name}（{subject.englishName}）
-                      </a>
-
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="app-surface-subtle rounded-md px-2 py-0.5 text-xs font-medium">
-                          {unit.level}
-                        </span>
-                        <span
-                          className={`rounded-md px-2 py-0.5 text-xs font-mono-num font-semibold ${
-                            allExSolved
-                              ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/35'
-                              : 'app-surface-subtle app-text-muted'
-                          }`}
+                    <div className="space-y-0.5">
+                      <div className="unit-card-meta-row flex items-center justify-between gap-2 text-xs">
+                        <a
+                          href={buildRoutePath('home', subject.id)}
+                          onClick={(e) => {
+                            if (isPlainLeftClick(e)) {
+                              e.preventDefault();
+                              onSelectSubject(subject.id);
+                            }
+                          }}
+                          className="font-semibold text-blue-700 dark:text-blue-400 hover:underline truncate"
                         >
-                          演習 {unitEx.solved}/{unitEx.total}
-                        </span>
-                        {isDone && (
-                          <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-semibold">
-                            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                            学習済み
+                          {subject.name}
+                        </a>
+
+                        <div className="flex items-center gap-1.5 shrink-0 flex-nowrap">
+                          <span className="app-surface-subtle rounded-md px-2 py-0.5 text-xs font-medium whitespace-nowrap">
+                            {unit.level}
                           </span>
-                        )}
+                          <span
+                            className={`rounded-md px-2 py-0.5 text-xs font-mono-num font-semibold whitespace-nowrap ${
+                              allExSolved
+                                ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/35'
+                                : 'app-surface-subtle app-text-muted'
+                            }`}
+                          >
+                            演習 {unitEx.solved}/{unitEx.total}
+                          </span>
+                          {isDone && (
+                            <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-semibold whitespace-nowrap">
+                              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              学習済み
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                      <div lang="en" className="text-[11px] app-text-muted">
+                        {subject.englishName}
                       </div>
                     </div>
 
-                    <h2 className="text-base sm:text-lg font-bold leading-snug">{unit.title}</h2>
+                    <h2 className="text-base sm:text-lg font-bold leading-snug">
+                      <PhraseText text={unit.title} />
+                    </h2>
                     <p className="text-sm app-text-muted leading-relaxed">{unit.subtitle}</p>
 
                     <div className="flex flex-wrap gap-1.5 pt-1">
@@ -387,12 +422,23 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                       </ul>
                     </td>
                     <td data-label="代表的な公式・手法" className="px-3.5 py-3 space-y-1.5">
-                      {sSeo.keyFormulas.map((kf) => (
-                        <div key={kf.name} className="text-xs">
-                          <span className="font-semibold">{kf.name}：</span>
-                          <code className="font-mono-num text-blue-700 dark:text-blue-300">{kf.formula}</code>
-                        </div>
-                      ))}
+                      {sSeo.keyFormulas.map((rawKf) => {
+                        const kf = rawKf as RichHomeFormula;
+                        return (
+                          <div key={kf.name} className="text-xs flex flex-wrap items-baseline gap-x-1">
+                            <span className="font-semibold">{kf.name}：</span>
+                            {MathFormulaComp ? (
+                              <span className="text-blue-700 dark:text-blue-300">
+                                <MathFormulaComp math={kf.tex ?? kf.formula} />
+                              </span>
+                            ) : (
+                              <span className="font-mono-num text-blue-700 dark:text-blue-300">
+                                {kf.formula}
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })}
                     </td>
                   </tr>
                 );

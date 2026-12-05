@@ -7,6 +7,8 @@ import {
 } from '../../utils/soilShearPhysics';
 import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
+import { MathText } from '../MathText';
+import { SvgMathText } from '../svg/SvgMathText';
 import { ChapterExercisePanel, type ContinuumExercise } from '../continuum/ChapterExercisePanel';
 
 interface Ch4Props {
@@ -54,31 +56,31 @@ export const Ch4TriaxialShear: React.FC<Ch4Props> = ({
   const exercises: ContinuumExercise[] = [
     {
       id: 'shear-ch4-q1',
-      title: '問1：側圧一定非排水三軸試験からのスケンプトン係数 A と有効主応力算出',
+      title: '問1：側圧一定非排水三軸試験からのスケンプトン係数 $A$ と有効主応力算出',
       category: 'スケンプトンの間隙水圧係数',
       statement:
-        '完全飽和粘土（B = 1.0, φ′ = 30°）の側圧一定 CŪ 試験において、等方圧密状態（σ_r = 100 kPa, u₀ = 0 kPa）から側圧を保ったまま軸圧を σ_a = 180 kPa まで増加させたところ、過剰間隙水圧が Δu = 60 kPa 発生して破壊に至った。このときのスケンプトン係数 A を求めよ。',
+        '完全飽和粘土（$B = 1.0, \\phi\' = 30^\\circ$）の側圧一定 CŪ 試験において、等方圧密状態（$\\sigma_r = 100$ kPa, $u_0 = 0$ kPa）から側圧を保ったまま軸圧を $\\sigma_a = 180$ kPa まで増加させたところ、過剰間隙水圧が $\\Delta u = 60$ kPa 発生して破壊に至った。このときのスケンプトン係数 $A$ を求めよ。',
       kind: 'numeric',
       expectedValue: 0.75,
       tolerance: 0.02,
       unit: '',
-      inputHint: 'B = 1.0、Δσ₃ = 0 より A = Δu / Δσ₁ で算出します。',
-      hint: 'Δσ₁ = σ_a - σ_r = 180 - 100 = 80 kPa であり、A = Δu / Δσ₁ = 60 / 80 となります。また有効主応力は σ′₁ = 120 kPa, σ′₃ = 40 kPa です。',
+      inputHint: '$B = 1.0$、$\\Delta\\sigma_3 = 0$ より $A = \\Delta u / \\Delta\\sigma_1$ で算出します。',
+      hint: '$\\Delta\\sigma_1 = \\sigma_a - \\sigma_r = 180 - 100 = 80$ kPa であり、$A = \\Delta u / \\Delta\\sigma_1 = 60 / 80$ となります。また有効主応力は $\\sigma\'_1 = 120$ kPa, $\\sigma\'_3 = 40$ kPa です。',
       steps: [
         {
-          label: '軸応力増分 Δσ₁（側圧一定 Δσ₃ = 0）を求める',
+          label: '軸応力増分 $\\Delta\\sigma_1$（側圧一定 $\\Delta\\sigma_3 = 0$）を求める',
           math: '\\Delta\\sigma_1 = \\sigma_a - \\sigma_r = 180 - 100 = 80\\text{ kPa},\\qquad \\Delta\\sigma_3 = 0',
         },
         {
-          label: 'スケンプトンの式から係数 A を算出する',
+          label: 'スケンプトンの式から係数 $A$ を算出する',
           math: '\\Delta u = B[\\Delta\\sigma_3 + A(\\Delta\\sigma_1 - \\Delta\\sigma_3)] \\implies A = \\frac{\\Delta u}{\\Delta\\sigma_1} = \\frac{60}{80} = 0.75',
         },
         {
-          label: '有効主応力 σ′₁, σ′₃ を確認する',
+          label: '有効主応力 $\\sigma\'_1, \\sigma\'_3$ を確認する',
           math: '\\sigma\'_1 = 180 - 60 = 120\\text{ kPa},\\qquad \\sigma\'_3 = 100 - 60 = 40\\text{ kPa}',
         },
       ],
-      answerSummary: 'A = 0.75（有効主応力 σ′₁ = 120 kPa, σ′₃ = 40 kPa）',
+      answerSummary: '$A = 0.75$（有効主応力 $\\sigma\'_1 = 120$ kPa, $\\sigma\'_3 = 40$ kPa）',
       onApplyPreset: () => {
         setTestType('CU-bar');
         setSoilHistory('nc-loose');
@@ -100,15 +102,15 @@ export const Ch4TriaxialShear: React.FC<Ch4Props> = ({
       choices: [
         {
           id: 'a',
-          label: '体積収縮が拘束されて正の過剰間隙水圧（Δu > 0）が発生し、有効平均応力 p′ が減少して有効応力経路が左上方へ曲がる',
+          label: '体積収縮が拘束されて正の過剰間隙水圧（$\\Delta u > 0$）が発生し、有効平均応力 $p\'$ が減少して有効応力経路が左上方へ曲がる',
         },
         {
           id: 'b',
-          label: '負の過剰間隙水圧（Δu < 0）が発生し、有効応力経路が右側へ大きく張り出す',
+          label: '負の過剰間隙水圧（$\\Delta u < 0$）が発生し、有効応力経路が右側へ大きく張り出す',
         },
         {
           id: 'c',
-          label: 'Δu = 0 となり、有効応力経路は常に勾配 Δq/Δp′ = 3 の直線になる',
+          label: '$\\Delta u = 0$ となり、有効応力経路は常に勾配 $\\Delta q/\\Delta p\' = 3$ の直線になる',
         },
         {
           id: 'd',
@@ -116,18 +118,18 @@ export const Ch4TriaxialShear: React.FC<Ch4Props> = ({
         },
       ],
       correctChoiceId: 'a',
-      hint: '排水できない状態で粒子が隙間に落ち込もうとするため、間隙水が押し出されて水圧が上昇（Δu > 0）し、有効応力が減少します。これが液状化の素因です。',
+      hint: '排水できない状態で粒子が隙間に落ち込もうとするため、間隙水が押し出されて水圧が上昇（$\\Delta u > 0$）し、有効応力が減少します。これが液状化の素因です。',
       steps: [
         {
           label: '非排水条件下でのダイレイタンシーの「裏返し」',
           math: '\\text{収縮したいが排水不可 } (\\varepsilon_v = 0) \\implies \\Delta u > 0',
         },
         {
-          label: '有効平均応力 p′ への影響',
+          label: '有効平均応力 $p\'$ への影響',
           math: 'p\' = p - (u_0 + \\Delta u) \\text{ が全応力より小さくなり、有効応力円が左へ移動して低い } q_f \\text{ で破壊}',
         },
       ],
-      answerSummary: 'Δu > 0 が発生して p′ が減少し、有効応力経路が左上方へ曲がる',
+      answerSummary: '$\\Delta u > 0$ が発生して $p\'$ が減少し、有効応力経路が左上方へ曲がる',
       onApplyPreset: () => {
         setTestType('CU-bar');
         setSoilHistory('nc-loose');
@@ -143,23 +145,23 @@ export const Ch4TriaxialShear: React.FC<Ch4Props> = ({
   const mOriginY = 152;
   const scaleSig = 205 / maxSig;
   const tanPhi = Math.tan((phiPrimeDeg * Math.PI) / 180);
-  const envLen = Math.min(205, (mOriginY - 14) / Math.max(0.01, tanPhi));
+  const envLen = Math.min(205, (mOriginY - 38) / Math.max(0.01, tanPhi));
 
   const rTotal = (res.sigma1Total - res.sigma3Total) / 2;
   const rPrime = (res.sigma1Prime - res.sigma3Prime) / 2;
 
   // p'-q stress path plot (TSP vs ESP)
   const maxP = Math.max(320, res.pTotal * 1.15, res.pPrime * 1.25);
-  const maxQ = Math.max(240, res.criticalSlopeM * maxP * 0.85, res.qFailure * 1.15);
+  const maxQ = Math.max(240, res.criticalSlopeM * maxP * 1.05, res.qFailure * 1.25);
   const mapP = (p: number) => 36 + (p / maxP) * 204;
-  const mapQ = (q: number) => 152 - (q / maxQ) * 124;
+  const mapQ = (q: number) => 158 - (q / maxQ) * 114;
 
   const isDrained = testType === 'CD';
 
   return (
     <div className="space-y-6">
       {/* 1. 理解 */}
-      <section className="app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section className="@container app-surface rounded-xl p-5 space-y-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             1. 理解：三軸せん断（間接せん断）の試験機構・4種類の試験・スケンプトン係数
@@ -169,14 +171,16 @@ export const Ch4TriaxialShear: React.FC<Ch4Props> = ({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm leading-relaxed">
+        <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4 text-sm leading-relaxed">
           <div className="app-surface-subtle rounded-lg p-4 space-y-2">
-            <h3 className="font-bold text-sm">① 試験機構と有効応力・p′−q 応力パラメータ</h3>
+            <h3 className="font-bold text-sm">
+              <MathText text="① 試験機構と有効応力・$p'$−$q$ 応力パラメータ" />
+            </h3>
             <p className="text-xs app-text-muted">
               円柱供試体（直径 3.5〜5 cm・高さ 7〜10 cm）をゴム膜で密封して三軸セル内に置き、側圧 <MathFormula math="\sigma_r" /> と軸圧 <MathFormula math="\sigma_a" /> を作用させます。多孔質板とバルブにより間隙水圧 <MathFormula math="u" /> を制御・計測でき、有効応力が厳密に求まります。
             </p>
             <MathFormula
-              block
+              wrap
               math={`\\sigma'_a = \\sigma_a - u,\\quad \\sigma'_r = \\sigma_r - u,\\quad p' = \\frac{\\sigma'_a + 2\\sigma'_r}{3},\\quad q = \\sigma_a - \\sigma_r`}
             />
             <p className="text-xs app-text-muted">
@@ -190,7 +194,7 @@ export const Ch4TriaxialShear: React.FC<Ch4Props> = ({
               <strong>CD 試験</strong>では <MathFormula math="\Delta u = 0" /> のため全応力と有効応力の増分が一致し（側圧一定なら <MathFormula math="\Delta q / \Delta p' = 3" />）、一方 <strong>CŪ 試験</strong>では体積一定の代償として過剰間隙水圧 <MathFormula math="\Delta u" /> が生じます。
             </p>
             <MathFormula
-              block
+              wrap
               math={`\\Delta u = B\\left[\\Delta\\sigma_3 + A(\\Delta\\sigma_1 - \\Delta\\sigma_3)\\right] \\xrightarrow{B=1,\\;\\Delta\\sigma_3=0} A = \\frac{\\Delta u}{\\Delta\\sigma_1}`}
             />
             <p className="text-xs app-text-muted">
@@ -238,9 +242,11 @@ export const Ch4TriaxialShear: React.FC<Ch4Props> = ({
               <tr>
                 <th scope="row" className="px-3.5 py-2.5 font-semibold">CŪ 試験（間隙水圧測定付 CU）</th>
                 <td data-label="せん断前圧密" className="px-3.5 py-2.5">あり</td>
-                <td data-label="せん断中排水" className="px-3.5 py-2.5">なし（u を計測）</td>
+                <td data-label="せん断中排水" className="px-3.5 py-2.5">
+                  なし（<MathFormula math="u" /> を計測）
+                </td>
                 <td data-label="実務適用" className="px-3.5 py-2.5 app-text-muted">
-                  過剰間隙水圧 Δu を測定して有効応力経路を把握し、有効応力定数（c′, φ′）を取得
+                  過剰間隙水圧 <MathFormula math="\Delta u" /> を測定して有効応力経路を把握し、有効応力定数（<MathFormula math="c', \phi'" />）を取得
                 </td>
               </tr>
               <tr>
@@ -303,7 +309,7 @@ export const Ch4TriaxialShear: React.FC<Ch4Props> = ({
                     : 'app-surface-subtle border-[var(--border-control)]'
                 }`}
               >
-                正規圧密 / 緩い砂 (A &gt; 0)
+                <MathText text="正規圧密 / 緩い砂 ($A > 0$)" />
               </button>
               <button
                 type="button"
@@ -315,14 +321,15 @@ export const Ch4TriaxialShear: React.FC<Ch4Props> = ({
                     : 'app-surface-subtle border-[var(--border-control)]'
                 }`}
               >
-                過圧密 / 密な砂 (A &lt; 0)
+                <MathText text="過圧密 / 密な砂 ($A < 0$)" />
               </button>
             </div>
           </div>
 
           <SliderInput
             label="圧密有効側圧"
-            symbol="σ′_c"
+            symbol="σ′c"
+            symbolTex="\\sigma'_c"
             unit="kPa"
             value={sigmaCPrimeKpa}
             min={40}
@@ -333,6 +340,7 @@ export const Ch4TriaxialShear: React.FC<Ch4Props> = ({
           <SliderInput
             label="背圧（初期水圧）"
             symbol="u₀"
+            symbolTex="u_0"
             unit="kPa"
             value={backPressureKpa}
             min={0}
@@ -343,6 +351,7 @@ export const Ch4TriaxialShear: React.FC<Ch4Props> = ({
           <SliderInput
             label="有効内部摩擦角"
             symbol="φ′"
+            symbolTex="\\phi'"
             unit="°"
             value={phiPrimeDeg}
             min={20}
@@ -353,8 +362,9 @@ export const Ch4TriaxialShear: React.FC<Ch4Props> = ({
           {!isDrained && (
             <>
               <SliderInput
-                label="スケンプトン係数 A_f"
-                symbol="A_f"
+                label="スケンプトン係数"
+                symbol="Af"
+                symbolTex="A_f"
                 unit=""
                 value={skemptonAf}
                 min={-0.35}
@@ -363,8 +373,9 @@ export const Ch4TriaxialShear: React.FC<Ch4Props> = ({
                 onChange={setSkemptonAf}
               />
               <SliderInput
-                label="スケンプトン係数 B (飽和度)"
+                label="スケンプトン係数 (飽和度)"
                 symbol="B"
+                symbolTex="B"
                 unit=""
                 value={skemptonB}
                 min={0.4}
@@ -376,7 +387,8 @@ export const Ch4TriaxialShear: React.FC<Ch4Props> = ({
           )}
           <SliderInput
             label="軸差応力載荷率"
-            symbol="q/q_f"
+            symbol="q/qf"
+            symbolTex="q/q_f"
             unit="%"
             value={loadPct}
             min={0}
@@ -386,14 +398,27 @@ export const Ch4TriaxialShear: React.FC<Ch4Props> = ({
           />
 
           <div className="app-surface-subtle rounded-lg p-3 text-xs space-y-1 font-mono-num">
-            <div>全応力: σ₁ = {res.sigma1Total} kPa, σ₃ = {res.sigma3Total} kPa</div>
-            <div>有効応力: σ′₁ = {res.sigma1Prime} kPa, σ′₃ = {res.sigma3Prime} kPa</div>
-            <div className="font-bold text-blue-700 dark:text-blue-300">
-              過剰間隙水圧 Δu = {res.deltaU > 0 ? `+${res.deltaU}` : res.deltaU} kPa（全水圧 u = {res.uTotal} kPa）
+            <div>
+              <MathText text={`全応力: $\\sigma_1 = ${res.sigma1Total}$ kPa, $\\sigma_3 = ${res.sigma3Total}$ kPa`} />
             </div>
             <div>
-              軸差応力 q = {res.q} kPa（{res.isFailureUnbounded ? `上限表示 q = ${res.qFailure} kPa` : `破壊時 q_f = ${res.qFailure} kPa`}）
-              {isDrained ? ` / 体積ひずみ ε_v = ${res.epsVolPct}%` : ` / 即時 A = ${res.skemptonAInstant}`}
+              <MathText text={`有効応力: $\\sigma'_1 = ${res.sigma1Prime}$ kPa, $\\sigma'_3 = ${res.sigma3Prime}$ kPa`} />
+            </div>
+            <div className="font-bold text-blue-700 dark:text-blue-300">
+              <MathText
+                text={`過剰間隙水圧 $\\Delta u = ${res.deltaU > 0 ? `+${res.deltaU}` : res.deltaU}$ kPa（全水圧 $u = ${res.uTotal}$ kPa）`}
+              />
+            </div>
+            <div>
+              <MathText
+                text={`軸差応力 $q = ${res.q}$ kPa（${
+                  res.isFailureUnbounded ? `上限表示 $q = ${res.qFailure}$ kPa` : `破壊時 $q_f = ${res.qFailure}$ kPa`
+                }）${
+                  isDrained
+                    ? ` / 体積ひずみ $\\varepsilon_v = ${res.epsVolPct}\\%$`
+                    : ` / 即時 $A = ${res.skemptonAInstant}$`
+                }`}
+              />
             </div>
             {res.isFailureUnbounded && (
               <div className="font-sans text-amber-700 dark:text-amber-300 font-semibold">
@@ -403,28 +428,28 @@ export const Ch4TriaxialShear: React.FC<Ch4Props> = ({
           </div>
         </aside>
 
-        <div className="lg:col-span-7 space-y-4">
+        <div className="@container lg:col-span-7 space-y-4">
           {/* 三軸セル模式図 SVG */}
           <div className="app-surface rounded-xl overflow-hidden shadow-sm">
             <div className="app-surface-subtle border-x-0 border-t-0 px-3 py-2 text-xs font-semibold flex items-center justify-between">
               <span>三軸セル・バルブ状態＆応力／水圧ライブ表示</span>
               <span className="font-mono-num">
-                {isDrained ? '排水バルブ：開 (Δu = 0)' : '排水バルブ：閉 (体積一定)'}
+                {isDrained ? <MathText text="排水バルブ：開 ($\Delta u = 0$)" /> : '排水バルブ：閉 (体積一定)'}
               </span>
             </div>
             <div className="p-3 flex justify-center">
               <svg
-                viewBox="0 0 380 150"
-                className="w-full max-w-[380px] h-auto select-none"
+                viewBox="0 0 390 156"
+                className="w-full max-w-[390px] h-auto select-none"
                 role="img"
                 aria-label="三軸圧力セル、ゴム膜密封供試体、側圧、軸圧、排水バルブおよび間隙水圧計の模式図"
               >
                 {/* Pressure cell wall */}
-                <rect x="115" y="18" width="130" height="114" rx="8" fill="var(--diagram-blue-fill)" stroke="var(--diagram-blue)" strokeWidth="1.6" />
+                <rect x="115" y="20" width="130" height="114" rx="8" fill="var(--diagram-blue-fill)" stroke="var(--diagram-blue)" strokeWidth="1.6" />
                 {/* Specimen inside membrane */}
                 <rect
                   x={152 - (loadPct / 100) * 3}
-                  y={36 + (loadPct / 100) * 4}
+                  y={38 + (loadPct / 100) * 4}
                   width={56 + (loadPct / 100) * 6}
                   height={78 - (loadPct / 100) * 4}
                   rx="2"
@@ -436,52 +461,65 @@ export const Ch4TriaxialShear: React.FC<Ch4Props> = ({
                 {res.isAtFailure && (
                   <line
                     x1="152"
-                    y1="95"
+                    y1="97"
                     x2="208"
-                    y2="52"
+                    y2="54"
                     stroke="var(--diagram-red)"
                     strokeWidth="2"
                     strokeDasharray="4 2"
                   />
                 )}
                 {/* Axial rod & σ_a */}
-                <line x1="180" y1="2" x2="180" y2={36 + (loadPct / 100) * 4} stroke="var(--diagram-red)" strokeWidth="3" />
-                <text x="190" y="14" className="text-[11px] font-mono-num font-bold fill-[var(--diagram-red)]">
-                  σ_a = {res.sigma1Total} kPa
-                </text>
+                <line x1="180" y1="3" x2="180" y2={38 + (loadPct / 100) * 4} stroke="var(--diagram-red)" strokeWidth="3" />
+                <SvgMathText
+                  x={190}
+                  y={14}
+                  className="text-[11px] font-mono-num font-bold fill-[var(--diagram-red)]"
+                  text={`σ_a = ${res.sigma1Total} kPa`}
+                />
                 {/* Cell pressure σ_r arrows */}
-                <line x1="122" y1="75" x2="146" y2="75" stroke="var(--diagram-blue)" strokeWidth="1.8" />
-                <line x1="238" y1="75" x2="214" y2="75" stroke="var(--diagram-blue)" strokeWidth="1.8" />
-                <text x="108" y="79" textAnchor="end" className="text-[11px] font-mono-num font-bold fill-[var(--diagram-blue)]">
-                  σ_r={res.sigma3Total}
-                </text>
+                <line x1="122" y1="77" x2="146" y2="77" stroke="var(--diagram-blue)" strokeWidth="1.8" />
+                <line x1="238" y1="77" x2="214" y2="77" stroke="var(--diagram-blue)" strokeWidth="1.8" />
+                <SvgMathText
+                  x={108}
+                  y={81}
+                  textAnchor="end"
+                  className="text-[11px] font-mono-num font-bold fill-[var(--diagram-blue)]"
+                  text={`σ_r = ${res.sigma3Total}`}
+                />
 
                 {/* Drainage line & valve + pore pressure / burette */}
-                <polyline points="200,114 200,140 278,140" fill="none" stroke="currentColor" strokeOpacity="0.6" strokeWidth="1.8" />
+                <polyline points="200,116 200,142 276,142" fill="none" stroke="currentColor" strokeOpacity="0.6" strokeWidth="1.8" />
                 <circle
-                  cx="258"
-                  cy="140"
+                  cx="256"
+                  cy="142"
                   r="6"
                   fill={isDrained ? 'var(--diagram-emerald)' : 'var(--diagram-red)'}
                 />
-                <text x="258" y="128" textAnchor="middle" className="text-[10px] font-bold fill-current">
+                <text x="256" y="130" textAnchor="middle" className="text-[10px] font-bold fill-current">
                   {isDrained ? '弁:開' : '弁:閉'}
                 </text>
-                <rect x="280" y="96" width="90" height="46" rx="6" fill="var(--surface-subtle)" stroke="var(--border-control)" />
-                <text x="325" y="114" textAnchor="middle" className="text-[10px] font-semibold fill-current">
+                <rect x="276" y="94" width="106" height="48" rx="6" fill="var(--surface-subtle)" stroke="var(--border-control)" />
+                <text x="329" y="112" textAnchor="middle" className="text-[9.5px] font-semibold fill-current">
                   {isDrained ? 'ビュレット体積変化' : '間隙水圧計 (u)'}
                 </text>
-                <text x="325" y="132" textAnchor="middle" className="text-xs font-mono-num font-bold fill-[var(--diagram-indigo)]">
-                  {isDrained
-                    ? `ε_v = ${res.epsVolPct}%`
-                    : `Δu = ${res.deltaU > 0 ? `+${res.deltaU}` : res.deltaU} kPa`}
-                </text>
+                <SvgMathText
+                  x={329}
+                  y={132}
+                  textAnchor="middle"
+                  className="text-[11px] font-mono-num font-bold fill-[var(--diagram-indigo)]"
+                  text={
+                    isDrained
+                      ? `ε_v = ${res.epsVolPct}%`
+                      : `Δu = ${res.deltaU > 0 ? `+${res.deltaU}` : res.deltaU} kPa`
+                  }
+                />
               </svg>
             </div>
           </div>
 
           {/* 全応力円 vs 有効応力円 & p'-q 有効応力経路 */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4">
             <div className="app-surface rounded-xl overflow-hidden shadow-sm">
               <div className="app-surface-subtle border-x-0 border-t-0 px-3 py-2 text-xs font-semibold">
                 全応力円（破線）vs 有効応力円（実線）
@@ -535,18 +573,18 @@ export const Ch4TriaxialShear: React.FC<Ch4Props> = ({
 
             <div className="app-surface rounded-xl overflow-hidden shadow-sm">
               <div className="app-surface-subtle border-x-0 border-t-0 px-3 py-2 text-xs font-semibold">
-                p−q 全応力経路 (TSP) vs 有効応力経路 (ESP)
+                <MathText text="$p$−$q$ 全応力経路 (TSP) vs 有効応力経路 (ESP)" />
               </div>
               <div className="p-3">
                 <svg
-                  viewBox="0 0 265 176"
+                  viewBox="0 0 265 182"
                   className="w-full h-auto select-none"
                   role="img"
                   aria-label="三軸圧縮試験における全応力経路 TSP（勾配 3:1）と有効応力経路 ESP の比較図"
                 >
-                  <line x1="36" y1="152" x2="248" y2="152" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.3" />
-                  <line x1="36" y1="16" x2="36" y2="152" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.3" />
-                  <text x="246" y="167" textAnchor="end" className="text-[10px] fill-current">p, p′ (kPa)</text>
+                  <line x1="36" y1="158" x2="248" y2="158" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.3" />
+                  <line x1="36" y1="16" x2="36" y2="158" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.3" />
+                  <text x="246" y="173" textAnchor="end" className="text-[10px] fill-current">p, p′ (kPa)</text>
                   <text x="40" y="23" className="text-[10px] fill-current">q (kPa)</text>
 
                   {/* CSL: q = M p' */}
@@ -587,8 +625,11 @@ export const Ch4TriaxialShear: React.FC<Ch4Props> = ({
                     r="4.2"
                     fill={res.isAtFailure ? 'var(--diagram-red)' : 'var(--diagram-teal)'}
                   />
-                  <text x="244" y="25" textAnchor="end" className="text-[10px] fill-[var(--diagram-teal)] font-bold">
+                  <text x="244" y="24" textAnchor="end" className="text-[10px] fill-[var(--diagram-teal)] font-bold">
                     実線: ESP / 破線: TSP
+                  </text>
+                  <text x="244" y="37" textAnchor="end" className="text-[10px] fill-[var(--diagram-red)] font-bold">
+                    破壊線: q = M p′
                   </text>
                 </svg>
               </div>

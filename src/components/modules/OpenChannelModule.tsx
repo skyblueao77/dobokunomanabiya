@@ -9,6 +9,7 @@ import {
 } from '../../utils/router';
 import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
+import { MathText } from '../MathText';
 import { CopyShareButton } from '../CopyShareButton';
 import {
   ChapterExercisePanel,
@@ -119,26 +120,26 @@ export const OpenChannelModule: React.FC<OpenChannelModuleProps> = ({
       {
         id: 'channel-q1',
         category: '長方形断面の径深',
-        title: '問1：長方形開水路の径深 R を求める',
+        title: '問1：長方形開水路の径深 $R$ を求める',
         statement:
-          '底幅 B = 2.0 m、水深 h = 1.0 m の長方形開水路（法面勾配 m = 0）において、径深 R = A / P（m）を求めよ。',
+          '底幅 $B = 2.0$ m、水深 $h = 1.0$ m の長方形開水路（法面勾配 $m = 0$）において、径深 $R = A / P$（m）を求めよ。',
         kind: 'numeric',
         expectedValue: 0.5,
         tolerance: 0.02,
         unit: 'm',
-        inputHint: '例: 0.5',
-        hint: '長方形断面では通水断面積 A = B·h、潤辺 P = B + 2h です。',
+        inputHint: '例: 0.8',
+        hint: '長方形断面では通水断面積 $A = B \\cdot h$、潤辺 $P = B + 2h$ です。',
         steps: [
           {
-            label: '通水断面積 A と潤辺 P を求める',
+            label: '通水断面積 $A$ と潤辺 $P$ を求める',
             math: 'A = B \\cdot h = 2.0 \\times 1.0 = 2.0\\text{ m}^2,\\quad P = B + 2h = 2.0 + 2(1.0) = 4.0\\text{ m}',
           },
           {
-            label: '径深 R = A / P を計算する',
+            label: '径深 $R = A / P$ を計算する',
             math: 'R = \\frac{A}{P} = \\frac{2.0}{4.0} = 0.50\\text{ m}',
           },
         ],
-        answerSummary: 'R = 0.50 m',
+        answerSummary: '$R = 0.50$ m',
         onApplyPreset: () =>
           applyPresetAndScroll({
             bottomWidth: 2.0,
@@ -151,22 +152,22 @@ export const OpenChannelModule: React.FC<OpenChannelModuleProps> = ({
       {
         id: 'channel-q2',
         category: '台形断面の通水断面積',
-        title: '問2：台形開水路の通水断面積 A を求める',
+        title: '問2：台形開水路の通水断面積 $A$ を求める',
         statement:
-          '底幅 B = 2.0 m、水深 h = 1.0 m、法面勾配 1:m（m = 1.0）の台形開水路において、通水断面積 A（m²）を求めよ。',
+          '底幅 $B = 2.0$ m、水深 $h = 1.0$ m、法面勾配 $1:m$（$m = 1.0$）の台形開水路において、通水断面積 $A$（m²）を求めよ。',
         kind: 'numeric',
         expectedValue: 3.0,
         tolerance: 0.05,
         unit: 'm²',
-        inputHint: '例: 3.0',
-        hint: '台形断面の上底（水面幅）は T = B + 2mh なので、A = (B + mh)h で求められます。',
+        inputHint: '例: 4.5',
+        hint: '台形断面の上底（水面幅）は $T = B + 2mh$ なので、$A = (B + mh)h$ で求められます。',
         steps: [
           {
             label: '台形断面の面積公式に代入する',
             math: 'A = (B + mh)h = (2.0 + 1.0 \\times 1.0) \\times 1.0 = 3.0\\text{ m}^2',
           },
         ],
-        answerSummary: 'A = 3.0 m²',
+        answerSummary: '$A = 3.0$ m²',
         onApplyPreset: () =>
           applyPresetAndScroll({
             bottomWidth: 2.0,
@@ -181,26 +182,26 @@ export const OpenChannelModule: React.FC<OpenChannelModuleProps> = ({
         category: 'フルード数と流況判定',
         title: '問3：急勾配水路における流況（常流／限界流／射流）の判定',
         statement:
-          '底幅 B = 1.5 m、水深 h = 0.6 m の長方形水路（m = 0）で、水路勾配 I = 0.015、粗度係数 n = 0.013 の等流が生じている。フルード数 Fr に基づく流況として正しいものを選べ。',
+          '底幅 $B = 1.5$ m、水深 $h = 0.6$ m の長方形水路（$m = 0$）で、水路勾配 $I = 0.015$、粗度係数 $n = 0.013$ の等流が生じている。フルード数 $Fr$ に基づく流況として正しいものを選べ。',
         kind: 'choice',
         choices: [
-          { id: 'sub', label: '常流（Fr < 1）：流速が波速より遅く、下流の影響が上流へ伝わる' },
-          { id: 'crit', label: '限界流（Fr ≈ 1）：比エネルギーが最小となる遷移状態' },
-          { id: 'super', label: '射流（Fr > 1）：流速が波速より速く、上流側が流れを支配する' },
+          { id: 'sub', label: '常流（$Fr < 1$）：流速が波速より遅く、下流の影響が上流へ伝わる' },
+          { id: 'crit', label: '限界流（$Fr \\approx 1$）：比エネルギーが最小となる遷移状態' },
+          { id: 'super', label: '射流（$Fr > 1$）：流速が波速より速く、上流側が流れを支配する' },
         ],
         correctChoiceId: 'super',
-        hint: 'R = 0.9 / 2.7 = 1/3 m より v ≈ 4.53 m/s、波速 √(gh) ≈ 2.43 m/s なので Fr を比較してみましょう。',
+        hint: '$R = 0.9 / 2.7 = 1/3$ m より $v \\approx 4.53$ m/s、波速 $\\sqrt{gh} \\approx 2.43$ m/s なので $Fr$ を比較してみましょう。',
         steps: [
           {
-            label: 'マニングの公式から平均流速 v を求める',
+            label: 'マニングの公式から平均流速 $v$ を求める',
             math: 'R = \\frac{1.5 \\times 0.6}{1.5 + 1.2} = 0.33\\text{ m},\\quad v = \\frac{1}{0.013}R^{2/3}(0.015)^{1/2} \\approx 4.53\\text{ m/s}',
           },
           {
-            label: 'フルード数 Fr を算出して判定する',
+            label: 'フルード数 $Fr$ を算出して判定する',
             math: 'Fr = \\frac{4.53}{\\sqrt{9.81 \\times 0.6}} \\approx 1.87 > 1 \\implies \\text{射流 (Supercritical)}',
           },
         ],
-        answerSummary: '射流（Fr ≈ 1.87 > 1）',
+        answerSummary: '射流（$Fr \\approx 1.87 > 1$）',
         onApplyPreset: () =>
           applyPresetAndScroll({
             bottomWidth: 1.5,
@@ -267,7 +268,7 @@ export const OpenChannelModule: React.FC<OpenChannelModuleProps> = ({
             水理学｜開水路等流・マニングの公式
           </h1>
           <p className="text-xs sm:text-sm app-text-muted">
-            台形・長方形断面の通水断面積 A、潤辺 P、径深 R、平均流速 v、流量 Q、フルード数 Fr をリアルタイム計算します。
+            <MathText text="台形・長方形断面の通水断面積 $A$、潤辺 $P$、径深 $R$、平均流速 $v$、流量 $Q$、フルード数 $Fr$ をリアルタイム計算します。" />
           </p>
         </div>
 
@@ -320,6 +321,7 @@ export const OpenChannelModule: React.FC<OpenChannelModuleProps> = ({
           <SliderInput
             label="底幅"
             symbol="B"
+            symbolTex="B"
             unit="m"
             value={inputs.bottomWidth}
             min={0.5}
@@ -330,6 +332,7 @@ export const OpenChannelModule: React.FC<OpenChannelModuleProps> = ({
           <SliderInput
             label="水深"
             symbol="h"
+            symbolTex="h"
             unit="m"
             value={inputs.depth}
             min={0.2}
@@ -340,6 +343,7 @@ export const OpenChannelModule: React.FC<OpenChannelModuleProps> = ({
           <SliderInput
             label="法面勾配 (1:m)"
             symbol="m"
+            symbolTex="m"
             unit="-"
             value={inputs.sideSlope}
             min={0}
@@ -350,6 +354,7 @@ export const OpenChannelModule: React.FC<OpenChannelModuleProps> = ({
           <SliderInput
             label="水路勾配"
             symbol="I"
+            symbolTex="I"
             unit="-"
             value={inputs.slopeRatio}
             min={0.0005}
@@ -360,6 +365,7 @@ export const OpenChannelModule: React.FC<OpenChannelModuleProps> = ({
           <SliderInput
             label="粗度係数"
             symbol="n"
+            symbolTex="n"
             unit="-"
             value={inputs.roughness}
             min={0.01}
@@ -381,7 +387,7 @@ export const OpenChannelModule: React.FC<OpenChannelModuleProps> = ({
                   style={{ backgroundColor: regimeDotColor }}
                   aria-hidden="true"
                 />
-                {res.regime} (Fr = {res.froudeNumber})
+                <MathText text={`${res.regime} ($Fr = ${res.froudeNumber}$)`} />
               </span>
             </div>
 
@@ -428,6 +434,9 @@ export const OpenChannelModule: React.FC<OpenChannelModuleProps> = ({
                 x={cx}
                 y={Math.max(18, waterSurfaceY - 21)}
                 textAnchor="middle"
+                paintOrder="stroke"
+                stroke="var(--diagram-halo)"
+                strokeWidth={3.5}
                 className="text-xs font-semibold fill-[var(--diagram-muted)] font-mono-num"
               >
                 水面幅 T = {res.topWidth} m{inputs.sideSlope > 0 ? `（法面 1:${inputs.sideSlope}）` : '（長方形）'}
@@ -446,6 +455,9 @@ export const OpenChannelModule: React.FC<OpenChannelModuleProps> = ({
                 x={cx}
                 y={labelFitsInsideWater ? bottomY - hPx / 2 + 4 : bottomY + 40}
                 textAnchor="middle"
+                paintOrder="stroke"
+                stroke="var(--diagram-halo)"
+                strokeWidth={3.5}
                 className="text-xs font-bold fill-[var(--diagram-blue)] font-mono-num"
               >
                 h = {inputs.depth} m (A = {res.area} m²)
@@ -458,39 +470,49 @@ export const OpenChannelModule: React.FC<OpenChannelModuleProps> = ({
                 <ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
               </summary>
               <dl className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 pb-1 font-mono-num">
-                <div><dt className="app-text-muted">通水断面積 A</dt><dd className="font-bold">{res.area} m²</dd></div>
-                <div><dt className="app-text-muted">潤辺 P</dt><dd className="font-bold">{res.wettedPerimeter} m</dd></div>
-                <div><dt className="app-text-muted">径深 R = A/P</dt><dd className="font-bold">{res.hydraulicRadius} m</dd></div>
-                <div><dt className="app-text-muted">水面幅 T</dt><dd className="font-bold">{res.topWidth} m</dd></div>
-                <div><dt className="app-text-muted">平均流速 v / 流量 Q</dt><dd className="font-bold">{res.velocity} m/s / {res.discharge} m³/s</dd></div>
-                <div><dt className="app-text-muted">フルード数 Fr</dt><dd className="font-bold">{res.froudeNumber}（{res.regime}）</dd></div>
+                <div><dt className="app-text-muted"><MathText text="通水断面積 $A$" /></dt><dd className="font-bold">{res.area} m²</dd></div>
+                <div><dt className="app-text-muted"><MathText text="潤辺 $P$" /></dt><dd className="font-bold">{res.wettedPerimeter} m</dd></div>
+                <div><dt className="app-text-muted"><MathText text="径深 $R = A/P$" /></dt><dd className="font-bold">{res.hydraulicRadius} m</dd></div>
+                <div><dt className="app-text-muted"><MathText text="水面幅 $T$" /></dt><dd className="font-bold">{res.topWidth} m</dd></div>
+                <div><dt className="app-text-muted"><MathText text="平均流速 $v$ / 流量 $Q$" /></dt><dd className="font-bold">{res.velocity} m/s / {res.discharge} m³/s</dd></div>
+                <div><dt className="app-text-muted"><MathText text="フルード数 $Fr$" /></dt><dd className="font-bold">{res.froudeNumber}（{res.regime}）</dd></div>
               </dl>
             </details>
           </div>
 
           <section className="app-surface rounded-xl p-4 space-y-3">
             <h2 className="text-sm font-semibold">途中計算ステップ（マニングの公式と流況）</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-              <div className="app-surface-subtle rounded-lg p-3 space-y-1">
-                <h3 className="text-xs font-semibold app-text-muted">1. 断面諸量（A, P, R）</h3>
+            <div className="@container grid grid-cols-1 @2xl:grid-cols-2 gap-3 text-sm">
+              <div className="app-surface-subtle rounded-lg p-3 space-y-1 min-w-0">
+                <h3 className="text-xs font-semibold app-text-muted">
+                  <MathText text="1. 断面諸量（$A, P, R$）" />
+                </h3>
                 <MathFormula
-                  block
-                  math={`A = (B + mh)h = (${inputs.bottomWidth} + ${inputs.sideSlope}\\times${inputs.depth})\\times${inputs.depth} = ${res.area}\\text{ m}^2`}
+                  wrap
+                  math={`\\begin{aligned} A &= (B + mh)h \\\\ &= (${inputs.bottomWidth} + ${inputs.sideSlope}\\times${inputs.depth})\\times${inputs.depth} = ${res.area}\\text{ m}^2 \\end{aligned}`}
                 />
                 <MathFormula
-                  block
-                  math={`P = B + 2h\\sqrt{1+m^2} = ${res.wettedPerimeter}\\text{ m},\\quad R = \\frac{A}{P} = ${res.hydraulicRadius}\\text{ m}`}
+                  wrap
+                  math={`P = B + 2h\\sqrt{1+m^2} = ${res.wettedPerimeter}\\text{ m}`}
+                />
+                <MathFormula
+                  wrap
+                  math={`R = \\frac{A}{P} = ${res.hydraulicRadius}\\text{ m}`}
                 />
               </div>
-              <div className="app-surface-subtle rounded-lg p-3 space-y-1">
+              <div className="app-surface-subtle rounded-lg p-3 space-y-1 min-w-0">
                 <h3 className="text-xs font-semibold app-text-muted">2. 平均流速・流量・フルード数</h3>
                 <MathFormula
-                  block
-                  math={`v = \\frac{1}{${inputs.roughness}}(${res.hydraulicRadius})^{2/3}(${inputs.slopeRatio})^{1/2} = ${res.velocity}\\text{ m/s}`}
+                  wrap
+                  math={`\\begin{aligned} v &= \\frac{1}{n}R^{2/3}I^{1/2} \\\\ &= \\frac{1}{${inputs.roughness}}(${res.hydraulicRadius})^{2/3}(${inputs.slopeRatio})^{1/2} = ${res.velocity}\\text{ m/s} \\end{aligned}`}
                 />
                 <MathFormula
-                  block
-                  math={`Q = A \\cdot v = ${res.discharge}\\text{ m}^3/\\text{s},\\quad Fr = \\frac{v}{\\sqrt{g(A/T)}} = ${res.froudeNumber}`}
+                  wrap
+                  math={`Q = A \\cdot v = ${res.discharge}\\text{ m}^3/\\text{s}`}
+                />
+                <MathFormula
+                  wrap
+                  math={`Fr = \\frac{v}{\\sqrt{g(A/T)}} = ${res.froudeNumber}`}
                 />
               </div>
             </div>

@@ -1,5 +1,7 @@
 import React from 'react';
 import { type MohrInputs, type MohrResult } from '../utils/mohrPhysics';
+import { MathText } from './MathText';
+import { SvgMathText } from './svg/SvgMathText';
 
 interface SoilElementSVGProps {
   inputs: MohrInputs;
@@ -8,18 +10,22 @@ interface SoilElementSVGProps {
 
 export const SoilElementSVG: React.FC<SoilElementSVGProps> = ({ inputs, result }) => {
   const s1Label = inputs.useEffectiveStress
-    ? `σ'₁=${result.activeSigma1}`
-    : `σ₁=${result.activeSigma1}`;
+    ? `σ'_1=${result.activeSigma1}`
+    : `σ_1=${result.activeSigma1}`;
   const s3Label = inputs.useEffectiveStress
-    ? `σ'₃=${result.activeSigma3}`
-    : `σ₃=${result.activeSigma3}`;
+    ? `σ'_3=${result.activeSigma3}`
+    : `σ_3=${result.activeSigma3}`;
 
   return (
     <div className="app-surface rounded-xl shadow-sm overflow-hidden">
       <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex items-center justify-between gap-2 flex-wrap">
-        <span className="text-sm font-semibold">実空間の微小土要素（傾き θ）</span>
+        <span className="text-sm font-semibold">
+          <MathText text="実空間の微小土要素（傾き $\theta$）" />
+        </span>
         <span className="text-xs font-medium text-teal-800 dark:text-teal-300 bg-teal-500/15 px-2 py-0.5 rounded border border-teal-500/30 font-mono-num">
-          θ = {inputs.theta}° ⇔ 円上 2θ = {2 * inputs.theta}°
+          <MathText
+            text={`$\\theta = ${inputs.theta}^\\circ$ ⇔ 円上 $2\\theta = ${2 * inputs.theta}^\\circ$`}
+          />
         </span>
       </div>
 
@@ -85,14 +91,13 @@ export const SoilElementSVG: React.FC<SoilElementSVGProps> = ({ inputs, result }
             strokeWidth="2.5"
             markerEnd="url(#arrow-blue)"
           />
-          <text
+          <SvgMathText
             x="130"
             y="16"
             textAnchor="middle"
             className="text-xs font-bold fill-[var(--diagram-blue)] font-mono-num"
-          >
-            {s1Label} kPa
-          </text>
+            text={`${s1Label} kPa`}
+          />
 
           <line
             x1="36"
@@ -112,14 +117,13 @@ export const SoilElementSVG: React.FC<SoilElementSVGProps> = ({ inputs, result }
             strokeWidth="2.5"
             markerEnd="url(#arrow-blue)"
           />
-          <text
+          <SvgMathText
             x="18"
             y="98"
             textAnchor="start"
             className="text-xs font-bold fill-[var(--diagram-blue)] font-mono-num"
-          >
-            {s3Label}
-          </text>
+            text={s3Label}
+          />
 
           <line
             x1="80"

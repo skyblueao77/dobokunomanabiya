@@ -36,4 +36,4 @@
 - [llms-full.txt](https://dobokunomanabiya.skyblueao77.workers.dev/llms-full.txt): 全4科目・全10単元の主要公式、符号規約、学習目標、FAQ の統合ドキュメント
 
 ## Optional
-- [利用規約・免責事項・プライバシーポリシー・技術者倫理](https://dobokunomanabiya.skyblueao77.workers.dev/legal): 開発中注記、実務利用禁止、localStorage利用、WCAG 2.2 AA方針、OSSライセンス
+- [利用規約・免責事項・プライバシーポリシー・技術者倫理・アクセシビリティ方針](https://dobokunomanabiya.skyblueao77.workers.dev/legal): 開発中注記、実務利用禁止、localStorage利用、WCAG 2.2 AA方針、OSSライセンス

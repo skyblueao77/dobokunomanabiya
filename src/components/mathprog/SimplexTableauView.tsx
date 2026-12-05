@@ -1,5 +1,11 @@
 import React from 'react';
 import { formatRational, type SimplexStep } from '../../utils/mathProgramming';
+import { MathFormula } from '../MathFormula';
+import { MathText } from '../MathText';
+
+function formatVarTex(name: string): string {
+  return name.replace(/^([A-Za-z]+)(\d+)$/, '$1_{$2}');
+}
 
 interface SimplexTableauViewProps {
   step: SimplexStep;
@@ -46,7 +52,7 @@ export const SimplexTableauView: React.FC<SimplexTableauViewProps> = ({
               基底変数の値
             </th>
             <th scope="col" className="px-2 py-2 text-center font-bold">
-              z
+              <MathFormula math="z" />
             </th>
             {step.varNames.map((name, colIdx) => {
               const isEntering = highlightPivot && step.enteringCol === colIdx;
@@ -63,13 +69,13 @@ export const SimplexTableauView: React.FC<SimplexTableauViewProps> = ({
                         : ''
                   }`}
                 >
-                  {name}
+                  <MathFormula math={formatVarTex(name)} />
                 </th>
               );
             })}
             {highlightPivot && (
               <th scope="col" className="px-2.5 py-2 text-right font-bold whitespace-nowrap">
-                最小比 (b/a)
+                <MathText text="最小比 ($b/a$)" />
               </th>
             )}
           </tr>
@@ -78,7 +84,8 @@ export const SimplexTableauView: React.FC<SimplexTableauViewProps> = ({
           {/* z 行 */}
           <tr className="bg-[var(--surface-subtle)]/50 font-semibold">
             <th scope="row" className="px-2.5 py-2 text-left">
-              z{step.phase === 1 ? ' (第1段階)' : ''}
+              <MathFormula math="z" />
+              {step.phase === 1 ? ' (第1段階)' : ''}
             </th>
             <td className="px-2.5 py-2 text-right">{formatRational(zVal)}</td>
             <td className="px-2 py-2 text-center">1</td>
@@ -123,7 +130,7 @@ export const SimplexTableauView: React.FC<SimplexTableauViewProps> = ({
                 className={isLeaving ? 'bg-amber-500/10' : ''}
               >
                 <th scope="row" className="px-2.5 py-2 text-left font-bold">
-                  {bName}
+                  <MathFormula math={formatVarTex(bName)} />
                 </th>
                 <td
                   className={`px-2.5 py-2 text-right font-semibold ${
@@ -161,7 +168,9 @@ export const SimplexTableauView: React.FC<SimplexTableauViewProps> = ({
                     {step.enteringCol === null ? (
                       <span className="app-text-muted">—</span>
                     ) : ratioVal === null ? (
-                      <span className="text-xs app-text-muted">除外 (≤0)</span>
+                      <span className="text-xs app-text-muted">
+                        <MathText text="除外 ($\le 0$)" />
+                      </span>
                     ) : (
                       <span className={isLeaving ? 'font-bold text-amber-700 dark:text-amber-300' : ''}>
                         {formatRational(ratioVal)}

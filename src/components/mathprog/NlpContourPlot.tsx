@@ -1,5 +1,7 @@
 import React, { useCallback, useMemo } from 'react';
 import { NLP_MODELS, round2, type NlpModelId } from '../../utils/mathProgramming';
+import { MathFormula } from '../MathFormula';
+import { SvgMathText } from '../svg/SvgMathText';
 
 interface NlpContourPlotProps {
   modelId: NlpModelId;
@@ -32,10 +34,10 @@ export const NlpContourPlot: React.FC<NlpContourPlotProps> = ({
 
   const w = 480;
   const h = 340;
-  const padL = 46;
+  const padL = 56;
   const padR = 20;
   const padT = 18;
-  const padB = 36;
+  const padB = 42;
   const plotW = w - padL - padR;
   const plotH = h - padT - padB;
 
@@ -267,24 +269,68 @@ export const NlpContourPlot: React.FC<NlpContourPlotProps> = ({
 
           {trajectory?.map(([x, y], idx) => {
             const isActive = activeStepIndex === idx;
+            const px = toPxX(x);
+            const py = toPxY(y);
+            const estW = 34;
+            const rightSpace = padL + plotW - px;
+            const leftSpace = px - padL;
+            const placeLeft = rightSpace < estW + 12 && leftSpace > rightSpace;
+            let lx = placeLeft ? px - 8 : px + 8;
+            let anchor: 'start' | 'end' = placeLeft ? 'end' : 'start';
+            let placeBelow = py - 15 < padT + 2;
+
+            // 初期点ラベル x^{(0)} と現在ステップラベル x^{(k)} の近接重なりを回避
+            if (
+              idx === 0 &&
+              activeStepIndex !== undefined &&
+              activeStepIndex > 0 &&
+              activeStepIndex < trajectory.length
+            ) {
+              const apx = toPxX(trajectory[activeStepIndex][0]);
+              const apy = toPxY(trajectory[activeStepIndex][1]);
+              if (Math.abs(px - apx) < 48 && Math.abs(py - apy) < 24) {
+                const activeBelow = apy - 15 < padT + 2;
+                if (!activeBelow && py + 16 <= padT + plotH - 4) {
+                  placeBelow = true;
+                } else if (activeBelow && py - 15 >= padT + 2) {
+                  placeBelow = false;
+                } else {
+                  const activeLeft = padL + plotW - apx < estW + 12 && apx - padL > padL + plotW - apx;
+                  if (activeLeft === placeLeft) {
+                    const altLeft = !placeLeft;
+                    if (altLeft ? leftSpace >= estW + 10 : rightSpace >= estW + 10) {
+                      anchor = altLeft ? 'end' : 'start';
+                      lx = altLeft ? px - 8 : px + 8;
+                    }
+                  }
+                }
+              }
+            }
+
+            const ly = placeBelow ? py + 15 : py - 7;
+
             return (
               <g key={`tr-${idx}`}>
                 <circle
-                  cx={toPxX(x)}
-                  cy={toPxY(y)}
+                  cx={px}
+                  cy={py}
                   r={isActive ? 6 : 3.8}
                   fill={isActive ? 'var(--diagram-red)' : 'var(--diagram-amber)'}
                   stroke="var(--diagram-halo)"
                   strokeWidth="1.5"
                 />
                 {(isActive || idx === 0) && (
-                  <text
-                    x={toPxX(x) + 7}
-                    y={toPxY(y) - 6}
+                  <SvgMathText
+                    x={lx}
+                    y={ly}
+                    textAnchor={anchor}
+                    text={`x^{(${idx})}`}
+                    stroke="var(--diagram-halo)"
+                    strokeWidth={3}
+                    strokeLinejoin="round"
+                    style={{ paintOrder: 'stroke' }}
                     className="text-xs font-bold fill-current font-mono-num"
-                  >
-                    x({idx})
-                  </text>
+                  />
                 )}
               </g>
             );
@@ -305,25 +351,41 @@ export const NlpContourPlot: React.FC<NlpContourPlotProps> = ({
           ))}
 
           {/* ハイライト最適点 */}
-          {highlightOptimum && (
-            <g>
-              <circle
-                cx={toPxX(highlightOptimum[0])}
-                cy={toPxY(highlightOptimum[1])}
-                r="6"
-                fill="var(--diagram-emerald)"
-                stroke="var(--diagram-halo)"
-                strokeWidth="2"
-              />
-              <text
-                x={toPxX(highlightOptimum[0]) + 8}
-                y={toPxY(highlightOptimum[1]) - 8}
-                className="text-xs font-bold fill-[var(--diagram-emerald)] font-mono-num"
-              >
-                x*({round2(highlightOptimum[0])}, {round2(highlightOptimum[1])})
-              </text>
-            </g>
-          )}
+          {highlightOptimum && (() => {
+            const ox = toPxX(highlightOptimum[0]);
+            const oy = toPxY(highlightOptimum[1]);
+            const optLabel = `x^*(${round2(highlightOptimum[0])}, ${round2(highlightOptimum[1])})`;
+            const estW = 88;
+            const rightSpace = padL + plotW - ox;
+            const leftSpace = ox - padL;
+            const placeLeft = rightSpace < estW + 14 && leftSpace > rightSpace;
+            const lx = placeLeft ? ox - 9 : ox + 9;
+            const anchor = placeLeft ? 'end' : 'start';
+            const ly = oy < padT + 22 ? oy + 16 : oy - 8;
+            return (
+              <g>
+                <circle
+                  cx={ox}
+                  cy={oy}
+                  r="6"
+                  fill="var(--diagram-emerald)"
+                  stroke="var(--diagram-halo)"
+                  strokeWidth="2"
+                />
+                <SvgMathText
+                  x={lx}
+                  y={ly}
+                  textAnchor={anchor}
+                  text={optLabel}
+                  stroke="var(--diagram-halo)"
+                  strokeWidth={3}
+                  strokeLinejoin="round"
+                  style={{ paintOrder: 'stroke' }}
+                  className="text-xs font-bold fill-[var(--diagram-emerald)] font-mono-num"
+                />
+              </g>
+            );
+          })()}
 
           {/* 勾配ベクトル / 最急降下ベクトル */}
           {gradArrow && (
@@ -391,17 +453,29 @@ export const NlpContourPlot: React.FC<NlpContourPlotProps> = ({
           </g>
         ))}
 
-        <text x={padL + plotW / 2} y={h - 4} textAnchor="middle" className="text-xs font-bold fill-current">
-          x₁
-        </text>
-        <text x={14} y={padT + plotH / 2} textAnchor="middle" className="text-xs font-bold fill-current">
-          x₂
-        </text>
+        <SvgMathText
+          x={padL + plotW / 2}
+          y={h - 7}
+          textAnchor="middle"
+          text="x_1"
+          className="text-xs font-bold fill-current"
+        />
+        <SvgMathText
+          x={13}
+          y={padT + plotH / 2}
+          textAnchor="middle"
+          text="x_2"
+          className="text-xs font-bold fill-current"
+        />
       </svg>
 
       <div className="flex flex-wrap items-center justify-center gap-3 text-xs app-text-muted pt-1 font-mono-num">
-        <span>谷底目安 f_min ≈ {round2(minF)}</span>
-        <span>／ 濃色ほど値大 (上限クリップ ≈ {round2(minF + spanF)})</span>
+        <span>
+          谷底目安 <MathFormula math={`f_{\\min} \\approx ${round2(minF)}`} />
+        </span>
+        <span>
+          ／ 濃色ほど値大 (上限クリップ <MathFormula math={`\\approx ${round2(minF + spanF)}`} />)
+        </span>
       </div>
     </div>
   );

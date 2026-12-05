@@ -7,6 +7,8 @@ import {
 } from '../../utils/soilShearPhysics';
 import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
+import { MathText } from '../MathText';
+import { SvgMathText } from '../svg/SvgMathText';
 import { ChapterExercisePanel, type ContinuumExercise } from '../continuum/ChapterExercisePanel';
 
 interface Ch3Props {
@@ -61,20 +63,20 @@ export const Ch3DirectShear: React.FC<Ch3Props> = ({
       title: '問1：一面せん断における定圧条件 vs 等体積条件の応答予測',
       category: '一面せん断の境界条件',
       statement:
-        '密な砂（正のダイレイタンシー傾向）を「定圧条件（σ = const.）」および「等体積条件（e = const.）」でそれぞれ一面せん断したとき、大きなせん断変位領域における体積変化 ΔV と垂直応力変化 Δσ の組み合わせとして最も適切なものはどれか。',
+        '密な砂（正のダイレイタンシー傾向）を「定圧条件（$\\sigma = \\text{const.}$）」および「等体積条件（$e = \\text{const.}$）」でそれぞれ一面せん断したとき、大きなせん断変位領域における体積変化 $\\Delta V$ と垂直応力変化 $\\Delta\\sigma$ の組み合わせとして最も適切なものはどれか。',
       kind: 'choice',
       choices: [
         {
           id: 'a',
-          label: '定圧条件では膨張（ΔV > 0）し、等体積条件では膨張が拘束されて垂直応力が増加（Δσ > 0）する',
+          label: '定圧条件では膨張（$\\Delta V > 0$）し、等体積条件では膨張が拘束されて垂直応力が増加（$\\Delta\\sigma > 0$）する',
         },
         {
           id: 'b',
-          label: '定圧条件では収縮（ΔV < 0）し、等体積条件では垂直応力が減少（Δσ < 0）する',
+          label: '定圧条件では収縮（$\\Delta V < 0$）し、等体積条件では垂直応力が減少（$\\Delta\\sigma < 0$）する',
         },
         {
           id: 'c',
-          label: '定圧条件では膨張（ΔV > 0）し、等体積条件では垂直応力が減少（Δσ < 0）する',
+          label: '定圧条件では膨張（$\\Delta V > 0$）し、等体積条件では垂直応力が減少（$\\Delta\\sigma < 0$）する',
         },
         {
           id: 'd',
@@ -85,15 +87,15 @@ export const Ch3DirectShear: React.FC<Ch3Props> = ({
       hint: '密な砂はせん断されると膨張したい（正のダイレイタンシー）性質を持ちます。等体積条件で高さを固定すると、膨張しようとする力を抑え込むために垂直荷重が増加します。',
       steps: [
         {
-          label: '定圧条件（σ = 一定）での応答',
+          label: '定圧条件（$\\sigma =$ 一定）での応答',
           math: '\\text{密な砂の正のダイレイタンシー} \\implies \\text{上箱/載荷板が押し上げられ体積膨張 } (\\Delta V > 0)',
         },
         {
-          label: '等体積条件（e = 一定, ΔH = 0）での応答',
+          label: '等体積条件（$e =$ 一定, $\\Delta H = 0$）での応答',
           math: '\\text{体積膨張を拘束} \\implies \\text{垂直荷重計の反力が増大 } (\\Delta \\sigma > 0)',
         },
       ],
-      answerSummary: '定圧条件では体積膨張（ΔV > 0）、等体積条件では垂直応力増加（Δσ > 0）',
+      answerSummary: '定圧条件では体積膨張（$\\Delta V > 0$）、等体積条件では垂直応力増加（$\\Delta\\sigma > 0$）',
       onApplyPreset: () => {
         setBoundary('constant-volume');
         setDensity('dense');
@@ -103,23 +105,23 @@ export const Ch3DirectShear: React.FC<Ch3Props> = ({
     },
     {
       id: 'shear-ch3-q2',
-      title: '問2：クーロンの破壊規準によるせん断強度 τ_f の算定',
+      title: '問2：クーロンの破壊規準によるせん断強度 $\\tau_f$ の算定',
       category: 'クーロンの破壊規準',
       statement:
-        '一面せん断試験（定圧条件）より、粘着力 c = 10 kPa、内部摩擦角 φ = 30° が得られた。垂直応力 σ = 100 kPa のときのせん断強度 τ_f (kPa) を小数第1位まで求めよ（tan30° ≈ 0.5774）。',
+        '一面せん断試験（定圧条件）より、粘着力 $c = 10$ kPa、内部摩擦角 $\\phi = 30^\\circ$ が得られた。垂直応力 $\\sigma = 100$ kPa のときのせん断強度 $\\tau_f$ (kPa) を小数第1位まで求めよ（$\\tan 30^\\circ \\approx 0.5774$）。',
       kind: 'numeric',
       expectedValue: 67.7,
       tolerance: 0.6,
       unit: 'kPa',
-      inputHint: 'クーロンの破壊規準 τ_f = c + σ tanφ に数値を代入します。',
-      hint: 'τ_f = 10 + 100 × tan(30°) ≈ 10 + 57.74 となります。',
+      inputHint: 'クーロンの破壊規準 $\\tau_f = c + \\sigma \\tan\\phi$ に数値を代入します。',
+      hint: '$\\tau_f = 10 + 100 \\times \\tan 30^\\circ \\approx 10 + 57.74$ となります。',
       steps: [
         {
           label: 'クーロンの破壊規準を確認する',
           math: '\\tau_f = c + \\sigma \\tan\\phi',
         },
         {
-          label: 'c = 10 kPa, σ = 100 kPa, φ = 30° を代入する',
+          label: '$c = 10$ kPa, $\\sigma = 100$ kPa, $\\phi = 30^\\circ$ を代入する',
           math: '\\tau_f = 10 + 100 \\times \\tan 30^\\circ \\approx 10 + 57.74 = 67.7\\text{ kPa}',
         },
       ],
@@ -182,7 +184,7 @@ export const Ch3DirectShear: React.FC<Ch3Props> = ({
                 <strong>定圧条件（<MathFormula math="\sigma = \text{const.}" />）</strong>：鉛直変位が自由で<strong>ダイレイタンシー</strong>を直接観察可能。
               </li>
               <li>
-                <strong>等体積条件（<MathFormula math="e = \text{const.}" />）</strong>：供試体高さを固定するため、体積変化の代わりに<strong>垂直応力 σ</strong> が増減。
+                <strong>等体積条件（<MathFormula math="e = \text{const.}" />）</strong>：供試体高さを固定するため、体積変化の代わりに<strong>垂直応力 <MathFormula math="\sigma" /></strong> が増減。
               </li>
             </ul>
           </div>
@@ -192,7 +194,7 @@ export const Ch3DirectShear: React.FC<Ch3Props> = ({
             <p className="text-xs app-text-muted">
               <strong>密な土</strong>はピーク強度後に軟化して残留強度へ収束し（正のダイレイタンシー）、<strong>緩い土</strong>は単調増加・単調収縮して同じ限界状態へ漸近します。破壊線は次式で表されます。
             </p>
-            <MathFormula block math={`\\tau_f = c + \\sigma \\tan\\phi`} />
+            <MathFormula wrap math={`\\tau_f = c + \\sigma \\tan\\phi`} />
             <p className="text-xs app-text-muted">
               残留状態では <MathFormula math="c \approx 0" /> となる一方、密な土のピーク強度線では見かけの粘着力 <MathFormula math="c > 0" /> が現れることがあります。
             </p>
@@ -235,7 +237,7 @@ export const Ch3DirectShear: React.FC<Ch3Props> = ({
                     : 'app-surface-subtle border-[var(--border-control)]'
                 }`}
               >
-                定圧条件 (σ = const.)
+                <MathText text="定圧条件 ($\sigma = \text{const.}$)" />
               </button>
               <button
                 type="button"
@@ -247,7 +249,7 @@ export const Ch3DirectShear: React.FC<Ch3Props> = ({
                     : 'app-surface-subtle border-[var(--border-control)]'
                 }`}
               >
-                等体積条件 (e = const.)
+                <MathText text="等体積条件 ($e = \text{const.}$)" />
               </button>
             </div>
           </div>
@@ -285,6 +287,7 @@ export const Ch3DirectShear: React.FC<Ch3Props> = ({
           <SliderInput
             label="初期垂直応力"
             symbol="σ₀"
+            symbolTex="\\sigma_0"
             unit="kPa"
             value={sigma0Kpa}
             min={50}
@@ -294,7 +297,8 @@ export const Ch3DirectShear: React.FC<Ch3Props> = ({
           />
           <SliderInput
             label="限界状態摩擦角"
-            symbol="φ_cv"
+            symbol="φcv"
+            symbolTex="\\phi_{cv}"
             unit="°"
             value={phiCvDeg}
             min={24}
@@ -305,6 +309,7 @@ export const Ch3DirectShear: React.FC<Ch3Props> = ({
           <SliderInput
             label="粘着力"
             symbol="c"
+            symbolTex="c"
             unit="kPa"
             value={cKpa}
             min={0}
@@ -315,6 +320,7 @@ export const Ch3DirectShear: React.FC<Ch3Props> = ({
           <SliderInput
             label="せん断変位"
             symbol="δ"
+            symbolTex="\\delta"
             unit="mm"
             value={deltaMm}
             min={0}
@@ -330,50 +336,74 @@ export const Ch3DirectShear: React.FC<Ch3Props> = ({
               onChange={(e) => setShowAreaCorrected(e.target.checked)}
               className="rounded"
             />
-            <span>面積減少補正（τ_corr = T / A(δ)）を破線で重ね表示する</span>
+            <span>
+              <MathText text="面積減少補正（$\tau_{\text{corr}} = T / A(\delta)$）を破線で重ね表示する" />
+            </span>
           </label>
 
           <div className="app-surface-subtle rounded-lg p-3 text-xs space-y-1 font-mono-num">
-            <div>現在せん断応力（公称）: τ_nom = {res.current.tauNomKpa} kPa</div>
-            <div>有効接触面積比: A(δ)/A₀ = {res.areaRatioPct}% → τ_corr = {res.current.tauCorrectedKpa} kPa</div>
+            <div>
+              <MathText text={`現在せん断応力（公称）: $\\tau_{\\text{nom}} = ${res.current.tauNomKpa}$ kPa`} />
+            </div>
+            <div>
+              <MathText
+                text={`有効接触面積比: $A(\\delta)/A_0 = ${res.areaRatioPct}\\%$ → $\\tau_{\\text{corr}} = ${res.current.tauCorrectedKpa}$ kPa`}
+              />
+            </div>
             {boundary === 'constant-pressure' ? (
               <div className="font-bold text-blue-700 dark:text-blue-300">
-                鉛直変位 ΔH = {res.current.deltaHMm > 0 ? `+${res.current.deltaHMm}` : res.current.deltaHMm} mm（
-                {res.current.deltaHMm > 0 ? '膨張・上昇' : res.current.deltaHMm < 0 ? '収縮・沈下' : '変化なし'}）
+                <MathText
+                  text={`鉛直変位 $\\Delta H = ${
+                    res.current.deltaHMm > 0 ? `+${res.current.deltaHMm}` : res.current.deltaHMm
+                  }$ mm（${
+                    res.current.deltaHMm > 0
+                      ? '膨張・上昇'
+                      : res.current.deltaHMm < 0
+                        ? '収縮・沈下'
+                        : '変化なし'
+                  }）`}
+                />
               </div>
             ) : (
               <div className="font-bold text-indigo-700 dark:text-indigo-300">
-                等体積垂直応力 σ = {res.current.sigmaKpa} kPa（初期 {sigma0Kpa} kPa から
-                {round2(res.current.sigmaKpa - sigma0Kpa) >= 0 ? '増加' : '減少'}）
+                <MathText
+                  text={`等体積垂直応力 $\\sigma = ${res.current.sigmaKpa}$ kPa（初期 ${sigma0Kpa} kPa から${
+                    round2(res.current.sigmaKpa - sigma0Kpa) >= 0 ? '増加' : '減少'
+                  }）`}
+                />
               </div>
             )}
           </div>
         </aside>
 
-        <div className="lg:col-span-7 space-y-4">
+        <div className="@container lg:col-span-7 space-y-4">
           {/* せん断箱断面ライブ図 */}
           <div className="app-surface rounded-xl overflow-hidden shadow-sm">
             <div className="app-surface-subtle border-x-0 border-t-0 px-3 py-2 text-xs font-semibold flex items-center justify-between">
-              <span>一面せん断箱 断面イメージ（φ60 mm × H20 mm・レンズ状局所せん断帯）</span>
-              <span className="font-mono-num">δ = {deltaMm} mm</span>
+              <span>
+                <MathText text="一面せん断箱 断面イメージ（$\phi 60$ mm × $H 20$ mm・レンズ状局所せん断帯）" />
+              </span>
+              <span className="font-mono-num">
+                <MathFormula math={`\\delta = ${deltaMm}\\text{ mm}`} />
+              </span>
             </div>
             <div className="p-3 flex justify-center">
               <svg
-                viewBox="0 0 380 155"
+                viewBox="0 0 380 165"
                 className="w-full max-w-[380px] h-auto select-none"
                 role="img"
                 aria-label="上下せん断箱の相対変位 δ、有効接触断面積の減少、鉛直変位 ΔH、レンズ状せん断帯を示す断面図"
               >
                 {/* Lower fixed shear box */}
-                <rect x="85" y="84" width="170" height="44" fill="var(--diagram-blue-fill)" stroke="var(--diagram-blue)" strokeWidth="2" />
-                <text x="170" y="110" textAnchor="middle" className="text-[11px] font-semibold fill-current">
+                <rect x="85" y="92" width="170" height="44" fill="var(--diagram-blue-fill)" stroke="var(--diagram-blue)" strokeWidth="2" />
+                <text x="170" y="118" textAnchor="middle" className="text-[11px] font-semibold fill-current">
                   固定箱（下箱）
                 </text>
 
                 {/* Upper moving shear box */}
                 <rect
                   x={85 + shiftPx}
-                  y={38 + vertPx}
+                  y={46 + vertPx}
                   width="170"
                   height="44"
                   fill="var(--diagram-teal-fill)"
@@ -382,7 +412,7 @@ export const Ch3DirectShear: React.FC<Ch3Props> = ({
                 />
                 <text
                   x={170 + shiftPx}
-                  y={64 + vertPx}
+                  y={72 + vertPx}
                   textAnchor="middle"
                   className="text-[11px] font-semibold fill-current"
                 >
@@ -392,7 +422,7 @@ export const Ch3DirectShear: React.FC<Ch3Props> = ({
                 {/* Lens-shaped localized shear zone */}
                 <ellipse
                   cx={170 + shiftPx / 2}
-                  cy="83"
+                  cy="91"
                   rx={Math.max(30, 82 - shiftPx / 2)}
                   ry="8"
                   fill="var(--diagram-amber)"
@@ -403,38 +433,47 @@ export const Ch3DirectShear: React.FC<Ch3Props> = ({
                 />
 
                 {/* Vertical load N arrow */}
-                <line x1={170 + shiftPx} y1="6" x2={170 + shiftPx} y2={34 + vertPx} stroke="var(--diagram-red)" strokeWidth="2.2" />
+                <line x1={170 + shiftPx} y1="8" x2={170 + shiftPx} y2={42 + vertPx} stroke="var(--diagram-red)" strokeWidth="2.2" />
                 <polygon
-                  points={`${165 + shiftPx},${28 + vertPx} ${175 + shiftPx},${28 + vertPx} ${170 + shiftPx},${36 + vertPx}`}
+                  points={`${165 + shiftPx},${36 + vertPx} ${175 + shiftPx},${36 + vertPx} ${170 + shiftPx},${44 + vertPx}`}
                   fill="var(--diagram-red)"
                 />
-                <text x={182 + shiftPx} y="20" className="text-xs font-mono-num font-bold fill-[var(--diagram-red)]">
+                <text x={182 + shiftPx} y="22" className="text-xs font-mono-num font-bold fill-[var(--diagram-red)]">
                   σ = {res.current.sigmaKpa} kPa
                 </text>
 
                 {/* Horizontal shear force T arrow */}
-                <line x1={42 + shiftPx} y1={60 + vertPx} x2={82 + shiftPx} y2={60 + vertPx} stroke="var(--diagram-indigo)" strokeWidth="2.2" />
+                <line x1={42 + shiftPx} y1={68 + vertPx} x2={82 + shiftPx} y2={68 + vertPx} stroke="var(--diagram-indigo)" strokeWidth="2.2" />
                 <polygon
-                  points={`${76 + shiftPx},${55 + vertPx} ${76 + shiftPx},${65 + vertPx} ${84 + shiftPx},${60 + vertPx}`}
+                  points={`${76 + shiftPx},${63 + vertPx} ${76 + shiftPx},${73 + vertPx} ${84 + shiftPx},${68 + vertPx}`}
                   fill="var(--diagram-indigo)"
                 />
-                <text x="12" y={54 + vertPx} className="text-xs font-mono-num font-bold fill-[var(--diagram-indigo)]">
+                <text
+                  x={38 + shiftPx}
+                  y={72 + vertPx}
+                  textAnchor="end"
+                  className="text-xs font-mono-num font-bold fill-[var(--diagram-indigo)]"
+                >
                   T (τ)
                 </text>
 
                 {/* Reduced contact area notice */}
-                <text x="190" y="146" textAnchor="middle" className="text-[11px] font-mono-num fill-current">
-                  有効接触面積比 A(δ)/A₀ = {res.areaRatioPct}%（強制水平せん断面）
-                </text>
+                <SvgMathText
+                  x={190}
+                  y={155}
+                  textAnchor="middle"
+                  className="text-[11px] font-mono-num fill-current"
+                  text={`有効接触面積比 A(δ)/A_0 = ${res.areaRatioPct}%（強制水平せん断面）`}
+                />
               </svg>
             </div>
           </div>
 
           {/* τ-δ 曲線 と ΔH/σ-δ 曲線 */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4">
             <div className="app-surface rounded-xl overflow-hidden shadow-sm">
               <div className="app-surface-subtle border-x-0 border-t-0 px-3 py-2 text-xs font-semibold">
-                せん断応力－変位曲線 (τ − δ)
+                <MathText text="せん断応力－変位曲線 ($\tau - \delta$)" />
               </div>
               <div className="p-3">
                 <svg
@@ -497,9 +536,13 @@ export const Ch3DirectShear: React.FC<Ch3Props> = ({
 
             <div className="app-surface rounded-xl overflow-hidden shadow-sm">
               <div className="app-surface-subtle border-x-0 border-t-0 px-3 py-2 text-xs font-semibold">
-                {boundary === 'constant-pressure'
-                  ? '鉛直変位－せん断変位曲線 (ΔH − δ)'
-                  : '垂直応力－せん断変位曲線 (σ − δ)'}
+                <MathText
+                  text={
+                    boundary === 'constant-pressure'
+                      ? '鉛直変位－せん断変位曲線 ($\\Delta H - \\delta$)'
+                      : '垂直応力－せん断変位曲線 ($\\sigma - \\delta$)'
+                  }
+                />
               </div>
               <div className="p-3">
                 <svg

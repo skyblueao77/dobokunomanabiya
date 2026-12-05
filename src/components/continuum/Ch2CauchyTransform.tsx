@@ -9,6 +9,8 @@ import {
 } from '../../utils/continuumPhysics';
 import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
+import { MathText } from '../MathText';
+import { SvgMathText } from '../svg/SvgMathText';
 import { ChapterExercisePanel, type ContinuumExercise } from './ChapterExercisePanel';
 
 interface Ch2Props {
@@ -50,23 +52,23 @@ export const Ch2CauchyTransform: React.FC<Ch2Props> = ({
   const exercises: ContinuumExercise[] = [
     {
       id: 'ch2-q1',
-      title: '問1：コーシーの公式による斜面の垂直応力 σ_n',
+      title: '問1：コーシーの公式による斜面の垂直応力 $\\sigma_n$',
       category: 'コーシーの公式',
       statement:
-        '2次元応力場（圧縮正）において σ_x = 160 kPa, σ_y = 80 kPa, τ_xy = 30 kPa であるとき、法線ベクトルが x 軸から反時計回りに θ = 30° をなす断面（n = (cos30°, sin30°)）に作用する垂直応力 σ_n (= σ_x\') を求めよ。',
+        "2次元応力場（圧縮正）において $\\sigma_x = 160$ kPa, $\\sigma_y = 80$ kPa, $\\tau_{xy} = 30$ kPa であるとき、法線ベクトルが $x$ 軸から反時計回りに $\\theta = 30^\\circ$ をなす断面（$\\mathbf{n} = (\\cos 30^\\circ, \\sin 30^\\circ)$）に作用する垂直応力 $\\sigma_n$ ($= \\sigma_{x'}$) を求めよ。",
       kind: 'numeric',
       expectedValue: 165.98,
       tolerance: 0.6,
       unit: 'kPa',
-      inputHint: '小数第1位または第2位まで入力（例: 166.0）',
-      hint: 'σ_x\' = (σ_x+σ_y)/2 + ((σ_x-σ_y)/2)cos(2θ) + τ_xy sin(2θ) または n^T σ n を計算します。2θ = 60° です。',
+      inputHint: '小数第1位または第2位まで入力（例: 142.5）',
+      hint: "$\\sigma_{x'} = \\frac{\\sigma_x+\\sigma_y}{2} + \\frac{\\sigma_x-\\sigma_y}{2}\\cos(2\\theta) + \\tau_{xy}\\sin(2\\theta)$ または $\\mathbf{n}^T \\boldsymbol{\\sigma} \\mathbf{n}$ を計算します。$2\\theta = 60^\\circ$ です。",
       steps: [
         {
-          label: '法線ベクトル n とコーシーの公式 t = σn を計算する',
+          label: '法線ベクトル $\\mathbf{n}$ とコーシーの公式 $\\mathbf{t} = \\boldsymbol{\\sigma}\\mathbf{n}$ を計算する',
           math: '\\mathbf{n} = \\begin{pmatrix} \\cos 30^\\circ \\\\ \\sin 30^\\circ \\end{pmatrix} = \\begin{pmatrix} 0.8660 \\\\ 0.5000 \\end{pmatrix},\\quad \\mathbf{t} = \\begin{pmatrix} 160 & 30 \\\\ 30 & 80 \\end{pmatrix}\\begin{pmatrix} 0.8660 \\\\ 0.5000 \\end{pmatrix} = \\begin{pmatrix} 153.56 \\\\ 65.98 \\end{pmatrix}',
         },
         {
-          label: '垂直応力 σ_n = n · t（または座標変換公式）を求める',
+          label: '垂直応力 $\\sigma_n = \\mathbf{n} \\cdot \\mathbf{t}$（または座標変換公式）を求める',
           math: '\\sigma_n = \\frac{160+80}{2} + \\frac{160-80}{2}\\cos 60^\\circ + 30\\sin 60^\\circ = 120 + 20 + 25.98 \\approx 165.98\\text{ kPa}',
         },
       ],
@@ -82,19 +84,19 @@ export const Ch2CauchyTransform: React.FC<Ch2Props> = ({
     },
     {
       id: 'ch2-q2',
-      title: '問2：座標変換後のせん断応力 τ_x\'y\'',
+      title: "問2：座標変換後のせん断応力 $\\tau_{x'y'}$",
       category: '座標変換公式',
       statement:
-        '問1と同じ応力状態（σ_x = 160 kPa, σ_y = 80 kPa, τ_xy = 30 kPa）において、座標軸を反時計回りに θ = 30° 回転した後のせん断応力 τ_x\'y\' を求めよ（符号も含めて回答）。',
+        "問1と同じ応力状態（$\\sigma_x = 160$ kPa, $\\sigma_y = 80$ kPa, $\\tau_{xy} = 30$ kPa）において、座標軸を反時計回りに $\\theta = 30^\\circ$ 回転した後のせん断応力 $\\tau_{x'y'}$ を求めよ（符号も含めて回答）。",
       kind: 'numeric',
       expectedValue: -19.64,
       tolerance: 0.6,
       unit: 'kPa',
-      inputHint: '負号が必要な場合は - を付けて入力してください（例: -19.6）。',
-      hint: 'τ_x\'y\' = -((σ_x - σ_y)/2)sin(2θ) + τ_xy cos(2θ) を用います。',
+      inputHint: '負号が必要な場合は - を付けて入力してください（例: -24.5）。',
+      hint: "$\\tau_{x'y'} = -\\frac{\\sigma_x - \\sigma_y}{2}\\sin(2\\theta) + \\tau_{xy}\\cos(2\\theta)$ を用います。",
       steps: [
         {
-          label: '座標変換公式に 2θ = 60° を代入する',
+          label: '座標変換公式に $2\\theta = 60^\\circ$ を代入する',
           math: "\\tau_{x'y'} = -\\frac{160-80}{2}\\sin(60^\\circ) + 30\\cos(60^\\circ)",
         },
         {
@@ -138,7 +140,7 @@ export const Ch2CauchyTransform: React.FC<Ch2Props> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解 */}
-      <section className="app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section className="@container app-surface rounded-xl p-5 space-y-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             1. 理解：コーシーの公式と座標変換の本質
@@ -148,19 +150,19 @@ export const Ch2CauchyTransform: React.FC<Ch2Props> = ({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm leading-relaxed">
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2">
+        <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4 text-sm leading-relaxed">
+          <div className="app-surface-subtle rounded-lg p-4 space-y-2 min-w-0">
             <h3 className="font-bold text-sm">コーシーの公式（微小四面体の力のつり合い）</h3>
             <p className="text-xs sm:text-sm app-text-muted">
               直交座標面上の応力成分（<MathFormula math="\boldsymbol{\sigma}" />）さえ分かっていれば、単位法線ベクトル <MathFormula math="\mathbf{n}" /> を持つ<strong>あらゆる傾きの断面</strong>に働く応力ベクトル <MathFormula math="\mathbf{t}" /> は、単なる行列積で直ちに求まります。
             </p>
             <MathFormula
-              block
+              wrap
               math={`\\mathbf{t} = \\boldsymbol{\\sigma}\\mathbf{n},\\qquad \\sigma_n = \\mathbf{n}^T\\boldsymbol{\\sigma}\\mathbf{n},\\qquad \\tau_n = \\sqrt{\\|\\mathbf{t}\\|^2 - \\sigma_n^2}`}
             />
           </div>
 
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2">
+          <div className="app-surface-subtle rounded-lg p-4 space-y-2 min-w-0">
             <h3 className="font-bold text-sm">
               座標変換（基底の回転 <MathFormula math="\boldsymbol{\sigma}' = \mathbf{Q}\boldsymbol{\sigma}\mathbf{Q}^T" />）
             </h3>
@@ -168,7 +170,7 @@ export const Ch2CauchyTransform: React.FC<Ch2Props> = ({
               座標軸を角度 <MathFormula math="\theta" /> 回転した新座標系 <MathFormula math="(x', y')" /> の応力成分は、<MathFormula math="x'" /> 軸・<MathFormula math="y'" /> 軸にコーシーの公式を適用したものです。2次元では倍角 <MathFormula math="2\theta" /> の変換式となり、<strong>垂直応力の和 <MathFormula math="\sigma_{x'}+\sigma_{y'}=\sigma_x+\sigma_y" /> が常に保存</strong>されます。
             </p>
             <MathFormula
-              block
+              wrap
               math={`\\sigma_{x'} = \\frac{\\sigma_x+\\sigma_y}{2}+\\frac{\\sigma_x-\\sigma_y}{2}\\cos 2\\theta+\\tau_{xy}\\sin 2\\theta`}
             />
           </div>
@@ -202,17 +204,17 @@ export const Ch2CauchyTransform: React.FC<Ch2Props> = ({
             </div>
           </div>
 
-          <SliderInput label="x 方向垂直応力" symbol="σ_x" unit="kPa" value={sxx} min={-200} max={300} step={5} onChange={setSxx} />
-          <SliderInput label="y 方向垂直応力" symbol="σ_y" unit="kPa" value={syy} min={-200} max={300} step={5} onChange={setSyy} />
-          <SliderInput label="xy せん断応力" symbol="τ_xy" unit="kPa" value={txy} min={-120} max={120} step={5} onChange={setTxy} />
-          <SliderInput label="断面・座標回転角" symbol="θ" unit="°" value={theta} min={0} max={180} step={1} onChange={setTheta} />
+          <SliderInput label="x 方向垂直応力" symbol="σx" symbolTex="\sigma_x" unit="kPa" value={sxx} min={-200} max={300} step={5} onChange={setSxx} />
+          <SliderInput label="y 方向垂直応力" symbol="σy" symbolTex="\sigma_y" unit="kPa" value={syy} min={-200} max={300} step={5} onChange={setSyy} />
+          <SliderInput label="xy せん断応力" symbol="τxy" symbolTex="\tau_{xy}" unit="kPa" value={txy} min={-120} max={120} step={5} onChange={setTxy} />
+          <SliderInput label="断面・座標回転角" symbol="θ" symbolTex="\theta" unit="°" value={theta} min={0} max={180} step={1} onChange={setTheta} />
 
           <div className="border-t border-[var(--border-subtle)] pt-3 space-y-3">
             <div className="text-xs font-semibold text-indigo-700 dark:text-indigo-300">
               3次元拡張（法線ベクトルの z 方向傾き）
             </div>
-            <SliderInput label="z 方向垂直応力" symbol="σ_z" unit="kPa" value={szz3d} min={-200} max={300} step={5} onChange={setSzz3d} />
-            <SliderInput label="法線の仰角 (0°=2D平面)" symbol="φ_z" unit="°" value={tiltZ} min={0} max={90} step={1} onChange={setTiltZ} />
+            <SliderInput label="z 方向垂直応力" symbol="σz" symbolTex="\sigma_z" unit="kPa" value={szz3d} min={-200} max={300} step={5} onChange={setSzz3d} />
+            <SliderInput label="法線の仰角 (0°=2D平面)" symbol="φz" symbolTex="\varphi_z" unit="°" value={tiltZ} min={0} max={90} step={1} onChange={setTiltZ} />
           </div>
         </aside>
 
@@ -220,10 +222,10 @@ export const Ch2CauchyTransform: React.FC<Ch2Props> = ({
           <div className="app-surface rounded-xl overflow-hidden shadow-sm">
             <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex items-center justify-between flex-wrap gap-2">
               <span className="text-sm font-semibold">
-                斜面の応力ベクトル分解（t = σ_n n + t_s）と回転座標 (x', y')
+                <MathText text="斜面の応力ベクトル分解（$\mathbf{t} = \sigma_n\mathbf{n} + \mathbf{t}_s$）と回転座標 $(x', y')$" />
               </span>
               <span className="text-xs font-mono-num app-text-muted">
-                n = ({round4(nVec[0])}, {round4(nVec[1])}, {round4(nVec[2])})
+                <MathText text={`$\\mathbf{n} = (${round4(nVec[0])},\\ ${round4(nVec[1])},\\ ${round4(nVec[2])})$`} />
               </span>
             </div>
 
@@ -341,26 +343,35 @@ export const Ch2CauchyTransform: React.FC<Ch2Props> = ({
                 )}
 
                 {/* 角度 θ の表示 */}
-                <text x="20" y="26" className="text-xs font-bold fill-current font-mono-num">
-                  θ = {theta}° (φ_z = {tiltZ}°)
-                </text>
+                <SvgMathText
+                  x="20"
+                  y="26"
+                  className="text-xs font-bold fill-current font-mono-num"
+                  text={`θ = ${theta}° (φ_z = ${tiltZ}°)`}
+                />
               </svg>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full text-xs mt-1">
                 <div className="app-surface-subtle rounded-lg p-2.5">
-                  <div className="app-text-muted">垂直応力 σ_n</div>
+                  <div className="app-text-muted">
+                    <MathText text="垂直応力 $\sigma_n$" />
+                  </div>
                   <div className="font-bold text-blue-700 dark:text-blue-300 font-mono-num text-sm">
                     {round2(cauchy.sigmaN)} kPa
                   </div>
                 </div>
                 <div className="app-surface-subtle rounded-lg p-2.5">
-                  <div className="app-text-muted">せん断応力大きさ τ_n</div>
+                  <div className="app-text-muted">
+                    <MathText text="せん断応力大きさ $\tau_n$" />
+                  </div>
                   <div className="font-bold text-teal-700 dark:text-teal-300 font-mono-num text-sm">
                     {round2(cauchy.tauN)} kPa
                   </div>
                 </div>
                 <div className="app-surface-subtle rounded-lg p-2.5">
-                  <div className="app-text-muted">合応力大きさ ||t||</div>
+                  <div className="app-text-muted">
+                    <MathText text="合応力大きさ $\|\mathbf{t}\|$" />
+                  </div>
                   <div className="font-bold text-violet-700 dark:text-violet-300 font-mono-num text-sm">
                     {round2(cauchy.tractionMagnitude)} kPa
                   </div>
@@ -374,12 +385,12 @@ export const Ch2CauchyTransform: React.FC<Ch2Props> = ({
               リアルタイム計算（{convention === 'compression' ? '圧縮正' : '引張正'}・コーシーの公式 &amp; 2D座標変換）
             </h3>
             <MathFormula
-              block
+              wrap
               math={`\\mathbf{t} = \\boldsymbol{\\sigma}\\mathbf{n} = \\begin{pmatrix} ${round2(cauchy.traction[0])} \\\\ ${round2(cauchy.traction[1])} \\\\ ${round2(cauchy.traction[2])} \\end{pmatrix}\\text{ kPa}`}
             />
             {tiltZ === 0 && (
               <MathFormula
-                block
+                wrap
                 math={`\\sigma_{x'} = ${round2(rot2d.sigmaXp)}\\text{ kPa},\\quad \\sigma_{y'} = ${round2(rot2d.sigmaYp)}\\text{ kPa},\\quad \\tau_{x'y'} = ${round2(rot2d.tauXpYp)}\\text{ kPa}\\quad (\\sigma_{x'}+\\sigma_{y'} = ${round2(rot2d.traceAfter)} = \\sigma_x+\\sigma_y)`}
               />
             )}

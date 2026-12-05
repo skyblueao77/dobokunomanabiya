@@ -1,6 +1,7 @@
 import React from 'react';
 import { type MohrInputs, type MohrResult } from '../utils/mohrPhysics';
 import { MathFormula } from './MathFormula';
+import { MathText } from './MathText';
 
 interface CalculationStepsProps {
   inputs: MohrInputs;
@@ -27,7 +28,7 @@ export const CalculationSteps: React.FC<CalculationStepsProps> = ({ inputs, resu
         </span>
       </div>
 
-      <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+      <div className="@container p-4 grid grid-cols-1 @2xl:grid-cols-2 gap-4 text-sm">
         <div className="app-surface-subtle rounded-lg p-3.5 min-w-0">
           <h3 className="text-xs font-semibold app-text-muted mb-1.5">
             1. モール円の中心と半径
@@ -40,11 +41,11 @@ export const CalculationSteps: React.FC<CalculationStepsProps> = ({ inputs, resu
             </div>
           )}
           <MathFormula
-            block
+            wrap
             math={`${cSym} = \\frac{${s1Sym} + ${s3Sym}}{2} = \\frac{${s1} + ${s3}}{2} = ${center}\\text{ kPa}`}
           />
           <MathFormula
-            block
+            wrap
             math={`R = \\frac{${s1Sym} - ${s3Sym}}{2} = \\frac{${s1} - ${s3}}{2} = ${result.radius}\\text{ kPa}`}
           />
         </div>
@@ -64,7 +65,7 @@ export const CalculationSteps: React.FC<CalculationStepsProps> = ({ inputs, resu
         </div>
 
         <div
-          className={`md:col-span-2 rounded-lg p-3.5 min-w-0 border ${
+          className={`@2xl:col-span-2 rounded-lg p-3.5 min-w-0 border ${
             result.isFailure
               ? 'bg-red-500/10 border-red-500/35'
               : 'bg-emerald-500/10 border-emerald-500/30'
@@ -82,17 +83,21 @@ export const CalculationSteps: React.FC<CalculationStepsProps> = ({ inputs, resu
                   : 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300'
               }`}
             >
-              {result.isTensionLoss
-                ? 'C sinφ + c cosφ ≤ 0（有効応力喪失・引張破壊域）'
-                : result.isFailure
-                  ? 'R ≥ R_f（破壊条件を満たす）'
-                  : 'R < R_f（破壊しない）'}
+              {result.isTensionLoss ? (
+                <MathText
+                  text={`$${cSym}\\sin\\phi + c\\cos\\phi \\le 0$（有効応力喪失・引張破壊域）`}
+                />
+              ) : result.isFailure ? (
+                <MathText text={`$R \\ge R_f$（破壊条件を満たす）`} />
+              ) : (
+                <MathText text={`$R < R_f$（破壊しない）`} />
+              )}
             </span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-2 items-center">
+          <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-2 items-center">
             <MathFormula
-              block
+              wrap
               math={
                 result.isTensionLoss
                   ? `\\begin{aligned} R_f &= \\max\\left(0,\\ ${cSym}\\sin\\phi + c\\cos\\phi\\right) \\\\ &= 0\\text{ kPa} \\end{aligned}`
@@ -100,7 +105,7 @@ export const CalculationSteps: React.FC<CalculationStepsProps> = ({ inputs, resu
               }
             />
             <MathFormula
-              block
+              wrap
               math={`\\theta_f = 45^\\circ + \\frac{\\phi}{2} = 45^\\circ + \\frac{${inputs.phi}^\\circ}{2} = ${result.thetaF}^\\circ`}
             />
           </div>

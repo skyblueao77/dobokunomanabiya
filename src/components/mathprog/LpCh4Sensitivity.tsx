@@ -2,13 +2,15 @@ import React, { useMemo, useState } from 'react';
 import {
   analyzeObjSensitivity,
   analyzeRhsSensitivity,
-  formatRational,
+  formatRationalLatex,
   round2,
   runSimplexSteps,
   type SimplexProblemInput,
 } from '../../utils/mathProgramming';
 import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
+import { MathText } from '../MathText';
+import { SvgMathText } from '../svg/SvgMathText';
 import { SimplexTableauView } from './SimplexTableauView';
 import { ChapterExercisePanel, type ContinuumExercise } from '../continuum/ChapterExercisePanel';
 
@@ -30,10 +32,10 @@ const BASE_PROBLEM: SimplexProblemInput = {
 
 type SensMode = 'rhs' | 'obj';
 
-function formatBound(val: number): string {
-  if (val === -Infinity) return '-∞';
-  if (val === Infinity) return '+∞';
-  return formatRational(val);
+function formatBoundLatex(val: number): string {
+  if (val === -Infinity) return '-\\infty';
+  if (val === Infinity) return '+\\infty';
+  return formatRationalLatex(val);
 }
 
 export const LpCh4Sensitivity: React.FC<LpCh4Props> = ({
@@ -116,29 +118,29 @@ export const LpCh4Sensitivity: React.FC<LpCh4Props> = ({
   const exercises: ContinuumExercise[] = [
     {
       id: 'lp-ch4-q1',
-      title: '問1：制約右辺値 Δb₂ の変化に対する最適基底維持の上限',
+      title: '問1：制約右辺値 $\\Delta b_2$ の変化に対する最適基底維持の上限',
       category: '右辺値の感度分析',
       statement:
-        '基準問題 max 5x₁ + 3x₂ + 7x₃, s.t. 2x₁ + x₂ + 2x₃ ≤ 24, x₁ + 2x₂ + 3x₃ ≤ 30 において、第2制約の右辺が 30 + Δb₂ に変化する。現在の最適基底 (x₁, x₃) がそのまま最適であり続ける Δb₂ の最大値（上限）を求めよ。',
+        '基準問題 $\\max 5x_1 + 3x_2 + 7x_3,\\; \\text{s.t. } 2x_1 + x_2 + 2x_3 \\le 24,\\; x_1 + 2x_2 + 3x_3 \\le 30$ において、第2制約の右辺が $30 + \\Delta b_2$ に変化する。現在の最適基底 $(x_1, x_3)$ がそのまま最適であり続ける $\\Delta b_2$ の最大値（上限）を求めよ。',
       mathContext:
         '\\mathbf{x}_B(\\Delta b_2) = \\begin{pmatrix} x_1 \\\\ x_3 \\end{pmatrix} = \\begin{pmatrix} 3 \\\\ 9 \\end{pmatrix} + \\begin{pmatrix} -1/2 \\\\ 1/2 \\end{pmatrix}\\Delta b_2 \\ge \\mathbf{0}',
       kind: 'numeric',
       expectedValue: 6,
       tolerance: 0.05,
       unit: '',
-      inputHint: 'スラック変数 s₂ 列の係数 (-1/2, 1/2) を用いて x₁ ≥ 0, x₃ ≥ 0 となる範囲を解きます。',
-      hint: '3 - (1/2)Δb₂ ≥ 0 から上限 Δb₂ ≤ 6 が、9 + (1/2)Δb₂ ≥ 0 から下限 Δb₂ ≥ -18 が得られます。',
+      inputHint: 'スラック変数 $s_2$ 列の係数 $(-\\frac{1}{2},\\; \\frac{1}{2})$ を用いて $x_1 \\ge 0,\\; x_3 \\ge 0$ となる範囲を解きます。',
+      hint: '$3 - \\frac{1}{2}\\Delta b_2 \\ge 0$ から上限 $\\Delta b_2 \\le 6$ が、$9 + \\frac{1}{2}\\Delta b_2 \\ge 0$ から下限 $\\Delta b_2 \\ge -18$ が得られます。',
       steps: [
         {
-          label: '最適タブローの s₂ 列の係数 (-1/2, 1/2) から各基底変数の非負条件を立てる',
+          label: '最適タブローの $s_2$ 列の係数 $(-\\frac{1}{2},\\; \\frac{1}{2})$ から各基底変数の非負条件を立てる',
           math: 'x_1 = 3 - \\frac{1}{2}\\Delta b_2 \\ge 0,\\quad x_3 = 9 + \\frac{1}{2}\\Delta b_2 \\ge 0',
         },
         {
-          label: 'Δb₂ について解き、上限を求める',
+          label: '$\\Delta b_2$ について解き、上限を求める',
           math: '-18 \\le \\Delta b_2 \\le 6 \\implies \\text{上限 } = 6',
         },
       ],
-      answerSummary: 'Δb₂ の上限 = 6（範囲 -18 ≤ Δb₂ ≤ 6）',
+      answerSummary: '$\\Delta b_2$ の上限 $= 6$（範囲 $-18 \\le \\Delta b_2 \\le 6$）',
       onApplyPreset: () => {
         setMode('rhs');
         setConIdx(1);
@@ -147,29 +149,29 @@ export const LpCh4Sensitivity: React.FC<LpCh4Props> = ({
     },
     {
       id: 'lp-ch4-q2',
-      title: '問2：目的関数係数 Δc₁ の変化に対する最適基底維持の上限',
+      title: '問2：目的関数係数 $\\Delta c_1$ の変化に対する最適基底維持の上限',
       category: '目的係数の感度分析',
       statement:
-        '同じ基準問題において、基底変数 x₁ の目的係数 5 が 5 + Δc₁ に変化する。現在の最適基底 (x₁, x₃) が最適性を失わない（全非基底変数の z 行係数が 0 以上を保つ）Δc₁ の最大値（上限）を求めよ。',
+        '同じ基準問題において、基底変数 $x_1$ の目的係数 $5$ が $5 + \\Delta c_1$ に変化する。現在の最適基底 $(x_1, x_3)$ が最適性を失わない（全非基底変数の $z$ 行係数が $0$ 以上を保つ）$\\Delta c_1$ の最大値（上限）を求めよ。',
       mathContext:
         '\\text{第1基底行 }(x_1\\text{行})\\text{ の非基底係数 } (x_2, s_1, s_2) = \\left(-\\frac{1}{4},\\; \\frac{3}{4},\\; -\\frac{1}{2}\\right),\\quad \\bar{\\mathbf{c}} = (1,\\; 2,\\; 1)',
       kind: 'numeric',
       expectedValue: 2,
       tolerance: 0.05,
       unit: '',
-      inputHint: '非基底列 k ごとに (z行係数) + (x₁行係数) × Δc₁ ≥ 0 を立てて共通範囲を求めます。',
-      hint: 'x₂列: 1 - (1/4)Δc₁ ≥ 0 (Δc₁ ≤ 4)、s₁列: 2 + (3/4)Δc₁ ≥ 0 (Δc₁ ≥ -8/3)、s₂列: 1 - (1/2)Δc₁ ≥ 0 (Δc₁ ≤ 2) の共通部分をとります。',
+      inputHint: '非基底列 $k$ ごとに（$z$ 行係数）$+\\; (x_1\\text{ 行係数}) \\times \\Delta c_1 \\ge 0$ を立てて共通範囲を求めます。',
+      hint: '$x_2$ 列: $1 - \\frac{1}{4}\\Delta c_1 \\ge 0$ ($\\Delta c_1 \\le 4$)、$s_1$ 列: $2 + \\frac{3}{4}\\Delta c_1 \\ge 0$ ($\\Delta c_1 \\ge -\\frac{8}{3}$)、$s_2$ 列: $1 - \\frac{1}{2}\\Delta c_1 \\ge 0$ ($\\Delta c_1 \\le 2$) の共通部分をとります。',
       steps: [
         {
-          label: '各非基底列に対する z 行係数更新式を立てる',
+          label: '各非基底列に対する $z$ 行係数更新式を立てる',
           math: '1 - \\frac{1}{4}\\Delta c_1 \\ge 0,\\quad 2 + \\frac{3}{4}\\Delta c_1 \\ge 0,\\quad 1 - \\frac{1}{2}\\Delta c_1 \\ge 0',
         },
         {
-          label: 'すべての不等式を満たす Δc₁ の範囲をまとめる',
+          label: 'すべての不等式を満たす $\\Delta c_1$ の範囲をまとめる',
           math: '-\\frac{8}{3} \\le \\Delta c_1 \\le 2 \\implies \\text{上限 } = 2',
         },
       ],
-      answerSummary: 'Δc₁ の上限 = 2（範囲 -8/3 ≤ Δc₁ ≤ 2）',
+      answerSummary: '$\\Delta c_1$ の上限 $= 2$（範囲 $-\\frac{8}{3} \\le \\Delta c_1 \\le 2$）',
       onApplyPreset: () => {
         setMode('obj');
         setVarIdx(0);
@@ -218,27 +220,33 @@ export const LpCh4Sensitivity: React.FC<LpCh4Props> = ({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm leading-relaxed">
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2">
-            <h3 className="font-bold text-sm">① 制約右辺値（資源量）の変化 Δbᵢ</h3>
-            <p className="text-xs app-text-muted">
-              制約 <MathFormula math="i" /> の右辺が <MathFormula math="b_i + \Delta b_i" /> に変わると、最適タブローのスラック列 <MathFormula math="s_i" /> の係数 <MathFormula math="\alpha_{r,s_i}" /> を使って基底変数の値が更新されます。すべて <MathFormula math="\ge 0" /> を保つ範囲では最適基底が変わりません。
-            </p>
-            <MathFormula
-              block
-              math={`b_r^*(\\Delta b_i) = b_r^* + \\alpha_{r,s_i}\\Delta b_i \\ge 0,\\quad z^*(\\Delta b_i) = z^* + y_i^*\\Delta b_i`}
-            />
-          </div>
+        <div className="@container">
+          <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4 text-sm leading-relaxed">
+            <div className="app-surface-subtle rounded-lg p-4 space-y-2">
+              <h3 className="font-bold text-sm">
+                <MathText text="① 制約右辺値（資源量）の変化 $\Delta b_i$" />
+              </h3>
+              <p className="text-xs app-text-muted">
+                制約 <MathFormula math="i" /> の右辺が <MathFormula math="b_i + \Delta b_i" /> に変わると、最適タブローのスラック列 <MathFormula math="s_i" /> の係数 <MathFormula math="\alpha_{r,s_i}" /> を使って基底変数の値が更新されます。すべて <MathFormula math="\ge 0" /> を保つ範囲では最適基底が変わりません。
+              </p>
+              <MathFormula
+                wrap
+                math={`b_r^*(\\Delta b_i) = b_r^* + \\alpha_{r,s_i}\\Delta b_i \\ge 0,\\quad z^*(\\Delta b_i) = z^* + y_i^*\\Delta b_i`}
+              />
+            </div>
 
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2">
-            <h3 className="font-bold text-sm">② 目的関数係数（利益単価）の変化 Δcⱼ</h3>
-            <p className="text-xs app-text-muted">
-              最適性の条件は「全非基底列の被約費用 <MathFormula math="\bar{c}_k \ge 0" />」が保たれることです。基底変数 <MathFormula math="x_j" />（行 <MathFormula math="r" />）の係数が <MathFormula math="\Delta c_j" /> 変化すると、各非基底列 <MathFormula math="k" /> の <MathFormula math="z" /> 行係数が次のように変わります。
-            </p>
-            <MathFormula
-              block
-              math={`\\bar{c}_k^{\\text{new}} = \\bar{c}_k + a_{r,k}\\Delta c_j \\ge 0\\quad (\\text{非基底変数 } x_j \\text{ なら } \\bar{c}_j - \\Delta c_j \\ge 0)`}
-            />
+            <div className="app-surface-subtle rounded-lg p-4 space-y-2">
+              <h3 className="font-bold text-sm">
+                <MathText text="② 目的関数係数（利益単価）の変化 $\Delta c_j$" />
+              </h3>
+              <p className="text-xs app-text-muted">
+                最適性の条件は「全非基底列の被約費用 <MathFormula math="\bar{c}_k \ge 0" />」が保たれることです。基底変数 <MathFormula math="x_j" />（行 <MathFormula math="r" />）の係数が <MathFormula math="\Delta c_j" /> 変化すると、各非基底列 <MathFormula math="k" /> の <MathFormula math="z" /> 行係数が次のように変わります。
+              </p>
+              <MathFormula
+                wrap
+                math={`\\bar{c}_k^{\\text{new}} = \\bar{c}_k + a_{r,k}\\Delta c_j \\ge 0\\quad (\\text{非基底変数 } x_j \\text{ なら } \\bar{c}_j - \\Delta c_j \\ge 0)`}
+              />
+            </div>
           </div>
         </div>
       </section>
@@ -251,9 +259,11 @@ export const LpCh4Sensitivity: React.FC<LpCh4Props> = ({
           </h2>
 
           <div className="app-surface-subtle rounded-lg p-3 overflow-x-auto text-xs">
-            <div className="font-bold mb-1">基準問題 (最適基底 x₁=3, x₃=9, z*=78)</div>
+            <div className="font-bold mb-1">
+              <MathText text="基準問題（最適基底 $x_1 = 3,\; x_3 = 9,\; z^* = 78$）" />
+            </div>
             <MathFormula
-              block
+              wrap
               math={`\\max 5x_1 + 3x_2 + 7x_3 \\quad \\text{s.t. } 2x_1+x_2+2x_3\\le 24,\\; x_1+2x_2+3x_3\\le 30`}
             />
           </div>
@@ -269,7 +279,7 @@ export const LpCh4Sensitivity: React.FC<LpCh4Props> = ({
                   : 'app-surface-subtle border-[var(--border-control)]'
               }`}
             >
-              A. 右辺値の変化 Δb
+              <MathText text="A. 右辺値の変化 $\Delta b$" />
             </button>
             <button
               type="button"
@@ -280,7 +290,7 @@ export const LpCh4Sensitivity: React.FC<LpCh4Props> = ({
                   : 'app-surface-subtle border-[var(--border-control)]'
               }`}
             >
-              B. 目的係数の変化 Δc
+              <MathText text="B. 目的係数の変化 $\Delta c$" />
             </button>
           </div>
 
@@ -298,14 +308,15 @@ export const LpCh4Sensitivity: React.FC<LpCh4Props> = ({
                         : 'app-surface-subtle border-[var(--border-control)]'
                     }`}
                   >
-                    第{idx + 1}制約 (b{idx + 1} = {BASE_PROBLEM.constraints[idx].b})
+                    <MathText text={`第${idx + 1}制約 ($b_{${idx + 1}} = ${BASE_PROBLEM.constraints[idx].b}$)`} />
                   </button>
                 ))}
               </div>
 
               <SliderInput
                 label={`第${conIdx + 1}制約 右辺の変化量`}
-                symbol={`Δb_${conIdx + 1}`}
+                symbol={`Δb${conIdx + 1}`}
+                symbolTex={`\\Delta b_{${conIdx + 1}}`}
                 unit=""
                 value={deltaB}
                 min={-10}
@@ -330,15 +341,16 @@ export const LpCh4Sensitivity: React.FC<LpCh4Props> = ({
                           : 'app-surface-subtle border-[var(--border-control)]'
                       }`}
                     >
-                      x{idx + 1} ({isB ? '基底' : '非基底'})
+                      <MathText text={`$x_{${idx + 1}}$ (${isB ? '基底' : '非基底'})`} />
                     </button>
                   );
                 })}
               </div>
 
               <SliderInput
-                label={`変数 x${varIdx + 1} の目的係数変化`}
-                symbol={`Δc_${varIdx + 1}`}
+                label={`第${varIdx + 1}変数の目的係数変化`}
+                symbol={`Δc${varIdx + 1}`}
+                symbolTex={`\\Delta c_{${varIdx + 1}}`}
                 unit=""
                 value={deltaC}
                 min={-5}
@@ -364,15 +376,22 @@ export const LpCh4Sensitivity: React.FC<LpCh4Props> = ({
               </span>
             </div>
             <div className="text-sm font-bold">
-              {formatBound(activeMin)} ≤ {mode === 'rhs' ? `Δb_${conIdx + 1}` : `Δc_${varIdx + 1}`} ≤{' '}
-              {formatBound(activeMax)}
+              <MathFormula
+                math={`${formatBoundLatex(activeMin)} \\le ${mode === 'rhs' ? `\\Delta b_{${conIdx + 1}}` : `\\Delta c_{${varIdx + 1}}`} \\le ${formatBoundLatex(activeMax)}`}
+              />
             </div>
             <p className="app-text-muted leading-relaxed">
-              基底維持式での予測 z = <strong>{formatRational(linearZNow)}</strong>
+              基底維持式での予測{' '}
+              <strong className="text-[var(--text-primary)]">
+                <MathFormula math={`z = ${formatRationalLatex(linearZNow)}`} />
+              </strong>
               {trueRecalc.optimalObjective !== null && (
                 <>
                   {' '}
-                  ／ 真のLP再計算 z* = <strong>{formatRational(trueRecalc.optimalObjective)}</strong>
+                  ／ 真のLP再計算{' '}
+                  <strong className="text-[var(--text-primary)]">
+                    <MathFormula math={`z^* = ${formatRationalLatex(trueRecalc.optimalObjective)}`} />
+                  </strong>
                 </>
               )}
             </p>
@@ -431,12 +450,19 @@ export const LpCh4Sensitivity: React.FC<LpCh4Props> = ({
                   strokeWidth="2"
                 />
 
-                <text x={padL + pW} y={padT + pH + 22} textAnchor="end" className="text-xs fill-[var(--text-muted)] font-mono-num">
-                  {mode === 'rhs' ? `Δb_${conIdx + 1}` : `Δc_${varIdx + 1}`} = {activeDelta}
-                </text>
-                <text x={toCx(0) + 4} y={padT + 12} className="text-xs fill-[var(--text-muted)] font-mono-num">
-                  Δ=0 (z*=78)
-                </text>
+                <SvgMathText
+                  x={padL + pW}
+                  y={padT + pH + 22}
+                  textAnchor="end"
+                  className="text-xs fill-[var(--text-muted)] font-mono-num"
+                  text={`${mode === 'rhs' ? `Δb_${conIdx + 1}` : `Δc_${varIdx + 1}`} = ${activeDelta}`}
+                />
+                <SvgMathText
+                  x={toCx(0) + 4}
+                  y={padT + 12}
+                  className="text-xs fill-[var(--text-muted)] font-mono-num"
+                  text="Δ=0 (z^*=78)"
+                />
               </svg>
 
               <div className="flex flex-wrap items-center justify-center gap-4 text-xs app-text-muted pt-1">

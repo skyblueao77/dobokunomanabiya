@@ -10,6 +10,7 @@ import {
 } from '../../utils/mathProgramming';
 import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
+import { MathText } from '../MathText';
 import { NlpContourPlot } from './NlpContourPlot';
 import { ChapterExercisePanel, type ContinuumExercise } from '../continuum/ChapterExercisePanel';
 
@@ -63,26 +64,27 @@ export const NlpCh3Newton: React.FC<NlpCh3Props> = ({
       title: '問1：多変数ニュートン法の1回目反復計算',
       category: 'ニュートン法の手計算',
       statement:
-        '制約なし非線形計画問題 min f(x₁, x₂) = 2x₁ + 2x₂ + 8/x₁ + 8/x₂ + (x₁ - x₂)² に対し、初期値 x⁽⁰⁾ = (1, 1) として直線探索を行わないニュートン法を適用する。1回目の反復が終了した直後の x₁⁽¹⁾ の値を求めよ。',
+        '制約なし非線形計画問題 $\\min f(x_1, x_2) = 2x_1 + 2x_2 + \\frac{8}{x_1} + \\frac{8}{x_2} + (x_1 - x_2)^2$ に対し、初期値 $\\mathbf{x}^{(0)} = (1, 1)$ として直線探索を行わないニュートン法を適用する。1回目の反復が終了した直後の $x_1^{(1)}$ の値を求めよ。',
       mathContext:
         '\\mathbf{x}^{(1)} = \\mathbf{x}^{(0)} - H(\\mathbf{x}^{(0)})^{-1}\\nabla f(\\mathbf{x}^{(0)}),\\quad \\mathbf{x}^{(0)} = (1, 1)',
       kind: 'numeric',
       expectedValue: 1.375,
       tolerance: 0.005,
       unit: '',
-      inputHint: 'x⁽⁰⁾=(1,1) における勾配 ∇f(1,1)=(-6,-6)ᵀ とヘッセ行列 H(1,1) を計算して連立方程式を解きます。',
-      hint: 'H(1,1) = [[18, -2], [-2, 18]] より 18Δx₁ - 2Δx₂ = 6, -2Δx₁ + 18Δx₂ = 6。対称性より Δx₁ = Δx₂ = 6/16 = 0.375 となります。',
+      inputHint:
+        '$\\mathbf{x}^{(0)} = (1, 1)$ における勾配 $\\nabla f(1,1) = (-6, -6)^T$ とヘッセ行列 $H(1,1)$ を計算して連立方程式を解きます。',
+      hint: '$H(1,1) = \\begin{pmatrix} 18 & -2 \\\\ -2 & 18 \\end{pmatrix}$ より $18\\Delta x_1 - 2\\Delta x_2 = 6,\\; -2\\Delta x_1 + 18\\Delta x_2 = 6$。対称性より $\\Delta x_1 = \\Delta x_2 = 6/16 = 0.375$ となります。',
       steps: [
         {
-          label: 'x⁽⁰⁾ = (1, 1) で勾配とヘッセ行列を求める',
+          label: '$\\mathbf{x}^{(0)} = (1, 1)$ で勾配とヘッセ行列を求める',
           math: '\\nabla f(1,1) = \\begin{pmatrix} 2 - 8 + 0 \\\\ 2 - 8 - 0 \\end{pmatrix} = \\begin{pmatrix} -6 \\\\ -6 \\end{pmatrix},\\quad H(1,1) = \\begin{pmatrix} 18 & -2 \\\\ -2 & 18 \\end{pmatrix}',
         },
         {
-          label: '更新ベクトル Δx = -H⁻¹∇f を計算し、x⁽¹⁾ を求める',
+          label: '更新ベクトル $\\Delta\\mathbf{x} = -H^{-1}\\nabla f$ を計算し、$\\mathbf{x}^{(1)}$ を求める',
           math: '\\Delta x_1 = \\Delta x_2 = \\frac{6}{16} = 0.375 \\implies \\mathbf{x}^{(1)} = (1.375,\\; 1.375)',
         },
       ],
-      answerSummary: 'x₁⁽¹⁾ = 1.375（= 11/8、x⁽¹⁾ = (1.375, 1.375)）',
+      answerSummary: '$x_1^{(1)} = 1.375$（$= 11/8$、$\\mathbf{x}^{(1)} = (1.375, 1.375)$）',
       onApplyPreset: () => selectModel('infra-cost', [1, 1], 0),
     },
     {
@@ -90,7 +92,7 @@ export const NlpCh3Newton: React.FC<NlpCh3Props> = ({
       title: '問2：多変数ニュートン法の収束特性と2次関数での振る舞い',
       category: 'ニュートン法の理論特性',
       statement:
-        '直線探索なしの多変数ニュートン法 x⁽ᵏ⁺¹⁾ = x⁽ᵏ⁾ - H(x⁽ᵏ⁾)⁻¹∇f(x⁽ᵏ⁾) の性質として、最も適切な記述を選べ。',
+        '直線探索なしの多変数ニュートン法 $\\mathbf{x}^{(k+1)} = \\mathbf{x}^{(k)} - H(\\mathbf{x}^{(k)})^{-1}\\nabla f(\\mathbf{x}^{(k)})$ の性質として、最も適切な記述を選べ。',
       kind: 'choice',
       choices: [
         {
@@ -111,7 +113,7 @@ export const NlpCh3Newton: React.FC<NlpCh3Props> = ({
         {
           id: 'd',
           label:
-            '定義域が x₁ > 0 の問題でも、直線探索なしでは常に領域の内部に留まり境界を越えることはない',
+            '定義域が $x_1 > 0$ の問題でも、直線探索なしでは常に領域の内部に留まり境界を越えることはない',
         },
       ],
       correctChoiceId: 'a',
@@ -134,7 +136,7 @@ export const NlpCh3Newton: React.FC<NlpCh3Props> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解パート */}
-      <section className="app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section className="@container app-surface rounded-xl p-5 space-y-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             1. 理解：多変数ニュートン法（2次近似による高速収束）
@@ -144,16 +146,16 @@ export const NlpCh3Newton: React.FC<NlpCh3Props> = ({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm leading-relaxed">
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2">
+        <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4 text-sm leading-relaxed">
+          <div className="app-surface-subtle rounded-lg p-4 space-y-2 min-w-0">
             <h3 className="font-bold text-sm">更新式と最急降下法との違い</h3>
             <p className="text-xs sm:text-sm app-text-muted">
               1階の勾配のみを使う最急降下法（ジグザグになりやすい）と異なり、ニュートン法は<strong>ヘッセ行列 <MathFormula math="H" />（曲率情報）の逆行列</strong>を掛けることで、楕円の細長い谷でも最小点方向を直接向いて一気に収束します。
             </p>
-            <MathFormula block math={`\\mathbf{x}^{(k+1)} = \\mathbf{x}^{(k)} - H(\\mathbf{x}^{(k)})^{-1}\\nabla f(\\mathbf{x}^{(k)})`} />
+            <MathFormula wrap math={`\\mathbf{x}^{(k+1)} = \\mathbf{x}^{(k)} - H(\\mathbf{x}^{(k)})^{-1}\\nabla f(\\mathbf{x}^{(k)})`} />
           </div>
 
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2">
+          <div className="app-surface-subtle rounded-lg p-4 space-y-2 min-w-0">
             <h3 className="font-bold text-sm">2次収束と非凸・定義域外への注意</h3>
             <p className="text-xs sm:text-sm app-text-muted">
               解の近傍では誤差が反復ごとに「2乗」で縮む<strong>2次収束</strong>を示します。一方、直線探索（ステップ幅調整）を入れない場合、遠い初期点では定義域（<MathFormula math="x_1 > 0" /> 等）の外へ飛び出す危険があり、非凸関数ではヘッセ行列が非正定値になって鞍点や極大点へ引き寄せられることもあるため、実務では直線探索や修正ヘッセ行列と併用します。
@@ -187,13 +189,14 @@ export const NlpCh3Newton: React.FC<NlpCh3Props> = ({
           </div>
 
           <div className="app-surface-subtle rounded-lg p-3 overflow-x-auto">
-            <MathFormula block math={model.formulaLatex} />
+            <MathFormula wrap math={model.formulaLatex} />
           </div>
 
           <div className="space-y-3">
             <SliderInput
-              label="初期点 x₁⁽⁰⁾"
+              label="第1初期点"
               symbol="x₁⁽⁰⁾"
+              symbolTex="x_1^{(0)}"
               unit=""
               value={x0_1}
               min={model.positiveDomainOnly ? 0.5 : model.domainMin[0]}
@@ -205,8 +208,9 @@ export const NlpCh3Newton: React.FC<NlpCh3Props> = ({
               }}
             />
             <SliderInput
-              label="初期点 x₂⁽⁰⁾"
+              label="第2初期点"
               symbol="x₂⁽⁰⁾"
+              symbolTex="x_2^{(0)}"
               unit=""
               value={x0_2}
               min={model.positiveDomainOnly ? 0.5 : model.domainMin[1]}
@@ -277,7 +281,7 @@ export const NlpCh3Newton: React.FC<NlpCh3Props> = ({
                 等高線上の探索軌跡（橙: ニュートン法 ／ 青緑破線: 最急降下法）
               </span>
               <span className="text-xs font-mono-num font-bold">
-                表示ステップ k = {safeIdx} / {newtonRecords.length - 1}
+                表示ステップ <MathFormula math={`k = ${safeIdx} / ${newtonRecords.length - 1}`} />
               </span>
             </div>
             <div className="p-4">
@@ -298,23 +302,23 @@ export const NlpCh3Newton: React.FC<NlpCh3Props> = ({
             <div className="app-surface rounded-xl p-4 shadow-sm space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-xs font-bold app-text-muted">
-                  反復ステップ k = {curRec.k} の計算詳細
+                  反復ステップ <MathFormula math={`k = ${curRec.k}`} /> の計算詳細
                 </h3>
                 {curRec.domainWarning && (
                   <span className="rounded bg-red-500/15 px-2 py-0.5 text-xs font-bold text-red-700 dark:text-red-300">
-                    直線探索なしで次ステップが定義域外 (x ≤ 0) に到達
+                    <MathText text="直線探索なしで次ステップが定義域外 ($x \le 0$) に到達" />
                   </span>
                 )}
               </div>
 
               <div className="app-surface-subtle rounded-lg p-3 overflow-x-auto text-xs">
                 <MathFormula
-                  block
+                  wrap
                   math={`\\mathbf{x}^{(${curRec.k})} = \\begin{pmatrix} ${round4(curRec.x[0])} \\\\ ${round4(curRec.x[1])} \\end{pmatrix},\\quad \\nabla f = \\begin{pmatrix} ${round4(curRec.grad[0])} \\\\ ${round4(curRec.grad[1])} \\end{pmatrix},\\quad H = \\begin{pmatrix} ${round3(curRec.hessian[0][0])} & ${round3(curRec.hessian[0][1])} \\\\ ${round3(curRec.hessian[1][0])} & ${round3(curRec.hessian[1][1])} \\end{pmatrix}`}
                 />
                 {curRec.nextX && curRec.deltaX && (
                   <MathFormula
-                    block
+                    wrap
                     math={`\\Delta\\mathbf{x}^{(${curRec.k})} = -H^{-1}\\nabla f = \\begin{pmatrix} ${round4(curRec.deltaX[0])} \\\\ ${round4(curRec.deltaX[1])} \\end{pmatrix} \\implies \\mathbf{x}^{(${curRec.k + 1})} = \\begin{pmatrix} ${round4(curRec.nextX[0])} \\\\ ${round4(curRec.nextX[1])} \\end{pmatrix}`}
                   />
                 )}
@@ -330,11 +334,21 @@ export const NlpCh3Newton: React.FC<NlpCh3Props> = ({
                 <table className="w-full border-collapse text-xs font-mono-num">
                   <thead>
                     <tr className="app-surface-subtle border-b border-[var(--border-subtle)]">
-                      <th scope="col" className="px-2.5 py-1.5 text-left">k</th>
-                      <th scope="col" className="px-2.5 py-1.5 text-right">x₁⁽ᵏ⁾</th>
-                      <th scope="col" className="px-2.5 py-1.5 text-right">x₂⁽ᵏ⁾</th>
-                      <th scope="col" className="px-2.5 py-1.5 text-right">f(x⁽ᵏ⁾)</th>
-                      <th scope="col" className="px-2.5 py-1.5 text-right">‖∇f(x⁽ᵏ⁾)‖</th>
+                      <th scope="col" className="px-2.5 py-1.5 text-left">
+                        <MathFormula math="k" />
+                      </th>
+                      <th scope="col" className="px-2.5 py-1.5 text-right">
+                        <MathFormula math="x_1^{(k)}" />
+                      </th>
+                      <th scope="col" className="px-2.5 py-1.5 text-right">
+                        <MathFormula math="x_2^{(k)}" />
+                      </th>
+                      <th scope="col" className="px-2.5 py-1.5 text-right">
+                        <MathFormula math="f(\mathbf{x}^{(k)})" />
+                      </th>
+                      <th scope="col" className="px-2.5 py-1.5 text-right">
+                        <MathFormula math="\|\nabla f(\mathbf{x}^{(k)})\|" />
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[var(--border-subtle)]">
@@ -370,7 +384,9 @@ export const NlpCh3Newton: React.FC<NlpCh3Props> = ({
                 </table>
               </div>
               <p className="text-xs app-text-muted">
-                現在選択: x⁽⁰⁾ = ({round2(x0_1)}, {round2(x0_2)})。ステップ番号ボタンを押して反復を切り替えられます。
+                現在選択:{' '}
+                <MathFormula math={`\\mathbf{x}^{(0)} = (${round2(x0_1)},\\; ${round2(x0_2)})`} />
+                。ステップ番号ボタンを押して反復を切り替えられます。
               </p>
             </div>
           )}

@@ -13,6 +13,8 @@ import { SoilElementSVG } from '../SoilElementSVG';
 import { CalculationSteps } from '../CalculationSteps';
 import { PracticeProblems } from '../PracticeProblems';
 import { CopyShareButton } from '../CopyShareButton';
+import { MathFormula } from '../MathFormula';
+import { MathText } from '../MathText';
 
 const UNIT_PATH = buildRoutePath('mohr-circle');
 
@@ -206,6 +208,7 @@ export const MohrCircleModule: React.FC<MohrCircleModuleProps> = ({
               <SliderInput
                 label="最大主応力"
                 symbol="σ₁"
+                symbolTex="\sigma_1"
                 unit="kPa"
                 value={inputs.sigma1}
                 min={0}
@@ -216,6 +219,7 @@ export const MohrCircleModule: React.FC<MohrCircleModuleProps> = ({
               <SliderInput
                 label="最小主応力"
                 symbol="σ₃"
+                symbolTex="\sigma_3"
                 unit="kPa"
                 value={inputs.sigma3}
                 min={-50}
@@ -226,6 +230,7 @@ export const MohrCircleModule: React.FC<MohrCircleModuleProps> = ({
               <SliderInput
                 label="対象面の角度"
                 symbol="θ"
+                symbolTex="\theta"
                 unit="°"
                 value={inputs.theta}
                 min={0}
@@ -242,6 +247,7 @@ export const MohrCircleModule: React.FC<MohrCircleModuleProps> = ({
               <SliderInput
                 label="粘着力"
                 symbol="c"
+                symbolTex="c"
                 unit="kPa"
                 value={inputs.c}
                 min={0}
@@ -252,6 +258,7 @@ export const MohrCircleModule: React.FC<MohrCircleModuleProps> = ({
               <SliderInput
                 label="内部摩擦角"
                 symbol="φ"
+                symbolTex="\phi"
                 unit="°"
                 value={inputs.phi}
                 min={0}
@@ -294,6 +301,7 @@ export const MohrCircleModule: React.FC<MohrCircleModuleProps> = ({
               <SliderInput
                 label="間隙水圧"
                 symbol="u"
+                symbolTex="u"
                 unit="kPa"
                 value={inputs.u}
                 min={0}
@@ -333,16 +341,20 @@ export const MohrCircleModule: React.FC<MohrCircleModuleProps> = ({
                 </div>
                 <p>
                   理論上のせん断面角度:{' '}
-                  <span className="font-bold font-mono-num">θ_f = {result.thetaF}°</span>
+                  <span className="font-bold">
+                    <MathFormula math={`\\theta_f = ${result.thetaF}^\\circ`} />
+                  </span>
                 </p>
                 {result.isTensionLoss ? (
                   <p className="text-red-700 dark:text-red-300">
-                    C sinφ + c cosφ ≤ 0 のためせん断強さを喪失しています（R_f = 0 kPa）。
+                    <MathText
+                      text={`$${inputs.useEffectiveStress ? "C'" : 'C'}\\sin\\phi + c\\cos\\phi \\le 0$ のためせん断強さを喪失しています（$R_f = 0$ kPa）。`}
+                    />
                   </p>
                 ) : (
                   result.safetyFactor !== null && (
                     <p>
-                      破壊に対する余裕度 (R_f / R):{' '}
+                      <MathText text="破壊に対する余裕度 ($R_f / R$):" />{' '}
                       <span className="font-bold font-mono-num">{result.safetyFactor}</span>
                     </p>
                   )

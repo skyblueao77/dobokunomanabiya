@@ -7,6 +7,8 @@ import {
 } from '../../utils/continuumPhysics';
 import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
+import { MathText } from '../MathText';
+import { SvgMathText } from '../svg/SvgMathText';
 import { ChapterExercisePanel, type ContinuumExercise } from './ChapterExercisePanel';
 
 interface Ch1Props {
@@ -53,7 +55,7 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
       title: '問1：応力テンソルの独立成分が6個になる物理的理由',
       category: '対称性・つり合い',
       statement:
-        '3次元空間の応力テンソルは 3×3 の9成分で表されるが、独立な成分は6個に減る（τ_xy = τ_yx など）。その理由として正しいものはどれか。',
+        '3次元空間の応力テンソルは $3\\times 3$ の9成分で表されるが、独立な成分は6個に減る（$\\tau_{xy} = \\tau_{yx}$ など）。その理由として正しいものはどれか。',
       kind: 'choice',
       choices: [
         { id: 'a', label: '微小要素まわりの力のモーメントのつり合いが成り立つため' },
@@ -65,22 +67,22 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
       hint: '微小立方体の中心まわりの回転（角運動量のつり合い）を考えます。体積力や慣性モーメントは辺長の高次の微小量として消えます。',
       steps: [
         {
-          label: '微小立方体 (dx, dy, dz) の中心まわりのモーメントのつり合い式を立てる',
+          label: '微小立方体 $(dx, dy, dz)$ の中心まわりのモーメントのつり合い式を立てる',
           math: '\\sum M_z = (\\tau_{xy}\\,dy\\,dz)\\cdot dx - (\\tau_{yx}\\,dx\\,dz)\\cdot dy = 0',
         },
         {
-          label: '体積 dx·dy·dz で割ると対称性が導かれる',
+          label: '体積 $dx\\,dy\\,dz$ で割ると対称性が導かれる',
           math: '\\tau_{xy} = \\tau_{yx},\\quad \\tau_{yz} = \\tau_{zy},\\quad \\tau_{zx} = \\tau_{xz}',
         },
       ],
-      answerSummary: '微小要素まわりのモーメントのつり合い（対称性 τ_ij = τ_ji）',
+      answerSummary: '微小要素まわりのモーメントのつり合い（対称性 $\\tau_{ij} = \\tau_{ji}$）',
     },
     {
       id: 'ch1-q2',
       title: '問2：圧縮正規約と引張正規約の変換',
       category: '符号規約',
       statement:
-        '連続体力学（引張正）の解析で、ある土要素の応力状態が σ_z = -180 kPa, σ_x = -90 kPa, τ_zx = 30 kPa と得られた。日本の土質力学教科書（圧縮正）の規約に読み替えたときの鉛直応力 σ_z の値はいくらか。',
+        '連続体力学（引張正）の解析で、ある土要素の応力状態が $\\sigma_z = -180$ kPa, $\\sigma_x = -90$ kPa, $\\tau_{zx} = 30$ kPa と得られた。日本の土質力学教科書（圧縮正）の規約に読み替えたときの鉛直応力 $\\sigma_z$ の値はいくらか。',
       kind: 'numeric',
       expectedValue: 180,
       tolerance: 0.5,
@@ -93,7 +95,7 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
           math: '\\sigma^{(\\text{圧縮正})} = -\\sigma^{(\\text{引張正})}',
         },
         {
-          label: 'σ_z = -180 kPa を圧縮正へ変換する',
+          label: '$\\sigma_z = -180$ kPa を圧縮正へ変換する',
           math: '\\sigma_z^{(\\text{圧縮正})} = -(-180) = +180\\text{ kPa}',
         },
       ],
@@ -106,8 +108,8 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
   ];
 
   // アイソメトリック座標投影 (x: 右下, y: 左下, z: 上)
-  const cx = 180;
-  const cy = 148;
+  const cx = 190;
+  const cy = 135;
   const iso = (x: number, y: number, z: number): [number, number] => [
     cx + (x - y) * 0.866,
     cy + (x + y) * 0.5 - z,
@@ -128,10 +130,14 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
   const frontRightC = iso(s, s / 2, s / 2); // +x 面
   const frontLeftC = iso(s / 2, s, s / 2); // +y 面
 
-  const arrowScale = (val: number) => Math.max(14, Math.min(34, (Math.abs(val) / 250) * 32));
+  // 最小矢印長を立方体中心〜外枠距離(約27px)より大きくし、ラベルをさらに外側へ配置する
+  const arrowScale = (val: number) => Math.max(34, Math.min(52, 26 + (Math.abs(val) / 250) * 26));
   const zLen = arrowScale(physicalComp.szz);
   const xLen = arrowScale(physicalComp.sxx);
   const yLen = arrowScale(physicalComp.syy);
+  const zLabelDist = Math.max(zLen, 36) + 12;
+  const xLabelDist = Math.max(xLen, 36) + 14;
+  const yLabelDist = Math.max(yLen, 36) + 14;
 
   const zIsComp = physicalComp.szz >= 0;
   const xIsComp = physicalComp.sxx >= 0;
@@ -140,7 +146,7 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解パート */}
-      <section className="app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section className="@container app-surface rounded-xl p-5 space-y-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             1. 理解：なぜ「応力」はベクトルではなく 3×3 テンソルなのか？
@@ -150,8 +156,8 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm leading-relaxed">
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2">
+        <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4 text-sm leading-relaxed">
+          <div className="app-surface-subtle rounded-lg p-4 space-y-2 min-w-0">
             <h3 className="font-bold text-sm">2つの方向情報（面の向き × 力の向き）</h3>
             <p className="app-text-muted text-xs sm:text-sm">
               地盤内の1点でも、<strong>「どの向きの面を切るか（法線 <MathFormula math="i" />）」</strong>と<strong>「その面に働く力の成分方向（軸 <MathFormula math="j" />）」</strong>の2つの添字が必要なため、応力は 9成分を持つ2階テンソル <MathFormula math="\sigma_{ij}" /> で表されます。
@@ -162,7 +168,7 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
             />
           </div>
 
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2">
+          <div className="app-surface-subtle rounded-lg p-4 space-y-2 min-w-0">
             <h3 className="font-bold text-sm">対称性と符号規約の使い分け</h3>
             <ul className="text-xs sm:text-sm app-text-muted space-y-1.5 list-disc pl-4">
               <li>
@@ -218,7 +224,7 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
                 v: { sxx: 150, syy: 150, szz: 150, txy: 0, tyz: 0, tzx: 0 },
               },
               {
-                label: '静止土圧 (K0=0.5)',
+                label: '静止土圧 ($K_0=0.5$)',
                 v: { sxx: 100, syy: 100, szz: 200, txy: 0, tyz: 0, tzx: 0 },
               },
               {
@@ -234,7 +240,7 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
                 }
                 className="interactive-btn app-surface-subtle rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer"
               >
-                {p.label}
+                <MathText text={p.label} />
               </button>
             ))}
           </div>
@@ -242,7 +248,8 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
             <SliderInput
               label="x面垂直応力"
-              symbol="σ_x"
+              symbol="σx"
+              symbolTex="\sigma_x"
               unit="kPa"
               value={tensor.sxx}
               min={-250}
@@ -252,7 +259,8 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
             />
             <SliderInput
               label="y面垂直応力"
-              symbol="σ_y"
+              symbol="σy"
+              symbolTex="\sigma_y"
               unit="kPa"
               value={tensor.syy}
               min={-250}
@@ -262,7 +270,8 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
             />
             <SliderInput
               label="z面垂直応力 (鉛直)"
-              symbol="σ_z"
+              symbol="σz"
+              symbolTex="\sigma_z"
               unit="kPa"
               value={tensor.szz}
               min={-250}
@@ -272,7 +281,8 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
             />
             <SliderInput
               label="xy せん断応力"
-              symbol="τ_xy = τ_yx"
+              symbol="τxy = τyx"
+              symbolTex="\tau_{xy} = \tau_{yx}"
               unit="kPa"
               value={tensor.txy}
               min={-100}
@@ -282,7 +292,8 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
             />
             <SliderInput
               label="yz せん断応力"
-              symbol="τ_yz = τ_zy"
+              symbol="τyz = τzy"
+              symbolTex="\tau_{yz} = \tau_{zy}"
               unit="kPa"
               value={tensor.tyz}
               min={-100}
@@ -292,7 +303,8 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
             />
             <SliderInput
               label="zx せん断応力"
-              symbol="τ_zx = τ_xz"
+              symbol="τzx = τxz"
+              symbolTex="\tau_{zx} = \tau_{xz}"
               unit="kPa"
               value={tensor.tzx}
               min={-100}
@@ -316,8 +328,8 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
 
             <div className="p-4 flex flex-col items-center">
               <svg
-                viewBox="0 0 360 270"
-                className="w-full max-w-[420px] h-auto select-none"
+                viewBox="0 0 380 280"
+                className="w-full max-w-[440px] h-auto select-none"
                 role="img"
                 aria-label="3次元微小立方体要素に作用する垂直応力とせん断応力の向き"
               >
@@ -335,12 +347,12 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
 
                 {/* 座標軸ミニガイド */}
                 <g className="text-xs font-bold fill-[var(--text-muted)]">
-                  <line x1="36" y1="225" x2="66" y2="242" stroke="var(--text-muted)" strokeWidth="1.5" />
-                  <text x="70" y="246">x</text>
-                  <line x1="36" y1="225" x2="10" y2="240" stroke="var(--text-muted)" strokeWidth="1.5" />
-                  <text x="4" y="250">y</text>
-                  <line x1="36" y1="225" x2="36" y2="192" stroke="var(--text-muted)" strokeWidth="1.5" />
-                  <text x="33" y="186">z</text>
+                  <line x1="36" y1="242" x2="66" y2="259" stroke="var(--text-muted)" strokeWidth="1.5" />
+                  <text x="70" y="263">x</text>
+                  <line x1="36" y1="242" x2="10" y2="257" stroke="var(--text-muted)" strokeWidth="1.5" />
+                  <text x="4" y="267">y</text>
+                  <line x1="36" y1="242" x2="36" y2="209" stroke="var(--text-muted)" strokeWidth="1.5" />
+                  <text x="33" y="203">z</text>
                 </g>
 
                 {/* 立方体 3面 (+z 上面, +x 右前面, +y 左前面) */}
@@ -352,7 +364,7 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
                 {/* σ_z 矢印 (+z面) */}
                 {Math.abs(physicalComp.szz) > 1 && (
                   <line
-                    x1={zIsComp ? topC[0] : topC[0]}
+                    x1={topC[0]}
                     y1={zIsComp ? topC[1] - zLen : topC[1]}
                     x2={topC[0]}
                     y2={zIsComp ? topC[1] : topC[1] - zLen}
@@ -361,9 +373,16 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
                     markerEnd={`url(#${zIsComp ? 'c1-arr-blue' : 'c1-arr-red'})`}
                   />
                 )}
-                <text x={topC[0] + 6} y={topC[1] - zLen - 4} className="text-xs font-bold fill-current font-mono-num">
-                  σ_z={round2(tensor.szz)}
-                </text>
+                <SvgMathText
+                  x={topC[0]}
+                  y={topC[1] - zLabelDist}
+                  textAnchor="middle"
+                  stroke="var(--diagram-halo)"
+                  strokeWidth={4}
+                  paintOrder="stroke"
+                  className="text-xs font-bold fill-current font-mono-num"
+                  text={`σ_z=${round2(tensor.szz)}`}
+                />
 
                 {/* σ_x 矢印 (+x面 = 右側面、法線方向は (+0.866, +0.5)) */}
                 {Math.abs(physicalComp.sxx) > 1 && (
@@ -377,9 +396,16 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
                     markerEnd={`url(#${xIsComp ? 'c1-arr-blue' : 'c1-arr-red'})`}
                   />
                 )}
-                <text x={frontRightC[0] + xLen * 0.866 + 6} y={frontRightC[1] + xLen * 0.5 + 4} className="text-xs font-bold fill-current font-mono-num">
-                  σ_x={round2(tensor.sxx)}
-                </text>
+                <SvgMathText
+                  x={frontRightC[0] + xLabelDist * 0.866}
+                  y={frontRightC[1] + xLabelDist * 0.5 + 4}
+                  textAnchor="start"
+                  stroke="var(--diagram-halo)"
+                  strokeWidth={4}
+                  paintOrder="stroke"
+                  className="text-xs font-bold fill-current font-mono-num"
+                  text={`σ_x=${round2(tensor.sxx)}`}
+                />
 
                 {/* σ_y 矢印 (+y面 = 左前面、法線方向は (-0.866, +0.5)) */}
                 {Math.abs(physicalComp.syy) > 1 && (
@@ -393,9 +419,16 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
                     markerEnd={`url(#${yIsComp ? 'c1-arr-blue' : 'c1-arr-red'})`}
                   />
                 )}
-                <text x={frontLeftC[0] - yLen * 0.866 - 6} y={frontLeftC[1] + yLen * 0.5 + 12} textAnchor="end" className="text-xs font-bold fill-current font-mono-num">
-                  σ_y={round2(tensor.syy)}
-                </text>
+                <SvgMathText
+                  x={frontLeftC[0] - yLabelDist * 0.866}
+                  y={frontLeftC[1] + yLabelDist * 0.5 + 4}
+                  textAnchor="end"
+                  stroke="var(--diagram-halo)"
+                  strokeWidth={4}
+                  paintOrder="stroke"
+                  className="text-xs font-bold fill-current font-mono-num"
+                  text={`σ_y=${round2(tensor.syy)}`}
+                />
 
                 {/* せん断矢印の例 (τ_zx 上面x方向, τ_xy 前面) */}
                 {Math.abs(tensor.tzx) > 1 && (

@@ -2,13 +2,21 @@ import React, { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, RotateCcw, SkipForward } from 'lucide-react';
 import {
   formatRational,
+  formatRationalLatex,
   runGaussJordanCustomOrder,
   runSimplexSteps,
   type SimplexProblemInput,
 } from '../../utils/mathProgramming';
 import { MathFormula } from '../MathFormula';
+import { MathText } from '../MathText';
 import { SimplexTableauView } from './SimplexTableauView';
 import { ChapterExercisePanel, type ContinuumExercise } from '../continuum/ChapterExercisePanel';
+
+function formatSimplexTextTokens(src: string): string {
+  return src
+    .replace(/\[A \| b\]/g, '$[A \\mid b]$')
+    .replace(/\b([xsav])(\d+)\b/g, (_, sym: string, idx: string) => `$${sym}_{${idx}}$`);
+}
 
 interface LpCh2Props {
   completedIds: string[];
@@ -31,7 +39,7 @@ const SIMPLEX_PRESETS: Record<SimplexPresetId, SimplexPreset> = {
   'standard-3var': {
     id: 'standard-3var',
     title: '① 建設資材3品目の利益最大化（標準形）',
-    description: 'すべての制約が「≤」かつ右辺が正のため、スラック変数を初期基底として即座に開始できます。',
+    description: 'すべての制約が「$\\le$」かつ右辺が正のため、スラック変数を初期基底として即座に開始できます。',
     primalLatex:
       '\\max_{x_1,x_2,x_3}\\; 5x_1 + 3x_2 + 7x_3 \\quad\\text{s.t. } 2x_1 + x_2 + 2x_3 \\le 24,\\; x_1 + 2x_2 + 3x_3 \\le 30,\\; x_1,x_2,x_3 \\ge 0',
     standardFormLatex:
@@ -50,7 +58,7 @@ const SIMPLEX_PRESETS: Record<SimplexPresetId, SimplexPreset> = {
     id: 'neg-coeff',
     title: '② 負係数を含む制約と「最小比テストの除外ルール」',
     description:
-      'ピボット列に 0 以下の係数が現れた行は、進入変数を増やしても負にならないため最小比テスト（b/a）の計算から除外します。',
+      'ピボット列に $0$ 以下の係数が現れた行は、進入変数を増やしても負にならないため最小比テスト（$b/a$）の計算から除外します。',
     primalLatex:
       '\\max_{x_1,x_2}\\; 2x_1 + 5x_2 \\quad\\text{s.t. } -x_1 + x_2 \\le 4,\\; x_1 + 2x_2 \\le 14,\\; 3x_1 - x_2 \\le 15,\\; x_1,x_2 \\ge 0',
     standardFormLatex:
@@ -70,7 +78,7 @@ const SIMPLEX_PRESETS: Record<SimplexPresetId, SimplexPreset> = {
     id: 'two-phase',
     title: '③ 原点が非実行可能な最小化問題（二段階法）',
     description:
-      '原点が制約を満たさない「≥」型問題。第1段階で人為変数を用いて実行可能頂点を見つけ、第2段階で本来の目的を最適化します。',
+      '原点が制約を満たさない「$\\ge$」型問題。第1段階で人為変数を用いて実行可能頂点を見つけ、第2段階で本来の目的を最適化します。',
     primalLatex:
       '\\min_{x_1,x_2}\\; 2x_1 + 5x_2 \\quad\\text{s.t. } x_1 + 2x_2 \\ge 6,\\; 2x_1 + x_2 \\ge 6,\\; x_1,x_2 \\ge 0',
     standardFormLatex:
@@ -133,26 +141,26 @@ export const LpCh2Simplex: React.FC<LpCh2Props> = ({
       title: '問1：負係数を含む制約がある LP のシンプレックス法',
       category: '最小比テストとシンプレックス法',
       statement:
-        '次の線形計画問題をシンプレックス法で解く。初回反復で x₂ を進入変数に選んだとき、最小比テスト（b/a）の適用ルールに注意しながら反復を進め、目的関数 z の最適値を求めよ。',
+        '次の線形計画問題をシンプレックス法で解く。初回反復で $x_2$ を進入変数に選んだとき、最小比テスト（$b/a$）の適用ルールに注意しながら反復を進め、目的関数 $z$ の最適値を求めよ。',
       mathContext:
         '\\max_{x_1, x_2} 2x_1 + 5x_2 \\quad\\text{s.t. } -x_1 + x_2 \\le 4,\\; x_1 + 2x_2 \\le 14,\\; 3x_1 - x_2 \\le 15,\\; x_1, x_2 \\ge 0',
       kind: 'numeric',
       expectedValue: 34,
       tolerance: 0.2,
       unit: '',
-      inputHint: '第3制約の x₂ 係数は -1 ≤ 0 のため最小比テストの計算対象から除外します。',
-      hint: '初回は x₂ が進入し、第1制約の最小比 4/1=4 が最小なので s₁ が退出して (x₁, x₂)=(0, 4) へ移動。次に x₁ が進入し (2, 6) で最適になります。',
+      inputHint: '第3制約の $x_2$ 係数は $-1 \\le 0$ のため最小比テストの計算対象から除外します。',
+      hint: '初回は $x_2$ が進入し、第1制約の最小比 $4/1=4$ が最小なので $s_1$ が退出して $(x_1, x_2)=(0, 4)$ へ移動。次に $x_1$ が進入し $(2, 6)$ で最適になります。',
       steps: [
         {
-          label: '反復1：x₂ 列を進入列に選び、最小比を計算（第3行は係数 -1 ≤ 0 のため除外）',
+          label: '反復1：$x_2$ 列を進入列に選び、最小比を計算（第3行は係数 $-1 \\le 0$ のため除外）',
           math: '\\text{第1行: } \\frac{4}{1}=4,\\quad \\text{第2行: } \\frac{14}{2}=7,\\quad \\text{第3行: 除外} \\implies \\text{最小比 } 4\\text{（}s_1\\text{ 退出）}',
         },
         {
-          label: '反復2：x₁ を進入させると (x₁, x₂) = (2, 6) に到達し、全 z 行係数が非負となる',
+          label: '反復2：$x_1$ を進入させると $(x_1, x_2) = (2, 6)$ に到達し、全 $z$ 行係数が非負となる',
           math: 'z^* = 2(2) + 5(6) = 34',
         },
       ],
-      answerSummary: '最適値 z* = 34（最適解 x₁ = 2, x₂ = 6）',
+      answerSummary: '最適値 $z^* = 34$（最適解 $x_1 = 2,\\; x_2 = 6$）',
       onApplyPreset: () => selectPreset('neg-coeff'),
     },
     {
@@ -160,26 +168,26 @@ export const LpCh2Simplex: React.FC<LpCh2Props> = ({
       title: '問2：3変数標準線形計画問題の最適値',
       category: 'シンプレックスタブロー',
       statement:
-        '次の3変数線形計画問題を等式標準形に直し、シンプレックス法を適用して目的関数 z の最適値を求めよ。',
+        '次の3変数線形計画問題を等式標準形に直し、シンプレックス法を適用して目的関数 $z$ の最適値を求めよ。',
       mathContext:
         '\\max_{x_1, x_2, x_3} 5x_1 + 3x_2 + 7x_3 \\quad\\text{s.t. } 2x_1 + x_2 + 2x_3 \\le 24,\\; x_1 + 2x_2 + 3x_3 \\le 30,\\; x_1,x_2,x_3 \\ge 0',
       kind: 'numeric',
       expectedValue: 78,
       tolerance: 0.2,
       unit: '',
-      inputHint: '最も利益単価の高い x₃ から進入させ、続いて x₁ を進入させます。',
-      hint: '反復1で x₃ が第2行 (30/3=10) から進入し、反復2で x₁ が第1行から進入すると基底 (x₁, x₃) = (3, 9) に到達します。',
+      inputHint: '最も利益単価の高い $x_3$ から進入させ、続いて $x_1$ を進入させます。',
+      hint: '反復1で $x_3$ が第2行 ($30/3=10$) から進入し、反復2で $x_1$ が第1行から進入すると基底 $(x_1, x_3) = (3, 9)$ に到達します。',
       steps: [
         {
-          label: '反復1：x₃ を進入させ s₂ を退出させる（基底: s₁=4, x₃=10, z=70）',
+          label: '反復1：$x_3$ を進入させ $s_2$ を退出させる（基底: $s_1=4,\\; x_3=10,\\; z=70$）',
           math: '\\min\\left(\\frac{24}{2},\\ \\frac{30}{3}\\right) = 10 \\implies x_3 = 10',
         },
         {
-          label: '反復2：z 行で唯一負の x₁ を進入させ s₁ を退出させる',
+          label: '反復2：$z$ 行で唯一負の $x_1$ を進入させ $s_1$ を退出させる',
           math: 'x_1 = 3,\\ x_2 = 0,\\ x_3 = 9 \\implies z^* = 5(3) + 3(0) + 7(9) = 78',
         },
       ],
-      answerSummary: '最適値 z* = 78（x₁ = 3, x₂ = 0, x₃ = 9）',
+      answerSummary: '最適値 $z^* = 78$（$x_1 = 3,\\; x_2 = 0,\\; x_3 = 9$）',
       onApplyPreset: () => selectPreset('standard-3var'),
     },
   ];
@@ -234,7 +242,7 @@ export const LpCh2Simplex: React.FC<LpCh2Props> = ({
               2A. 想像：ピボット掃き出し法ステッパー（行交換なし）
             </h2>
             <p className="text-xs app-text-muted mt-0.5">
-              ピボット位置を「第2行 x₂ → 第3行 x₁ → 第1行 x₃」の順に掃き出し、行と変数の対応がどう決まるかを確認します。
+              <MathText text="ピボット位置を「第2行 $x_2$ → 第3行 $x_1$ → 第1行 $x_3$」の順に掃き出し、行と変数の対応がどう決まるかを確認します。" />
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
@@ -275,7 +283,8 @@ export const LpCh2Simplex: React.FC<LpCh2Props> = ({
               math={`\\begin{pmatrix} 2 & 0 & 1 \\\\ 0 & 4 & 0 \\\\ 1 & 2 & 0 \\end{pmatrix}\\begin{pmatrix} x_1 \\\\ x_2 \\\\ x_3 \\end{pmatrix} = \\begin{pmatrix} 11 \\\\ 12 \\\\ 9 \\end{pmatrix}`}
             />
             <p className="text-xs app-text-muted mt-1">
-              ステップ {gjStepIdx} / {gjRes.steps.length - 1}：{currentGj.description}
+              ステップ {gjStepIdx} / {gjRes.steps.length - 1}：
+              <MathText text={formatSimplexTextTokens(currentGj.description)} />
             </p>
           </div>
 
@@ -289,10 +298,18 @@ export const LpCh2Simplex: React.FC<LpCh2Props> = ({
               <thead>
                 <tr className="app-surface-subtle border-b border-[var(--border-subtle)]">
                   <th scope="col" className="px-3 py-2 text-left">対応する変数</th>
-                  <th scope="col" className="px-3 py-2 text-right">x₁</th>
-                  <th scope="col" className="px-3 py-2 text-right">x₂</th>
-                  <th scope="col" className="px-3 py-2 text-right">x₃</th>
-                  <th scope="col" className="px-3 py-2 text-right border-l border-[var(--border-subtle)]">右辺 b</th>
+                  <th scope="col" className="px-3 py-2 text-right">
+                    <MathFormula math="x_1" />
+                  </th>
+                  <th scope="col" className="px-3 py-2 text-right">
+                    <MathFormula math="x_2" />
+                  </th>
+                  <th scope="col" className="px-3 py-2 text-right">
+                    <MathFormula math="x_3" />
+                  </th>
+                  <th scope="col" className="px-3 py-2 text-right border-l border-[var(--border-subtle)]">
+                    <MathText text="右辺 $b$" />
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border-subtle)]">
@@ -303,7 +320,7 @@ export const LpCh2Simplex: React.FC<LpCh2Props> = ({
                       <th scope="row" className="px-3 py-2 text-left font-bold">
                         {mapped !== null ? (
                           <span className="text-emerald-700 dark:text-emerald-300">
-                            x{mapped + 1} = {formatRational(row[3])}
+                            <MathFormula math={`x_{${mapped + 1}} = ${formatRationalLatex(row[3])}`} />
                           </span>
                         ) : (
                           <span className="app-text-muted">未確定（行{rIdx + 1}）</span>
@@ -370,16 +387,20 @@ export const LpCh2Simplex: React.FC<LpCh2Props> = ({
           ))}
         </div>
 
-        <p className="text-xs app-text-muted">{preset.description}</p>
+        <p className="text-xs app-text-muted">
+          <MathText text={preset.description} />
+        </p>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div className="app-surface-subtle rounded-lg p-3 overflow-x-auto">
-            <div className="text-xs font-bold mb-1">元の線形計画問題</div>
-            <MathFormula block math={preset.primalLatex} />
-          </div>
-          <div className="app-surface-subtle rounded-lg p-3 overflow-x-auto">
-            <div className="text-xs font-bold mb-1">スラック変数等を導入した等式標準形</div>
-            <MathFormula block math={preset.standardFormLatex} />
+        <div className="@container">
+          <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-3">
+            <div className="app-surface-subtle rounded-lg p-3 overflow-x-auto">
+              <div className="text-xs font-bold mb-1">元の線形計画問題</div>
+              <MathFormula wrap math={preset.primalLatex} />
+            </div>
+            <div className="app-surface-subtle rounded-lg p-3 overflow-x-auto">
+              <div className="text-xs font-bold mb-1">スラック変数等を導入した等式標準形</div>
+              <MathFormula wrap math={preset.standardFormLatex} />
+            </div>
           </div>
         </div>
 
@@ -433,7 +454,7 @@ export const LpCh2Simplex: React.FC<LpCh2Props> = ({
         </div>
 
         <div className="rounded-lg border border-blue-500/30 bg-blue-500/10 px-3.5 py-2 text-xs font-medium">
-          {currentSim.note}
+          <MathText text={formatSimplexTextTokens(currentSim.note)} />
         </div>
 
         <SimplexTableauView
