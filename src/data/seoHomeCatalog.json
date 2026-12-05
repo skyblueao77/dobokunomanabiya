@@ -31,31 +31,40 @@
         {
           "name": "主応力と応力変換（圧縮正）",
           "formula": "σ₁, σ₃ = (σₓ + σᵧ)/2 ± √[((σₓ − σᵧ)/2)² + τₓᵧ²]",
+          "tex": "\\sigma_1, \\sigma_3 = \\frac{\\sigma_x + \\sigma_y}{2} \\pm \\sqrt{\\left(\\frac{\\sigma_x - \\sigma_y}{2}\\right)^2 + \\tau_{xy}^2}",
           "meaning": "二次元応力状態における最大・最小主応力を求める基本式です。"
         },
         {
           "name": "ランキン主働・受働土圧係数",
           "formula": "Ka = tan²(45° − φ/2), Kp = tan²(45° + φ/2)",
-          "meaning": "内部摩擦角 φ から擁壁背面に作用する主働・受働土圧係数を算出します。"
+          "tex": "K_a = \\tan^2\\left(45^\\circ - \\frac{\\phi}{2}\\right),\\quad K_p = \\tan^2\\left(45^\\circ + \\frac{\\phi}{2}\\right)",
+          "meaning": "内部摩擦角 φ から擁壁背面に作用する主働・受働土圧係数を算出します。",
+          "meaningMath": "内部摩擦角 $\\phi$ から擁壁背面に作用する主働・受働土圧係数を算出します。"
         },
         {
           "name": "単純梁の最大曲げモーメント",
           "formula": "RA = P(L − a)/L + wL/2, dM/dx = V(x)",
-          "meaning": "支点反力とせん断力 V(x) の積分関係から曲げモーメント図 (BMD) を導きます。"
+          "tex": "R_A = \\frac{P(L - a)}{L} + \\frac{wL}{2},\\quad \\frac{dM}{dx} = V(x)",
+          "meaning": "支点反力とせん断力 V(x) の積分関係から曲げモーメント図 (BMD) を導きます。",
+          "meaningMath": "支点反力とせん断力 $V(x)$ の積分関係から曲げモーメント図 (BMD) を導きます。"
         },
         {
           "name": "マニングの平均流速公式",
           "formula": "v = (1/n) · R^(2/3) · I^(1/2), Q = A · v",
-          "meaning": "粗度係数 n、径深 R、水路勾配 I から開水路等流の平均流速と流量を計算します。"
+          "tex": "v = \\frac{1}{n} R^{2/3} I^{1/2},\\quad Q = A \\cdot v",
+          "meaning": "粗度係数 n、径深 R、水路勾配 I から開水路等流の平均流速と流量を計算します。",
+          "meaningMath": "粗度係数 $n$、径深 $R$、水路勾配 $I$ から開水路等流の平均流速と流量を計算します。"
         },
         {
           "name": "シンプレックス最適性条件と双対性",
           "formula": "cᵀx* = bᵀy*（強双対性）, yᵢ*(bᵢ − (Ax*)ᵢ) = 0",
+          "tex": "\\mathbf{c}^\\top \\mathbf{x}^* = \\mathbf{b}^\\top \\mathbf{y}^*,\\quad y_i^*(b_i - (A\\mathbf{x}^*)_i) = 0",
           "meaning": "主問題と双対問題の最適値一致および相補性条件から最適解とシャドー・プライスを判定します。"
         },
         {
           "name": "制約なし最適化の最適性条件とニュートン法",
-          "formula": "∇f(x*) = 0, H(x*) ≻ 0, x^(k+1) = x^(k) − H(x^(k))⁻¹∇f(x^(k))",
+          "formula": "∇f(x*) = 0, H(x*) ≻ 0, x⁽ᵏ⁺¹⁾ = x⁽ᵏ⁾ − H(x⁽ᵏ⁾)⁻¹∇f(x⁽ᵏ⁾)",
+          "tex": "\\nabla f(\\mathbf{x}^*) = \\mathbf{0},\\quad H(\\mathbf{x}^*) \\succ 0,\\quad \\mathbf{x}^{(k+1)} = \\mathbf{x}^{(k)} - H(\\mathbf{x}^{(k)})^{-1}\\nabla f(\\mathbf{x}^{(k)})",
           "meaning": "一階停留条件とヘッセ行列の正定値性判定および2次収束反復を表します。"
         }
       ],
@@ -91,11 +100,13 @@
         {
           "name": "単純梁の支点反力",
           "formula": "RA = P(L − a)/L + wL/2, RB = Pa/L + wL/2",
+          "tex": "R_A = \\frac{P(L - a)}{L} + \\frac{wL}{2},\\quad R_B = \\frac{Pa}{L} + \\frac{wL}{2}",
           "meaning": "鉛直方向のつりあいと支点まわりのモーメントのつりあいから反力を算定します。"
         },
         {
           "name": "せん断力と曲げモーメントの微分関係",
           "formula": "dM(x)/dx = V(x), dV(x)/dx = −w(x)",
+          "tex": "\\frac{dM(x)}{dx} = V(x),\\quad \\frac{dV(x)}{dx} = -w(x)",
           "meaning": "SFD がゼロを横切る断面で曲げモーメントが極大・極小をとります。"
         }
       ],
@@ -128,12 +139,16 @@
         {
           "name": "マニングの公式",
           "formula": "v = (1/n) · R^(2/3) · I^(1/2), R = A/P",
-          "meaning": "水路断面積 A と潤辺 P から求める径深 R を用いて等流平均流速を算出します。"
+          "tex": "v = \\frac{1}{n} R^{2/3} I^{1/2},\\quad R = \\frac{A}{P}",
+          "meaning": "水路断面積 A と潤辺 P から求める径深 R を用いて等流平均流速を算出します。",
+          "meaningMath": "水路断面積 $A$ と潤辺 $P$ から求める径深 $R$ を用いて等流平均流速を算出します。"
         },
         {
           "name": "フルード数と流況判定",
           "formula": "Fr = v / √(g · (A / T))",
-          "meaning": "Fr < 1 が常流、Fr = 1 が限界流、Fr > 1 が射流を表します。"
+          "tex": "Fr = \\frac{v}{\\sqrt{g\\,(A / T)}}",
+          "meaning": "Fr < 1 が常流、Fr = 1 が限界流、Fr > 1 が射流を表します。",
+          "meaningMath": "$Fr < 1$ が常流、$Fr = 1$ が限界流、$Fr > 1$ が射流を表します。"
         }
       ],
       "learningObjectives": [
@@ -169,21 +184,28 @@
         {
           "name": "圧縮正の軸ひずみ・体積ひずみと工学せん断ひずみ",
           "formula": "εa = −ΔH/H₀, εv = −ΔV/V₀ = −Δe/(1+e₀), εxy = γxy/2",
-          "meaning": "土質力学では縮み・体積収縮を正とし、フックの法則 τ=Gγ とモールひずみ円縦軸 γ/2 を使い分けます。"
+          "tex": "\\varepsilon_a = -\\frac{\\Delta H}{H_0},\\quad \\varepsilon_v = -\\frac{\\Delta V}{V_0} = -\\frac{\\Delta e}{1+e_0},\\quad \\varepsilon_{xy} = \\frac{\\gamma_{xy}}{2}",
+          "meaning": "土質力学では縮み・体積収縮を正とし、フックの法則 τ=Gγ とモールひずみ円縦軸 γ/2 を使い分けます。",
+          "meaningMath": "土質力学では縮み・体積収縮を正とし、フックの法則 $\\tau = G\\gamma$ とモールひずみ円縦軸 $\\gamma/2$ を使い分けます。"
         },
         {
           "name": "モールの応力円とせん断面応力（圧縮正）",
           "formula": "σn = (σ₁ + σ₃)/2 + ((σ₁ − σ₃)/2)cos2θ, τn = ((σ₁ − σ₃)/2)sin2θ",
-          "meaning": "最大主応力面に垂直な軸から角度 θ 傾いた面の垂直応力とせん断応力を表します。"
+          "tex": "\\sigma_n = \\frac{\\sigma_1 + \\sigma_3}{2} + \\frac{\\sigma_1 - \\sigma_3}{2}\\cos 2\\theta,\\quad \\tau_n = \\frac{\\sigma_1 - \\sigma_3}{2}\\sin 2\\theta",
+          "meaning": "最大主応力面に垂直な軸から角度 θ 傾いた面の垂直応力とせん断応力を表します。",
+          "meaningMath": "最大主応力面に垂直な軸から角度 $\\theta$ 傾いた面の垂直応力とせん断応力を表します。"
         },
         {
           "name": "テルツァーギの有効応力の原理とモール・クーロン規準",
           "formula": "σ' = σ − u, τf = c + σ' tanφ",
-          "meaning": "全応力から間隙水圧 u を差し引いた有効応力 σ' が地盤の強度・変形を支配します。"
+          "tex": "\\sigma' = \\sigma - u,\\quad \\tau_f = c + \\sigma'\\tan\\phi",
+          "meaning": "全応力から間隙水圧 u を差し引いた有効応力 σ' が地盤の強度・変形を支配します。",
+          "meaningMath": "全応力から間隙水圧 $u$ を差し引いた有効応力 $\\sigma'$ が地盤の強度・変形を支配します。"
         },
         {
           "name": "ランキン主働・受働土圧係数",
           "formula": "Ka = tan²(45° − φ/2), Kp = tan²(45° + φ/2), z₀ = 2c/(γ√Ka)",
+          "tex": "K_a = \\tan^2\\left(45^\\circ - \\frac{\\phi}{2}\\right),\\quad K_p = \\tan^2\\left(45^\\circ + \\frac{\\phi}{2}\\right),\\quad z_0 = \\frac{2c}{\\gamma\\sqrt{K_a}}",
           "meaning": "擁壁背面の土圧分布と粘着性土における引張亀裂深さを算定します。"
         }
       ],
@@ -222,12 +244,16 @@
         {
           "name": "線形計画の双対定理とシャドー・プライス",
           "formula": "max cᵀx (Ax ≤ b, x ≥ 0) ⇔ min bᵀy (Aᵀy ≥ c, y ≥ 0), cᵀx* = bᵀy*",
-          "meaning": "主問題の資源制約右辺 bᵢ に対する最適値の限界増加率を双対変数 yᵢ*（潜在価格）が与えます。"
+          "tex": "\\max \\mathbf{c}^\\top \\mathbf{x}\\ (A\\mathbf{x} \\le \\mathbf{b},\\ \\mathbf{x} \\ge \\mathbf{0}) \\iff \\min \\mathbf{b}^\\top \\mathbf{y}\\ (A^\\top \\mathbf{y} \\ge \\mathbf{c},\\ \\mathbf{y} \\ge \\mathbf{0}),\\quad \\mathbf{c}^\\top \\mathbf{x}^* = \\mathbf{b}^\\top \\mathbf{y}^*",
+          "meaning": "主問題の資源制約右辺 bᵢ に対する最適値の限界増加率を双対変数 yᵢ*（潜在価格）が与えます。",
+          "meaningMath": "主問題の資源制約右辺 $b_i$ に対する最適値の限界増加率を双対変数 $y_i^*$（潜在価格）が与えます。"
         },
         {
           "name": "陰関数定理による最適解感度と包絡線定理",
           "formula": "H(x*;θ)(dx*/dθ) = −∂∇f/∂θ, dF*(θ)/dθ = ∂f(x*;θ)/∂θ",
-          "meaning": "パラメータ θ の微小変化に対する最適解の変化率と最適値関数の微分係数を求めます。"
+          "tex": "H(\\mathbf{x}^*; \\theta)\\frac{d\\mathbf{x}^*}{d\\theta} = -\\frac{\\partial \\nabla f}{\\partial \\theta},\\quad \\frac{dF^*(\\theta)}{d\\theta} = \\frac{\\partial f(\\mathbf{x}^*; \\theta)}{\\partial \\theta}",
+          "meaning": "パラメータ θ の微小変化に対する最適解の変化率と最適値関数の微分係数を求めます。",
+          "meaningMath": "パラメータ $\\theta$ の微小変化に対する最適解の変化率と最適値関数の微分係数を求めます。"
         }
       ],
       "learningObjectives": [
