@@ -2,6 +2,7 @@ import React from 'react';
 import { ChevronRight, Home } from 'lucide-react';
 import { getSubjectMeta, type SubjectId } from '../data/curriculum';
 import { buildRoutePath, isPlainLeftClick, type AppRoute } from '../utils/router';
+import { PhraseText } from './PhraseText';
 
 interface UnitBreadcrumbProps {
   subjectId: Exclude<SubjectId, 'all'>;
@@ -57,7 +58,7 @@ export const UnitBreadcrumb: React.FC<UnitBreadcrumbProps> = ({
           <ChevronRight className="h-3.5 w-3.5" />
         </li>
         <li aria-current="page" className="font-semibold text-[var(--text-primary)]">
-          {unitTitle}
+          <PhraseText text={unitTitle} />
         </li>
       </ol>
     </nav>

@@ -18,6 +18,7 @@ import {
   type SubjectId,
 } from '../data/curriculum';
 import { buildRoutePath, isPlainLeftClick, type AppRoute } from '../utils/router';
+import { PhraseText } from './PhraseText';
 import {
   exportProgressJson,
   validateAndNormalizeProgress,
@@ -511,9 +512,11 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                                 closeAllNavigationPopovers();
                               }
                             }}
-                            className="dropdown-link flex flex-col gap-0.5 rounded-lg px-3 py-2 text-xs sm:text-sm hover:bg-[var(--surface-subtle)] transition-colors"
+                            className="dropdown-link flex flex-col items-start text-start gap-0.5 rounded-lg px-3 py-2 text-xs sm:text-sm hover:bg-[var(--surface-subtle)] transition-colors"
                           >
-                            <span className="font-semibold leading-snug">{unit.title}</span>
+                            <span className="font-semibold leading-snug">
+                              <PhraseText text={unit.title} />
+                            </span>
                             <span className="text-xs app-text-muted">
                               {unit.level} ・ 目安 {unit.estimatedMinutes}分
                             </span>

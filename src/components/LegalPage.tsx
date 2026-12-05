@@ -98,7 +98,7 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
 
       <header className="app-surface rounded-xl p-6 space-y-2">
         <h1 id="main-content" tabIndex={-1} className="text-xl sm:text-2xl font-bold">
-          利用規約・免責事項・プライバシーポリシー・アクセシビリティ方針
+          利用規約・免責事項・プライバシーポリシー・技術者倫理・アクセシビリティ方針
         </h1>
         <p className="text-sm app-text-muted">
           「土木の学び舎」（以下「本サイト」といいます）をご利用いただくにあたり、法的・倫理的・アクセシビリティの観点から以下の事項をご確認ください。本サイトを利用した時点で、これらの内容に同意したものとみなします。

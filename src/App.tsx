@@ -25,6 +25,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { WipNoticeBanner } from './components/WipNoticeBanner';
 import { UpdateAvailableBanner } from './components/UpdateAvailableBanner';
 import { initPwaUpdateWatcher, refreshAppAndClearCaches } from './utils/pwaUpdater';
+import { initStickyControls } from './utils/stickyControls';
 
 const emptySubscribe = () => () => {};
 
@@ -107,6 +108,12 @@ export function App({ initialLocation }: AppProps = {}) {
   const pendingFocusRef = useRef(false);
 
   useEffect(() => initPwaUpdateWatcher(() => setUpdateAvailable(true)), []);
+
+  useEffect(() => {
+    const el = mainRef.current;
+    if (!el) return;
+    return initStickyControls(el);
+  }, []);
 
   // Ensure #main-content receives focus even when target route resolves asynchronously via Suspense
   useEffect(() => {
@@ -388,9 +395,17 @@ export function App({ initialLocation }: AppProps = {}) {
         <ErrorBoundary onReset={() => navigate('home')}>
           <Suspense
             fallback={
-              <div className="app-surface rounded-xl p-8 text-center text-sm app-text-muted">
-                <progress aria-label="学習モジュールを読み込み中" className="w-48 mb-2" />
+              <div
+                aria-busy="true"
+                className="app-surface rounded-xl p-6 sm:p-8 min-h-[70dvh] flex flex-col justify-center items-center text-center text-sm app-text-muted space-y-4"
+              >
+                <progress aria-label="学習モジュールを読み込み中" className="w-48" />
                 <p>学習モジュールを読み込んでいます…</p>
+                <div className="w-full max-w-3xl space-y-3 pt-2 opacity-50" aria-hidden="true">
+                  <div className="h-6 w-2/3 mx-auto rounded bg-[var(--surface-subtle)]" />
+                  <div className="h-48 w-full rounded-xl bg-[var(--surface-subtle)]" />
+                  <div className="h-32 w-full rounded-xl bg-[var(--surface-subtle)]" />
+                </div>
               </div>
             }
           >
@@ -512,15 +527,13 @@ export function App({ initialLocation }: AppProps = {}) {
             )}
             {route === 'legal' && <LegalPage onBackToPortal={() => navigate('home')} />}
             {route === 'not-found' && <NotFoundPage onNavigate={navigate} />}
+            {activeUnit && (
+              <div className="mt-6">
+                <UnitFaqSection unitId={activeUnit.id} />
+              </div>
+            )}
           </Suspense>
         </ErrorBoundary>
-        {activeUnit && (
-          <div className="mt-6">
-            <Suspense fallback={null}>
-              <UnitFaqSection unitId={activeUnit.id} />
-            </Suspense>
-          </div>
-        )}
       </main>
 
       <footer className="app-footer border-t border-[var(--border-subtle)] pt-5 text-xs app-text-muted">
@@ -552,7 +565,7 @@ export function App({ initialLocation }: AppProps = {}) {
               }}
               className="underline hover:text-[var(--text-primary)] cursor-pointer"
             >
-              利用規約・免責事項・プライバシーポリシー・技術者倫理
+              利用規約・免責事項・プライバシーポリシー・技術者倫理・アクセシビリティ方針
             </a>
           </div>
         </div>

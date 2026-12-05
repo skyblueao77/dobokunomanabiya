@@ -2,14 +2,28 @@ import React from 'react';
 import { HelpCircle } from 'lucide-react';
 import seoUnitsCatalog from '../data/seoUnitsCatalog.json';
 import { type UnitId } from '../data/curriculum';
+import { MathFormula } from './MathFormula';
+import { MathText } from './MathText';
 
 interface UnitFaqSectionProps {
   unitId: UnitId;
 }
 
+type RichKeyFormula = (typeof seoUnitsCatalog.units)[UnitId]['keyFormulas'][number] & {
+  tex?: string;
+  meaningMath?: string;
+};
+
+interface RichFaqMath {
+  questionMath?: string;
+  answerMath?: string;
+}
+
 export const UnitFaqSection: React.FC<UnitFaqSectionProps> = ({ unitId }) => {
   const unitMeta = seoUnitsCatalog.units[unitId];
   const faqs = seoUnitsCatalog.unitFaqs[unitId] ?? [];
+  const faqsMath =
+    (seoUnitsCatalog.unitFaqsMath as Record<string, RichFaqMath[] | undefined>)[unitId] ?? [];
 
   if (faqs.length === 0 && unitMeta.keyFormulas.length === 0) {
     return null;
@@ -35,15 +49,20 @@ export const UnitFaqSection: React.FC<UnitFaqSectionProps> = ({ unitId }) => {
         <div className="space-y-2">
           <h3 className="text-sm font-bold">主要公式と定義</h3>
           <dl className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {unitMeta.keyFormulas.map((item) => (
-              <div key={item.name} className="app-surface-subtle rounded-lg p-3 space-y-1">
-                <dt className="text-xs font-bold">{item.name}</dt>
-                <dd className="text-xs font-mono-num text-blue-700 dark:text-blue-300 font-semibold break-words">
-                  {item.formula}
-                </dd>
-                <dd className="text-xs app-text-muted leading-relaxed">{item.meaning}</dd>
-              </div>
-            ))}
+            {unitMeta.keyFormulas.map((rawItem) => {
+              const item = rawItem as RichKeyFormula;
+              return (
+                <div key={item.name} className="app-surface-subtle rounded-lg p-3 space-y-1 min-w-0">
+                  <dt className="text-xs font-bold">{item.name}</dt>
+                  <dd className="text-blue-700 dark:text-blue-300 font-semibold">
+                    <MathFormula wrap math={item.tex ?? item.formula} />
+                  </dd>
+                  <dd className="text-xs app-text-muted leading-relaxed">
+                    <MathText text={item.meaningMath ?? item.meaning} />
+                  </dd>
+                </div>
+              );
+            })}
           </dl>
         </div>
       )}
@@ -52,15 +71,22 @@ export const UnitFaqSection: React.FC<UnitFaqSectionProps> = ({ unitId }) => {
         <div className="space-y-2.5 pt-1">
           <h3 className="text-sm font-bold">よくある質問（FAQ）</h3>
           <div className="space-y-2.5">
-            {faqs.map((faq) => (
-              <article
-                key={faq.question}
-                className="app-surface-subtle rounded-lg p-3.5 space-y-1"
-              >
-                <h4 className="text-xs sm:text-sm font-bold">{faq.question}</h4>
-                <p className="text-xs sm:text-sm app-text-muted leading-relaxed">{faq.answer}</p>
-              </article>
-            ))}
+            {faqs.map((faq, idx) => {
+              const rich = faqsMath[idx];
+              return (
+                <article
+                  key={faq.question}
+                  className="app-surface-subtle rounded-lg p-3.5 space-y-1"
+                >
+                  <h4 className="text-xs sm:text-sm font-bold">
+                    <MathText text={rich?.questionMath ?? faq.question} />
+                  </h4>
+                  <p className="text-xs sm:text-sm app-text-muted leading-relaxed">
+                    <MathText text={rich?.answerMath ?? faq.answer} />
+                  </p>
+                </article>
+              );
+            })}
           </div>
         </div>
       )}

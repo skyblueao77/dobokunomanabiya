@@ -7,6 +7,7 @@ import {
   normalizePathname,
 } from '../utils/router';
 import { CopyShareButton } from './CopyShareButton';
+import { PhraseText } from './PhraseText';
 
 export interface CourseChapterDescriptor<TChapter extends number> {
   id: TChapter;
@@ -138,7 +139,7 @@ export function CourseModuleShell<TChapter extends number>({
             ポータル一覧に戻る
           </a>
           <h1 id="main-content" tabIndex={-1} className="portal-h1 font-bold">
-            {title}
+            <PhraseText text={title} />
           </h1>
           <p className="text-xs sm:text-sm app-text-muted">{description}</p>
         </div>
@@ -221,9 +222,16 @@ export function CourseModuleShell<TChapter extends number>({
                 <div className="space-y-6">
                   <Suspense
                     fallback={
-                      <div className="app-surface rounded-xl p-6 text-center text-sm app-text-muted">
-                        <progress aria-label="章コンテンツを読み込み中" className="w-40 mb-2" />
+                      <div
+                        aria-busy="true"
+                        className="app-surface rounded-xl p-6 min-h-[60dvh] flex flex-col justify-center items-center text-center text-sm app-text-muted space-y-3"
+                      >
+                        <progress aria-label="章コンテンツを読み込み中" className="w-40" />
                         <p>章コンテンツを読み込んでいます…</p>
+                        <div className="w-full max-w-2xl space-y-2.5 pt-2 opacity-50" aria-hidden="true">
+                          <div className="h-5 w-1/2 mx-auto rounded bg-[var(--surface-subtle)]" />
+                          <div className="h-44 w-full rounded-xl bg-[var(--surface-subtle)]" />
+                        </div>
                       </div>
                     }
                   >

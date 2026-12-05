@@ -9,6 +9,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import { MathFormula } from '../MathFormula';
+import { MathText } from '../MathText';
+import { mathMarkupToPlain } from '../../utils/mathMarkup';
 
 export interface ContinuumExercise {
   id: string;
@@ -42,10 +44,11 @@ interface ChapterExercisePanelProps {
   onMarkDone: (id: string) => void;
 }
 
-interface SubmissionState {
-  status: 'idle' | 'correct' | 'incorrect' | 'invalid-input';
-  message: string;
-}
+type SubmissionState =
+  | { status: 'idle' }
+  | { status: 'invalid-input'; message: string }
+  | { status: 'correct'; answerSummary: string }
+  | { status: 'incorrect'; userValueText?: string };
 
 export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
   chapterTitle,
@@ -75,27 +78,30 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
           ...prev,
           [ex.id]: { status: 'invalid-input', message: msg },
         }));
-        setLiveAnnouncement(`${ex.title}: ${msg}`);
+        setLiveAnnouncement(mathMarkupToPlain(`${ex.title}: ${msg}`));
         return;
       }
       const expected = ex.expectedValue ?? 0;
       const tol = ex.tolerance ?? 0.5;
       const ok = Math.abs(parsed - expected) <= tol;
       if (ok) {
-        const msg = `正解です！ (${ex.answerSummary})`;
         setSubmissions((prev) => ({
           ...prev,
-          [ex.id]: { status: 'correct', message: msg },
+          [ex.id]: { status: 'correct', answerSummary: ex.answerSummary },
         }));
         onMarkDone(ex.id);
-        setLiveAnnouncement(`${ex.title}: ${msg}`);
+        setLiveAnnouncement(mathMarkupToPlain(`${ex.title}: 正解です！ (${ex.answerSummary})`));
       } else {
-        const msg = `不正解です（入力値: ${parsed}${ex.unit ? ' ' + ex.unit : ''}）。ヒントやステップ解説を確認して再挑戦してください。`;
+        const userValueText = `${parsed}${ex.unit ? ' ' + ex.unit : ''}`;
         setSubmissions((prev) => ({
           ...prev,
-          [ex.id]: { status: 'incorrect', message: msg },
+          [ex.id]: { status: 'incorrect', userValueText },
         }));
-        setLiveAnnouncement(`${ex.title}: ${msg}`);
+        setLiveAnnouncement(
+          mathMarkupToPlain(
+            `${ex.title}: 不正解です（入力値: ${userValueText}）。ヒントやステップ解説を確認して再挑戦してください。`
+          )
+        );
       }
     } else {
       const picked = choiceInputs[ex.id];
@@ -105,25 +111,25 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
           ...prev,
           [ex.id]: { status: 'invalid-input', message: msg },
         }));
-        setLiveAnnouncement(`${ex.title}: ${msg}`);
+        setLiveAnnouncement(mathMarkupToPlain(`${ex.title}: ${msg}`));
         return;
       }
       const ok = picked === ex.correctChoiceId;
       if (ok) {
-        const msg = `正解です！ (${ex.answerSummary})`;
         setSubmissions((prev) => ({
           ...prev,
-          [ex.id]: { status: 'correct', message: msg },
+          [ex.id]: { status: 'correct', answerSummary: ex.answerSummary },
         }));
         onMarkDone(ex.id);
-        setLiveAnnouncement(`${ex.title}: ${msg}`);
+        setLiveAnnouncement(mathMarkupToPlain(`${ex.title}: 正解です！ (${ex.answerSummary})`));
       } else {
-        const msg = '不正解です。ヒントを確認してもう一度考えてみましょう。';
         setSubmissions((prev) => ({
           ...prev,
-          [ex.id]: { status: 'incorrect', message: msg },
+          [ex.id]: { status: 'incorrect' },
         }));
-        setLiveAnnouncement(`${ex.title}: ${msg}`);
+        setLiveAnnouncement(
+          mathMarkupToPlain(`${ex.title}: 不正解です。ヒントを確認してもう一度考えてみましょう。`)
+        );
       }
     }
   };
@@ -152,7 +158,7 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
       <div className="divide-y divide-[var(--border-subtle)]">
         {exercises.map((ex) => {
           const isDone = completedIds.includes(ex.id);
-          const sub = submissions[ex.id] ?? { status: 'idle', message: '' };
+          const sub = submissions[ex.id] ?? { status: 'idle' as const };
           const hintOpen = !!openHints[ex.id];
           const stepsOpen = !!openSteps[ex.id];
           const hintId = `hint-${ex.id}`;
@@ -164,7 +170,7 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
             <div key={ex.id} className="p-4 sm:p-5 space-y-3.5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-block rounded-md bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-300 border border-blue-500/30">
-                  {ex.category}
+                  <MathText text={ex.category} />
                 </span>
                 <div className="flex flex-wrap items-center gap-2">
                   <button
@@ -198,11 +204,15 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                 </div>
               </div>
 
-              <h3 className="text-sm font-bold">{ex.title}</h3>
-              <p className="text-sm app-text-muted leading-relaxed">{ex.statement}</p>
+              <h3 className="text-sm font-bold">
+                <MathText text={ex.title} />
+              </h3>
+              <p className="text-sm app-text-muted leading-relaxed">
+                <MathText text={ex.statement} />
+              </p>
               {ex.mathContext && (
                 <div className="app-surface-subtle rounded-lg px-3 py-2 overflow-x-auto">
-                  <MathFormula block math={ex.mathContext} />
+                  <MathFormula wrap math={ex.mathContext} />
                 </div>
               )}
 
@@ -221,7 +231,7 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                     </label>
                     {ex.inputHint && (
                       <p id={`${inputId}-hint`} className="text-xs app-text-muted">
-                        {ex.inputHint}
+                        <MathText text={ex.inputHint} />
                       </p>
                     )}
                     <div className="flex flex-wrap items-center gap-2">
@@ -235,7 +245,7 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                           if (sub.status !== 'idle') {
                             setSubmissions((prev) => ({
                               ...prev,
-                              [ex.id]: { status: 'idle', message: '' },
+                              [ex.id]: { status: 'idle' },
                             }));
                           }
                         }}
@@ -248,7 +258,11 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                             .filter(Boolean)
                             .join(' ') || undefined
                         }
-                        placeholder="例: 120"
+                        placeholder={
+                          ex.inputHint
+                            ? mathMarkupToPlain(ex.inputHint).replace(/^例[:：]\s*/, '例: ')
+                            : undefined
+                        }
                         className="app-surface rounded-lg px-3 py-1.5 text-sm font-mono-num w-36 sm:w-44 max-w-full"
                       />
                       {ex.unit && (
@@ -289,13 +303,15 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                                 if (sub.status !== 'idle') {
                                   setSubmissions((prev) => ({
                                     ...prev,
-                                    [ex.id]: { status: 'idle', message: '' },
+                                    [ex.id]: { status: 'idle' },
                                   }));
                                 }
                               }}
                               className="mt-0.5 shrink-0"
                             />
-                            <span>{ch.label}</span>
+                            <span>
+                              <MathText text={ch.label} />
+                            </span>
                           </label>
                         );
                       })}
@@ -323,7 +339,19 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                     ) : (
                       <XCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
                     )}
-                    <span className="font-medium leading-relaxed">{sub.message}</span>
+                    <span className="font-medium leading-relaxed">
+                      {sub.status === 'correct' ? (
+                        <>
+                          正解です！ (<MathText text={sub.answerSummary} />)
+                        </>
+                      ) : sub.status === 'invalid-input' ? (
+                        sub.message
+                      ) : sub.userValueText ? (
+                        `不正解です（入力値: ${sub.userValueText}）。ヒントやステップ解説を確認して再挑戦してください。`
+                      ) : (
+                        '不正解です。ヒントを確認してもう一度考えてみましょう。'
+                      )}
+                    </span>
                   </div>
                 )}
               </form>
@@ -368,7 +396,7 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                   className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs leading-relaxed"
                 >
                   <span className="font-bold">ヒント：</span>
-                  {ex.hint}
+                  <MathText text={ex.hint} />
                 </div>
               )}
 
@@ -377,13 +405,13 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                   {ex.steps.map((step, idx) => (
                     <div key={idx}>
                       <div className="text-xs font-semibold app-text-muted">
-                        Step {idx + 1}: {step.label}
+                        Step {idx + 1}: <MathText text={step.label} />
                       </div>
-                      <MathFormula block math={step.math} />
+                      <MathFormula wrap math={step.math} />
                     </div>
                   ))}
                   <div className="pt-2 border-t border-[var(--border-subtle)] text-sm font-bold text-emerald-700 dark:text-emerald-300">
-                    解答: {ex.answerSummary}
+                    解答: <MathText text={ex.answerSummary} />
                   </div>
                 </div>
               )}
