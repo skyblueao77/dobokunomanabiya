@@ -1,4 +1,5 @@
 import React, { lazy } from 'react';
+import type { StandardUnitModuleProps } from '../../data/unitRegistry';
 import { buildRoutePath } from '../../utils/router';
 import {
   CourseModuleShell,
@@ -35,24 +36,20 @@ const LP_CHAPTERS: readonly CourseChapterDescriptor<LpChapterIndex>[] = [
 
 const UNIT_PATH = buildRoutePath('lp-optimization');
 
-interface LinearProgrammingCourseModuleProps {
-  isCompleted: boolean;
-  onToggleUnitComplete: () => void;
-  completedExerciseIds: string[];
-  onToggleExerciseDone: (id: string) => void;
-  onMarkExerciseDone: (id: string) => void;
-  onBackToPortal: () => void;
-}
-
-export const LinearProgrammingCourseModule: React.FC<LinearProgrammingCourseModuleProps> = ({
+export const LinearProgrammingCourseModule: React.FC<StandardUnitModuleProps> = ({
+  unitId,
   isCompleted,
   onToggleUnitComplete,
   completedExerciseIds,
   onToggleExerciseDone,
   onMarkExerciseDone,
   onBackToPortal,
+  onOpenFeedback,
 }) => (
   <CourseModuleShell
+    unitId={unitId}
+    subjectTheme="math-programming"
+    subjectName="数理計画"
     unitPath={UNIT_PATH}
     title="数理計画｜線形計画法（図解法〜シンプレックス・双対・感度分析・輸送計画）"
     description="土木計画・資源配分で中核となる線形計画の原理を「図解 → タブロー掃き出し → 双対性・感度分析 → 輸送・割当」の5章で体感しながら学びます。"
@@ -62,6 +59,7 @@ export const LinearProgrammingCourseModule: React.FC<LinearProgrammingCourseModu
     onToggleUnitComplete={onToggleUnitComplete}
     completedExerciseIds={completedExerciseIds}
     onBackToPortal={onBackToPortal}
+    onOpenFeedback={onOpenFeedback}
     renderChapter={(chId) => {
       switch (chId) {
         case 1:

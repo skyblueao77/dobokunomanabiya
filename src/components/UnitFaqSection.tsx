@@ -1,31 +1,47 @@
 import React from 'react';
-import { HelpCircle } from 'lucide-react';
+import { HelpCircle, MessageSquareWarning } from 'lucide-react';
 import seoUnitsCatalog from '../data/seoUnitsCatalog.json';
-import { type UnitId } from '../data/curriculum';
+import { LEARNING_UNITS, type UnitId } from '../data/curriculum';
+import type { FeedbackContext } from '../utils/feedback';
 import { MathFormula } from './MathFormula';
 import { MathText } from './MathText';
 
 interface UnitFaqSectionProps {
   unitId: UnitId;
+  onOpenFeedback?: (contextOverride?: Partial<FeedbackContext>) => void;
 }
 
-type RichKeyFormula = (typeof seoUnitsCatalog.units)[UnitId]['keyFormulas'][number] & {
+type RichKeyFormula = {
+  name: string;
+  formula: string;
   tex?: string;
+  meaning: string;
   meaningMath?: string;
 };
+
+interface UnitCatalogEntry {
+  shortTitle: string;
+  keyFormulas: RichKeyFormula[];
+}
 
 interface RichFaqMath {
   questionMath?: string;
   answerMath?: string;
 }
 
-export const UnitFaqSection: React.FC<UnitFaqSectionProps> = ({ unitId }) => {
-  const unitMeta = seoUnitsCatalog.units[unitId];
-  const faqs = seoUnitsCatalog.unitFaqs[unitId] ?? [];
+export const UnitFaqSection: React.FC<UnitFaqSectionProps> = ({ unitId, onOpenFeedback }) => {
+  const unitMeta = (seoUnitsCatalog.units as Record<string, UnitCatalogEntry | undefined>)[
+    unitId
+  ];
+  const faqs =
+    (seoUnitsCatalog.unitFaqs as Record<string, Array<{ question: string; answer: string }> | undefined>)[
+      unitId
+    ] ?? [];
   const faqsMath =
     (seoUnitsCatalog.unitFaqsMath as Record<string, RichFaqMath[] | undefined>)[unitId] ?? [];
+  const unitInfo = LEARNING_UNITS.find((u) => u.id === unitId);
 
-  if (faqs.length === 0 && unitMeta.keyFormulas.length === 0) {
+  if ((!unitMeta || (faqs.length === 0 && unitMeta.keyFormulas.length === 0)) && !onOpenFeedback) {
     return null;
   }
 
@@ -45,7 +61,7 @@ export const UnitFaqSection: React.FC<UnitFaqSectionProps> = ({ unitId }) => {
         <span className="text-xs app-text-muted">学習ポイントの整理</span>
       </div>
 
-      {unitMeta.keyFormulas.length > 0 && (
+      {unitMeta && unitMeta.keyFormulas.length > 0 && (
         <div className="space-y-2">
           <h3 className="text-sm font-bold">主要公式と定義</h3>
           <dl className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -88,6 +104,28 @@ export const UnitFaqSection: React.FC<UnitFaqSectionProps> = ({ unitId }) => {
               );
             })}
           </div>
+        </div>
+      )}
+
+      {onOpenFeedback && (
+        <div className="border-t border-[var(--border-subtle)] pt-3 flex flex-wrap items-center justify-between gap-2 text-xs no-print">
+          <span className="app-text-muted">
+            この単元の数式・符号・図解・演習問題にお気づきの点がありますか？
+          </span>
+          <button
+            type="button"
+            onClick={() =>
+              onOpenFeedback({
+                unitId,
+                unitTitle: unitInfo?.title ?? unitMeta?.shortTitle,
+                category: 'formula',
+              })
+            }
+            className="interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-semibold cursor-pointer"
+          >
+            <MessageSquareWarning className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" aria-hidden="true" />
+            <span>現在の計算条件付きで誤りを報告する</span>
+          </button>
         </div>
       )}
     </section>

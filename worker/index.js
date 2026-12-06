@@ -1,3 +1,8 @@
+import {
+  MAX_FEEDBACK_BODY_BYTES,
+  validateFeedbackPayload,
+} from '../src/utils/feedbackCore.js';
+
 const GSC_VERIFICATION_PATH = '/googlee9c930fab0503349.html';
 const GSC_VERIFICATION_BODY = 'google-site-verification: googlee9c930fab0503349.html';
 
@@ -53,6 +58,166 @@ export function isTrustedBuildScript(element) {
   return false;
 }
 
+function jsonResponse(payload, status, extraHeaders = {}) {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      ...extraHeaders,
+    },
+  });
+}
+
+/**
+ * ストリームを上限バイト数まで安全に読み取り、巨大ペイロードによるメモリ枯渇を防ぐ。
+ */
+async function readBoundedText(request, maxBytes) {
+  const declaredLen = Number(request.headers.get('Content-Length'));
+  if (Number.isFinite(declaredLen) && declaredLen > maxBytes) {
+    return { tooLarge: true, text: '' };
+  }
+
+  if (!request.body) {
+    return { tooLarge: false, text: '' };
+  }
+
+  const reader = request.body.getReader();
+  const chunks = [];
+  let totalBytes = 0;
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    totalBytes += value.byteLength;
+    if (totalBytes > maxBytes) {
+      await reader.cancel().catch(() => {});
+      return { tooLarge: true, text: '' };
+    }
+    chunks.push(value);
+  }
+
+  const merged = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return { tooLarge: false, text: new TextDecoder().decode(merged) };
+}
+
+async function handleFeedbackSubmission(request, env, ctx) {
+  if (request.method !== 'POST') {
+    return jsonResponse(
+      { ok: false, error: 'Method Not Allowed' },
+      405,
+      { Allow: 'POST' }
+    );
+  }
+
+  const { tooLarge, text } = await readBoundedText(request, MAX_FEEDBACK_BODY_BYTES);
+  if (tooLarge) {
+    return jsonResponse(
+      { ok: false, error: '送信データが大きすぎます（上限 8 KB）。' },
+      413
+    );
+  }
+
+  let parsedBody;
+  try {
+    parsedBody = JSON.parse(text);
+  } catch {
+    return jsonResponse(
+      { ok: false, field: 'form', error: 'JSON 形式が正しくありません。' },
+      400
+    );
+  }
+
+  const validation = validateFeedbackPayload(parsedBody);
+  if (!validation.ok) {
+    if (validation.spam) {
+      return jsonResponse({ ok: true, accepted: true }, 202);
+    }
+    return jsonResponse(
+      { ok: false, field: validation.field, error: validation.error },
+      400
+    );
+  }
+
+  const reportId = crypto.randomUUID();
+  const submittedAt = new Date().toISOString();
+  const record = {
+    event: 'feedback_report',
+    reportId,
+    submittedAt,
+    category: validation.data.category,
+    targetPath: validation.data.targetPath,
+    unitId: validation.data.unitId,
+    locationHint: validation.data.locationHint,
+    message: validation.data.message,
+  };
+
+  // Cloudflare Workers Observability 構造化ログへ永続出力（バインディング不要の標準保存）
+  console.log(JSON.stringify(record));
+
+  const backgroundTasks = [];
+
+  if (env && env.FEEDBACK_DB && typeof env.FEEDBACK_DB.prepare === 'function') {
+    const dbTask = env.FEEDBACK_DB.prepare(
+      'INSERT INTO feedback_reports (id, submitted_at, category, target_path, unit_id, location_hint, message) VALUES (?, ?, ?, ?, ?, ?, ?)'
+    )
+      .bind(
+        reportId,
+        submittedAt,
+        record.category,
+        record.targetPath,
+        record.unitId,
+        record.locationHint,
+        record.message
+      )
+      .run()
+      .catch((err) => {
+        console.error(
+          JSON.stringify({
+            event: 'feedback_db_error',
+            reportId,
+            error: err instanceof Error ? err.message : String(err),
+          })
+        );
+      });
+    backgroundTasks.push(dbTask);
+  }
+
+  if (env && typeof env.FEEDBACK_WEBHOOK_URL === 'string' && env.FEEDBACK_WEBHOOK_URL) {
+    const webhookTask = fetch(env.FEEDBACK_WEBHOOK_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(record),
+    }).catch((err) => {
+      console.error(
+        JSON.stringify({
+          event: 'feedback_webhook_error',
+          reportId,
+          error: err instanceof Error ? err.message : String(err),
+        })
+      );
+    });
+    backgroundTasks.push(webhookTask);
+  }
+
+  if (backgroundTasks.length > 0) {
+    const combined = Promise.allSettled(backgroundTasks);
+    if (ctx && typeof ctx.waitUntil === 'function') {
+      ctx.waitUntil(combined);
+    } else {
+      await combined;
+    }
+  }
+
+  return jsonResponse({ ok: true, reportId, submittedAt }, 201);
+}
+
 function stripConditionalRequestHeaders(request) {
   if (!request.headers.has('If-None-Match') && !request.headers.has('If-Modified-Since')) {
     return request;
@@ -96,8 +261,11 @@ function rewriteHtmlWithNonce(response, statusOverride) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.pathname === '/api/feedback') {
+      return handleFeedbackSubmission(request, env, ctx);
+    }
     if (url.pathname === GSC_VERIFICATION_PATH) {
       return new Response(GSC_VERIFICATION_BODY, {
         status: 200,

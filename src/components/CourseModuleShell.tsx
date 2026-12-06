@@ -1,13 +1,10 @@
 import React, { Suspense, useEffect, useId, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
-import {
-  buildRoutePath,
-  getSearchParamFromLocation,
-  isPlainLeftClick,
-  normalizePathname,
-} from '../utils/router';
-import { CopyShareButton } from './CopyShareButton';
-import { PhraseText } from './PhraseText';
+import type { SubjectThemeKey } from '../data/subjectCatalog';
+import type { UnitId } from '../data/unitRegistry';
+import { getSearchParamFromLocation, normalizePathname } from '../utils/router';
+import type { FeedbackContext } from '../utils/feedback';
+import { UnitHeaderShell } from './UnitHeaderShell';
 
 export interface CourseChapterDescriptor<TChapter extends number> {
   id: TChapter;
@@ -16,6 +13,9 @@ export interface CourseChapterDescriptor<TChapter extends number> {
 }
 
 interface CourseModuleShellProps<TChapter extends number> {
+  unitId: UnitId;
+  subjectTheme: SubjectThemeKey;
+  subjectName: string;
   unitPath: string;
   title: string;
   description: string;
@@ -25,10 +25,14 @@ interface CourseModuleShellProps<TChapter extends number> {
   onToggleUnitComplete: () => void;
   completedExerciseIds: string[];
   onBackToPortal: () => void;
+  onOpenFeedback: (contextOverride?: Partial<FeedbackContext>) => void;
   renderChapter: (chapterId: TChapter) => React.ReactNode;
 }
 
 export function CourseModuleShell<TChapter extends number>({
+  unitId,
+  subjectTheme,
+  subjectName,
   unitPath,
   title,
   description,
@@ -38,6 +42,7 @@ export function CourseModuleShell<TChapter extends number>({
   onToggleUnitComplete,
   completedExerciseIds,
   onBackToPortal,
+  onOpenFeedback,
   renderChapter,
 }: CourseModuleShellProps<TChapter>) {
   const firstChapterId = chapters[0].id;
@@ -119,51 +124,29 @@ export function CourseModuleShell<TChapter extends number>({
     (acc, ch) => acc + ch.exerciseIds.filter((id) => completedExerciseIds.includes(id)).length,
     0
   );
+  const currentChapterDesc = chapters.find((c) => c.id === activeChapter);
 
   return (
     <div className="space-y-6">
-      {/* コースヘッダー */}
-      <div className="app-surface rounded-xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-1 max-w-2xl">
-          <a
-            href={buildRoutePath('home', 'all')}
-            onClick={(e) => {
-              if (isPlainLeftClick(e)) {
-                e.preventDefault();
-                onBackToPortal();
-              }
-            }}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            ポータル一覧に戻る
-          </a>
-          <h1 id="main-content" tabIndex={-1} className="portal-h1 font-bold">
-            <PhraseText text={title} />
-          </h1>
-          <p className="text-xs sm:text-sm app-text-muted">{description}</p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="app-surface-subtle rounded-lg px-3 py-1.5 text-xs font-semibold font-mono-num">
-            コース演習: {solvedTotal} / {totalExerciseCount} 問
-          </span>
-          <CopyShareButton getTextToCopy={() => window.location.href} />
-          <button
-            type="button"
-            aria-pressed={isCompleted}
-            onClick={onToggleUnitComplete}
-            className={`interactive-btn inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold border cursor-pointer ${
-              isCompleted
-                ? 'bg-emerald-700 text-white border-emerald-800 dark:border-emerald-500'
-                : 'app-surface'
-            }`}
-          >
-            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-            {isCompleted ? '単元完了済み' : 'この単元を完了にする'}
-          </button>
-        </div>
-      </div>
+      <UnitHeaderShell
+        unitId={unitId}
+        subjectTheme={subjectTheme}
+        subjectName={subjectName}
+        title={title}
+        description={description}
+        isCompleted={isCompleted}
+        onToggleUnitComplete={onToggleUnitComplete}
+        onBackToPortal={onBackToPortal}
+        exerciseSummary={`コース演習: ${solvedTotal} / ${totalExerciseCount} 問`}
+        onOpenFeedback={(override) =>
+          onOpenFeedback({
+            unitId,
+            unitTitle: title,
+            locationHint: currentChapterDesc?.shortTitle,
+            ...override,
+          })
+        }
+      />
 
       {/* 単一行スクロール対応 章タブナビゲーション */}
       <div className="app-surface rounded-xl px-2 pt-2 shadow-sm">
@@ -239,7 +222,7 @@ export function CourseModuleShell<TChapter extends number>({
                   </Suspense>
 
                   {/* 前後章ナビゲーション */}
-                  <div className="app-surface rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="app-surface rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">
                     {prevChapter ? (
                       <button
                         type="button"

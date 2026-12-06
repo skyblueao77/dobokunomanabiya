@@ -1,27 +1,9 @@
 import { expect, test } from '@playwright/test';
-
-const CORE_ROUTES = [
-  '/',
-  '/subject/structural',
-  '/subject/hydraulics',
-  '/subject/soil',
-  '/subject/math-programming',
-  '/unit/geomechanics-continuum',
-  '/unit/soil-strain-shear',
-  '/unit/mohr-circle',
-  '/unit/rankine-earth-pressure',
-  '/unit/beam-sfd-bmd',
-  '/unit/cantilever-beam',
-  '/unit/open-channel-flow',
-  '/unit/specific-energy-jump',
-  '/unit/lp-optimization',
-  '/unit/nlp-optimization',
-  '/reference',
-  '/legal',
-];
+import { CORE_ROUTES } from './routes';
 
 test.describe('Core routes & interactive simulators E2E', () => {
-  test('all 17 routes render cleanly with zero console, page, or CSP errors', async ({ page }) => {
+  test(`all ${CORE_ROUTES.length} routes render cleanly with zero console, page, or CSP errors`, async ({ page }) => {
+    test.setTimeout(90_000);
     const errors: string[] = [];
     await page.addInitScript(() => {
       window.addEventListener('securitypolicyviolation', (e) => {
@@ -236,5 +218,33 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await ch4Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
     await expect(page.locator('#err-shear-ch4-q1')).toContainText('正解です！');
     await expect(page.locator('#err-shear-ch4-q1')).toContainText('0.75');
+  });
+
+  test('Feedback dialog submits unit requests from home and parameter-aware error reports from simulator pages', async ({
+    page,
+  }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: '新しい単元をリクエスト' }).click();
+
+    const dialog = page.locator('dialog[open]');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('radio', { name: /使いやすさ改善・単元リクエスト/ })).toBeChecked();
+    await dialog.getByLabel(/詳細内容/).fill('コンクリート工学の曲げ強度計算シミュレーターを追加してほしいです。');
+    await dialog.getByRole('button', { name: '匿名で送信する' }).click();
+    await expect(dialog.getByText('ご報告ありがとうございました！')).toBeVisible();
+    await dialog.getByRole('button', { name: '学習画面に戻る' }).click();
+    await expect(dialog).toBeHidden();
+
+    // Verify simulator page captures URL parameters into feedback context
+    await page.goto('/unit/rankine-earth-pressure?H=7&mode=passive', { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: '誤り・改善を報告' }).first().click();
+    await expect(dialog).toBeVisible();
+    await expect(dialog.locator('code')).toContainText('/unit/rankine-earth-pressure?');
+    await expect(dialog.locator('code')).toContainText('H=7');
+    await expect(dialog.locator('code')).toContainText('mode=passive');
+    await dialog.getByLabel(/該当箇所/).fill('受働土圧係数 Kp');
+    await dialog.getByLabel(/詳細内容/).fill('表示されている途中式の符号を確認したいです。');
+    await dialog.getByRole('button', { name: '匿名で送信する' }).click();
+    await expect(dialog.getByText('ご報告ありがとうございました！')).toBeVisible();
   });
 });

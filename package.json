@@ -9,6 +9,7 @@
     "build": "node scripts/build.mjs",
     "check:budgets": "node scripts/check-budgets.mjs",
     "lint": "oxlint",
+    "new:unit": "node scripts/new-unit.mjs",
     "preview": "vite preview",
     "test": "vitest run src worker",
     "test:e2e": "playwright test"

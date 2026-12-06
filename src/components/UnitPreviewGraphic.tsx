@@ -1,0 +1,142 @@
+import React from 'react';
+import type { SubjectThemeKey } from '../data/subjectCatalog';
+
+interface UnitPreviewGraphicProps {
+  previewKind: string;
+  themeKey: SubjectThemeKey;
+}
+
+/**
+ * カード上部に表示する超軽量・アクセシブルな力学/数理概念ミニ図解（CSS変数でテーマ追従）。
+ */
+export const UnitPreviewGraphic: React.FC<UnitPreviewGraphicProps> = ({
+  previewKind,
+  themeKey,
+}) => {
+  const renderArtwork = () => {
+    switch (previewKind) {
+      case 'beam-sfd-bmd':
+        return (
+          <>
+            <line x1="22" y1="16" x2="178" y2="16" stroke="currentColor" strokeWidth="2.5" />
+            <polygon points="22,18 16,26 28,26" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            <circle cx="178" cy="22" r="4" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            <line x1="100" y1="4" x2="100" y2="14" stroke="var(--diagram-red)" strokeWidth="2" />
+            <polygon points="100,15 97,10 103,10" fill="var(--diagram-red)" />
+            <path d="M 22,34 Q 100,56 178,34 Z" fill="var(--subj-accent)" fillOpacity="0.22" stroke="var(--subj-accent)" strokeWidth="1.5" />
+          </>
+        );
+      case 'cantilever-beam':
+        return (
+          <>
+            <line x1="26" y1="8" x2="26" y2="48" stroke="currentColor" strokeWidth="3" />
+            <line x1="26" y1="22" x2="174" y2="22" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3 3" opacity="0.5" />
+            <path d="M 26,22 Q 100,23 174,42" fill="none" stroke="var(--subj-accent)" strokeWidth="2.5" />
+            <line x1="174" y1="6" x2="174" y2="20" stroke="var(--diagram-red)" strokeWidth="2" />
+            <polygon points="174,21 171,16 177,16" fill="var(--diagram-red)" />
+            <path d="M 26,10 L 174,22 L 26,22 Z" fill="var(--subj-accent)" fillOpacity="0.18" />
+          </>
+        );
+      case 'open-channel-flow':
+        return (
+          <>
+            <polyline points="28,12 52,44 148,44 172,12" fill="none" stroke="currentColor" strokeWidth="2.2" />
+            <polygon points="39,26 161,26 148,44 52,44" fill="var(--subj-accent)" fillOpacity="0.24" />
+            <line x1="39" y1="26" x2="161" y2="26" stroke="var(--subj-accent)" strokeWidth="2" />
+            <path d="M 80,35 H 118 M 114,32 L 120,35 L 114,38" fill="none" stroke="var(--subj-text)" strokeWidth="1.6" />
+          </>
+        );
+      case 'specific-energy-jump':
+        return (
+          <>
+            <polyline points="18,46 182,46" stroke="currentColor" strokeWidth="2" />
+            <path d="M 20,36 L 78,36 Q 92,36 102,22 L 180,22 L 180,46 L 20,46 Z" fill="var(--subj-accent)" fillOpacity="0.22" />
+            <path d="M 20,36 L 78,36 Q 92,36 102,22 L 180,22" fill="none" stroke="var(--subj-accent)" strokeWidth="2" />
+            <circle cx="92" cy="28" r="5" fill="none" stroke="var(--subj-text)" strokeWidth="1.4" strokeDasharray="4 2" />
+          </>
+        );
+      case 'mohr-circle':
+        return (
+          <>
+            <line x1="20" y1="36" x2="184" y2="36" stroke="currentColor" strokeWidth="1.4" opacity="0.65" />
+            <line x1="42" y1="8" x2="42" y2="50" stroke="currentColor" strokeWidth="1.4" opacity="0.65" />
+            <circle cx="112" cy="36" r="18" fill="var(--subj-accent)" fillOpacity="0.16" stroke="var(--subj-accent)" strokeWidth="2" />
+            <line x1="34" y1="31" x2="170" y2="10" stroke="var(--diagram-red)" strokeWidth="1.8" />
+            <circle cx="122" cy="21" r="2.8" fill="var(--subj-text)" />
+          </>
+        );
+      case 'rankine-earth-pressure':
+        return (
+          <>
+            <polygon points="44,10 60,10 64,48 44,48" fill="currentColor" fillOpacity="0.22" stroke="currentColor" strokeWidth="1.8" />
+            <line x1="60" y1="16" x2="180" y2="16" stroke="currentColor" strokeWidth="1.5" />
+            <polygon points="62,16 122,48 64,48" fill="var(--subj-accent)" fillOpacity="0.25" stroke="var(--subj-accent)" strokeWidth="1.8" />
+            <line x1="88" y1="36" x2="66" y2="36" stroke="var(--subj-text)" strokeWidth="1.8" />
+            <polygon points="64,36 70,33 70,39" fill="var(--subj-text)" />
+          </>
+        );
+      case 'geomechanics-continuum':
+        return (
+          <>
+            <rect x="34" y="14" width="28" height="28" rx="2" fill="var(--subj-accent)" fillOpacity="0.2" stroke="var(--subj-accent)" strokeWidth="1.8" />
+            <line x1="48" y1="4" x2="48" y2="13" stroke="var(--subj-text)" strokeWidth="1.6" />
+            <line x1="128" y1="12" x2="128" y2="20" stroke="var(--diagram-red)" strokeWidth="2" />
+            <path d="M 102,22 C 102,48 154,48 154,22" fill="var(--subj-accent)" fillOpacity="0.18" stroke="var(--subj-accent)" strokeWidth="1.6" />
+            <path d="M 114,22 C 114,38 142,38 142,22" fill="none" stroke="var(--subj-text)" strokeWidth="1.3" strokeDasharray="3 2" />
+          </>
+        );
+      case 'soil-strain-shear':
+        return (
+          <>
+            <polygon points="36,16 66,16 74,42 44,42" fill="var(--subj-accent)" fillOpacity="0.2" stroke="var(--subj-accent)" strokeWidth="1.8" />
+            <polyline points="104,44 180,44" stroke="currentColor" strokeWidth="1.3" opacity="0.6" />
+            <polyline points="104,10 104,44" stroke="currentColor" strokeWidth="1.3" opacity="0.6" />
+            <path d="M 104,44 Q 124,14 148,22 T 178,24" fill="none" stroke="var(--subj-accent)" strokeWidth="2.2" />
+          </>
+        );
+      case 'lp-optimization':
+        return (
+          <>
+            <line x1="30" y1="46" x2="176" y2="46" stroke="currentColor" strokeWidth="1.4" opacity="0.6" />
+            <line x1="44" y1="8" x2="44" y2="50" stroke="currentColor" strokeWidth="1.4" opacity="0.6" />
+            <polygon points="44,46 44,18 96,14 134,32 122,46" fill="var(--subj-accent)" fillOpacity="0.22" stroke="var(--subj-accent)" strokeWidth="1.8" />
+            <line x1="76" y1="8" x2="152" y2="42" stroke="var(--diagram-red)" strokeWidth="1.6" strokeDasharray="4 3" />
+            <circle cx="96" cy="14" r="3.2" fill="var(--subj-text)" />
+          </>
+        );
+      case 'nlp-optimization':
+        return (
+          <>
+            <ellipse cx="110" cy="28" rx="56" ry="20" fill="none" stroke="var(--subj-accent)" strokeWidth="1.4" opacity="0.45" />
+            <ellipse cx="110" cy="28" rx="34" ry="12" fill="var(--subj-accent)" fillOpacity="0.14" stroke="var(--subj-accent)" strokeWidth="1.5" />
+            <polyline points="56,36 86,20 108,28" fill="none" stroke="var(--diagram-red)" strokeWidth="1.8" />
+            <circle cx="108" cy="28" r="3" fill="var(--subj-text)" />
+          </>
+        );
+      default:
+        return (
+          <>
+            <line x1="24" y1="42" x2="176" y2="42" stroke="currentColor" strokeWidth="1.5" opacity="0.55" />
+            <path d="M 28,38 Q 74,10 116,28 T 172,16" fill="none" stroke="var(--subj-accent)" strokeWidth="2.4" />
+            <circle cx="116" cy="28" r="3.2" fill="var(--subj-text)" />
+          </>
+        );
+    }
+  };
+
+  return (
+    <div
+      data-subject-theme={themeKey}
+      className="unit-preview-box rounded-lg px-2.5 py-1.5 flex items-center justify-center overflow-hidden"
+      aria-hidden="true"
+    >
+      <svg
+        viewBox="0 0 200 56"
+        className="w-full h-11 text-[var(--text-primary)]"
+        preserveAspectRatio="xMidYMid meet"
+      >
+        {renderArtwork()}
+      </svg>
+    </div>
+  );
+};

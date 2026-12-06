@@ -119,4 +119,113 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     expect(res.status).toBe(404);
     expect(res.headers.get('Content-Type')).toContain('charset=utf-8');
   });
+
+  it('handles POST /api/feedback with validation, PII masking, structured logs, and optional D1', async () => {
+    const logs: string[] = [];
+    const origLog = console.log;
+    console.log = (...args: unknown[]) => {
+      logs.push(args.map(String).join(' '));
+    };
+
+    const boundArgs: unknown[][] = [];
+    const mockDb = {
+      prepare: () => ({
+        bind: (...args: unknown[]) => {
+          boundArgs.push(args);
+          return {
+            run: async () => ({ success: true }),
+          };
+        },
+      }),
+    };
+
+    try {
+      const req = new Request('https://dobokunomanabiya.skyblueao77.workers.dev/api/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          category: 'formula',
+          message: '符号規約の確認です user@example.com まで',
+          locationHint: '第1章',
+          targetPath: '/unit/mohr-circle?s1=250',
+          unitId: 'mohr-circle',
+          website: '',
+        }),
+      });
+      const res = await worker.fetch(
+        req,
+        {
+          ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
+          FEEDBACK_DB: mockDb,
+        },
+        undefined
+      );
+      expect(res.status).toBe(201);
+      const body = (await res.json()) as { ok: boolean; reportId: string };
+      expect(body.ok).toBe(true);
+      expect(body.reportId).toMatch(/^[0-9a-f-]{36}$/i);
+
+      expect(logs.length).toBe(1);
+      const logged = JSON.parse(logs[0]) as { event: string; message: string; targetPath: string };
+      expect(logged.event).toBe('feedback_report');
+      expect(logged.message).toContain('[メール非表示]');
+      expect(logged.targetPath).toBe('/unit/mohr-circle?s1=250');
+
+      expect(boundArgs.length).toBe(1);
+      expect(boundArgs[0][2]).toBe('formula');
+      expect(boundArgs[0][4]).toBe('mohr-circle');
+    } finally {
+      console.log = origLog;
+    }
+  });
+
+  it('enforces method, size limit, validation errors, and honeypot on /api/feedback', async () => {
+    const dummyEnv = { ASSETS: { fetch: async () => new Response('unused', { status: 500 }) } };
+
+    const getRes = await worker.fetch(
+      new Request('https://dobokunomanabiya.skyblueao77.workers.dev/api/feedback', { method: 'GET' }),
+      dummyEnv
+    );
+    expect(getRes.status).toBe(405);
+    expect(getRes.headers.get('Allow')).toBe('POST');
+
+    const badRes = await worker.fetch(
+      new Request('https://dobokunomanabiya.skyblueao77.workers.dev/api/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ category: 'typo', message: '短い', targetPath: '/' }),
+      }),
+      dummyEnv
+    );
+    expect(badRes.status).toBe(400);
+
+    const spamRes = await worker.fetch(
+      new Request('https://dobokunomanabiya.skyblueao77.workers.dev/api/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          category: 'request',
+          message: '正常長さのスパムテスト本文',
+          targetPath: '/',
+          website: 'http://bot.example',
+        }),
+      }),
+      dummyEnv
+    );
+    expect(spamRes.status).toBe(202);
+
+    const oversizedRes = await worker.fetch(
+      new Request('https://dobokunomanabiya.skyblueao77.workers.dev/api/feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          category: 'request',
+          message: 'a'.repeat(9000),
+          targetPath: '/',
+        }),
+      }),
+      dummyEnv
+    );
+    expect(oversizedRes.status).toBe(413);
+  });
 });

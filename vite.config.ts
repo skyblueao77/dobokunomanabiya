@@ -1,7 +1,100 @@
+import { randomUUID } from 'node:crypto'
+import type { IncomingMessage, ServerResponse } from 'node:http'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import {
+  MAX_FEEDBACK_BODY_BYTES,
+  validateFeedbackPayload,
+} from './src/utils/feedbackCore.js'
+
+function feedbackApiMockPlugin(): Plugin {
+  const attachMiddleware = (middlewares: {
+    use: (
+      route: string,
+      handler: (req: IncomingMessage, res: ServerResponse, next: () => void) => void
+    ) => void
+  }) => {
+    middlewares.use('/api/feedback', (req, res, next) => {
+      if (req.url && req.url !== '/' && req.url !== '') {
+        next()
+        return
+      }
+      if (req.method !== 'POST') {
+        res.statusCode = 405
+        res.setHeader('Allow', 'POST')
+        res.setHeader('Content-Type', 'application/json; charset=utf-8')
+        res.end(JSON.stringify({ ok: false, error: 'Method Not Allowed' }))
+        return
+      }
+
+      const chunks: Buffer[] = []
+      let total = 0
+      let tooLarge = false
+      req.on('data', (chunk: Buffer) => {
+        total += chunk.byteLength
+        if (total > MAX_FEEDBACK_BODY_BYTES) {
+          tooLarge = true
+          return
+        }
+        chunks.push(chunk)
+      })
+      req.on('end', () => {
+        res.setHeader('Content-Type', 'application/json; charset=utf-8')
+        res.setHeader('Cache-Control', 'no-store')
+        if (tooLarge) {
+          res.statusCode = 413
+          res.end(JSON.stringify({ ok: false, error: '送信データが大きすぎます（上限 8 KB）。' }))
+          return
+        }
+        let parsed: unknown
+        try {
+          parsed = JSON.parse(Buffer.concat(chunks).toString('utf8'))
+        } catch {
+          res.statusCode = 400
+          res.end(JSON.stringify({ ok: false, field: 'form', error: 'JSON 形式が正しくありません。' }))
+          return
+        }
+        const validation = validateFeedbackPayload(parsed)
+        if (!validation.ok) {
+          if (validation.spam) {
+            res.statusCode = 202
+            res.end(JSON.stringify({ ok: true, accepted: true }))
+            return
+          }
+          res.statusCode = 400
+          res.end(
+            JSON.stringify({
+              ok: false,
+              field: validation.field,
+              error: validation.error,
+            })
+          )
+          return
+        }
+        res.statusCode = 201
+        res.end(
+          JSON.stringify({
+            ok: true,
+            reportId: randomUUID(),
+            submittedAt: new Date().toISOString(),
+          })
+        )
+      })
+    })
+  }
+
+  return {
+    name: 'feedback-api-local-handler',
+    configureServer(server) {
+      attachMiddleware(server.middlewares)
+    },
+    configurePreviewServer(server) {
+      attachMiddleware(server.middlewares)
+    },
+  }
+}
 
 function katexFontDisplaySwapPlugin(): Plugin {
   return {
@@ -22,6 +115,7 @@ function katexFontDisplaySwapPlugin(): Plugin {
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
+    feedbackApiMockPlugin(),
     katexFontDisplaySwapPlugin(),
     react(),
     tailwindcss(),

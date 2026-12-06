@@ -1,6 +1,11 @@
 import seoHomeCatalog from '../data/seoHomeCatalog.json';
 import seoUnitsCatalog from '../data/seoUnitsCatalog.json';
-import { SUBJECTS, type SubjectId, type UnitId } from '../data/curriculum';
+import {
+  LEARNING_UNITS,
+  SUBJECTS,
+  getSubjectMeta,
+  type SubjectId,
+} from '../data/curriculum';
 import { buildRoutePath, type AppRoute } from './router';
 import { toTrustedJsonLdScript } from './trustedTypes';
 
@@ -151,10 +156,40 @@ export function buildRouteSeoData(
   if (route === 'home') {
     if (subject !== 'all') {
       const sKey = subject as Exclude<SubjectId, 'all'>;
-      const sMeta = seoHomeCatalog.subjects[sKey];
+      const subjectFallback = getSubjectMeta(sKey);
+      const catalogSubject = (
+        seoHomeCatalog.subjects as Record<
+          string,
+          | {
+              path: string;
+              name: string;
+              englishName: string;
+              title: string;
+              description: string;
+              h1: string;
+              lead: string;
+              keywords: string[];
+              educationalLevel: string;
+              timeRequired: string;
+            }
+          | undefined
+        >
+      )[sKey];
+      const sMeta = catalogSubject ?? {
+        path: `/subject/${sKey}`,
+        name: subjectFallback.name,
+        englishName: subjectFallback.englishName,
+        title: `${subjectFallback.name}の学習単元一覧｜${seoHomeCatalog.siteName}`,
+        description: `${subjectFallback.name}（${subjectFallback.englishName}）のインタラクティブ学習単元一覧です。${subjectFallback.description}`,
+        h1: `${subjectFallback.name}｜インタラクティブ学習単元`,
+        lead: subjectFallback.description,
+        keywords: [subjectFallback.name, subjectFallback.englishName, '土木工学'],
+        educationalLevel: '大学・高専',
+        timeRequired: 'PT30M',
+      };
       const canonicalUrl = `${cleanSiteUrl}${sMeta.path}`;
-      const subjectUnits = (
-        Object.entries(seoUnitsCatalog.units) as [UnitId, (typeof seoUnitsCatalog.units)[UnitId]][]
+      const subjectUnits = Object.entries(
+        seoUnitsCatalog.units as Record<string, { subjectId: string; shortTitle: string; path: string }>
       ).filter(([, u]) => u.subjectId === sKey);
 
       return {
@@ -278,10 +313,53 @@ export function buildRouteSeoData(
 
   // Unit page
   const unitId = route;
-  const uMeta = seoUnitsCatalog.units[unitId];
-  const sMeta = seoHomeCatalog.subjects[uMeta.subjectId as Exclude<SubjectId, 'all'>];
+  const unitFallback = LEARNING_UNITS.find((u) => u.id === unitId);
+  const catalogUnit = (
+    seoUnitsCatalog.units as Record<
+      string,
+      | {
+          path: string;
+          markdownPath: string;
+          subjectId: string;
+          title: string;
+          shortTitle: string;
+          description: string;
+          h1: string;
+          lead: string;
+          keywords: string[];
+          educationalLevel: string;
+          timeRequired: string;
+          learningObjectives: string[];
+        }
+      | undefined
+    >
+  )[unitId];
+  const uMeta = catalogUnit ?? {
+    path: buildRoutePath(unitId),
+    markdownPath: `/unit/${unitId}.md`,
+    subjectId: unitFallback?.subjectId ?? 'structural',
+    title: `${unitFallback?.title ?? unitId}｜${seoHomeCatalog.siteName}`,
+    shortTitle: unitFallback?.title ?? unitId,
+    description: unitFallback?.subtitle ?? '',
+    h1: unitFallback?.title ?? unitId,
+    lead: unitFallback?.subtitle ?? '',
+    keywords: unitFallback?.tags ?? [],
+    educationalLevel: '大学・高専',
+    timeRequired: `PT${unitFallback?.estimatedMinutes ?? 20}M`,
+    learningObjectives: [],
+  };
+  const sMetaFallback = getSubjectMeta(uMeta.subjectId as Exclude<SubjectId, 'all'>);
+  const sMeta =
+    (seoHomeCatalog.subjects as Record<string, { path: string; name: string; englishName: string } | undefined>)[
+      uMeta.subjectId
+    ] ?? {
+      path: `/subject/${uMeta.subjectId}`,
+      name: sMetaFallback.name,
+      englishName: sMetaFallback.englishName,
+    };
   const canonicalUrl = `${cleanSiteUrl}${buildRoutePath(unitId)}`;
-  const unitFaqs = seoUnitsCatalog.unitFaqs[unitId] ?? [];
+  const unitFaqs =
+    (seoUnitsCatalog.unitFaqs as Record<string, FaqItem[] | undefined>)[unitId] ?? [];
 
   return {
     path: uMeta.path,

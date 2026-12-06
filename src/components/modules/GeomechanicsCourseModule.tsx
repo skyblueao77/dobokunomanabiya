@@ -1,5 +1,5 @@
 import React, { lazy } from 'react';
-import { type UnitId } from '../../data/curriculum';
+import type { StandardUnitModuleProps } from '../../data/unitRegistry';
 import { buildRoutePath } from '../../utils/router';
 import {
   CourseModuleShell,
@@ -44,26 +44,21 @@ const CHAPTERS: readonly CourseChapterDescriptor<ChapterIndex>[] = [
 
 const UNIT_PATH = buildRoutePath('geomechanics-continuum');
 
-interface GeomechanicsCourseModuleProps {
-  isCompleted: boolean;
-  onToggleUnitComplete: () => void;
-  completedExerciseIds: string[];
-  onToggleExerciseDone: (id: string) => void;
-  onMarkExerciseDone: (id: string) => void;
-  onBackToPortal: () => void;
-  onOpenUnit: (unitId: UnitId) => void;
-}
-
-export const GeomechanicsCourseModule: React.FC<GeomechanicsCourseModuleProps> = ({
+export const GeomechanicsCourseModule: React.FC<StandardUnitModuleProps> = ({
+  unitId,
   isCompleted,
   onToggleUnitComplete,
   completedExerciseIds,
   onToggleExerciseDone,
   onMarkExerciseDone,
   onBackToPortal,
-  onOpenUnit,
+  onNavigateUnit,
+  onOpenFeedback,
 }) => (
   <CourseModuleShell
+    unitId={unitId}
+    subjectTheme="soil"
+    subjectName="土質力学"
     unitPath={UNIT_PATH}
     title="土質力学・地盤連続体｜応力テンソル〜弾性地盤の応力と変形"
     description="多次元応力・コーシーの公式・主応力と不変量・用極法・弾性地盤の応力（Boussinesq / 重ね合わせ）・変形を「理解 → 想像 → 演習」で体系的に学びます。"
@@ -73,6 +68,7 @@ export const GeomechanicsCourseModule: React.FC<GeomechanicsCourseModuleProps> =
     onToggleUnitComplete={onToggleUnitComplete}
     completedExerciseIds={completedExerciseIds}
     onBackToPortal={onBackToPortal}
+    onOpenFeedback={onOpenFeedback}
     renderChapter={(chId) => {
       switch (chId) {
         case 1:
@@ -105,7 +101,7 @@ export const GeomechanicsCourseModule: React.FC<GeomechanicsCourseModuleProps> =
               completedIds={completedExerciseIds}
               onToggleDone={onToggleExerciseDone}
               onMarkDone={onMarkExerciseDone}
-              onOpenUnit={onOpenUnit}
+              onOpenUnit={(targetId) => onNavigateUnit(targetId)}
             />
           );
         case 5:

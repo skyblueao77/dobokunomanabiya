@@ -5,9 +5,11 @@ import {
   UNIT_EXERCISE_IDS,
   getSubjectMeta,
   getTotalExerciseProgress,
+  getUnifiedCompletedExerciseIds,
   getUnitExerciseProgress,
   getUnitsBySubject,
 } from './curriculum';
+import { UNIT_REGISTRY } from './unitRegistry';
 
 describe('curriculum', () => {
   it('orders top-bar subjects as 構造力学, 水理学, 土質力学, 数理計画', () => {
@@ -65,5 +67,15 @@ describe('curriculum', () => {
     expect(getUnitExerciseProgress('soil-strain-shear', snapshot)).toEqual({ solved: 1, total: 8 });
     expect(getUnitExerciseProgress('mohr-circle', snapshot)).toEqual({ solved: 2, total: 3 });
     expect(getTotalExerciseProgress(snapshot)).toEqual({ solved: 12, total: 54 });
+    expect(getUnifiedCompletedExerciseIds(snapshot)).toContain('mohr-q1');
+    expect(getUnifiedCompletedExerciseIds(snapshot)).toContain('mohr-q3');
+  });
+
+  it('keeps UNIT_REGISTRY synchronized with LEARNING_UNITS and loaders', () => {
+    expect(UNIT_REGISTRY).toHaveLength(LEARNING_UNITS.length);
+    for (const entry of UNIT_REGISTRY) {
+      expect(typeof entry.loadModule).toBe('function');
+      expect(entry.exerciseIds.length).toBe(entry.exerciseCount);
+    }
   });
 });

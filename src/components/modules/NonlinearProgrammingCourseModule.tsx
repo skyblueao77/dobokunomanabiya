@@ -1,4 +1,5 @@
 import React, { lazy } from 'react';
+import type { StandardUnitModuleProps } from '../../data/unitRegistry';
 import { buildRoutePath } from '../../utils/router';
 import {
   CourseModuleShell,
@@ -27,24 +28,20 @@ const NLP_CHAPTERS: readonly CourseChapterDescriptor<NlpChapterIndex>[] = [
 
 const UNIT_PATH = buildRoutePath('nlp-optimization');
 
-interface NonlinearProgrammingCourseModuleProps {
-  isCompleted: boolean;
-  onToggleUnitComplete: () => void;
-  completedExerciseIds: string[];
-  onToggleExerciseDone: (id: string) => void;
-  onMarkExerciseDone: (id: string) => void;
-  onBackToPortal: () => void;
-}
-
-export const NonlinearProgrammingCourseModule: React.FC<NonlinearProgrammingCourseModuleProps> = ({
+export const NonlinearProgrammingCourseModule: React.FC<StandardUnitModuleProps> = ({
+  unitId,
   isCompleted,
   onToggleUnitComplete,
   completedExerciseIds,
   onToggleExerciseDone,
   onMarkExerciseDone,
   onBackToPortal,
+  onOpenFeedback,
 }) => (
   <CourseModuleShell
+    unitId={unitId}
+    subjectTheme="math-programming"
+    subjectName="数理計画"
     unitPath={UNIT_PATH}
     title="数理計画｜非線形計画法（最適性条件・狭義凸性・包絡線定理・ニュートン法）"
     description="制約なし非線形最適化の理論と計算手法を、等高線マップと勾配・ヘッセ行列のリアルタイム可視化で直感的に習得します。"
@@ -54,6 +51,7 @@ export const NonlinearProgrammingCourseModule: React.FC<NonlinearProgrammingCour
     onToggleUnitComplete={onToggleUnitComplete}
     completedExerciseIds={completedExerciseIds}
     onBackToPortal={onBackToPortal}
+    onOpenFeedback={onOpenFeedback}
     renderChapter={(chId) => {
       switch (chId) {
         case 1:

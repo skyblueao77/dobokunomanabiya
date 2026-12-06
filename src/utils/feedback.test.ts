@@ -1,0 +1,69 @@
+import { describe, expect, it } from 'vitest';
+import {
+  buildPrefilledGitHubIssueUrl,
+  maskPii,
+  validateFeedbackPayload,
+} from './feedback';
+
+describe('feedback validation, PII masking & GitHub fallback URL', () => {
+  it('accepts valid feedback payload and masks accidental email/phone PII', () => {
+    const result = validateFeedbackPayload({
+      category: 'formula',
+      message: 'ランキン土圧の式を確認してください。連絡先は test.user@example.com または 090-1234-5678 です。',
+      locationHint: '第2問の解説',
+      targetPath: '/unit/rankine-earth-pressure?H=6&mode=passive',
+      unitId: 'rankine-earth-pressure',
+      website: '',
+    });
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.data.category).toBe('formula');
+      expect(result.data.message).toContain('[メール非表示]');
+      expect(result.data.message).toContain('[電話番号非表示]');
+      expect(result.data.message).not.toContain('test.user@example.com');
+      expect(result.data.message).not.toContain('090-1234-5678');
+      expect(result.data.targetPath).toBe('/unit/rankine-earth-pressure?H=6&mode=passive');
+      expect(result.data.unitId).toBe('rankine-earth-pressure');
+    }
+  });
+
+  it('rejects too-short messages and detects honeypot spam', () => {
+    const shortRes = validateFeedbackPayload({
+      category: 'typo',
+      message: 'ミス',
+      targetPath: '/',
+      website: '',
+    });
+    expect(shortRes.ok).toBe(false);
+    if (!shortRes.ok) {
+      expect(shortRes.spam).toBe(false);
+      expect(shortRes.field).toBe('message');
+    }
+
+    const spamRes = validateFeedbackPayload({
+      category: 'request',
+      message: 'スパム本文テストメッセージです',
+      targetPath: '/',
+      website: 'https://spam.example.invalid',
+    });
+    expect(spamRes.ok).toBe(false);
+    if (!spamRes.ok) {
+      expect(spamRes.spam).toBe(true);
+    }
+  });
+
+  it('masks PII in GitHub fallback issue URLs', () => {
+    expect(maskPii('mail: foo@bar.co.jp')).toBe('mail: [メール非表示]');
+    const url = buildPrefilledGitHubIssueUrl({
+      category: 'calculation',
+      targetPath: '/unit/beam-sfd-bmd?L=8',
+      unitTitle: '単純梁の SFD・BMD 解析',
+      locationHint: 'BMD最大値',
+      message: '符号の向きを確認したい foo@example.org',
+    });
+    expect(url).toContain('https://github.com/skyblueao77/dobokunomanabiya/issues/new?');
+    expect(url).not.toContain('foo@example.org');
+    expect(decodeURIComponent(url)).toContain('/unit/beam-sfd-bmd?L=8');
+  });
+});

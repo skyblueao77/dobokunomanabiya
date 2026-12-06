@@ -1,10 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, ArrowLeft, CheckCircle2, RotateCcw } from 'lucide-react';
+import { AlertTriangle, CheckCircle2 } from 'lucide-react';
+import type { StandardUnitModuleProps } from '../../data/unitRegistry';
 import { calculateMohrCircle, type MohrInputs } from '../../utils/mohrPhysics';
 import {
   buildRoutePath,
   getSearchParamFromLocation,
-  isPlainLeftClick,
   normalizePathname,
 } from '../../utils/router';
 import { SliderInput } from '../SliderInput';
@@ -12,7 +12,7 @@ import { MohrCircleSVG } from '../MohrCircleSVG';
 import { SoilElementSVG } from '../SoilElementSVG';
 import { CalculationSteps } from '../CalculationSteps';
 import { PracticeProblems } from '../PracticeProblems';
-import { CopyShareButton } from '../CopyShareButton';
+import { UnitHeaderShell } from '../UnitHeaderShell';
 import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 
@@ -52,24 +52,16 @@ function parseInitialInputs(): MohrInputs {
   }
 }
 
-interface MohrCircleModuleProps {
-  isCompleted: boolean;
-  onToggleUnitComplete: () => void;
-  completedProblemIds: number[];
-  onToggleProblemDone: (id: number) => void;
-  onMarkProblemDone: (id: number) => void;
-  onBackToPortal: () => void;
-  onOpenContinuumCourse?: () => void;
-}
-
-export const MohrCircleModule: React.FC<MohrCircleModuleProps> = ({
+export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
+  unitId,
   isCompleted,
   onToggleUnitComplete,
-  completedProblemIds,
-  onToggleProblemDone,
-  onMarkProblemDone,
+  completedExerciseIds,
+  onToggleExerciseDone,
+  onMarkExerciseDone,
   onBackToPortal,
-  onOpenContinuumCourse,
+  onNavigateUnit,
+  onOpenFeedback,
 }) => {
   const [inputs, setInputs] = useState<MohrInputs>(() => parseInitialInputs());
 
@@ -130,71 +122,23 @@ export const MohrCircleModule: React.FC<MohrCircleModuleProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* 単元ヘッダー・アクションバー */}
-      <div className="app-surface rounded-xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-3">
-            <a
-              href={buildRoutePath('home', 'all')}
-              onClick={(e) => {
-                if (isPlainLeftClick(e)) {
-                  e.preventDefault();
-                  onBackToPortal();
-                }
-              }}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              ポータル一覧に戻る
-            </a>
-            {onOpenContinuumCourse && (
-              <a
-                href={buildRoutePath('geomechanics-continuum', 'all', '?ch=4')}
-                onClick={(e) => {
-                  if (isPlainLeftClick(e)) {
-                    e.preventDefault();
-                    onOpenContinuumCourse();
-                  }
-                }}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:underline cursor-pointer"
-              >
-                一般応力・用極法（応力と変形コース 第4章）へ →
-              </a>
-            )}
-          </div>
-          <h1 id="main-content" tabIndex={-1} className="portal-h1 font-bold">
-            土質力学｜モールの応力円・破壊規準
-          </h1>
-          <p className="text-xs sm:text-sm app-text-muted">
-            圧縮正（＋）・引張負（−）の教科書規約に基づき、主応力・任意面の応力・有効応力・破壊判定をリアルタイム可視化します。
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <CopyShareButton getTextToCopy={() => window.location.href} />
-          <button
-            type="button"
-            onClick={() => setInputs(DEFAULT_INPUTS)}
-            className="interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer"
-          >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            初期値
-          </button>
-          <button
-            type="button"
-            aria-pressed={isCompleted}
-            onClick={onToggleUnitComplete}
-            className={`interactive-btn inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold border cursor-pointer ${
-              isCompleted
-                ? 'bg-emerald-700 text-white border-emerald-800 dark:border-emerald-500'
-                : 'app-surface'
-            }`}
-          >
-            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-            {isCompleted ? '単元完了済み' : 'この単元を完了にする'}
-          </button>
-        </div>
-      </div>
+      <UnitHeaderShell
+        unitId={unitId}
+        subjectTheme="soil"
+        subjectName="土質力学"
+        title="土質力学｜モールの応力円・破壊規準"
+        description="圧縮正（＋）・引張負（−）の教科書規約に基づき、主応力・任意面の応力・有効応力・破壊判定をリアルタイム可視化します。"
+        isCompleted={isCompleted}
+        onToggleUnitComplete={onToggleUnitComplete}
+        onBackToPortal={onBackToPortal}
+        onResetDefaults={() => setInputs(DEFAULT_INPUTS)}
+        onOpenFeedback={onOpenFeedback}
+        secondaryLink={{
+          label: '一般応力・用極法（応力と変形コース 第4章）へ →',
+          href: buildRoutePath('geomechanics-continuum', 'all', '?ch=4'),
+          onClick: () => onNavigateUnit('geomechanics-continuum', '?ch=4'),
+        }}
+      />
 
       {/* シミュレーター本体 */}
       <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
@@ -374,9 +318,9 @@ export const MohrCircleModule: React.FC<MohrCircleModuleProps> = ({
 
       <PracticeProblems
         onLoadPreset={handleLoadPreset}
-        completedIds={completedProblemIds}
-        onToggleProblemDone={onToggleProblemDone}
-        onMarkProblemDone={onMarkProblemDone}
+        completedIds={completedExerciseIds}
+        onToggleProblemDone={onToggleExerciseDone}
+        onMarkProblemDone={onMarkExerciseDone}
       />
     </div>
   );

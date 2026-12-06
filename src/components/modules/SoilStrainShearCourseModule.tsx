@@ -1,4 +1,5 @@
 import React, { lazy } from 'react';
+import type { StandardUnitModuleProps } from '../../data/unitRegistry';
 import { buildRoutePath } from '../../utils/router';
 import {
   CourseModuleShell,
@@ -37,24 +38,20 @@ const SOIL_SHEAR_CHAPTERS: readonly CourseChapterDescriptor<SoilShearChapterInde
 
 const UNIT_PATH = buildRoutePath('soil-strain-shear');
 
-interface SoilStrainShearCourseModuleProps {
-  isCompleted: boolean;
-  onToggleUnitComplete: () => void;
-  completedExerciseIds: string[];
-  onToggleExerciseDone: (id: string) => void;
-  onMarkExerciseDone: (id: string) => void;
-  onBackToPortal: () => void;
-}
-
-export const SoilStrainShearCourseModule: React.FC<SoilStrainShearCourseModuleProps> = ({
+export const SoilStrainShearCourseModule: React.FC<StandardUnitModuleProps> = ({
+  unitId,
   isCompleted,
   onToggleUnitComplete,
   completedExerciseIds,
   onToggleExerciseDone,
   onMarkExerciseDone,
   onBackToPortal,
+  onOpenFeedback,
 }) => (
   <CourseModuleShell
+    unitId={unitId}
+    subjectTheme="soil"
+    subjectName="土質力学"
     unitPath={UNIT_PATH}
     title="土質力学｜ひずみの定義と土のせん断特性（一面せん断・三軸試験）"
     description="圧縮正規約における各種ひずみの定義、圧密とせん断の本質的違い、直接せん断（一面せん断）と間接せん断（三軸圧縮）の応答と有効応力経路を4章構成で学びます。"
@@ -64,6 +61,7 @@ export const SoilStrainShearCourseModule: React.FC<SoilStrainShearCourseModulePr
     onToggleUnitComplete={onToggleUnitComplete}
     completedExerciseIds={completedExerciseIds}
     onBackToPortal={onBackToPortal}
+    onOpenFeedback={onOpenFeedback}
     renderChapter={(chId) => {
       switch (chId) {
         case 1:
