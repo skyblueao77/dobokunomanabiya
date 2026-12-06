@@ -1,12 +1,21 @@
 import {
   type FeedbackCategory,
   type SanitizedFeedbackData,
+  MAX_FEEDBACK_MESSAGE_LENGTH,
+  MAX_LOCATION_HINT_LENGTH,
+  MIN_FEEDBACK_MESSAGE_LENGTH,
   maskPii,
   validateFeedbackPayload,
 } from './feedbackCore.js';
 
 export type { FeedbackCategory, SanitizedFeedbackData };
-export { maskPii, validateFeedbackPayload };
+export {
+  MAX_FEEDBACK_MESSAGE_LENGTH,
+  MAX_LOCATION_HINT_LENGTH,
+  MIN_FEEDBACK_MESSAGE_LENGTH,
+  maskPii,
+  validateFeedbackPayload,
+};
 
 export interface FeedbackContext {
   category?: FeedbackCategory;

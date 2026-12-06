@@ -1,25 +1,61 @@
-# 土木の学び舎｜土木工学インタラクティブ学習ポータル
+# 土木の学び舎｜土木工学・数理計画インタラクティブ学習ポータル
 
-日本の土木系大学生・高専生向けのクライアント完結型インタラクティブ学習Webアプリケーション「土木の学び舎」です。
+日本の大学・高専の土木系学生向けのインタラクティブ学習 Web アプリケーション「土木の学び舎」です。
+React + TypeScript + Vite (PWA) の高速なフロントエンドと、Cloudflare Workers（厳格な CSP nonce / Trusted Types・静的アセット無料枠配信・フィードバック API のスパム/レート制限防御）および Cloudflare D1 によるフィードバック収集基盤（構造化ログ併用）で構成されています。
 
-## 収録単元
-- **土質力学**: モールの応力円・モール・クーロンの破壊規準・有効応力（圧縮正規約準拠、実空間微小土要素連動、KaTeX途中式、オリジナル演習3問）
-- **土質力学**: ランキン土圧（主働・受働土圧係数 $K_a, K_p$、引張亀裂深さ、合力計算）
-- **構造力学**: 単純梁のせん断力図 (SFD)・曲げモーメント図 (BMD) 解析
-- **水理学**: 開水路等流・マニングの公式・フルード数による流況判定
-- **数理計画**: 線形計画法（図解法・シンプレックス法・双対理論・感度分析・輸送/割当問題、オリジナル演習10問）
-- **数理計画**: 非線形計画法（最適性条件とヘッセ行列・狭義凸性と感度分析・包絡線定理・ニュートン法、オリジナル演習6問）
+## 収録単元（全4科目・10単元 / オリジナル演習54問）
+
+### 構造力学（Structural Mechanics）
+- **単純梁の SFD・BMD 解析**: 集中荷重・等分布荷重を受ける静定ばりの支点反力と最大曲げモーメント（演習3問）
+- **片持ち梁の SFD・BMD とたわみ解析**: 固定端反力・集中モーメント・断面二次モーメント $EI$・弾性曲線による自由端たわみ（演習3問）
+
+### 水理学（Hydraulics）
+- **開水路等流・マニングの公式**: 台形・長方形断面の径深 $R$、平均流速 $v$、流量 $Q$、フルード数による常流/射流判定（演習3問）
+- **比エネルギー曲線・限界水深・跳水（Hydraulic Jump）**: 比エネルギー $E$-$h$ 曲線、限界水深 $h_c$・交代水深、ベランジェ式による共役水深と減勢損失 $\Delta E$（演習3問）
+
+### 土質力学（Soil Mechanics・圧縮正規約準拠）
+- **モールの応力円・破壊規準**: 圧縮正規約、回転角 $2\theta$、モール・クーロン破壊包絡線、有効応力と間隙水圧（演習3問）
+- **ランキン土圧（主働・受働土圧）**: 擁壁背面の土圧係数 $K_a, K_p$、合力の作用位置、粘着力 $c$ の影響（演習3問）
+- **ひずみの定義と土のせん断特性（一面せん断・三軸試験）**: 圧縮正規約によるひずみの定義・ダイレイタンシー・一面せん断・三軸試験とスケンプトン係数・有効応力経路（全4章・演習8問）
+- **地盤の応力と変形（連続体力学〜弾性地盤）**: 多次元応力・コーシーの公式・主応力と不変量・モールの応力円と用極法・Boussinesq 弾性地盤内応力と変形（全6章・演習12問）
+
+### 数理計画（Mathematical Programming）
+- **線形計画法（図解法〜シンプレックス・双対・輸送計画）**: 定式化・図解法・ピボット掃き出し法・シンプレックスタブロー・双対理論と相補性・感度分析・輸送/割当問題（全5章・演習10問）
+- **非線形計画法（最適性条件・狭義凸性・ニュートン法）**: 一階/二階最適性条件とヘッセ行列・狭義凸性とパラメータ感度分析・包絡線定理・多変数ニュートン法（全3章・演習6問）
 
 ## ローカル開発・検証
+
 ```bash
-npm install
-npm run dev      # 開発サーバー起動
-npm test         # Vitest 単体テスト
-npm run lint     # oxlint チェック
-npm run build    # TypeScript型チェック + 本番ビルド
+npm ci
+npx playwright install chromium  # E2E 用ブラウザ（初回のみ）
+npm run dev                      # 開発サーバー起動
+npm run lint                     # oxlint 静的解析
+npm test                         # Vitest 単体テスト（物理計算・カタログ整合性・Worker防御）
+npm run build                    # TypeScript 型チェック + 本番ビルド + SEO/AEO プリレンダリング
+npm run check:budgets            # エントリチャンク・CourseShell・SWプリキャッシュ容量予算チェック
+npm run test:e2e                 # Playwright E2E テスト（アクセシビリティ・数式・SVG・操作検証）
 ```
 
-## Cloudflare デプロイ設定
+## Cloudflare Workers デプロイ & CI/CD
+
+- **Workers 構成**: [wrangler.jsonc](./wrangler.jsonc)（`main: "worker/index.js"`, `assets.directory: "./dist"`）
+  - `/assets/*` や画像・CSS・JS・`.md`・`sw.js` 等の静的アセットは `run_worker_first` 対象外として Cloudflare Assets から無料枠（リクエスト無制限）で配信されます。
+  - `/api/feedback` は入力長・型検証（本文上限 1,000 文字、余分なフィールド除外）、許可オリジン検証、IP ハッシュ単位のスライディングウィンドウ（各 Worker isolate 内のローカル集計で 1 分間 5 件超を `429 Too Many Requests` で制限、デプロイ全体での厳密な合算ではありません）を備えています。さらに、`FEEDBACK_DB` がバインドされ D1 読み取りが成功する環境では、D1 の直近 1 分間の総書き込み件数（30 件を目安とするベストエフォート上限であり、同時書き込みのタイミングにより超過する場合があります）によるバースト保護も動作します（デフォルトの D1 未バインド構成や D1 読み取り失敗時はスキップされます）。
 - **Build command**: `npm run build`
-- **Build output directory**: `dist`（[wrangler.jsonc](./wrangler.jsonc) で `./dist` を指定済み）
-- **Node.js version**: `20` 以上（推奨: `22` または `24`）
+- **Node.js version**: `20` 以上（CI は `24` を使用）
+- **自動マージ**: `.github/workflows/dependabot-auto-merge.yml` により Dependabot の `semver-patch` 更新は自動マージされます。
+
+## D1 データベースの本番作成・バインディング・マイグレーション
+
+`POST /api/feedback` は D1 未設定時でも Workers Observability 構造化ログのみで安全に動作します。D1 へ永続保存する場合は、`npx wrangler login` で認証済みの状態で以下の順に作成・バインディング・マイグレーションを行ってください：
+
+1. D1 データベースを作成します（`wrangler` は `npx` 経由で自動取得されます）。
+   ```bash
+   npm run db:create
+   ```
+2. 出力された `database_id` を [wrangler.jsonc](./wrangler.jsonc) の `d1_databases` ブロックに設定し、コメントを解除します。
+3. マイグレーションを適用します（`wrangler.jsonc` の `d1_databases` 設定を参照します）。
+   ```bash
+   npm run db:migrate:remote
+   ```
+4. Cloudflare Workers へデプロイしてください（ローカル検証時は `npm run db:migrate:local` を使用できます）。
