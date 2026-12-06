@@ -1,21 +1,8 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { CORE_ROUTES } from './routes';
 
-const A11Y_ROUTES = [
-  '/',
-  '/unit/beam-sfd-bmd',
-  '/unit/cantilever-beam',
-  '/unit/open-channel-flow',
-  '/unit/specific-energy-jump',
-  '/unit/rankine-earth-pressure',
-  '/unit/mohr-circle',
-  '/unit/geomechanics-continuum',
-  '/unit/soil-strain-shear',
-  '/unit/lp-optimization',
-  '/unit/nlp-optimization',
-  '/reference',
-  '/legal',
-];
+const A11Y_ROUTES = CORE_ROUTES.filter((r) => !r.startsWith('/subject/'));
 
 test.describe('WCAG 2.2 AA automated accessibility audit (axe-core)', () => {
   for (const route of A11Y_ROUTES) {
@@ -47,4 +34,16 @@ test.describe('WCAG 2.2 AA automated accessibility audit (axe-core)', () => {
       expect(results.violations).toEqual([]);
     });
   }
+
+  test('FeedbackDialog modal has zero WCAG 2.2 AA violations when open', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: '誤りを報告', exact: true }).click();
+    await expect(page.locator('dialog[open]')).toBeVisible();
+
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+
+    expect(results.violations).toEqual([]);
+  });
 });

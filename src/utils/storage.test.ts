@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   DEFAULT_PROGRESS,
+  applyExerciseProgressUpdate,
   exportProgressJson,
   validateAndNormalizeProgress,
 } from './storage';
@@ -51,5 +52,18 @@ describe('study progress storage validation & serialization', () => {
       completedBasicExerciseIds: ['rankine-q1'],
       lastVisitedUnit: null,
     });
+  });
+
+  it('updates unified exercise progress cleanly across legacy and new units', () => {
+    let state = { ...DEFAULT_PROGRESS };
+    state = applyExerciseProgressUpdate(state, 'mohr-circle', 'mohr-q2', 'mark');
+    expect(state.completedProblemIds).toEqual([2]);
+    state = applyExerciseProgressUpdate(state, 'mohr-circle', 'mohr-q2', 'mark');
+    expect(state.completedProblemIds).toEqual([2]);
+    state = applyExerciseProgressUpdate(state, 'mohr-circle', 'mohr-q2', 'toggle');
+    expect(state.completedProblemIds).toEqual([]);
+
+    state = applyExerciseProgressUpdate(state, 'beam-sfd-bmd', 'beam-q1', 'toggle');
+    expect(state.completedBasicExerciseIds).toEqual(['beam-q1']);
   });
 });

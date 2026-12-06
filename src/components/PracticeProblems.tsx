@@ -7,9 +7,9 @@ import {
 
 interface PracticeProblemsProps {
   onLoadPreset: (preset: Partial<MohrInputs>) => void;
-  completedIds: number[];
-  onToggleProblemDone: (id: number) => void;
-  onMarkProblemDone: (id: number) => void;
+  completedIds: string[];
+  onToggleProblemDone: (id: string) => void;
+  onMarkProblemDone: (id: string) => void;
 }
 
 export const PracticeProblems: React.FC<PracticeProblemsProps> = ({
@@ -18,7 +18,6 @@ export const PracticeProblems: React.FC<PracticeProblemsProps> = ({
   onToggleProblemDone,
   onMarkProblemDone,
 }) => {
-  const completedStringIds = useMemo(() => completedIds.map((id) => `mohr-q${id}`), [completedIds]);
 
   const exercises = useMemo<ContinuumExercise[]>(
     () => [
@@ -136,17 +135,15 @@ export const PracticeProblems: React.FC<PracticeProblemsProps> = ({
     [onLoadPreset]
   );
 
-  const parseNumericId = (id: string) => Number(id.replace('mohr-q', ''));
-
   return (
     <ChapterExercisePanel
       chapterTitle="モールの応力円・破壊規準"
       heading="テスト対策・オリジナル演習問題（全3問・自動採点対応）"
       progressLabel="演習達成"
       exercises={exercises}
-      completedIds={completedStringIds}
-      onToggleDone={(id) => onToggleProblemDone(parseNumericId(id))}
-      onMarkDone={(id) => onMarkProblemDone(parseNumericId(id))}
+      completedIds={completedIds}
+      onToggleDone={onToggleProblemDone}
+      onMarkDone={onMarkProblemDone}
     />
   );
 };

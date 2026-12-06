@@ -1,16 +1,16 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, CheckCircle2, ChevronDown, RotateCcw } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
+import type { StandardUnitModuleProps } from '../../data/unitRegistry';
 import { calculateOpenChannelFlow, type ChannelInputs } from '../../utils/civilPhysics';
 import {
   buildRoutePath,
   getSearchParamFromLocation,
-  isPlainLeftClick,
   normalizePathname,
 } from '../../utils/router';
 import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
-import { CopyShareButton } from '../CopyShareButton';
+import { UnitHeaderShell } from '../UnitHeaderShell';
 import {
   ChapterExercisePanel,
   type ContinuumExercise,
@@ -61,22 +61,15 @@ function parseInitialChannelInputs(): ChannelInputs {
   }
 }
 
-interface OpenChannelModuleProps {
-  isCompleted: boolean;
-  onToggleUnitComplete: () => void;
-  completedExerciseIds: string[];
-  onToggleExerciseDone: (id: string) => void;
-  onMarkExerciseDone: (id: string) => void;
-  onBackToPortal: () => void;
-}
-
-export const OpenChannelModule: React.FC<OpenChannelModuleProps> = ({
+export const OpenChannelModule: React.FC<StandardUnitModuleProps> = ({
+  unitId,
   isCompleted,
   onToggleUnitComplete,
   completedExerciseIds,
   onToggleExerciseDone,
   onMarkExerciseDone,
   onBackToPortal,
+  onOpenFeedback,
 }) => {
   const [inputs, setInputs] = useState<ChannelInputs>(() => parseInitialChannelInputs());
   const res = useMemo(() => calculateOpenChannelFlow(inputs), [inputs]);
@@ -249,54 +242,20 @@ export const OpenChannelModule: React.FC<OpenChannelModuleProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="app-surface rounded-xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-1">
-          <a
-            href={buildRoutePath('home', 'all')}
-            onClick={(e) => {
-              if (isPlainLeftClick(e)) {
-                e.preventDefault();
-                onBackToPortal();
-              }
-            }}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            ポータル一覧に戻る
-          </a>
-          <h1 id="main-content" tabIndex={-1} className="portal-h1 font-bold">
-            水理学｜開水路等流・マニングの公式
-          </h1>
-          <p className="text-xs sm:text-sm app-text-muted">
-            <MathText text="台形・長方形断面の通水断面積 $A$、潤辺 $P$、径深 $R$、平均流速 $v$、流量 $Q$、フルード数 $Fr$ をリアルタイム計算します。" />
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <CopyShareButton getTextToCopy={() => window.location.href} />
-          <button
-            type="button"
-            onClick={() => setInputs(DEFAULT_CHANNEL)}
-            className="interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer"
-          >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            初期値
-          </button>
-          <button
-            type="button"
-            aria-pressed={isCompleted}
-            onClick={onToggleUnitComplete}
-            className={`interactive-btn inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold border cursor-pointer ${
-              isCompleted
-                ? 'bg-emerald-700 text-white border-emerald-800 dark:border-emerald-500'
-                : 'app-surface'
-            }`}
-          >
-            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-            {isCompleted ? '単元完了済み' : 'この単元を完了にする'}
-          </button>
-        </div>
-      </div>
+      <UnitHeaderShell
+        unitId={unitId}
+        subjectTheme="hydraulics"
+        subjectName="水理学"
+        title="水理学｜開水路等流・マニングの公式"
+        description={
+          <MathText text="台形・長方形断面の通水断面積 $A$、潤辺 $P$、径深 $R$、平均流速 $v$、流量 $Q$、フルード数 $Fr$ をリアルタイム計算します。" />
+        }
+        isCompleted={isCompleted}
+        onToggleUnitComplete={onToggleUnitComplete}
+        onBackToPortal={onBackToPortal}
+        onResetDefaults={() => setInputs(DEFAULT_CHANNEL)}
+        onOpenFeedback={onOpenFeedback}
+      />
 
       <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         <aside className="simulator-controls lg:col-span-4 app-surface rounded-xl p-4 space-y-4">

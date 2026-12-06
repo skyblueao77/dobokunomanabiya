@@ -1,12 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-  ArrowLeft,
-  CheckCircle2,
-  ChevronDown,
-  Circle,
-  Printer,
-  RotateCcw,
-} from 'lucide-react';
+import { ChevronDown, RotateCcw } from 'lucide-react';
+import type { StandardUnitModuleProps } from '../../data/unitRegistry';
 import {
   calculateSpecificEnergyAndJump,
   type SpecificEnergyInputs,
@@ -15,19 +9,10 @@ import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { SvgMathText } from '../svg/SvgMathText';
-import { CopyShareButton } from '../CopyShareButton';
+import { UnitHeaderShell } from '../UnitHeaderShell';
 import { ChapterExercisePanel, type ContinuumExercise } from '../continuum/ChapterExercisePanel';
 import { getSearchParamFromLocation } from '../../utils/router';
 import { mathMarkupToPlain } from '../../utils/mathMarkup';
-
-interface SpecificEnergyModuleProps {
-  isCompleted: boolean;
-  onToggleUnitComplete: () => void;
-  completedExerciseIds: string[];
-  onToggleExerciseDone: (exerciseId: string) => void;
-  onMarkExerciseDone: (exerciseId: string) => void;
-  onBackToPortal: () => void;
-}
 
 const DEFAULT_ENERGY: SpecificEnergyInputs = {
   discharge: 6,
@@ -154,13 +139,15 @@ function parseInitialEnergy(): SpecificEnergyInputs {
   };
 }
 
-export const SpecificEnergyModule: React.FC<SpecificEnergyModuleProps> = ({
+export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
+  unitId,
   isCompleted,
   onToggleUnitComplete,
   completedExerciseIds,
   onToggleExerciseDone,
   onMarkExerciseDone,
   onBackToPortal,
+  onOpenFeedback,
 }) => {
   const [inputs, setInputs] = useState<SpecificEnergyInputs>(() => parseInitialEnergy());
 
@@ -260,60 +247,24 @@ export const SpecificEnergyModule: React.FC<SpecificEnergyModuleProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="app-surface rounded-2xl p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <div className="flex flex-wrap items-center gap-2 text-xs app-text-muted mb-1">
-            <span>水理学</span>
-            <span aria-hidden="true">/</span>
-            <span>開水路急変流・エネルギー原理</span>
-            <span className="rounded-full bg-blue-500/15 text-blue-800 dark:text-blue-300 border border-blue-500/30 px-2 py-0.5 text-[11px] font-semibold">
-              単体テスト検証済み・学習補助用
-            </span>
-          </div>
-          <h1 id="main-content" tabIndex={-1} className="text-xl sm:text-2xl font-bold outline-none">
-            比エネルギー曲線・限界水深・跳水（Hydraulic Jump）
-          </h1>
-          <p className="text-xs sm:text-sm app-text-muted mt-1">
-            比エネルギー <MathFormula math="E = h + \frac{q^2}{2gh^2}" /> の曲線上で常流・限界流・射流と交代水深を視覚化し、射流からの跳水（ベランジェ式）による共役水深 <MathFormula math="h_2" /> と減勢損失 <MathFormula math="\Delta E" /> を確認できます。
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 no-print">
-          <CopyShareButton getTextToCopy={() => window.location.href} label="条件リンクをコピー" />
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold cursor-pointer"
-          >
-            <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-            印刷 / PDF
-          </button>
-          <button
-            type="button"
-            onClick={onToggleUnitComplete}
-            aria-pressed={isCompleted}
-            className={`interactive-btn inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold border cursor-pointer ${
-              isCompleted
-                ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/35'
-                : 'app-surface'
-            }`}
-          >
-            {isCompleted ? (
-              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <Circle className="h-4 w-4" aria-hidden="true" />
-            )}
-            {isCompleted ? '学習済み' : '学習済みにする'}
-          </button>
-          <button
-            type="button"
-            onClick={onBackToPortal}
-            className="interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold cursor-pointer"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            ポータルへ戻る
-          </button>
-        </div>
-      </div>
+      <UnitHeaderShell
+        unitId={unitId}
+        subjectTheme="hydraulics"
+        subjectName="水理学"
+        title="比エネルギー曲線・限界水深・跳水（Hydraulic Jump）"
+        description={
+          <>
+            比エネルギー <MathFormula math="E = h + \frac{q^2}{2gh^2}" /> の曲線上で常流・限界流・射流と交代水深を視覚化し、射流からの跳水（ベランジェ式）による共役水深{' '}
+            <MathFormula math="h_2" /> と減勢損失 <MathFormula math="\Delta E" /> を確認できます。
+          </>
+        }
+        isCompleted={isCompleted}
+        onToggleUnitComplete={onToggleUnitComplete}
+        onBackToPortal={onBackToPortal}
+        onResetDefaults={() => setInputs(DEFAULT_ENERGY)}
+        showPrintButton
+        onOpenFeedback={onOpenFeedback}
+      />
 
       {/* プリセット */}
       <div className="app-surface rounded-xl p-3.5 shadow-sm flex flex-wrap items-center gap-2 no-print">

@@ -1,12 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-  ArrowLeft,
-  CheckCircle2,
-  ChevronDown,
-  Circle,
-  Printer,
-  RotateCcw,
-} from 'lucide-react';
+import { ChevronDown, RotateCcw } from 'lucide-react';
+import type { StandardUnitModuleProps } from '../../data/unitRegistry';
 import {
   calculateCantileverBeam,
   type CantileverInputs,
@@ -15,18 +9,9 @@ import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { SvgMathText } from '../svg/SvgMathText';
-import { CopyShareButton } from '../CopyShareButton';
+import { UnitHeaderShell } from '../UnitHeaderShell';
 import { ChapterExercisePanel, type ContinuumExercise } from '../continuum/ChapterExercisePanel';
 import { getSearchParamFromLocation } from '../../utils/router';
-
-interface CantileverBeamModuleProps {
-  isCompleted: boolean;
-  onToggleUnitComplete: () => void;
-  completedExerciseIds: string[];
-  onToggleExerciseDone: (exerciseId: string) => void;
-  onMarkExerciseDone: (exerciseId: string) => void;
-  onBackToPortal: () => void;
-}
 
 const DEFAULT_CANTILEVER: CantileverInputs = {
   span: 4,
@@ -208,13 +193,15 @@ function parseInitialCantilever(): CantileverInputs {
   };
 }
 
-export const CantileverBeamModule: React.FC<CantileverBeamModuleProps> = ({
+export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
+  unitId,
   isCompleted,
   onToggleUnitComplete,
   completedExerciseIds,
   onToggleExerciseDone,
   onMarkExerciseDone,
   onBackToPortal,
+  onOpenFeedback,
 }) => {
   const [inputs, setInputs] = useState<CantileverInputs>(() => parseInitialCantilever());
 
@@ -292,60 +279,25 @@ export const CantileverBeamModule: React.FC<CantileverBeamModuleProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="app-surface rounded-2xl p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <div className="flex flex-wrap items-center gap-2 text-xs app-text-muted mb-1">
-            <span>構造力学</span>
-            <span aria-hidden="true">/</span>
-            <span>静定ばり・弾性曲線</span>
-            <span className="rounded-full bg-blue-500/15 text-blue-800 dark:text-blue-300 border border-blue-500/30 px-2 py-0.5 text-[11px] font-semibold">
-              単体テスト検証済み・学習補助用
-            </span>
-          </div>
-          <h1 id="main-content" tabIndex={-1} className="text-xl sm:text-2xl font-bold outline-none">
-            片持ち梁の SFD・BMD とたわみ解析
-          </h1>
-          <p className="text-xs sm:text-sm app-text-muted mt-1">
-            固定端反力 <MathFormula math="R_A, M_A" />、せん断力図 (SFD)・曲げモーメント図 (BMD) に加え、弾性曲線方程式 <MathFormula math="EI\,y'' = -M(x)" /> によるたわみ曲線と断面二次モーメント <MathFormula math="I = bh^3/12" /> の影響をリアルタイムに確認できます。
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2 no-print">
-          <CopyShareButton getTextToCopy={() => window.location.href} label="条件リンクをコピー" />
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold cursor-pointer"
-          >
-            <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-            印刷 / PDF
-          </button>
-          <button
-            type="button"
-            onClick={onToggleUnitComplete}
-            aria-pressed={isCompleted}
-            className={`interactive-btn inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold border cursor-pointer ${
-              isCompleted
-                ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/35'
-                : 'app-surface'
-            }`}
-          >
-            {isCompleted ? (
-              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <Circle className="h-4 w-4" aria-hidden="true" />
-            )}
-            {isCompleted ? '学習済み' : '学習済みにする'}
-          </button>
-          <button
-            type="button"
-            onClick={onBackToPortal}
-            className="interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold cursor-pointer"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            ポータルへ戻る
-          </button>
-        </div>
-      </div>
+      <UnitHeaderShell
+        unitId={unitId}
+        subjectTheme="structural"
+        subjectName="構造力学"
+        title="片持ち梁の SFD・BMD とたわみ解析"
+        description={
+          <>
+            固定端反力 <MathFormula math="R_A, M_A" />、せん断力図 (SFD)・曲げモーメント図 (BMD) に加え、弾性曲線方程式{' '}
+            <MathFormula math="EI\,y'' = -M(x)" /> によるたわみ曲線と断面二次モーメント{' '}
+            <MathFormula math="I = bh^3/12" /> の影響をリアルタイムに確認できます。
+          </>
+        }
+        isCompleted={isCompleted}
+        onToggleUnitComplete={onToggleUnitComplete}
+        onBackToPortal={onBackToPortal}
+        onResetDefaults={() => setInputs(DEFAULT_CANTILEVER)}
+        showPrintButton
+        onOpenFeedback={onOpenFeedback}
+      />
 
       {/* プリセット */}
       <div className="app-surface rounded-xl p-3.5 shadow-sm flex flex-wrap items-center gap-2 no-print">

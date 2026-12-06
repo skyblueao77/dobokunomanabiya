@@ -199,8 +199,8 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
 
         <ul className="list-disc pl-5 space-y-2 text-sm leading-relaxed app-text-muted">
           <li>
-            <strong className="text-[var(--text-primary)]">個人情報の不収集（クライアント完結型）：</strong>
-            本サイトはブラウザ上で完結する静的ウェブアプリケーションであり、氏名、メールアドレス、アカウント情報などの個人情報をサーバー側で収集・保存することはありません。
+            <strong className="text-[var(--text-primary)]">個人情報の不収集と任意の誤り報告：</strong>
+            本サイトは通常の閲覧・学習においてブラウザ上で完結する静的ウェブアプリケーションであり、氏名、メールアドレス、アカウント情報などの個人情報をサーバー側で収集・保存することはありません。ただし、利用者が任意で「誤りの報告・改善リクエスト」フォームを送信した場合に限り、入力された報告内容および再現確認用の対象ページURL（個人情報を除いた技術情報）が本サイトのサーバー（Cloudflare Workers）へ送信・記録されます。報告フォームには氏名や連絡先などの個人情報を入力しないでください。
           </li>
           <li>
             <strong className="text-[var(--text-primary)]">ブラウザ保存領域（localStorage）の利用：</strong>

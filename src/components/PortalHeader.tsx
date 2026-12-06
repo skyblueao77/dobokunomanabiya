@@ -4,6 +4,7 @@ import {
   Compass,
   Download,
   Menu,
+  MessageSquareWarning,
   Monitor,
   Moon,
   RefreshCw,
@@ -26,9 +27,14 @@ import {
   type ThemePreference,
 } from '../utils/storage';
 
-type NavSubjectId = Exclude<SubjectId, 'all'>;
-
 const WIDE_HEADER_MEDIA_QUERY = '(min-width: 62rem)';
+const MAX_INLINE_HEADER_SUBJECTS = 4;
+const INLINE_SUBJECTS = SUBJECTS.slice(0, MAX_INLINE_HEADER_SUBJECTS);
+const OVERFLOW_SUBJECTS = SUBJECTS.slice(MAX_INLINE_HEADER_SUBJECTS);
+const NAV_GROUP_KEYS: readonly string[] = [
+  ...SUBJECTS.map((s) => s.id),
+  ...(OVERFLOW_SUBJECTS.length > 0 ? ['__more__'] : []),
+];
 
 interface PortalHeaderProps {
   activeRoute: AppRoute;
@@ -40,6 +46,7 @@ interface PortalHeaderProps {
   progress: StudyProgress;
   onImportProgress: (next: StudyProgress) => void;
   onResetProgress: () => void;
+  onOpenFeedback?: () => void;
 }
 
 function isPopoverOpen(el: HTMLElement | null): boolean {
@@ -117,10 +124,12 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
   progress,
   onImportProgress,
   onResetProgress,
+  onOpenFeedback,
 }) => {
   const baseId = useId();
   const menuId = `${baseId}-site-menu`;
   const settingsId = `${baseId}-settings`;
+  const overflowSubId = `${baseId}-sub-more-subjects`;
   const resetDialogTitleId = `${baseId}-reset-dialog-title`;
 
   const [isWide, setIsWide] = useState<boolean>(false);
@@ -210,27 +219,17 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
   const settingsBtnRef = useRef<HTMLButtonElement | null>(null);
   const settingsPopRef = useRef<HTMLDivElement | null>(null);
 
-  const triggerRefs = useRef<Record<NavSubjectId, HTMLButtonElement | null>>({
-    structural: null,
-    hydraulics: null,
-    soil: null,
-    'math-programming': null,
-  });
-  const submenuRefs = useRef<Record<NavSubjectId, HTMLUListElement | null>>({
-    structural: null,
-    hydraulics: null,
-    soil: null,
-    'math-programming': null,
-  });
+  const triggerRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const submenuRefs = useRef<Record<string, HTMLUListElement | null>>({});
 
   const isWideRef = useRef(isWide);
-  const hoverPreviewRef = useRef<Set<NavSubjectId>>(new Set());
+  const hoverPreviewRef = useRef<Set<string>>(new Set());
 
   const closeAllNavigationPopovers = () => {
     hoverPreviewRef.current.clear();
     if (isWideRef.current) {
-      for (const s of SUBJECTS) {
-        hidePopoverSafe(submenuRefs.current[s.id]);
+      for (const key of NAV_GROUP_KEYS) {
+        hidePopoverSafe(submenuRefs.current[key]);
       }
     } else {
       hidePopoverSafe(menuRef.current);
@@ -256,17 +255,17 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
 
     if (isWide) {
       hidePopoverSafe(menuRef.current);
-      for (const subject of SUBJECTS) {
-        const sub = submenuRefs.current[subject.id];
-        const trig = triggerRefs.current[subject.id];
+      for (const key of NAV_GROUP_KEYS) {
+        const sub = submenuRefs.current[key];
+        const trig = triggerRefs.current[key];
         if (!sub || !trig) continue;
         sub.hidden = false;
         trig.setAttribute('aria-expanded', isPopoverOpen(sub) ? 'true' : 'false');
       }
     } else {
-      for (const subject of SUBJECTS) {
-        const sub = submenuRefs.current[subject.id];
-        const trig = triggerRefs.current[subject.id];
+      for (const key of NAV_GROUP_KEYS) {
+        const sub = submenuRefs.current[key];
+        const trig = triggerRefs.current[key];
         if (!sub || !trig) continue;
         hidePopoverSafe(sub);
         sub.hidden = true;
@@ -278,9 +277,9 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
   useEffect(() => {
     const cleanups: (() => void)[] = [];
 
-    for (const subject of SUBJECTS) {
-      const sub = submenuRefs.current[subject.id];
-      const trig = triggerRefs.current[subject.id];
+    for (const key of NAV_GROUP_KEYS) {
+      const sub = submenuRefs.current[key];
+      const trig = triggerRefs.current[key];
       if (!sub || !trig) continue;
 
       const onToggle = (e: Event) => {
@@ -293,7 +292,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
           } else {
             sub.style.top = '';
             sub.style.left = '';
-            hoverPreviewRef.current.delete(subject.id);
+            hoverPreviewRef.current.delete(key);
           }
         }
       };
@@ -325,31 +324,31 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
   }, []);
 
   const handleSubjectPointerEnter = (
-    subjectId: NavSubjectId,
+    groupKey: string,
     e: React.PointerEvent<HTMLLIElement>
   ) => {
     if (!isWideRef.current) return;
     if (e.pointerType === 'touch') return;
     if (!window.matchMedia?.('(hover: hover)').matches) return;
 
-    const sub = submenuRefs.current[subjectId];
-    const trig = triggerRefs.current[subjectId];
+    const sub = submenuRefs.current[groupKey];
+    const trig = triggerRefs.current[groupKey];
     if (!sub || !trig || isPopoverOpen(sub)) return;
 
-    hoverPreviewRef.current.add(subjectId);
+    hoverPreviewRef.current.add(groupKey);
     showPopoverSafe(sub, trig);
   };
 
-  const handleSubjectPointerLeave = (subjectId: NavSubjectId) => {
+  const handleSubjectPointerLeave = (groupKey: string) => {
     if (!isWideRef.current) return;
-    if (!hoverPreviewRef.current.has(subjectId)) return;
+    if (!hoverPreviewRef.current.has(groupKey)) return;
 
-    hoverPreviewRef.current.delete(subjectId);
-    hidePopoverSafe(submenuRefs.current[subjectId]);
+    hoverPreviewRef.current.delete(groupKey);
+    hidePopoverSafe(submenuRefs.current[groupKey]);
   };
 
   const handleSubjectBlur = (
-    subjectId: NavSubjectId,
+    groupKey: string,
     e: React.FocusEvent<HTMLLIElement>
   ) => {
     if (!isWideRef.current) return;
@@ -357,24 +356,24 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
     if (nextFocus instanceof Node && e.currentTarget.contains(nextFocus)) {
       return;
     }
-    hoverPreviewRef.current.delete(subjectId);
-    const sub = submenuRefs.current[subjectId];
+    hoverPreviewRef.current.delete(groupKey);
+    const sub = submenuRefs.current[groupKey];
     if (isPopoverOpen(sub)) {
       hidePopoverSafe(sub);
     }
   };
 
   const handleTriggerClick = (
-    subjectId: NavSubjectId,
+    groupKey: string,
     e: React.MouseEvent<HTMLButtonElement>
   ) => {
-    const sub = submenuRefs.current[subjectId];
-    const trig = triggerRefs.current[subjectId];
+    const sub = submenuRefs.current[groupKey];
+    const trig = triggerRefs.current[groupKey];
     if (!sub || !trig) return;
 
     if (isWideRef.current) {
-      if (hoverPreviewRef.current.has(subjectId)) {
-        hoverPreviewRef.current.delete(subjectId);
+      if (hoverPreviewRef.current.has(groupKey)) {
+        hoverPreviewRef.current.delete(groupKey);
         e.preventDefault();
       }
       return;
@@ -458,7 +457,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
               </a>
             </li>
 
-            {SUBJECTS.map((subject) => {
+            {(isWide ? INLINE_SUBJECTS : SUBJECTS).map((subject) => {
               const units = getUnitsBySubject(subject.id);
               const subId = `${baseId}-sub-${subject.id}`;
               const isSubjectActive = activeSubject === subject.id;
@@ -548,6 +547,72 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                 </li>
               );
             })}
+            {isWide && OVERFLOW_SUBJECTS.length > 0 && (
+              <li
+                className="nav-dropdown"
+                onPointerEnter={(e) => handleSubjectPointerEnter('__more__', e)}
+                onPointerLeave={() => handleSubjectPointerLeave('__more__')}
+                onBlur={(e) => handleSubjectBlur('__more__', e)}
+              >
+                <button
+                  ref={(el) => {
+                    triggerRefs.current.__more__ = el;
+                  }}
+                  type="button"
+                  aria-expanded="false"
+                  aria-controls={overflowSubId}
+                  popoverTarget={overflowSubId}
+                  data-active-subject={
+                    OVERFLOW_SUBJECTS.some((s) => s.id === activeSubject) ? 'true' : undefined
+                  }
+                  onClick={(e) => handleTriggerClick('__more__', e)}
+                  className="dropdown-trigger nav-link-item inline-flex items-center justify-between gap-1 rounded-md px-3 py-2 text-xs sm:text-sm font-semibold hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
+                >
+                  <span>他分野 ({OVERFLOW_SUBJECTS.length})</span>
+                  <ChevronDown
+                    className="chevron-icon h-3.5 w-3.5 shrink-0 transition-transform duration-150"
+                    aria-hidden="true"
+                  />
+                </button>
+                <ul
+                  ref={(el) => {
+                    submenuRefs.current.__more__ = el;
+                  }}
+                  id={overflowSubId}
+                  popover="auto"
+                  className="dropdown-list app-surface rounded-xl p-1.5 shadow-xl"
+                >
+                  {OVERFLOW_SUBJECTS.map((subject) => {
+                    const units = getUnitsBySubject(subject.id);
+                    return (
+                      <li key={subject.id}>
+                        <a
+                          href={buildRoutePath('home', subject.id)}
+                          aria-current={
+                            activeRoute === 'home' && activeSubject === subject.id
+                              ? 'page'
+                              : undefined
+                          }
+                          onClick={(e) => {
+                            if (isPlainLeftClick(e)) {
+                              e.preventDefault();
+                              onNavigate('home', subject.id);
+                              closeAllNavigationPopovers();
+                            }
+                          }}
+                          className="dropdown-link flex flex-col items-start text-start gap-0.5 rounded-lg px-3 py-2 text-xs sm:text-sm hover:bg-[var(--surface-subtle)] transition-colors"
+                        >
+                          <span className="font-semibold leading-snug">{subject.name}</span>
+                          <span className="text-xs app-text-muted">
+                            {units.length}単元 ・ {subject.englishName}
+                          </span>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </li>
+            )}
             <li>
               <a
                 href={buildRoutePath('reference')}
@@ -705,6 +770,22 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                   </p>
                 )}
               </div>
+
+              {onOpenFeedback && (
+                <div className="border-t border-[var(--border-subtle)] pt-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      hidePopoverSafe(settingsPopRef.current);
+                      onOpenFeedback();
+                    }}
+                    className="interactive-btn app-surface w-full inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold cursor-pointer"
+                  >
+                    <MessageSquareWarning className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>誤りの報告・改善リクエスト</span>
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>

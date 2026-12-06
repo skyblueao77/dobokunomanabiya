@@ -39,16 +39,11 @@ if (entryJsGzip > BUDGETS.entryJsGzipMaxBytes) {
 }
 
 // 2. Course shell chunk raw budgets (verifies chapter-level lazy splitting stays intact)
-for (const prefix of [
-  'GeomechanicsCourseModule',
-  'SoilStrainShearCourseModule',
-  'LinearProgrammingCourseModule',
-  'NonlinearProgrammingCourseModule',
-]) {
-  const file = assetFiles.find((f) => f.startsWith(`${prefix}-`) && f.endsWith('.js'));
-  if (!file) {
-    fail(`Missing course shell chunk for ${prefix}`);
-  }
+const courseShellFiles = assetFiles.filter((f) => /CourseModule-[^.]+\.js$/.test(f));
+if (courseShellFiles.length < 4) {
+  fail(`Expected at least 4 *CourseModule-*.js chunks, found ${courseShellFiles.length}`);
+}
+for (const file of courseShellFiles) {
   const size = fs.statSync(path.join(assetsDir, file)).size;
   console.log(
     `[budget-check] Course shell (${file}): ${(size / 1024).toFixed(1)} KiB (limit ${(BUDGETS.courseShellRawMaxBytes / 1024).toFixed(0)} KiB)`

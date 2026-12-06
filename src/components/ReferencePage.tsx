@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, ArrowRight, Calculator, Printer, Scale } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Calculator, MessageSquareWarning, Printer, Scale } from 'lucide-react';
+import seoUnitsCatalog from '../data/seoUnitsCatalog.json';
 import { LEARNING_UNITS, SUBJECTS, type UnitId } from '../data/curriculum';
 import { buildRoutePath, isPlainLeftClick } from '../utils/router';
 import { MathFormula } from './MathFormula';
@@ -8,6 +9,7 @@ import { MathText } from './MathText';
 interface ReferencePageProps {
   onOpenUnit: (unitId: UnitId) => void;
   onBackToPortal: () => void;
+  onOpenFeedback?: () => void;
 }
 
 type ConverterCategory = 'stress' | 'force' | 'slope' | 'discharge';
@@ -97,84 +99,36 @@ const CONVERTER_DEFS: Record<
   },
 };
 
-const MASTER_FORMULAS: {
-  subjectId: (typeof SUBJECTS)[number]['id'];
-  unitId: UnitId;
+type CatalogKeyFormula = {
+  name: string;
+  formula: string;
+  tex?: string;
+  meaning: string;
+  meaningMath?: string;
+};
+
+function getRepresentativeFormulaForUnit(unitId: UnitId, fallbackNote: string): {
   name: string;
   formula: string;
   note: string;
-}[] = [
-  {
-    subjectId: 'structural',
-    unitId: 'beam-sfd-bmd',
-    name: '単純梁の支点反力と最大モーメント（等分布）',
-    formula: 'R_A = R_B = \\frac{wL}{2},\\quad M_{\\max} = \\frac{wL^2}{8}',
-    note: '下側引張正。集中荷重のみ中央載荷では $M_{\\max} = PL/4$。',
-  },
-  {
-    subjectId: 'structural',
-    unitId: 'cantilever-beam',
-    name: '片持ち梁の固定端モーメントと自由端たわみ',
-    formula: 'M_A = -\\left(Pa + \\frac{wL^2}{2} + M_0\\right),\\quad \\delta_P = \\frac{PL^3}{3EI},\\quad \\delta_w = \\frac{wL^4}{8EI}',
-    note: '矩形断面 $I = bh^3/12$。弾性曲線方程式 $EI\\,y\'\' = -M(x)$。',
-  },
-  {
-    subjectId: 'hydraulics',
-    unitId: 'open-channel-flow',
-    name: 'マニングの等流公式とフルード数',
-    formula: 'v = \\frac{1}{n} R^{2/3} I^{1/2},\\quad R = \\frac{A}{P},\\quad Fr = \\frac{v}{\\sqrt{g D}}',
-    note: '$Fr < 1$ で常流、$Fr = 1$ で限界流、$Fr > 1$ で射流。',
-  },
-  {
-    subjectId: 'hydraulics',
-    unitId: 'specific-energy-jump',
-    name: '比エネルギー・限界水深・ベランジェ跳水式',
-    formula: 'E = h + \\frac{q^2}{2gh^2},\\quad h_c = \\left(\\frac{q^2}{g}\\right)^{1/3},\\quad h_2 = \\frac{h_1}{2}\\left(\\sqrt{1+8Fr_1^2}-1\\right)',
-    note: '跳水エネルギー損失 $\\Delta E = (h_2 - h_1)^3 / (4 h_1 h_2)$。',
-  },
-  {
-    subjectId: 'soil',
-    unitId: 'geomechanics-continuum',
-    name: 'コーシーの公式と有効応力原理',
-    formula: '\\mathbf{t} = \\boldsymbol{\\sigma}\\mathbf{n},\\quad \\sigma\'_{ij} = \\sigma_{ij} - u\\,\\delta_{ij}',
-    note: '日本の土質力学は圧縮正（+）・引張負（−）。',
-  },
-  {
-    subjectId: 'soil',
-    unitId: 'soil-strain-shear',
-    name: 'ひずみの定義（圧縮正）とスケンプトンの間隙水圧係数',
-    formula: '\\varepsilon_a = -\\frac{\\Delta H}{H_0},\\quad \\varepsilon_v = -\\frac{\\Delta e}{1+e_0},\\quad \\Delta u = B[\\Delta\\sigma_3 + A(\\Delta\\sigma_1 - \\Delta\\sigma_3)]',
-    note: '工学せん断ひずみ $\\gamma$ はフックの法則 $\\tau = G\\gamma$、テンソル成分 $\\gamma/2$ はモールひずみ円に対応。',
-  },
-  {
-    subjectId: 'soil',
-    unitId: 'mohr-circle',
-    name: 'モールの応力円とモール・クーロン破壊規準',
-    formula: '\\sigma_\\theta = \\frac{\\sigma_1+\\sigma_3}{2} + \\frac{\\sigma_1-\\sigma_3}{2}\\cos 2\\theta,\\quad \\tau_f = c + \\sigma\'\\tan\\phi',
-    note: '破壊面角度 $\\theta_f = 45^\\circ + \\phi/2$。',
-  },
-  {
-    subjectId: 'soil',
-    unitId: 'rankine-earth-pressure',
-    name: 'ランキン主働・受働土圧係数と引張亀裂深さ',
-    formula: 'K_a = \\tan^2\\left(45^\\circ - \\frac{\\phi}{2}\\right),\\quad K_p = \\frac{1}{K_a},\\quad z_0 = \\frac{2c}{\\gamma\\sqrt{K_a}} - \\frac{q}{\\gamma}',
-    note: '粘性土では引張域（$p_a < 0$）を無視して合力を積分。',
-  },
-  {
-    subjectId: 'math-programming',
-    unitId: 'lp-optimization',
-    name: '線形計画の双対定理と相補性条件',
-    formula: '\\max \\mathbf{c}^\\top \\mathbf{x} \\;\\text{s.t.}\\; A\\mathbf{x}\\le\\mathbf{b},\\mathbf{x}\\ge 0 \\iff \\min \\mathbf{b}^\\top \\mathbf{y} \\;\\text{s.t.}\\; A^\\top\\mathbf{y}\\ge\\mathbf{c},\\mathbf{y}\\ge 0',
-    note: '強双対性 $\\mathbf{c}^\\top \\mathbf{x}^* = \\mathbf{b}^\\top \\mathbf{y}^*$ とシャドウプライス解釈。',
-  },
-  {
-    subjectId: 'math-programming',
-    unitId: 'nlp-optimization',
-    name: '無制約最適化の最適性条件とニュートン法',
-    formula: '\\nabla f(\\mathbf{x}^*) = \\mathbf{0},\\quad H(\\mathbf{x}^*) \\succ 0,\\quad \\mathbf{x}_{k+1} = \\mathbf{x}_k - H(\\mathbf{x}_k)^{-1}\\nabla f(\\mathbf{x}_k)',
-    note: '狭義凸関数では停留点が大域的最適解と一致。',
-  },
-];
+} {
+  const unitSeo = (
+    seoUnitsCatalog.units as Record<string, { shortTitle?: string; keyFormulas?: CatalogKeyFormula[] } | undefined>
+  )[unitId];
+  const first = unitSeo?.keyFormulas?.[0];
+  if (!first) {
+    return {
+      name: unitSeo?.shortTitle ?? unitId,
+      formula: '',
+      note: fallbackNote,
+    };
+  }
+  return {
+    name: first.name,
+    formula: first.tex ?? first.formula,
+    note: first.meaningMath ?? first.meaning,
+  };
+}
 
 function formatConverted(value: number): string {
   if (!Number.isFinite(value)) return '—';
@@ -187,6 +141,7 @@ function formatConverted(value: number): string {
 export const ReferencePage: React.FC<ReferencePageProps> = ({
   onOpenUnit,
   onBackToPortal,
+  onOpenFeedback,
 }) => {
   const [category, setCategory] = useState<ConverterCategory>('stress');
   const [fromUnitId, setFromUnitId] = useState<string>('kPa');
@@ -236,6 +191,16 @@ export const ReferencePage: React.FC<ReferencePageProps> = ({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 no-print">
+          {onOpenFeedback && (
+            <button
+              type="button"
+              onClick={onOpenFeedback}
+              className="interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold cursor-pointer"
+            >
+              <MessageSquareWarning className="h-3.5 w-3.5" aria-hidden="true" />
+              誤り・改善を報告
+            </button>
+          )}
           <button
             type="button"
             onClick={() => window.print()}
@@ -391,23 +356,25 @@ export const ReferencePage: React.FC<ReferencePageProps> = ({
           全 {LEARNING_UNITS.length} 単元 代表公式チートシート
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {MASTER_FORMULAS.map((item) => {
-            const subject = SUBJECTS.find((s) => s.id === item.subjectId);
-            const unitPath = buildRoutePath(item.unitId);
+          {LEARNING_UNITS.map((unit) => {
+            const subject = SUBJECTS.find((s) => s.id === unit.subjectId);
+            const unitPath = buildRoutePath(unit.id);
+            const item = getRepresentativeFormulaForUnit(unit.id, unit.subtitle);
             return (
               <article
-                key={item.unitId}
+                key={unit.id}
+                data-subject-theme={subject?.themeKey}
                 className="app-surface rounded-xl p-4 shadow-sm flex flex-col justify-between gap-2 print-break-avoid"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 text-xs app-text-muted mb-1">
-                    <span className="font-semibold">{subject?.name}</span>
+                    <span className="font-semibold text-[var(--subj-text,var(--text-muted))]">{subject?.name}</span>
                     <a
                       href={unitPath}
                       onClick={(e) => {
                         if (isPlainLeftClick(e)) {
                           e.preventDefault();
-                          onOpenUnit(item.unitId);
+                          onOpenUnit(unit.id);
                         }
                       }}
                       className="inline-flex items-center gap-1 text-[var(--accent-color)] font-semibold hover:underline no-print"
@@ -417,9 +384,11 @@ export const ReferencePage: React.FC<ReferencePageProps> = ({
                     </a>
                   </div>
                   <h3 className="text-sm font-bold">{item.name}</h3>
-                  <div className="app-surface-subtle rounded-lg px-3 py-2 my-2">
-                    <MathFormula wrap math={item.formula} />
-                  </div>
+                  {item.formula && (
+                    <div className="app-surface-subtle rounded-lg px-3 py-2 my-2">
+                      <MathFormula wrap math={item.formula} />
+                    </div>
+                  )}
                 </div>
                 <p className="text-xs app-text-muted">
                   <MathText text={item.note} />

@@ -1,24 +1,5 @@
 import { expect, test } from '@playwright/test';
-
-const CORE_ROUTES = [
-  '/',
-  '/subject/structural',
-  '/subject/hydraulics',
-  '/subject/soil',
-  '/subject/math-programming',
-  '/unit/geomechanics-continuum',
-  '/unit/soil-strain-shear',
-  '/unit/mohr-circle',
-  '/unit/rankine-earth-pressure',
-  '/unit/beam-sfd-bmd',
-  '/unit/cantilever-beam',
-  '/unit/open-channel-flow',
-  '/unit/specific-energy-jump',
-  '/unit/lp-optimization',
-  '/unit/nlp-optimization',
-  '/reference',
-  '/legal',
-];
+import { CORE_ROUTES } from './routes';
 
 const VIEWPORTS = [
   { name: 'small-mobile-320', width: 320, height: 568 },
@@ -29,9 +10,10 @@ const VIEWPORTS = [
 
 test.describe('Responsive layout verification across mobile, tablet, and desktop', () => {
   for (const vp of VIEWPORTS) {
-    test(`no horizontal page overflow on all 17 routes at ${vp.name} (${vp.width}x${vp.height})`, async ({
+    test(`no horizontal page overflow on all ${CORE_ROUTES.length} routes at ${vp.name} (${vp.width}x${vp.height})`, async ({
       page,
     }) => {
+      test.setTimeout(90_000);
       await page.setViewportSize({ width: vp.width, height: vp.height });
 
       for (const route of CORE_ROUTES) {

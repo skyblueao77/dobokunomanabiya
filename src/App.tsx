@@ -1,11 +1,28 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  type ComponentType,
+  type LazyExoticComponent,
+  Suspense,
+  lazy,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
+import { flushSync } from 'react-dom';
 import {
   LEARNING_UNITS,
+  getUnifiedCompletedExerciseIds,
   type SubjectId,
   type UnitId,
 } from './data/curriculum';
 import {
+  UNIT_REGISTRY,
+  type StandardUnitModuleProps,
+} from './data/unitRegistry';
+import {
   DEFAULT_PROGRESS,
+  applyExerciseProgressUpdate,
   applyThemePreference,
   getThemePreference,
   loadStudyProgress,
@@ -19,6 +36,7 @@ import {
   parseLocation,
   type AppRoute,
 } from './utils/router';
+import type { FeedbackContext } from './utils/feedback';
 import { PortalHeader } from './components/PortalHeader';
 import { PortalHome } from './components/PortalHome';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -35,27 +53,18 @@ const UnitBreadcrumb = lazy(() =>
 const UnitFaqSection = lazy(() =>
   import('./components/UnitFaqSection').then((m) => ({ default: m.UnitFaqSection }))
 );
-const GeomechanicsCourseModule = lazy(
-  () => import('./components/modules/GeomechanicsCourseModule')
-);
-const SoilStrainShearCourseModule = lazy(
-  () => import('./components/modules/SoilStrainShearCourseModule')
-);
-const MohrCircleModule = lazy(() => import('./components/modules/MohrCircleModule'));
-const RankineEarthModule = lazy(() => import('./components/modules/RankineEarthModule'));
-const BeamDiagramModule = lazy(() => import('./components/modules/BeamDiagramModule'));
-const CantileverBeamModule = lazy(() => import('./components/modules/CantileverBeamModule'));
-const OpenChannelModule = lazy(() => import('./components/modules/OpenChannelModule'));
-const SpecificEnergyModule = lazy(() => import('./components/modules/SpecificEnergyModule'));
-const LinearProgrammingCourseModule = lazy(
-  () => import('./components/modules/LinearProgrammingCourseModule')
-);
-const NonlinearProgrammingCourseModule = lazy(
-  () => import('./components/modules/NonlinearProgrammingCourseModule')
-);
+const FeedbackDialog = lazy(() => import('./components/FeedbackDialog'));
 const LegalPage = lazy(() => import('./components/LegalPage'));
 const ReferencePage = lazy(() => import('./components/ReferencePage'));
 const NotFoundPage = lazy(() => import('./components/NotFoundPage'));
+
+const UNIT_LAZY_ENTRIES: ReadonlyArray<{
+  id: UnitId;
+  Component: LazyExoticComponent<ComponentType<StandardUnitModuleProps>>;
+}> = UNIT_REGISTRY.map((entry) => ({
+  id: entry.id,
+  Component: lazy(entry.loadModule),
+}));
 
 export interface AppProps {
   initialLocation?: {
@@ -101,8 +110,19 @@ export function App({ initialLocation }: AppProps = {}) {
   const [progressOverride, setProgressOverride] = useState<StudyProgress | null>(null);
   const [themeOverride, setThemeOverride] = useState<ThemePreference | null>(null);
   const [updateAvailable, setUpdateAvailable] = useState(false);
+  const [feedbackSessionKey, setFeedbackSessionKey] = useState(0);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [feedbackContext, setFeedbackContext] = useState<FeedbackContext>({
+    targetPath: '/',
+    category: 'formula',
+  });
+
   const progress = progressOverride ?? storedProgress;
   const themePref = themeOverride ?? storedTheme;
+  const completedAllExerciseIds = useMemo(
+    () => getUnifiedCompletedExerciseIds(progress),
+    [progress]
+  );
   const hasMountedSeoRef = useRef(false);
   const mainRef = useRef<HTMLElement | null>(null);
   const pendingFocusRef = useRef(false);
@@ -209,31 +229,50 @@ export function App({ initialLocation }: AppProps = {}) {
   };
 
   const navigate = (nextRoute: AppRoute, subjectOverride?: SubjectId, search = '') => {
-    pendingFocusRef.current = true;
-    setRoute(nextRoute);
-    if (nextRoute === 'home' || nextRoute === 'not-found') {
-      const nextSubject = nextRoute === 'home' ? (subjectOverride ?? 'all') : 'all';
-      setSelectedSubject(nextSubject);
-      const nextPath = buildRoutePath('home', nextSubject);
-      if (window.location.pathname + window.location.search !== nextPath) {
-        window.history.pushState(null, '', nextPath);
+    const applyStateAndUrl = () => {
+      pendingFocusRef.current = true;
+      setRoute(nextRoute);
+      if (nextRoute === 'home' || nextRoute === 'not-found') {
+        const nextSubject = nextRoute === 'home' ? (subjectOverride ?? 'all') : 'all';
+        setSelectedSubject(nextSubject);
+        const nextPath = buildRoutePath('home', nextSubject);
+        if (window.location.pathname + window.location.search !== nextPath) {
+          window.history.pushState(null, '', nextPath);
+        }
+      } else if (nextRoute === 'legal' || nextRoute === 'reference') {
+        setSelectedSubject('all');
+        const nextPath = buildRoutePath(nextRoute);
+        if (window.location.pathname + window.location.search !== nextPath) {
+          window.history.pushState(null, '', nextPath);
+        }
+      } else {
+        const matched = LEARNING_UNITS.find((u) => u.id === nextRoute);
+        if (matched) {
+          setSelectedSubject(matched.subjectId);
+        }
+        const nextPath = buildRoutePath(nextRoute, 'all', search);
+        if (window.location.pathname + window.location.search !== nextPath) {
+          window.history.pushState(null, '', nextPath);
+        }
+        updateProgress((prev) => ({ ...prev, lastVisitedUnit: nextRoute }));
       }
-    } else if (nextRoute === 'legal' || nextRoute === 'reference') {
-      setSelectedSubject('all');
-      const nextPath = buildRoutePath(nextRoute);
-      if (window.location.pathname + window.location.search !== nextPath) {
-        window.history.pushState(null, '', nextPath);
+    };
+
+    const canViewTransition =
+      typeof document !== 'undefined' &&
+      typeof document.startViewTransition === 'function' &&
+      !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    if (canViewTransition) {
+      try {
+        document.startViewTransition(() => {
+          flushSync(applyStateAndUrl);
+        });
+      } catch {
+        applyStateAndUrl();
       }
     } else {
-      const matched = LEARNING_UNITS.find((u) => u.id === nextRoute);
-      if (matched) {
-        setSelectedSubject(matched.subjectId);
-      }
-      const nextPath = buildRoutePath(nextRoute, 'all', search);
-      if (window.location.pathname + window.location.search !== nextPath) {
-        window.history.pushState(null, '', nextPath);
-      }
-      updateProgress((prev) => ({ ...prev, lastVisitedUnit: nextRoute }));
+      applyStateAndUrl();
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -261,46 +300,6 @@ export function App({ initialLocation }: AppProps = {}) {
     });
   };
 
-  const toggleProblemDone = (problemId: number) => {
-    updateProgress((prev) => {
-      const exists = prev.completedProblemIds.includes(problemId);
-      const completedProblemIds = exists
-        ? prev.completedProblemIds.filter((id) => id !== problemId)
-        : [...prev.completedProblemIds, problemId];
-      return { ...prev, completedProblemIds };
-    });
-  };
-
-  const markProblemDone = (problemId: number) => {
-    updateProgress((prev) => {
-      if (prev.completedProblemIds.includes(problemId)) return prev;
-      return {
-        ...prev,
-        completedProblemIds: [...prev.completedProblemIds, problemId],
-      };
-    });
-  };
-
-  const toggleBasicExerciseDone = (exerciseId: string) => {
-    updateProgress((prev) => {
-      const exists = prev.completedBasicExerciseIds.includes(exerciseId);
-      const completedBasicExerciseIds = exists
-        ? prev.completedBasicExerciseIds.filter((id) => id !== exerciseId)
-        : [...prev.completedBasicExerciseIds, exerciseId];
-      return { ...prev, completedBasicExerciseIds };
-    });
-  };
-
-  const markBasicExerciseDone = (exerciseId: string) => {
-    updateProgress((prev) => {
-      if (prev.completedBasicExerciseIds.includes(exerciseId)) return prev;
-      return {
-        ...prev,
-        completedBasicExerciseIds: [...prev.completedBasicExerciseIds, exerciseId],
-      };
-    });
-  };
-
   const handleImportProgress = (next: StudyProgress) => {
     saveStudyProgress(next);
     setProgressOverride(next);
@@ -311,50 +310,26 @@ export function App({ initialLocation }: AppProps = {}) {
     setProgressOverride(DEFAULT_PROGRESS);
   };
 
-  const toggleContinuumExerciseDone = (exerciseId: string) => {
-    updateProgress((prev) => {
-      const exists = prev.completedContinuumExerciseIds.includes(exerciseId);
-      const completedContinuumExerciseIds = exists
-        ? prev.completedContinuumExerciseIds.filter((id) => id !== exerciseId)
-        : [...prev.completedContinuumExerciseIds, exerciseId];
-      return { ...prev, completedContinuumExerciseIds };
-    });
-  };
-
-  const markContinuumExerciseDone = (exerciseId: string) => {
-    updateProgress((prev) => {
-      if (prev.completedContinuumExerciseIds.includes(exerciseId)) return prev;
-      return {
-        ...prev,
-        completedContinuumExerciseIds: [...prev.completedContinuumExerciseIds, exerciseId],
-      };
-    });
-  };
-
-  const toggleMathProgExerciseDone = (exerciseId: string) => {
-    updateProgress((prev) => {
-      const exists = prev.completedMathProgExerciseIds.includes(exerciseId);
-      const completedMathProgExerciseIds = exists
-        ? prev.completedMathProgExerciseIds.filter((id) => id !== exerciseId)
-        : [...prev.completedMathProgExerciseIds, exerciseId];
-      return { ...prev, completedMathProgExerciseIds };
-    });
-  };
-
-  const markMathProgExerciseDone = (exerciseId: string) => {
-    updateProgress((prev) => {
-      if (prev.completedMathProgExerciseIds.includes(exerciseId)) return prev;
-      return {
-        ...prev,
-        completedMathProgExerciseIds: [...prev.completedMathProgExerciseIds, exerciseId],
-      };
-    });
-  };
-
   const activeUnit =
     route !== 'home' && route !== 'legal' && route !== 'reference' && route !== 'not-found'
       ? LEARNING_UNITS.find((u) => u.id === route)
       : undefined;
+
+  const openFeedback = (override?: Partial<FeedbackContext>) => {
+    const currentPath =
+      typeof window !== 'undefined'
+        ? `${window.location.pathname}${window.location.search}` || '/'
+        : '/';
+    setFeedbackContext({
+      category: override?.category ?? 'formula',
+      targetPath: override?.targetPath ?? currentPath,
+      unitId: override?.unitId ?? activeUnit?.id ?? null,
+      unitTitle: override?.unitTitle ?? activeUnit?.title,
+      locationHint: override?.locationHint ?? '',
+    });
+    setFeedbackSessionKey((k) => k + 1);
+    setFeedbackOpen(true);
+  };
 
   return (
     <div className="min-h-dvh flex flex-col">
@@ -368,6 +343,7 @@ export function App({ initialLocation }: AppProps = {}) {
         progress={progress}
         onImportProgress={handleImportProgress}
         onResetProgress={handleResetProgress}
+        onOpenFeedback={() => openFeedback()}
       />
 
       <main ref={mainRef} className="app-main flex-1 mx-auto w-full max-w-7xl py-4 sm:py-6">
@@ -380,6 +356,7 @@ export function App({ initialLocation }: AppProps = {}) {
         <WipNoticeBanner
           showDisclaimerLink={route !== 'legal'}
           onOpenDisclaimer={() => navigate('legal')}
+          onOpenFeedback={() => openFeedback()}
         />
         {activeUnit && (
           <div className="mb-4 no-print">
@@ -416,126 +393,65 @@ export function App({ initialLocation }: AppProps = {}) {
                 onSelectSubject={handleSelectSubjectOnHome}
                 onOpenUnit={(id) => navigate(id)}
                 onOpenReference={() => navigate('reference')}
+                onOpenFeedback={(override) => openFeedback(override)}
               />
             )}
-            {route === 'geomechanics-continuum' && (
-              <GeomechanicsCourseModule
-                isCompleted={progress.completedUnits.includes('geomechanics-continuum')}
-                onToggleUnitComplete={() => toggleUnitComplete('geomechanics-continuum')}
-                completedExerciseIds={progress.completedContinuumExerciseIds}
-                onToggleExerciseDone={toggleContinuumExerciseDone}
-                onMarkExerciseDone={markContinuumExerciseDone}
-                onBackToPortal={() => navigate('home')}
-                onOpenUnit={(id) => navigate(id)}
-              />
-            )}
-            {route === 'soil-strain-shear' && (
-              <SoilStrainShearCourseModule
-                isCompleted={progress.completedUnits.includes('soil-strain-shear')}
-                onToggleUnitComplete={() => toggleUnitComplete('soil-strain-shear')}
-                completedExerciseIds={progress.completedContinuumExerciseIds}
-                onToggleExerciseDone={toggleContinuumExerciseDone}
-                onMarkExerciseDone={markContinuumExerciseDone}
-                onBackToPortal={() => navigate('home')}
-              />
-            )}
-            {route === 'mohr-circle' && (
-              <MohrCircleModule
-                isCompleted={progress.completedUnits.includes('mohr-circle')}
-                onToggleUnitComplete={() => toggleUnitComplete('mohr-circle')}
-                completedProblemIds={progress.completedProblemIds}
-                onToggleProblemDone={toggleProblemDone}
-                onMarkProblemDone={markProblemDone}
-                onBackToPortal={() => navigate('home')}
-                onOpenContinuumCourse={() => navigate('geomechanics-continuum', undefined, '?ch=4')}
-              />
-            )}
-            {route === 'rankine-earth-pressure' && (
-              <RankineEarthModule
-                isCompleted={progress.completedUnits.includes('rankine-earth-pressure')}
-                onToggleUnitComplete={() => toggleUnitComplete('rankine-earth-pressure')}
-                completedExerciseIds={progress.completedBasicExerciseIds}
-                onToggleExerciseDone={toggleBasicExerciseDone}
-                onMarkExerciseDone={markBasicExerciseDone}
-                onBackToPortal={() => navigate('home')}
-              />
-            )}
-            {route === 'beam-sfd-bmd' && (
-              <BeamDiagramModule
-                isCompleted={progress.completedUnits.includes('beam-sfd-bmd')}
-                onToggleUnitComplete={() => toggleUnitComplete('beam-sfd-bmd')}
-                completedExerciseIds={progress.completedBasicExerciseIds}
-                onToggleExerciseDone={toggleBasicExerciseDone}
-                onMarkExerciseDone={markBasicExerciseDone}
-                onBackToPortal={() => navigate('home')}
-              />
-            )}
-            {route === 'cantilever-beam' && (
-              <CantileverBeamModule
-                isCompleted={progress.completedUnits.includes('cantilever-beam')}
-                onToggleUnitComplete={() => toggleUnitComplete('cantilever-beam')}
-                completedExerciseIds={progress.completedBasicExerciseIds}
-                onToggleExerciseDone={toggleBasicExerciseDone}
-                onMarkExerciseDone={markBasicExerciseDone}
-                onBackToPortal={() => navigate('home')}
-              />
-            )}
-            {route === 'open-channel-flow' && (
-              <OpenChannelModule
-                isCompleted={progress.completedUnits.includes('open-channel-flow')}
-                onToggleUnitComplete={() => toggleUnitComplete('open-channel-flow')}
-                completedExerciseIds={progress.completedBasicExerciseIds}
-                onToggleExerciseDone={toggleBasicExerciseDone}
-                onMarkExerciseDone={markBasicExerciseDone}
-                onBackToPortal={() => navigate('home')}
-              />
-            )}
-            {route === 'specific-energy-jump' && (
-              <SpecificEnergyModule
-                isCompleted={progress.completedUnits.includes('specific-energy-jump')}
-                onToggleUnitComplete={() => toggleUnitComplete('specific-energy-jump')}
-                completedExerciseIds={progress.completedBasicExerciseIds}
-                onToggleExerciseDone={toggleBasicExerciseDone}
-                onMarkExerciseDone={markBasicExerciseDone}
-                onBackToPortal={() => navigate('home')}
-              />
-            )}
-            {route === 'lp-optimization' && (
-              <LinearProgrammingCourseModule
-                isCompleted={progress.completedUnits.includes('lp-optimization')}
-                onToggleUnitComplete={() => toggleUnitComplete('lp-optimization')}
-                completedExerciseIds={progress.completedMathProgExerciseIds}
-                onToggleExerciseDone={toggleMathProgExerciseDone}
-                onMarkExerciseDone={markMathProgExerciseDone}
-                onBackToPortal={() => navigate('home')}
-              />
-            )}
-            {route === 'nlp-optimization' && (
-              <NonlinearProgrammingCourseModule
-                isCompleted={progress.completedUnits.includes('nlp-optimization')}
-                onToggleUnitComplete={() => toggleUnitComplete('nlp-optimization')}
-                completedExerciseIds={progress.completedMathProgExerciseIds}
-                onToggleExerciseDone={toggleMathProgExerciseDone}
-                onMarkExerciseDone={markMathProgExerciseDone}
-                onBackToPortal={() => navigate('home')}
-              />
-            )}
+            {activeUnit &&
+              UNIT_LAZY_ENTRIES.map(({ id, Component }) =>
+                activeUnit.id === id ? (
+                  <Component
+                    key={id}
+                    unitId={activeUnit.id}
+                    isCompleted={progress.completedUnits.includes(activeUnit.id)}
+                    onToggleUnitComplete={() => toggleUnitComplete(activeUnit.id)}
+                    completedExerciseIds={completedAllExerciseIds}
+                    onToggleExerciseDone={(exId) =>
+                      updateProgress((prev) =>
+                        applyExerciseProgressUpdate(prev, activeUnit.id, exId, 'toggle')
+                      )
+                    }
+                    onMarkExerciseDone={(exId) =>
+                      updateProgress((prev) =>
+                        applyExerciseProgressUpdate(prev, activeUnit.id, exId, 'mark')
+                      )
+                    }
+                    onBackToPortal={() => navigate('home')}
+                    onNavigateUnit={(targetId, search) => navigate(targetId, undefined, search)}
+                    onOpenFeedback={(override) => openFeedback(override)}
+                  />
+                ) : null
+              )}
             {route === 'reference' && (
               <ReferencePage
                 onOpenUnit={(id) => navigate(id)}
                 onBackToPortal={() => navigate('home')}
+                onOpenFeedback={() => openFeedback({ category: 'formula' })}
               />
             )}
             {route === 'legal' && <LegalPage onBackToPortal={() => navigate('home')} />}
             {route === 'not-found' && <NotFoundPage onNavigate={navigate} />}
             {activeUnit && (
               <div className="mt-6 deferred-section">
-                <UnitFaqSection unitId={activeUnit.id} />
+                <UnitFaqSection
+                  unitId={activeUnit.id}
+                  onOpenFeedback={(override) => openFeedback(override)}
+                />
               </div>
             )}
           </Suspense>
         </ErrorBoundary>
       </main>
+
+      {feedbackSessionKey > 0 && (
+        <Suspense fallback={null}>
+          <FeedbackDialog
+            key={feedbackSessionKey}
+            open={feedbackOpen}
+            initialContext={feedbackContext}
+            onClose={() => setFeedbackOpen(false)}
+          />
+        </Suspense>
+      )}
 
       <footer className="app-footer border-t border-[var(--border-subtle)] pt-5 text-xs app-text-muted">
         <div className="mx-auto max-w-7xl flex flex-wrap items-center justify-between gap-2">
@@ -544,6 +460,13 @@ export function App({ initialLocation }: AppProps = {}) {
           </span>
           <div className="flex flex-wrap items-center gap-4">
             <span>日本の大学・高専 教科書準拠（土質力学：圧縮正）</span>
+            <button
+              type="button"
+              onClick={() => openFeedback()}
+              className="inline-flex items-center min-h-6 py-0.5 underline hover:text-[var(--text-primary)] cursor-pointer no-print"
+            >
+              誤り報告・ご意見
+            </button>
             <a
               href={buildRoutePath('reference')}
               onClick={(e) => {

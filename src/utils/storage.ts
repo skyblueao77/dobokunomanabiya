@@ -43,6 +43,49 @@ function sanitizeNumberArray(val: unknown): number[] {
   return Array.from(unique);
 }
 
+function getStorageBucketForUnit(
+  unitId: UnitId
+): 'completedProblemIds' | 'completedContinuumExerciseIds' | 'completedMathProgExerciseIds' | 'completedBasicExerciseIds' {
+  if (unitId === 'mohr-circle') return 'completedProblemIds';
+  if (unitId === 'geomechanics-continuum' || unitId === 'soil-strain-shear') {
+    return 'completedContinuumExerciseIds';
+  }
+  if (unitId === 'lp-optimization' || unitId === 'nlp-optimization') {
+    return 'completedMathProgExerciseIds';
+  }
+  return 'completedBasicExerciseIds';
+}
+
+/**
+ * 既存の4配列スキーマを維持したまま、単一インターフェースで演習完了状態を切り替える。
+ * 新設された単元は自動的に `completedBasicExerciseIds` に格納される。
+ */
+export function applyExerciseProgressUpdate(
+  current: StudyProgress,
+  unitId: UnitId,
+  exerciseId: string,
+  mode: 'toggle' | 'mark'
+): StudyProgress {
+  const bucket = getStorageBucketForUnit(unitId);
+
+  if (bucket === 'completedProblemIds') {
+    const numericId = Number(exerciseId.replace(/^mohr-q/, ''));
+    if (!Number.isInteger(numericId) || numericId < 0) return current;
+    const exists = current.completedProblemIds.includes(numericId);
+    if (mode === 'mark' && exists) return current;
+    const completedProblemIds = exists
+      ? current.completedProblemIds.filter((id) => id !== numericId)
+      : [...current.completedProblemIds, numericId];
+    return { ...current, completedProblemIds };
+  }
+
+  const list = current[bucket];
+  const exists = list.includes(exerciseId);
+  if (mode === 'mark' && exists) return current;
+  const nextList = exists ? list.filter((id) => id !== exerciseId) : [...list, exerciseId];
+  return { ...current, [bucket]: nextList };
+}
+
 export function validateAndNormalizeProgress(raw: unknown): StudyProgress | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return null;

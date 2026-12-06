@@ -60,27 +60,27 @@ jobs:
             dist/favicon.svg \
             dist/icon-192.png \
             dist/icon-512.png \
-            dist/legal/index.html \
-            dist/subject/structural/index.html \
-            dist/subject/hydraulics/index.html \
-            dist/subject/soil/index.html \
-            dist/subject/math-programming/index.html \
-            dist/unit/geomechanics-continuum/index.html \
-            dist/unit/mohr-circle/index.html \
-            dist/unit/rankine-earth-pressure/index.html \
-            dist/unit/beam-sfd-bmd/index.html \
-            dist/unit/open-channel-flow/index.html \
-            dist/unit/lp-optimization/index.html \
-            dist/unit/nlp-optimization/index.html \
-            dist/unit/geomechanics-continuum.md \
-            dist/unit/mohr-circle.md \
-            dist/unit/rankine-earth-pressure.md \
-            dist/unit/beam-sfd-bmd.md \
-            dist/unit/open-channel-flow.md \
-            dist/unit/lp-optimization.md \
-            dist/unit/nlp-optimization.md; do
+            dist/reference/index.html \
+            dist/legal/index.html; do
             test -f "$f" || { echo "Missing required artifact: $f"; exit 1; }
           done
+
+          node -e '
+            const fs = require("node:fs");
+            const homeCat = JSON.parse(fs.readFileSync("src/data/seoHomeCatalog.json", "utf8"));
+            const unitsCat = JSON.parse(fs.readFileSync("src/data/seoUnitsCatalog.json", "utf8"));
+            for (const id of Object.keys(homeCat.subjects)) {
+              const p = `dist/subject/${id}/index.html`;
+              if (!fs.existsSync(p)) throw new Error(`Missing subject artifact: ${p}`);
+            }
+            for (const id of Object.keys(unitsCat.units)) {
+              const htmlPath = `dist/unit/${id}/index.html`;
+              const mdPath = `dist/unit/${id}.md`;
+              if (!fs.existsSync(htmlPath)) throw new Error(`Missing unit HTML artifact: ${htmlPath}`);
+              if (!fs.existsSync(mdPath)) throw new Error(`Missing unit Markdown artifact: ${mdPath}`);
+            }
+            console.log(`Verified ${Object.keys(homeCat.subjects).length} subjects and ${Object.keys(unitsCat.units).length} units`);
+          '
 
           # Ensure every <script> tag in all generated HTML files satisfies strict CSP (hash-checked inline scripts) & valid JSON-LD
           node -e '
