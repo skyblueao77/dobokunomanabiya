@@ -7,7 +7,7 @@ export const FEEDBACK_CATEGORIES = [
 
 export const MAX_FEEDBACK_BODY_BYTES = 8192;
 export const MIN_FEEDBACK_MESSAGE_LENGTH = 5;
-export const MAX_FEEDBACK_MESSAGE_LENGTH = 2000;
+export const MAX_FEEDBACK_MESSAGE_LENGTH = 1000;
 export const MAX_LOCATION_HINT_LENGTH = 120;
 export const MAX_TARGET_PATH_LENGTH = 300;
 export const MAX_UNIT_ID_LENGTH = 64;
@@ -39,6 +39,7 @@ function normalizeTargetPath(raw) {
 
 /**
  * フィードバック送信ペイロードを検証・サニタイズする（クライアント／Worker／Vite共用）。
+ * 許可されたフィールドのみを抽出し、余分なフィールドは除外する。
  * @param {unknown} raw
  */
 export function validateFeedbackPayload(raw) {
@@ -52,6 +53,15 @@ export function validateFeedbackPayload(raw) {
   }
 
   const obj = /** @type {Record<string, unknown>} */ (raw);
+
+  if (obj.website !== undefined && typeof obj.website !== 'string') {
+    return {
+      ok: false,
+      spam: false,
+      field: 'form',
+      error: '送信データの形式が正しくありません。',
+    };
+  }
 
   // ハニーポット（通常ユーザーは空）
   if (typeof obj.website === 'string' && obj.website.trim().length > 0) {
@@ -73,7 +83,16 @@ export function validateFeedbackPayload(raw) {
     };
   }
 
-  const rawMessage = typeof obj.message === 'string' ? obj.message.trim() : '';
+  if (typeof obj.message !== 'string') {
+    return {
+      ok: false,
+      spam: false,
+      field: 'message',
+      error: `詳細は ${MIN_FEEDBACK_MESSAGE_LENGTH} 文字以上で入力してください。`,
+    };
+  }
+
+  const rawMessage = obj.message.trim();
   if (rawMessage.length < MIN_FEEDBACK_MESSAGE_LENGTH) {
     return {
       ok: false,
@@ -91,6 +110,15 @@ export function validateFeedbackPayload(raw) {
     };
   }
 
+  if (obj.locationHint !== undefined && typeof obj.locationHint !== 'string') {
+    return {
+      ok: false,
+      spam: false,
+      field: 'locationHint',
+      error: '該当箇所の形式が正しくありません。',
+    };
+  }
+
   const rawHint = typeof obj.locationHint === 'string' ? obj.locationHint.trim() : '';
   if (rawHint.length > MAX_LOCATION_HINT_LENGTH) {
     return {
@@ -98,6 +126,24 @@ export function validateFeedbackPayload(raw) {
       spam: false,
       field: 'locationHint',
       error: `該当箇所は ${MAX_LOCATION_HINT_LENGTH} 文字以内で入力してください。`,
+    };
+  }
+
+  if (obj.targetPath !== undefined && typeof obj.targetPath !== 'string') {
+    return {
+      ok: false,
+      spam: false,
+      field: 'form',
+      error: '対象パスの形式が正しくありません。',
+    };
+  }
+
+  if (obj.unitId !== undefined && obj.unitId !== null && typeof obj.unitId !== 'string') {
+    return {
+      ok: false,
+      spam: false,
+      field: 'form',
+      error: '単元IDの形式が正しくありません。',
     };
   }
 

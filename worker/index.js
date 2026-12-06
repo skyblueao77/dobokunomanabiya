@@ -107,12 +107,143 @@ async function readBoundedText(request, maxBytes) {
   return { tooLarge: false, text: new TextDecoder().decode(merged) };
 }
 
+const PRODUCTION_FEEDBACK_ORIGIN = 'https://dobokunomanabiya.skyblueao77.workers.dev';
+const FEEDBACK_RATE_LIMIT_WINDOW_MS = 60_000;
+const FEEDBACK_RATE_LIMIT_MAX_PER_IP = 5;
+const FEEDBACK_D1_BURST_LIMIT_PER_MIN = 30;
+const MAX_RATE_LIMIT_BUCKETS = 1000;
+
+/** @type {Map<string, number[]>} */
+const feedbackRateBuckets = new Map();
+
+export function resetFeedbackRateLimitForTests() {
+  feedbackRateBuckets.clear();
+}
+
+export function isAllowedFeedbackOrigin(origin) {
+  if (typeof origin !== 'string' || !origin) return false;
+  if (origin === PRODUCTION_FEEDBACK_ORIGIN) return true;
+  try {
+    const parsed = new URL(origin);
+    return (
+      (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
+      (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')
+    );
+  } catch {
+    return false;
+  }
+}
+
+function verifyFeedbackRequestOrigin(request) {
+  const origin = request.headers.get('Origin');
+  if (origin !== null) {
+    return isAllowedFeedbackOrigin(origin);
+  }
+
+  const referer = request.headers.get('Referer');
+  if (referer !== null) {
+    try {
+      return isAllowedFeedbackOrigin(new URL(referer).origin);
+    } catch {
+      return false;
+    }
+  }
+
+  const fetchSite = request.headers.get('Sec-Fetch-Site');
+  if (fetchSite === 'cross-site') {
+    return false;
+  }
+
+  return true;
+}
+
+async function hashClientIp(request) {
+  const rawIp =
+    request.headers.get('CF-Connecting-IP') ||
+    request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() ||
+    'anonymous';
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(rawIp));
+  const bytes = new Uint8Array(digest);
+  let hex = '';
+  for (let i = 0; i < 8; i += 1) {
+    hex += bytes[i].toString(16).padStart(2, '0');
+  }
+  return hex;
+}
+
+function pruneExpiredRateBuckets(now) {
+  if (feedbackRateBuckets.size < MAX_RATE_LIMIT_BUCKETS) return;
+  const cutoff = now - FEEDBACK_RATE_LIMIT_WINDOW_MS;
+  for (const [key, timestamps] of feedbackRateBuckets.entries()) {
+    const active = timestamps.filter((ts) => ts > cutoff);
+    if (active.length === 0) {
+      feedbackRateBuckets.delete(key);
+    } else {
+      feedbackRateBuckets.set(key, active);
+    }
+  }
+}
+
+async function checkFeedbackRateLimit(request, env, now = Date.now()) {
+  const ipHash = await hashClientIp(request);
+  const cutoff = now - FEEDBACK_RATE_LIMIT_WINDOW_MS;
+  const existing = feedbackRateBuckets.get(ipHash) ?? [];
+  const recent = existing.filter((ts) => ts > cutoff);
+
+  if (recent.length >= FEEDBACK_RATE_LIMIT_MAX_PER_IP) {
+    feedbackRateBuckets.set(ipHash, recent);
+    return { allowed: false };
+  }
+
+  if (env && env.FEEDBACK_DB && typeof env.FEEDBACK_DB.prepare === 'function') {
+    try {
+      const windowStartIso = new Date(cutoff).toISOString();
+      const stmt = env.FEEDBACK_DB.prepare(
+        'SELECT COUNT(*) AS cnt FROM feedback_reports WHERE submitted_at >= ?'
+      ).bind(windowStartIso);
+      if (stmt && typeof stmt.first === 'function') {
+        const row = await stmt.first();
+        const cnt = Number(row?.cnt ?? 0);
+        if (Number.isFinite(cnt) && cnt >= FEEDBACK_D1_BURST_LIMIT_PER_MIN) {
+          return { allowed: false };
+        }
+      }
+    } catch {
+      // D1 参照失敗時はユーザー送信を止めない（フェイルオープン）
+    }
+  }
+
+  pruneExpiredRateBuckets(now);
+  recent.push(now);
+  feedbackRateBuckets.set(ipHash, recent);
+  return { allowed: true };
+}
+
 async function handleFeedbackSubmission(request, env, ctx) {
   if (request.method !== 'POST') {
     return jsonResponse(
       { ok: false, error: 'Method Not Allowed' },
       405,
       { Allow: 'POST' }
+    );
+  }
+
+  if (!verifyFeedbackRequestOrigin(request)) {
+    return jsonResponse(
+      { ok: false, error: '許可されていないオリジンからのリクエストです。' },
+      403
+    );
+  }
+
+  const rate = await checkFeedbackRateLimit(request, env);
+  if (!rate.allowed) {
+    return jsonResponse(
+      {
+        ok: false,
+        error: '送信回数が上限に達しました。しばらく時間をおいてから再度お試しください。',
+      },
+      429,
+      { 'Retry-After': '60' }
     );
   }
 

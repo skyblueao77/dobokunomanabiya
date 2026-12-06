@@ -1,9 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import worker, {
   buildStrictCsp,
   generateNonce,
+  isAllowedFeedbackOrigin,
   isTrustedBuildScript,
   normalizeTrailingSlashUrl,
+  resetFeedbackRateLimitForTests,
 } from './index.js';
 
 describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
@@ -129,9 +131,11 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
 
     const boundArgs: unknown[][] = [];
     const mockDb = {
-      prepare: () => ({
+      prepare: (sql: string) => ({
         bind: (...args: unknown[]) => {
-          boundArgs.push(args);
+          if (sql.trimStart().toUpperCase().startsWith('INSERT')) {
+            boundArgs.push(args);
+          }
           return {
             run: async () => ({ success: true }),
           };
@@ -228,4 +232,223 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     );
     expect(oversizedRes.status).toBe(413);
   });
+
+  it('rejects messages over 1,000 chars, invalid types, and strips disallowed extra fields', async () => {
+    resetFeedbackRateLimitForTests();
+    const logs: string[] = [];
+    const origLog = console.log;
+    console.log = (...args: unknown[]) => {
+      logs.push(args.map(String).join(' '));
+    };
+
+    const dummyEnv = { ASSETS: { fetch: async () => new Response('unused', { status: 500 }) } };
+
+    try {
+      const tooLongRes = await worker.fetch(
+        new Request('https://dobokunomanabiya.skyblueao77.workers.dev/api/feedback', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            category: 'request',
+            message: 'あ'.repeat(1001),
+            targetPath: '/',
+          }),
+        }),
+        dummyEnv
+      );
+      expect(tooLongRes.status).toBe(400);
+
+      const invalidTypeRes = await worker.fetch(
+        new Request('https://dobokunomanabiya.skyblueao77.workers.dev/api/feedback', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            category: 'request',
+            message: 123456,
+            targetPath: '/',
+          }),
+        }),
+        dummyEnv
+      );
+      expect(invalidTypeRes.status).toBe(400);
+
+      const okRes = await worker.fetch(
+        new Request('https://dobokunomanabiya.skyblueao77.workers.dev/api/feedback', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            category: 'typo',
+            message: 'あ'.repeat(1000),
+            targetPath: '/unit/mohr-circle',
+            extraMaliciousField: 'x'.repeat(500),
+            isAdmin: true,
+          }),
+        }),
+        dummyEnv
+      );
+      expect(okRes.status).toBe(201);
+      expect(logs.length).toBe(1);
+      const logged = JSON.parse(logs[0]) as Record<string, unknown>;
+      expect(logged.extraMaliciousField).toBeUndefined();
+      expect(logged.isAdmin).toBeUndefined();
+    } finally {
+      console.log = origLog;
+    }
+  });
+
+  it('blocks unauthorized cross-origin requests and allows production and localhost origins', async () => {
+    resetFeedbackRateLimitForTests();
+    expect(isAllowedFeedbackOrigin('https://dobokunomanabiya.skyblueao77.workers.dev')).toBe(true);
+    expect(isAllowedFeedbackOrigin('http://localhost:5173')).toBe(true);
+    expect(isAllowedFeedbackOrigin('http://127.0.0.1:4173')).toBe(true);
+    expect(isAllowedFeedbackOrigin('https://evil.example')).toBe(false);
+    expect(isAllowedFeedbackOrigin('https://localhost.evil.example')).toBe(false);
+    expect(isAllowedFeedbackOrigin('null')).toBe(false);
+
+    const dummyEnv = { ASSETS: { fetch: async () => new Response('unused', { status: 500 }) } };
+
+    const evilOriginRes = await worker.fetch(
+      new Request('https://dobokunomanabiya.skyblueao77.workers.dev/api/feedback', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Origin: 'https://evil.example',
+        },
+        body: JSON.stringify({
+          category: 'request',
+          message: '不正なオリジンからの送信テスト',
+          targetPath: '/',
+        }),
+      }),
+      dummyEnv
+    );
+    expect(evilOriginRes.status).toBe(403);
+
+    const crossSiteRes = await worker.fetch(
+      new Request('https://dobokunomanabiya.skyblueao77.workers.dev/api/feedback', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Sec-Fetch-Site': 'cross-site',
+        },
+        body: JSON.stringify({
+          category: 'request',
+          message: 'cross-site ヘッダ経由の送信テスト',
+          targetPath: '/',
+        }),
+      }),
+      dummyEnv
+    );
+    expect(crossSiteRes.status).toBe(403);
+
+    const localOriginRes = await worker.fetch(
+      new Request('https://dobokunomanabiya.skyblueao77.workers.dev/api/feedback', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Origin: 'http://localhost:5173',
+        },
+        body: JSON.stringify({
+          category: 'request',
+          message: 'ローカル開発環境からの正常送信テスト',
+          targetPath: '/',
+        }),
+      }),
+      dummyEnv
+    );
+    expect(localOriginRes.status).toBe(201);
+  });
+
+  it('rate-limits repeated submissions from the same IP and D1 burst traffic with HTTP 429', async () => {
+    resetFeedbackRateLimitForTests();
+    const dummyEnv = { ASSETS: { fetch: async () => new Response('unused', { status: 500 }) } };
+
+    for (let i = 0; i < 5; i += 1) {
+      const res = await worker.fetch(
+        new Request('https://dobokunomanabiya.skyblueao77.workers.dev/api/feedback', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'CF-Connecting-IP': '203.0.113.10',
+          },
+          body: JSON.stringify({
+            category: 'request',
+            message: `連続送信テスト ${i + 1} 回目です`,
+            targetPath: '/',
+          }),
+        }),
+        dummyEnv
+      );
+      expect(res.status).toBe(201);
+    }
+
+    const blockedRes = await worker.fetch(
+      new Request('https://dobokunomanabiya.skyblueao77.workers.dev/api/feedback', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'CF-Connecting-IP': '203.0.113.10',
+        },
+        body: JSON.stringify({
+          category: 'request',
+          message: '連続送信テスト 6 回目で制限されるはずです',
+          targetPath: '/',
+        }),
+      }),
+      dummyEnv
+    );
+    expect(blockedRes.status).toBe(429);
+    expect(blockedRes.headers.get('Retry-After')).toBe('60');
+
+    // Different IP is unaffected
+    const otherIpRes = await worker.fetch(
+      new Request('https://dobokunomanabiya.skyblueao77.workers.dev/api/feedback', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'CF-Connecting-IP': '203.0.113.99',
+        },
+        body: JSON.stringify({
+          category: 'request',
+          message: '別IPからの送信は通常通り受け付けられます',
+          targetPath: '/',
+        }),
+      }),
+      dummyEnv
+    );
+    expect(otherIpRes.status).toBe(201);
+
+    // D1 burst guard triggers 429 when recent DB writes exceed threshold
+    const burstEnv = {
+      ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
+      FEEDBACK_DB: {
+        prepare: () => ({
+          bind: () => ({
+            first: async () => ({ cnt: 30 }),
+            run: async () => ({ success: true }),
+          }),
+        }),
+      },
+    };
+    const burstBlocked = await worker.fetch(
+      new Request('https://dobokunomanabiya.skyblueao77.workers.dev/api/feedback', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'CF-Connecting-IP': '198.51.100.42',
+        },
+        body: JSON.stringify({
+          category: 'request',
+          message: 'D1バースト上限超過テストです',
+          targetPath: '/',
+        }),
+      }),
+      burstEnv
+    );
+    expect(burstBlocked.status).toBe(429);
+  });
+});
+
+beforeEach(() => {
+  resetFeedbackRateLimitForTests();
 });

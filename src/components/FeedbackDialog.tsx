@@ -11,6 +11,9 @@ import {
 } from 'lucide-react';
 import {
   FEEDBACK_CATEGORY_OPTIONS,
+  MAX_FEEDBACK_MESSAGE_LENGTH,
+  MAX_LOCATION_HINT_LENGTH,
+  MIN_FEEDBACK_MESSAGE_LENGTH,
   buildPrefilledGitHubIssueUrl,
   getFeedbackCategoryLabel,
   validateFeedbackPayload,
@@ -356,7 +359,7 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                 id={hintId}
                 name="locationHint"
                 type="text"
-                maxLength={120}
+                maxLength={MAX_LOCATION_HINT_LENGTH}
                 value={locationHint}
                 onChange={(e) => setLocationHint(e.target.value)}
                 placeholder="例：第2章 演習問題1、受働土圧の式、スマホのグラフ表示 など"
@@ -375,8 +378,8 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                 name="message"
                 rows={4}
                 required
-                minLength={5}
-                maxLength={2000}
+                minLength={MIN_FEEDBACK_MESSAGE_LENGTH}
+                maxLength={MAX_FEEDBACK_MESSAGE_LENGTH}
                 value={message}
                 aria-invalid={messageError ? 'true' : undefined}
                 aria-describedby={`${messageHelpId}${messageError ? ` ${messageErrId}` : ''}`}
@@ -392,14 +395,16 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                     setMessageError(validateMessageField(e.target.value));
                   }
                 }}
-                placeholder="気づいた誤りや正しい式の候補、改善してほしい点をご記入ください（5文字以上）"
+                placeholder={`気づいた誤りや正しい式の候補、改善してほしい点をご記入ください（${MIN_FEEDBACK_MESSAGE_LENGTH}〜${MAX_FEEDBACK_MESSAGE_LENGTH}文字）`}
                 className="app-surface w-full rounded-lg px-3 py-2 text-[max(1rem,1em)] leading-relaxed"
               />
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs app-text-muted">
                 <span id={messageHelpId}>
                   氏名・メールアドレス・電話番号などの個人情報は入力しないでください。
                 </span>
-                <span className="font-mono-num shrink-0">{message.length} / 2000</span>
+                <span className="font-mono-num shrink-0">
+                  {message.length} / {MAX_FEEDBACK_MESSAGE_LENGTH}
+                </span>
               </div>
               {messageError && (
                 <p
