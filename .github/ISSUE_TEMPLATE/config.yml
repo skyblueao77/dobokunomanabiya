@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 🔒 セキュリティ脆弱性の報告（非公開）
+    url: https://github.com/skyblueao77/dobokunomanabiya/security/advisories/new
+    about: セキュリティ上の問題は公開 Issue ではなく Security Advisory から非公開でご報告ください。
+  - name: 💬 学習画面からの匿名フィードバック
+    url: https://dobokunomanabiya.skyblueao77.workers.dev/
+    about: GitHub アカウント不要でサイト内の「誤り・改善を報告」ダイアログからも送信できます。

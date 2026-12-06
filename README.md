@@ -59,3 +59,9 @@ npm run test:e2e                 # Playwright E2E テスト（アクセシビリ
    npm run db:migrate:remote
    ```
 4. Cloudflare Workers へデプロイしてください（ローカル検証時は `npm run db:migrate:local` を使用できます）。
+
+## ライセンス・セキュリティ・コントリビューション
+
+- **ライセンス**: 公開ソースコードは [MIT License](./LICENSE) の下で提供されています。教材文章・演習問題・図表の取り扱いについてはサイト内の「利用規約・法的情報（`/legal`）」および [CONTRIBUTING.md](./CONTRIBUTING.md) をご確認ください。
+- **セキュリティ**: 脆弱性の報告は公開 Issue ではなく [SECURITY.md](./SECURITY.md) に従い非公開でご連絡ください。
+- **行動規範**: [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md)
