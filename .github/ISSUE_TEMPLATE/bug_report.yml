@@ -1,0 +1,30 @@
+name: 🐛 不具合・数式/計算誤りの報告
+description: 数式・符号規約の誤り、計算結果の不一致、SVG図解やUIの不具合を報告します。
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: category
+    attributes:
+      label: 報告種別
+      options:
+        - 数式・符号・単位の誤り
+        - 計算結果・図解の不具合
+        - 解説文・演習問題の誤植
+        - UI・アクセシビリティ・表示崩れ
+    validations:
+      required: true
+  - type: input
+    id: target_url
+    attributes:
+      label: 対象単元・URL（パラメータ含む）
+      placeholder: "例: /unit/mohr-circle?s1=200&s3=50"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: 不具合の詳細・期待される結果
+      description: 氏名・メールアドレス等の個人情報は記載しないでください。
+    validations:
+      required: true
