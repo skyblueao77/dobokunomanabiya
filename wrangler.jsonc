@@ -13,8 +13,10 @@
       "head_sampling_rate": 0.05
     }
   },
-  // 任意拡張: D1 に保存したい場合は `npm run db:create && npm run db:migrate:remote` を実行後、
-  // 出力された database_id を設定して以下のコメントを解除してください（未作成のまま有効化するとデプロイが失敗します）。
+  // 任意拡張: D1 に保存したい場合は以下の順で設定してください（未作成のまま有効化するとデプロイが失敗します）:
+  // 1) `npm run db:create` を実行
+  // 2) 出力された database_id を下記に設定してコメントを解除
+  // 3) `npm run db:migrate:remote` でマイグレーションを適用してデプロイ
   // "d1_databases": [
   //   {
   //     "binding": "FEEDBACK_DB",

@@ -27,29 +27,35 @@ React + TypeScript + Vite (PWA) の高速なフロントエンドと、Cloudflar
 
 ```bash
 npm ci
-npm run dev            # 開発サーバー起動
-npm run lint           # oxlint 静的解析
-npm test               # Vitest 単体テスト（物理計算・カタログ整合性・Worker防御）
-npm run build          # TypeScript 型チェック + 本番ビルド + SEO/AEO プリレンダリング
-npm run check:budgets  # エントリチャンク・CourseShell・SWプリキャッシュ容量予算チェック
-npm run test:e2e       # Playwright E2E テスト（アクセシビリティ・数式・SVG・操作検証）
+npx playwright install chromium  # E2E 用ブラウザ（初回のみ）
+npm run dev                      # 開発サーバー起動
+npm run lint                     # oxlint 静的解析
+npm test                         # Vitest 単体テスト（物理計算・カタログ整合性・Worker防御）
+npm run build                    # TypeScript 型チェック + 本番ビルド + SEO/AEO プリレンダリング
+npm run check:budgets            # エントリチャンク・CourseShell・SWプリキャッシュ容量予算チェック
+npm run test:e2e                 # Playwright E2E テスト（アクセシビリティ・数式・SVG・操作検証）
 ```
 
 ## Cloudflare Workers デプロイ & CI/CD
 
 - **Workers 構成**: [wrangler.jsonc](./wrangler.jsonc)（`main: "worker/index.js"`, `assets.directory: "./dist"`）
   - `/assets/*` や画像・CSS・JS・`.md`・`sw.js` 等の静的アセットは `run_worker_first` 対象外として Cloudflare Assets から無料枠（リクエスト無制限）で配信されます。
-  - `/api/feedback` は入力長・型検証（本文上限 1,000 文字、余分なフィールド除外）、許可オリジン検証、IP ハッシュ単位のスライディングウィンドウ + D1 バースト上限によるレート制限（`429 Too Many Requests`）を備えています。
+  - `/api/feedback` は入力長・型検証（本文上限 1,000 文字、余分なフィールド除外）、許可オリジン検証、IP ハッシュ単位のスライディングウィンドウ（1 分間 5 件超で `429 Too Many Requests`）を備えています。さらに、`FEEDBACK_DB` がバインドされ D1 読み取りが成功する環境では、D1 の直近 1 分間の総書き込み件数（30 件上限）によるバースト保護も有効になります（デフォルトの D1 未バインド構成や D1 読み取り失敗時はスキップされます）。
 - **Build command**: `npm run build`
 - **Node.js version**: `20` 以上（CI は `24` を使用）
 - **自動マージ**: `.github/workflows/dependabot-auto-merge.yml` により Dependabot の `semver-patch` 更新は自動マージされます。
 
 ## D1 データベースの本番作成・バインディング・マイグレーション
 
-`POST /api/feedback` は D1 未設定時でも Workers Observability 構造化ログのみで安全に動作します。D1 へ永続保存する場合は以下のワンコマンドで作成・マイグレーション適用を行ってください：
+`POST /api/feedback` は D1 未設定時でも Workers Observability 構造化ログのみで安全に動作します。D1 へ永続保存する場合は、`npx wrangler login` で認証済みの状態で以下の順に作成・バインディング・マイグレーションを行ってください：
 
-```bash
-npm run db:create && npm run db:migrate:remote
-```
-
-実行後、出力された `database_id` を [wrangler.jsonc](./wrangler.jsonc) の `d1_databases` ブロックに設定してコメントを解除し、デプロイしてください（ローカル検証時は `npm run db:migrate:local` を使用できます）。
+1. D1 データベースを作成します（`wrangler` は `npx` 経由で自動取得されます）。
+   ```bash
+   npm run db:create
+   ```
+2. 出力された `database_id` を [wrangler.jsonc](./wrangler.jsonc) の `d1_databases` ブロックに設定し、コメントを解除します。
+3. マイグレーションを適用します（`wrangler.jsonc` の `d1_databases` 設定を参照します）。
+   ```bash
+   npm run db:migrate:remote
+   ```
+4. Cloudflare Workers へデプロイしてください（ローカル検証時は `npm run db:migrate:local` を使用できます）。

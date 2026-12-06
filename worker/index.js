@@ -214,8 +214,13 @@ async function checkFeedbackRateLimit(request, env, now = Date.now()) {
   }
 
   pruneExpiredRateBuckets(now);
-  recent.push(now);
-  feedbackRateBuckets.set(ipHash, recent);
+  const current = (feedbackRateBuckets.get(ipHash) ?? []).filter((ts) => ts > cutoff);
+  if (current.length >= FEEDBACK_RATE_LIMIT_MAX_PER_IP) {
+    feedbackRateBuckets.set(ipHash, current);
+    return { allowed: false };
+  }
+  current.push(now);
+  feedbackRateBuckets.set(ipHash, current);
   return { allowed: true };
 }
 

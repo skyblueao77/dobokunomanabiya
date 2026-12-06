@@ -446,6 +446,46 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
       burstEnv
     );
     expect(burstBlocked.status).toBe(429);
+
+    // Concurrent requests from the same IP with FEEDBACK_DB bound must not exceed 5 admissions
+    resetFeedbackRateLimitForTests();
+    const concurrentEnv = {
+      ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
+      FEEDBACK_DB: {
+        prepare: () => ({
+          bind: () => ({
+            first: async () => {
+              await Promise.resolve();
+              return { cnt: 0 };
+            },
+            run: async () => ({ success: true }),
+          }),
+        }),
+      },
+    };
+    const concurrentResponses = await Promise.all(
+      Array.from({ length: 8 }, (_, idx) =>
+        worker.fetch(
+          new Request('https://dobokunomanabiya.skyblueao77.workers.dev/api/feedback', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'CF-Connecting-IP': '198.51.100.77',
+            },
+            body: JSON.stringify({
+              category: 'request',
+              message: `同時リクエスト競合テスト ${idx + 1} 件目です`,
+              targetPath: '/',
+            }),
+          }),
+          concurrentEnv
+        )
+      )
+    );
+    const createdCount = concurrentResponses.filter((r) => r.status === 201).length;
+    const limitedCount = concurrentResponses.filter((r) => r.status === 429).length;
+    expect(createdCount).toBe(5);
+    expect(limitedCount).toBe(3);
   });
 });
 
