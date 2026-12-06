@@ -19,3 +19,19 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+Content Exclusion Notice (教材コンテンツに関する除外規定)
+
+The MIT License above applies to the software source code in this repository
+(application logic, UI components, build/test scripts, and Worker code).
+
+Original educational prose, explanatory text, original exercise problems
+(including inline exercise data embedded in source files such as
+`src/components/**/Ch*.tsx`, `src/data/seoHomeCatalog.json`, and
+`src/data/seoUnitsCatalog.json`), original figures/diagrams, and the
+"土木の学び舎" brand assets are NOT covered by the MIT License grant above.
+All rights in such educational content are reserved by the copyright holder;
+unauthorized reproduction, redistribution, or commercial use beyond personal
+study and lawful quotation is prohibited.
