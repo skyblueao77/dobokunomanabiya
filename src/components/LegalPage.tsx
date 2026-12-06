@@ -173,7 +173,7 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
           </li>
           <li>
             <strong className="text-[var(--text-primary)]">知的財産権：</strong>
-            本サイトに掲載されている文章、数式表現、図表、プログラムコード等の著作権および知的財産権は、運営者または正当な権利者に帰属します。私的利用の範囲を超えた無断転載、複製、再配布、商用利用を禁止します。
+            本サイトの公開ソースコードは MIT License に基づき提供されています。一方、教材の解説文章・オリジナル演習問題・図表・ブランド表記等の著作権および知的財産権は運営者または正当な権利者に帰属し、私的学習利用や著作権法上の適法な引用の範囲を超えた無断転載・複製・商用再配布を禁止します。
           </li>
           <li>
             <strong className="text-[var(--text-primary)]">禁止事項：</strong>
@@ -300,7 +300,7 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
           本サイトのフロントエンド構築および数式・UI 表示には、以下のオープンソースソフトウェアを利用しています：React / React DOM（MIT License）、KaTeX（MIT License）、Lucide React（ISC License）、@oddbird/popover-polyfill（BSD-3-Clause License）。各ライブラリの著作権はそれぞれの開発者に帰属します。
         </p>
         <p className="pt-1 text-xs">
-          © {CURRENT_YEAR} 土木の学び舎. All rights reserved.
+          © {CURRENT_YEAR} 土木の学び舎（Source code licensed under the MIT License）.
         </p>
       </section>
     </div>

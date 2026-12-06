@@ -1,0 +1,37 @@
+MIT License
+
+Copyright (c) 2026 skyblueao77 / 土木の学び舎
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+Content Exclusion Notice (教材コンテンツに関する除外規定)
+
+The MIT License above applies to the software source code in this repository
+(application logic, UI components, build/test scripts, and Worker code).
+
+Original educational prose, explanatory text, original exercise problems
+(including inline exercise data embedded in source files such as
+`src/components/**/Ch*.tsx`, `src/data/seoHomeCatalog.json`, and
+`src/data/seoUnitsCatalog.json`), original figures/diagrams, and the
+"土木の学び舎" brand assets are NOT covered by the MIT License grant above.
+All rights in such educational content are reserved by the copyright holder;
+unauthorized reproduction, redistribution, or commercial use beyond personal
+study and lawful quotation is prohibited.

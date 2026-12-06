@@ -2,12 +2,16 @@
   "name": "dobokunomanabiya",
   "private": true,
   "version": "0.0.0",
+  "license": "MIT",
   "type": "module",
   "packageManager": "npm@11.21.2",
   "scripts": {
     "dev": "vite",
     "build": "node scripts/build.mjs",
     "check:budgets": "node scripts/check-budgets.mjs",
+    "db:create": "npx --yes wrangler d1 create dobokunomanabiya-feedback",
+    "db:migrate:local": "npx --yes wrangler d1 migrations apply dobokunomanabiya-feedback --local",
+    "db:migrate:remote": "npx --yes wrangler d1 migrations apply dobokunomanabiya-feedback --remote",
     "lint": "oxlint",
     "new:unit": "node scripts/new-unit.mjs",
     "preview": "vite preview",
@@ -26,8 +30,8 @@
     "@playwright/test": "^1.65.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/katex": "^0.16.8",
-    "@types/node": "^24.19.2",
-    "@types/react": "^19.3.0",
+    "@types/node": "^24.19.4",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
     "oxlint": "^1.90.0",
@@ -35,7 +39,7 @@
     "typescript": "~7.0.2",
     "vite": "^8.3.6",
     "vite-plugin-pwa": "^2.0.0",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "workbox-build": {
