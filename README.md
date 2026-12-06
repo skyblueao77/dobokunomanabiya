@@ -43,7 +43,7 @@ npm run test:e2e                 # Playwright E2E テスト（アクセシビリ
   - `/api/feedback` は入力長・型検証（本文上限 1,000 文字、余分なフィールド除外）、許可オリジン検証、IP ハッシュ単位のスライディングウィンドウ（各 Worker isolate 内のローカル集計で 1 分間 5 件超を `429 Too Many Requests` で制限、デプロイ全体での厳密な合算ではありません）を備えています。さらに、`FEEDBACK_DB` がバインドされ D1 読み取りが成功する環境では、D1 の直近 1 分間の総書き込み件数（30 件を目安とするベストエフォート上限であり、同時書き込みのタイミングにより超過する場合があります）によるバースト保護も動作します（デフォルトの D1 未バインド構成や D1 読み取り失敗時はスキップされます）。
 - **Build command**: `npm run build`
 - **Node.js version**: `20` 以上（CI は `24` を使用）
-- **自動マージ**: `.github/workflows/dependabot-auto-merge.yml` により Dependabot の `semver-patch` 更新は自動マージされます。
+- **依存関係更新**: [.github/dependabot.yml](./.github/dependabot.yml) により週1回パッチ/マイナー更新をグループ化して PR 作成し、CI 通過後に確認・マージする運用としています。
 
 ## D1 データベースの本番作成・バインディング・マイグレーション
 
