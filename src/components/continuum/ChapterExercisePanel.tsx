@@ -47,8 +47,8 @@ interface ChapterExercisePanelProps {
 
 type SubmissionState =
   | { status: 'idle' }
-  | { status: 'invalid-input'; message: string }
-  | { status: 'correct'; answerSummary: string }
+  | { status: 'invalid-input'; kind: 'numeric' | 'choice' }
+  | { status: 'correct' }
   | { status: 'incorrect'; userValueText?: string };
 
 export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
@@ -68,93 +68,120 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
   const [submissions, setSubmissions] = useState<Record<string, SubmissionState>>({});
   const [openHints, setOpenHints] = useState<Record<string, boolean>>({});
   const [openSteps, setOpenSteps] = useState<Record<string, boolean>>({});
-  const [liveAnnouncement, setLiveAnnouncement] = useState('');
+  const [lastAnnounced, setLastAnnounced] = useState<{
+    exId: string;
+    state: Exclude<SubmissionState, { status: 'idle' }>;
+  } | null>(null);
 
   const solvedCount = exercises.filter((ex) => completedIds.includes(ex.id)).length;
+
+  const liveAnnouncement = React.useMemo(() => {
+    if (!lastAnnounced) return '';
+    const ex = exercises.find((item) => item.id === lastAnnounced.exId);
+    if (!ex) return '';
+    const st = lastAnnounced.state;
+    if (st.status === 'invalid-input') {
+      const msg =
+        st.kind === 'numeric'
+          ? t(
+              '半角数字で数値を入力してから判定してください。',
+              'Please enter a valid number before checking.'
+            )
+          : t(
+              '選択肢を1つ選んでから判定してください。',
+              'Please select one option before checking.'
+            );
+      return mathMarkupToPlain(`${ex.title}: ${msg}`);
+    }
+    if (st.status === 'correct') {
+      return mathMarkupToPlain(
+        `${ex.title}: ${t('正解です！', 'Correct!')} (${ex.answerSummary})`
+      );
+    }
+    if (st.userValueText) {
+      return mathMarkupToPlain(
+        isEn
+          ? `${ex.title}: Incorrect (entered: ${st.userValueText}). Review the hint or step-by-step solution and try again.`
+          : `${ex.title}: 不正解です（入力値: ${st.userValueText}）。ヒントやステップ解説を確認して再挑戦してください。`
+      );
+    }
+    return mathMarkupToPlain(
+      t(
+        `${ex.title}: 不正解です。ヒントを確認してもう一度考えてみましょう。`,
+        `${ex.title}: Incorrect. Check the hint and try again.`
+      )
+    );
+  }, [lastAnnounced, exercises, isEn, t]);
 
   const handleCheck = (ex: ContinuumExercise) => {
     if (ex.kind === 'numeric') {
       const raw = (numericInputs[ex.id] ?? '').trim();
       const parsed = Number(raw);
       if (raw === '' || !Number.isFinite(parsed)) {
-        const msg = t(
-          '半角数字で数値を入力してから判定してください。',
-          'Please enter a valid number before checking.'
-        );
+        const nextState: Exclude<SubmissionState, { status: 'idle' }> = {
+          status: 'invalid-input',
+          kind: 'numeric',
+        };
         setSubmissions((prev) => ({
           ...prev,
-          [ex.id]: { status: 'invalid-input', message: msg },
+          [ex.id]: nextState,
         }));
-        setLiveAnnouncement(mathMarkupToPlain(`${ex.title}: ${msg}`));
+        setLastAnnounced({ exId: ex.id, state: nextState });
         return;
       }
       const expected = ex.expectedValue ?? 0;
       const tol = ex.tolerance ?? 0.5;
       const ok = Math.abs(parsed - expected) <= tol;
       if (ok) {
+        const nextState: Exclude<SubmissionState, { status: 'idle' }> = { status: 'correct' };
         setSubmissions((prev) => ({
           ...prev,
-          [ex.id]: { status: 'correct', answerSummary: ex.answerSummary },
+          [ex.id]: nextState,
         }));
         onMarkDone(ex.id);
-        setLiveAnnouncement(
-          mathMarkupToPlain(
-            `${ex.title}: ${t('正解です！', 'Correct!')} (${ex.answerSummary})`
-          )
-        );
+        setLastAnnounced({ exId: ex.id, state: nextState });
       } else {
         const userValueText = `${parsed}${ex.unit ? ' ' + ex.unit : ''}`;
+        const nextState: Exclude<SubmissionState, { status: 'idle' }> = {
+          status: 'incorrect',
+          userValueText,
+        };
         setSubmissions((prev) => ({
           ...prev,
-          [ex.id]: { status: 'incorrect', userValueText },
+          [ex.id]: nextState,
         }));
-        setLiveAnnouncement(
-          mathMarkupToPlain(
-            isEn
-              ? `${ex.title}: Incorrect (entered: ${userValueText}). Review the hint or step-by-step solution and try again.`
-              : `${ex.title}: 不正解です（入力値: ${userValueText}）。ヒントやステップ解説を確認して再挑戦してください。`
-          )
-        );
+        setLastAnnounced({ exId: ex.id, state: nextState });
       }
     } else {
       const picked = choiceInputs[ex.id];
       if (!picked) {
-        const msg = t(
-          '選択肢を1つ選んでから判定してください。',
-          'Please select one option before checking.'
-        );
+        const nextState: Exclude<SubmissionState, { status: 'idle' }> = {
+          status: 'invalid-input',
+          kind: 'choice',
+        };
         setSubmissions((prev) => ({
           ...prev,
-          [ex.id]: { status: 'invalid-input', message: msg },
+          [ex.id]: nextState,
         }));
-        setLiveAnnouncement(mathMarkupToPlain(`${ex.title}: ${msg}`));
+        setLastAnnounced({ exId: ex.id, state: nextState });
         return;
       }
       const ok = picked === ex.correctChoiceId;
       if (ok) {
+        const nextState: Exclude<SubmissionState, { status: 'idle' }> = { status: 'correct' };
         setSubmissions((prev) => ({
           ...prev,
-          [ex.id]: { status: 'correct', answerSummary: ex.answerSummary },
+          [ex.id]: nextState,
         }));
         onMarkDone(ex.id);
-        setLiveAnnouncement(
-          mathMarkupToPlain(
-            `${ex.title}: ${t('正解です！', 'Correct!')} (${ex.answerSummary})`
-          )
-        );
+        setLastAnnounced({ exId: ex.id, state: nextState });
       } else {
+        const nextState: Exclude<SubmissionState, { status: 'idle' }> = { status: 'incorrect' };
         setSubmissions((prev) => ({
           ...prev,
-          [ex.id]: { status: 'incorrect' },
+          [ex.id]: nextState,
         }));
-        setLiveAnnouncement(
-          mathMarkupToPlain(
-            t(
-              `${ex.title}: 不正解です。ヒントを確認してもう一度考えてみましょう。`,
-              `${ex.title}: Incorrect. Check the hint and try again.`
-            )
-          )
-        );
+        setLastAnnounced({ exId: ex.id, state: nextState });
       }
     }
   };
@@ -377,10 +404,20 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                     <span className="font-medium leading-relaxed">
                       {sub.status === 'correct' ? (
                         <>
-                          {t('正解です！', 'Correct!')} (<MathText text={sub.answerSummary} />)
+                          {t('正解です！', 'Correct!')} (<MathText text={ex.answerSummary} />)
                         </>
                       ) : sub.status === 'invalid-input' ? (
-                        sub.message
+                        sub.kind === 'numeric' ? (
+                          t(
+                            '半角数字で数値を入力してから判定してください。',
+                            'Please enter a valid number before checking.'
+                          )
+                        ) : (
+                          t(
+                            '選択肢を1つ選んでから判定してください。',
+                            'Please select one option before checking.'
+                          )
+                        )
                       ) : sub.userValueText ? (
                         isEn ? (
                           `Incorrect (entered: ${sub.userValueText}). Review the hint or step-by-step solution and try again.`

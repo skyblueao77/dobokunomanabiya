@@ -184,6 +184,18 @@ export default defineConfig({
                       }
                     ).caches;
                     if (!cacheApi) return Response.error();
+                    const hasBootableAssets = async (res: Response | undefined): Promise<boolean> => {
+                      if (!res) return false;
+                      try {
+                        const html = await res.clone().text();
+                        const match = html.match(/src=["'](\/assets\/index-[^"']+\.js)["']/);
+                        if (!match) return true;
+                        const assetCached = await cacheApi.match(match[1]);
+                        return Boolean(assetCached);
+                      } catch {
+                        return true;
+                      }
+                    };
                     let isEnPath = false;
                     try {
                       const pathname = new URL(request.url).pathname;
@@ -191,19 +203,26 @@ export default defineConfig({
                     } catch {
                       isEnPath = false;
                     }
-                    if (isEnPath) {
-                      const enCached = await cacheApi.match('/en');
-                      if (enCached) return enCached;
+                    const enCached = isEnPath ? await cacheApi.match('/en') : undefined;
+                    if (enCached && (await hasBootableAssets(enCached))) {
+                      return enCached;
                     }
                     const rootCached = await cacheApi.match('/');
-                    if (rootCached) return rootCached;
+                    if (rootCached && (await hasBootableAssets(rootCached))) {
+                      return rootCached;
+                    }
                     const pageCache = await cacheApi.open('html-pages-cache');
                     const keys = await pageCache.keys();
-                    if (keys.length > 0) {
-                      const anyCached = await pageCache.match(keys[0].url);
-                      if (anyCached) return anyCached;
+                    let firstAnyCached: Response | undefined;
+                    for (const key of keys) {
+                      const candidate = await pageCache.match(key.url);
+                      if (!candidate) continue;
+                      if (!firstAnyCached) firstAnyCached = candidate;
+                      if (await hasBootableAssets(candidate)) {
+                        return candidate;
+                      }
                     }
-                    return Response.error();
+                    return enCached ?? rootCached ?? firstAnyCached ?? Response.error();
                   },
                 },
               ],

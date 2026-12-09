@@ -251,7 +251,10 @@ export const OpenChannelModule: React.FC<StandardUnitModuleProps> = ({
           },
           {
             label: t('フルード数 $Fr$ を算出して判定する', 'Compute Froude number $Fr$'),
-            math: 'Fr = \\frac{4.53}{\\sqrt{9.81 \\times 0.6}} \\approx 1.87 > 1 \\implies \\text{Supercritical}',
+            math: t(
+              'Fr = \\frac{4.53}{\\sqrt{9.81 \\times 0.6}} \\approx 1.87 > 1 \\implies \\text{射流 (Supercritical)}',
+              'Fr = \\frac{4.53}{\\sqrt{9.81 \\times 0.6}} \\approx 1.87 > 1 \\implies \\text{Supercritical}'
+            ),
           },
         ],
         answerSummary: t('射流（$Fr \\approx 1.87 > 1$）', 'Supercritical ($Fr \\approx 1.87 > 1$)'),

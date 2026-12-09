@@ -110,6 +110,7 @@ export function App({ initialLocation }: AppProps = {}) {
   const [route, setRoute] = useState<AppRoute>(initialParsed.route);
   const [selectedSubject, setSelectedSubject] = useState<SubjectId>(initialParsed.subject);
   const [locale, setLocale] = useState<Locale>(initialParsed.locale);
+  const [locationSearch, setLocationSearch] = useState('');
   const [progressOverride, setProgressOverride] = useState<StudyProgress | null>(null);
   const [themeOverride, setThemeOverride] = useState<ThemePreference | null>(null);
   const [updateAvailable, setUpdateAvailable] = useState(false);
@@ -175,6 +176,8 @@ export function App({ initialLocation }: AppProps = {}) {
   }, [initialParsed.legacyHashRedirectPath]);
 
   useEffect(() => {
+    setLocationSearch(window.location.search);
+
     const syncFromLocation = () => {
       const parsed = parseLocation(
         window.location.pathname,
@@ -187,6 +190,7 @@ export function App({ initialLocation }: AppProps = {}) {
       setRoute(parsed.route);
       setSelectedSubject(parsed.subject);
       setLocale(parsed.locale);
+      setLocationSearch(window.location.search);
     };
 
     const onHashChange = () => {
@@ -195,9 +199,19 @@ export function App({ initialLocation }: AppProps = {}) {
       }
     };
 
+    const originalReplaceState = window.history.replaceState.bind(window.history);
+    window.history.replaceState = (...args: Parameters<History['replaceState']>) => {
+      originalReplaceState(...args);
+      const nextSearch = window.location.search;
+      queueMicrotask(() => {
+        setLocationSearch((prev) => (prev === nextSearch ? prev : nextSearch));
+      });
+    };
+
     window.addEventListener('popstate', syncFromLocation);
     window.addEventListener('hashchange', onHashChange);
     return () => {
+      window.history.replaceState = originalReplaceState;
       window.removeEventListener('popstate', syncFromLocation);
       window.removeEventListener('hashchange', onHashChange);
     };
@@ -288,6 +302,7 @@ export function App({ initialLocation }: AppProps = {}) {
         }
         updateProgress((prev) => ({ ...prev, lastVisitedUnit: nextRoute }));
       }
+      setLocationSearch(window.location.search);
     };
 
     const canViewTransition =
@@ -361,8 +376,7 @@ export function App({ initialLocation }: AppProps = {}) {
       ? LEARNING_UNITS.find((u) => u.id === route)
       : undefined;
   const activeUnitTitle = activeUnit ? getUnitTitle(activeUnit, locale) : undefined;
-  const currentSearch =
-    isHydrated && typeof window !== 'undefined' ? window.location.search : '';
+  const currentSearch = isHydrated ? locationSearch : '';
 
   const openFeedback = (override?: Partial<FeedbackContext>) => {
     const defaultHome = buildRoutePath('home', 'all', '', locale);
@@ -458,7 +472,7 @@ export function App({ initialLocation }: AppProps = {}) {
                 UNIT_LAZY_ENTRIES.map(({ id, Component }) =>
                   activeUnit.id === id ? (
                     <Component
-                      key={id}
+                      key={`${id}:${locale}`}
                       unitId={activeUnit.id}
                       isCompleted={progress.completedUnits.includes(activeUnit.id)}
                       onToggleUnitComplete={() => toggleUnitComplete(activeUnit.id)}

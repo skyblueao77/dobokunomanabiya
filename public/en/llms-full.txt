@@ -226,7 +226,7 @@ Fr < 1 is tranquil subcritical flow where downstream disturbances travel upstrea
 When increasing an entering variable, basic variables in rows with a ≤ 0 do not decrease toward zero, so those rows impose no non-negativity upper bound. If every row has a ≤ 0, the LP is unbounded.
 
 ### What caution applies when interpreting shadow prices in infrastructure planning?
-A shadow price only measures the marginal cost reduction while the current optimal basis stays valid; large capacity expansions trigger basis changes, and real planning must also weigh safety, equity, and resilience.
+A shadow price only measures the marginal change in the optimal objective value (such as profit increase in maximization or cost reduction in minimization) while the current optimal basis stays valid; large capacity expansions trigger basis changes, and real planning must also weigh safety, equity, and resilience.
 
 ---
 
@@ -252,7 +252,7 @@ A shadow price only measures the marginal cost reduction while the current optim
 
 ## Frequently Asked Questions (FAQ)
 ### Does satisfying ∇f(x*) = 0 guarantee a local minimum?
-No. Stationary points include maxima and saddle points as well. Confirming a strict local minimum requires a positive-definite Hessian H(x*) (all eigenvalues > 0, or D₁ > 0 and det(H) > 0 in 2D).
+No. Stationary points include maxima and saddle points as well. A positive-definite Hessian H(x*) (all eigenvalues > 0, or D₁ > 0 and det(H) > 0 in 2D) is sufficient to guarantee a strict local minimum, though not necessary (for example, f(x, y) = x⁴ + y⁴ at the origin); if H(x*) is only positive-semidefinite, the second-order test is inconclusive.
 
 ### What risks arise in pure Newton's method without a line search?
 Although Newton converges quadratically near a strict minimum, starting far from the solution can step outside the domain (such as x ≤ 0) or move toward saddle points in nonconvex regions unless damped by a line search.
