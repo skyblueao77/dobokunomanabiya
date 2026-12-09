@@ -1,3 +1,5 @@
+import type { Locale } from './i18n';
+
 export type LpSense = 'max' | 'min';
 export type ConstraintOp = '<=' | '>=' | '=';
 
@@ -290,7 +292,8 @@ export interface GaussJordanResult {
 export function runGaussJordanCustomOrder(
   A: number[][],
   b: number[],
-  pivotOrder: [number, number][]
+  pivotOrder: [number, number][],
+  locale: Locale = 'ja'
 ): GaussJordanResult {
   const n = A.length;
   const mat = A.map((row, i) => [...row, b[i]]);
@@ -302,7 +305,8 @@ export function runGaussJordanCustomOrder(
       appliedPivot: null,
       nextPivot: pivotOrder[0] ?? null,
       rowVarMapping: [...mapping],
-      description: '初期拡大係数行列 [A | b]',
+      description:
+        locale === 'en' ? 'Initial augmented matrix [A | b]' : '初期拡大係数行列 [A | b]',
     },
   ];
 
@@ -335,7 +339,10 @@ export function runGaussJordanCustomOrder(
       appliedPivot: [pRow, pCol],
       nextPivot: pivotOrder[s + 1] ?? null,
       rowVarMapping: [...mapping],
-      description: `第${pRow + 1}行・x${pCol + 1}列（ピボット値 ${formatRational(pivotVal)}）で掃き出し`,
+      description:
+        locale === 'en'
+          ? `Pivot at row ${pRow + 1}, col x${pCol + 1} (pivot = ${formatRational(pivotVal)})`
+          : `第${pRow + 1}行・x${pCol + 1}列（ピボット値 ${formatRational(pivotVal)}）で掃き出し`,
     });
   }
 
@@ -514,7 +521,10 @@ function performSimplexPivot(
   basis[leavingRow] = enteringCol;
 }
 
-export function runSimplexSteps(problem: SimplexProblemInput): SimplexRunResult {
+export function runSimplexSteps(
+  problem: SimplexProblemInput,
+  locale: Locale = 'ja'
+): SimplexRunResult {
   const n = problem.c.length;
   const m = problem.constraints.length;
   const baseNames = problem.varNames ?? Array.from({ length: n }, (_, i) => `x${i + 1}`);
@@ -638,8 +648,12 @@ export function runSimplexSteps(problem: SimplexProblemInput): SimplexRunResult 
           leavingRow: null,
           status: feasible ? 'phase1-done' : 'infeasible',
           note: feasible
-            ? '第1段階完了：人為変数の和が 0 となり実行可能基底解に到達しました。'
-            : '実行可能解が存在しません（第1段階の最適値が 0 未満）。',
+            ? locale === 'en'
+              ? 'Phase I complete: the sum of artificial variables reached 0; a basic feasible solution was found.'
+              : '第1段階完了：人為変数の和が 0 となり実行可能基底解に到達しました。'
+            : locale === 'en'
+              ? 'No feasible solution exists (Phase I optimal value is strictly negative).'
+              : '実行可能解が存在しません（第1段階の最適値が 0 未満）。',
         });
         phase1Ok = feasible;
         break;
@@ -659,7 +673,10 @@ export function runSimplexSteps(problem: SimplexProblemInput): SimplexRunResult 
           ratios: sel.ratios,
           leavingRow: null,
           status: 'infeasible',
-          note: '第1段階が異常終了しました。',
+          note:
+            locale === 'en'
+              ? 'Phase I terminated abnormally.'
+              : '第1段階が異常終了しました。',
         });
         break;
       }
@@ -677,7 +694,10 @@ export function runSimplexSteps(problem: SimplexProblemInput): SimplexRunResult 
         ratios: sel.ratios,
         leavingRow: sel.leavingRow,
         status: 'iterating',
-        note: `第1段階 反復${iter + 1}：${activeVarNames[sel.enteringCol]} が基底に入り、${activeVarNames[basis[sel.leavingRow]]} が基底から出ます。`,
+        note:
+          locale === 'en'
+            ? `Phase I iter ${iter + 1}: ${activeVarNames[sel.enteringCol]} enters basis; ${activeVarNames[basis[sel.leavingRow]]} leaves.`
+            : `第1段階 反復${iter + 1}：${activeVarNames[sel.enteringCol]} が基底に入り、${activeVarNames[basis[sel.leavingRow]]} が基底から出ます。`,
       });
 
       performSimplexPivot(
@@ -776,7 +796,10 @@ export function runSimplexSteps(problem: SimplexProblemInput): SimplexRunResult 
         ratios: sel.ratios,
         leavingRow: null,
         status: 'optimal',
-        note: 'すべての被約費用が 0 以上となり、最適解に到達しました。',
+        note:
+          locale === 'en'
+            ? 'All reduced costs are non-negative; optimal solution reached.'
+            : 'すべての被約費用が 0 以上となり、最適解に到達しました。',
       });
       finalStatus = 'optimal';
       break;
@@ -796,7 +819,10 @@ export function runSimplexSteps(problem: SimplexProblemInput): SimplexRunResult 
         ratios: sel.ratios,
         leavingRow: null,
         status: 'unbounded',
-        note: `${activeVarNames[sel.enteringCol]} 列の制約係数がすべて 0 以下のため、目的関数は非有界です。`,
+        note:
+          locale === 'en'
+            ? `All constraint coefficients in column ${activeVarNames[sel.enteringCol]} are non-positive; the objective is unbounded.`
+            : `${activeVarNames[sel.enteringCol]} 列の制約係数がすべて 0 以下のため、目的関数は非有界です。`,
       });
       finalStatus = 'unbounded';
       break;
@@ -815,7 +841,10 @@ export function runSimplexSteps(problem: SimplexProblemInput): SimplexRunResult 
       ratios: sel.ratios,
       leavingRow: sel.leavingRow,
       status: 'iterating',
-      note: `反復${iter2 + 1}：${activeVarNames[sel.enteringCol]} が基底に入り、${activeVarNames[basis[sel.leavingRow]]}（最小比 ${formatRational(sel.ratios[sel.leavingRow] ?? 0)}）が退出します。`,
+      note:
+        locale === 'en'
+          ? `Iter ${iter2 + 1}: ${activeVarNames[sel.enteringCol]} enters basis; ${activeVarNames[basis[sel.leavingRow]]} leaves (min ratio ${formatRational(sel.ratios[sel.leavingRow] ?? 0)}).`
+          : `反復${iter2 + 1}：${activeVarNames[sel.enteringCol]} が基底に入り、${activeVarNames[basis[sel.leavingRow]]}（最小比 ${formatRational(sel.ratios[sel.leavingRow] ?? 0)}）が退出します。`,
     });
 
     performSimplexPivot(
@@ -913,7 +942,8 @@ export interface ComplementarySlacknessRow {
 export function evaluateComplementarySlackness(
   problem: SimplexProblemInput,
   primalX: number[],
-  dualY: number[]
+  dualY: number[],
+  locale: Locale = 'ja'
 ): ComplementarySlacknessRow[] {
   const rows: ComplementarySlacknessRow[] = [];
   const eps = 1e-6;
@@ -925,7 +955,10 @@ export function evaluateComplementarySlackness(
     const prod = slack * (dualY[i] ?? 0);
     rows.push({
       kind: 'primal-constraint',
-      label: `主制約 ${i + 1} の余裕 × y${i + 1}`,
+      label:
+        locale === 'en'
+          ? `Primal constraint ${i + 1} slack × y${i + 1}`
+          : `主制約 ${i + 1} の余裕 × y${i + 1}`,
       slackValue: slack,
       multiplierValue: dualY[i] ?? 0,
       product: prod,
@@ -943,7 +976,10 @@ export function evaluateComplementarySlackness(
     const name = problem.varNames?.[j] ?? `x${j + 1}`;
     rows.push({
       kind: 'dual-constraint',
-      label: `双対制約 ${j + 1} の余裕 × ${name}`,
+      label:
+        locale === 'en'
+          ? `Dual constraint ${j + 1} slack × ${name}`
+          : `双対制約 ${j + 1} の余裕 × ${name}`,
       slackValue: slack,
       multiplierValue: primalX[j] ?? 0,
       product: prod,
@@ -1294,6 +1330,7 @@ export type NlpModelId =
 export interface NlpModelMeta {
   id: NlpModelId;
   name: string;
+  nameEn: string;
   formulaLatex: string;
   domainMin: [number, number];
   domainMax: [number, number];
@@ -1304,7 +1341,7 @@ export interface NlpModelMeta {
   thetaStep: number;
   hasTheta: boolean;
   defaultX0: [number, number];
-  stationaryPoints?: { label: string; x: [number, number]; kind: string }[];
+  stationaryPoints?: { label: string; labelEn: string; x: [number, number]; kind: string }[];
   evaluate: (x1: number, x2: number, theta: number) => number;
   gradient: (x1: number, x2: number, theta: number) => [number, number];
   hessian: (x1: number, x2: number, theta: number) => [[number, number], [number, number]];
@@ -1316,6 +1353,7 @@ export const NLP_MODELS: Record<NlpModelId, NlpModelMeta> = {
   'quad-convex': {
     id: 'quad-convex',
     name: '狭義凸2次計画モデル',
+    nameEn: 'Strictly Convex Quadratic Model',
     formulaLatex: 'f(x_1,x_2) = 2x_1^2 - 2x_1 x_2 + x_2^2 - 6x_1 + 2x_2 + 10',
     domainMin: [-1, -1.5],
     domainMax: [5, 4.5],
@@ -1326,7 +1364,14 @@ export const NLP_MODELS: Record<NlpModelId, NlpModelMeta> = {
     thetaStep: 1,
     hasTheta: false,
     defaultX0: [0, 0],
-    stationaryPoints: [{ label: '唯一の大域最小点 (2, 1)', x: [2, 1], kind: 'local-min' }],
+    stationaryPoints: [
+      {
+        label: '唯一の大域最小点 (2, 1)',
+        labelEn: 'Unique global minimum (2, 1)',
+        x: [2, 1],
+        kind: 'local-min',
+      },
+    ],
     evaluate: (x1, x2) => 2 * x1 * x1 - 2 * x1 * x2 + x2 * x2 - 6 * x1 + 2 * x2 + 10,
     gradient: (x1, x2) => [4 * x1 - 2 * x2 - 6, -2 * x1 + 2 * x2 + 2],
     hessian: () => [
@@ -1337,6 +1382,7 @@ export const NLP_MODELS: Record<NlpModelId, NlpModelMeta> = {
   'cubic-saddle': {
     id: 'cubic-saddle',
     name: '3次非凸関数（局所最小点と鞍点）',
+    nameEn: 'Cubic Nonconvex (Local Min & Saddle)',
     formulaLatex: 'f(x_1,x_2) = x_1^3 - 3x_1 + x_2^2 - 2x_2 + 5',
     domainMin: [-2.2, -1],
     domainMax: [2.2, 3],
@@ -1348,8 +1394,13 @@ export const NLP_MODELS: Record<NlpModelId, NlpModelMeta> = {
     hasTheta: false,
     defaultX0: [1.5, 2],
     stationaryPoints: [
-      { label: '局所最小点 (1, 1)', x: [1, 1], kind: 'local-min' },
-      { label: '鞍点 (-1, 1)', x: [-1, 1], kind: 'saddle' },
+      {
+        label: '局所最小点 (1, 1)',
+        labelEn: 'Local minimum (1, 1)',
+        x: [1, 1],
+        kind: 'local-min',
+      },
+      { label: '鞍点 (-1, 1)', labelEn: 'Saddle point (-1, 1)', x: [-1, 1], kind: 'saddle' },
     ],
     evaluate: (x1, x2) => x1 * x1 * x1 - 3 * x1 + x2 * x2 - 2 * x2 + 5,
     gradient: (x1, x2) => [3 * x1 * x1 - 3, 2 * x2 - 2],
@@ -1361,6 +1412,7 @@ export const NLP_MODELS: Record<NlpModelId, NlpModelMeta> = {
   'double-well': {
     id: 'double-well',
     name: '二峰谷ポテンシャル（2つの最小点と鞍点）',
+    nameEn: 'Double-Well Potential (Two Minima & Saddle)',
     formulaLatex:
       'f(x_1,x_2) = \\frac{1}{4}x_1^4 - \\frac{1}{2}x_1^2 + \\frac{1}{2}(x_2 - 1)^2 + 1',
     domainMin: [-2, -1],
@@ -1373,9 +1425,9 @@ export const NLP_MODELS: Record<NlpModelId, NlpModelMeta> = {
     hasTheta: false,
     defaultX0: [0.5, 2],
     stationaryPoints: [
-      { label: '最小点 (+1, 1)', x: [1, 1], kind: 'local-min' },
-      { label: '最小点 (-1, 1)', x: [-1, 1], kind: 'local-min' },
-      { label: '鞍点 (0, 1)', x: [0, 1], kind: 'saddle' },
+      { label: '最小点 (+1, 1)', labelEn: 'Minimum (+1, 1)', x: [1, 1], kind: 'local-min' },
+      { label: '最小点 (-1, 1)', labelEn: 'Minimum (-1, 1)', x: [-1, 1], kind: 'local-min' },
+      { label: '鞍点 (0, 1)', labelEn: 'Saddle point (0, 1)', x: [0, 1], kind: 'saddle' },
     ],
     evaluate: (x1, x2) => 0.25 * Math.pow(x1, 4) - 0.5 * x1 * x1 + 0.5 * (x2 - 1) ** 2 + 1,
     gradient: (x1, x2) => [x1 * x1 * x1 - x1, x2 - 1],
@@ -1387,6 +1439,7 @@ export const NLP_MODELS: Record<NlpModelId, NlpModelMeta> = {
   'infra-cost': {
     id: 'infra-cost',
     name: 'インフラ維持・更新配分モデル（狭義凸）',
+    nameEn: 'Infrastructure Maintenance Allocation (Strictly Convex)',
     formulaLatex:
       'f(x_1,x_2;\\theta) = \\theta x_1 + 2x_2 + \\frac{8}{x_1} + \\frac{8}{x_2} + (x_1 - x_2)^2',
     domainMin: [0.3, 0.3],
@@ -1414,6 +1467,7 @@ export const NLP_MODELS: Record<NlpModelId, NlpModelMeta> = {
   'log-quad': {
     id: 'log-quad',
     name: '対数障壁・2次配分モデル（狭義凸）',
+    nameEn: 'Log-Barrier Quadratic Allocation (Strictly Convex)',
     formulaLatex:
       'f(x_1,x_2;\\theta) = \\theta x_1^2 + 2x_2^2 - 6\\ln x_1 - 2\\ln x_2 - x_1 x_2',
     domainMin: [0.3, 0.3],

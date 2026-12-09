@@ -40,6 +40,13 @@
       "/reference",
       "/subject/*",
       "/unit/*",
+      "/en",
+      "/en/index.html",
+      "/en/404.html",
+      "/en/legal",
+      "/en/reference",
+      "/en/subject/*",
+      "/en/unit/*",
       "/googlee9c930fab0503349.html",
       "/.well-known/*"
     ]

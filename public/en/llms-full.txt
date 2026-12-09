@@ -1,0 +1,314 @@
+# Doboku no Manabiya | Complete Reference (en/llms-full.txt)
+
+> Doboku no Manabiya is an interactive civil engineering and mathematical optimization learning portal aligned with Japanese university/KOSEN standards: Soil Mechanics (compression positive), Structural Mechanics (SFD/BMD), Hydraulics (Manning's formula), and Linear/Nonlinear Programming.
+
+- URL: https://dobokunomanabiya.skyblueao77.workers.dev/en
+- Sitemap: https://dobokunomanabiya.skyblueao77.workers.dev/sitemap.xml
+- Last Modified: 2026-12-05
+- Disclaimer: This site is a work-in-progress (WIP) educational tool and may contain errors. Never use for practical engineering design, construction, or operational decisions.
+
+## Portal FAQ
+### What is Doboku no Manabiya?
+Doboku no Manabiya is a free, browser-based interactive learning portal aligned with Japanese university and KOSEN civil engineering curricula (Soil Mechanics, Structural Mechanics, Hydraulics, and Mathematical Programming). It is currently a work in progress for study support only; always verify concepts and answers against official textbooks and standards.
+
+### Do I need an account or app installation?
+No login, registration, or app download is required. All interactive simulators run directly in your browser. Your unit/exercise progress and theme preferences are saved locally in localStorage, and PWA caching lets you study offline.
+
+### Which subjects and units are included?
+The portal covers 4 subjects and 10 units plus a formula cheat sheet & unit converter: Structural Mechanics (Simple Beam SFD/BMD, Cantilever Beam SFD/BMD & Deflection), Hydraulics (Uniform Open-Channel Flow / Manning's Formula, Specific Energy & Hydraulic Jump), Soil Mechanics (Ground Continuum Stress & Deformation, Strain Definitions & Direct/Triaxial Shear, Mohr's Circle, Rankine Earth Pressure), and Mathematical Programming (Linear Programming, Nonlinear Programming).
+
+### Which sign conventions are used in Soil Mechanics and Structural Mechanics?
+Following standard Japanese civil engineering textbooks, Soil Mechanics uses compression positive (+) and tension negative (−), while Structural Mechanics draws Bending Moment Diagrams (BMD) on the tension side (positive downward). Because mechanical engineering often uses tension positive, sign conventions are explicitly noted on each unit and on the Reference page.
+
+### What optimization methods are covered in Mathematical Programming?
+Linear Programming covers formulation & graphical solving, Gauss–Jordan pivoting, simplex tableaus (including two-phase), duality & complementarity, sensitivity analysis, and transportation/assignment problems (10 exercises). Nonlinear Programming covers 1st/2nd-order optimality & Hessian tests, strict convexity & Envelope Theorem sensitivity, and multivariate Newton's method (6 exercises).
+
+### Can I use simulation results for real engineering design or construction decisions?
+No. Never use this site for structural design, construction planning, safety checks, capital budgeting, or emergency dispatch. It is a work-in-progress educational prototype that uses simplified models and may contain errors; always rely on official codes and licensed engineers.
+
+### Can I share configured parameters or chapter positions via URL?
+Yes. All 10 units support the Copy Link button and URL query-parameter synchronization so you can share exact inputs or active chapters with classmates or instructors, as well as Print / PDF export.
+
+### Does the site support mobile devices, dark mode, and screen readers?
+Yes. Designed toward JIS X 8341-3:2016 and WCAG 2.2 Level AA, it provides responsive layouts, light/dark/forced-colors support, keyboard navigation, skip links, and aria-live announcements. Please report any issues via the feedback form or GitHub Issues.
+
+---
+
+# Soil Mechanics & Continuum | Ground Stress Tensors to Elastic Deformation
+
+> Learn multi-dimensional stress tensors, Cauchy's formula, principal invariants, Mohr's pole method, Boussinesq ground stresses & superposition, and elastic deformation through Understand, Imagine, and Exercise sections.
+
+- Site: [Doboku no Manabiya](https://dobokunomanabiya.skyblueao77.workers.dev/en)
+- Subject: [Soil Mechanics](https://dobokunomanabiya.skyblueao77.workers.dev/en/subject/soil)
+- Interactive Simulator: https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/geomechanics-continuum
+- Level: Undergraduate Year 2–3 / Applied / Est. Time: PT60M
+- Convention & Disclaimer: Work-in-progress (WIP) educational simulator. Soil mechanics follows compression positive (+). Never use for practical engineering design, construction, or operational decisions.
+
+## Learning Objectives
+- Read 2D/3D stress tensor components and shear stress signs under the compression-positive convention
+- Locate principal plane directions and arbitrary-plane stresses graphically using Mohr's pole method
+- Compute subsurface stress increments (point, line, strip loads) and elastic strains/settlements via Hooke's law
+
+## Key Formulas & Definitions
+- **Cauchy's Stress Formula**: `t⁽ⁿ⁾ = σ · n (tₓ = σₓ nₓ + τᵧₓ nᵧ, tᵧ = τₓᵧ nₓ + σᵧ nᵧ)` — Computes the traction vector on an arbitrary inclined plane with outward unit normal vector n.
+- **Principal Stresses & First/Second Invariants**: `I₁ = σₓ + σᵧ = σ₁ + σ₃, I₂ = σₓσᵧ − τₓᵧ² = σ₁σ₃` — Derives principal stresses from the characteristic equation using rotation-invariant stress quantities.
+- **Boussinesq Vertical Stress Under a Point Load**: `Δσz = (3P / (2πz²)) · [1 / (1 + (r/z)²)]^(5/2)` — Vertical stress increment at depth z and radial distance r due to a surface point load P on an elastic half-space.
+
+## Frequently Asked Questions (FAQ)
+### Why is Mohr's pole method so useful for plane stress problems?
+Once the pole P on Mohr's circle is found, drawing a line from P parallel to any physical plane immediately intersects the circle at that plane's normal and shear stress (and locates principal plane directions), reducing sign errors.
+
+### What assumptions underlie Boussinesq's subsurface stress equation?
+Boussinesq assumes a homogeneous, isotropic, weightless, linearly elastic semi-infinite half-space. Layered or unsaturated soils can disperse stress differently, so practical design must follow geotechnical codes and field data.
+
+---
+
+# Soil Mechanics | Strain Definitions & Soil Shear Behavior (Direct & Triaxial)
+
+> Progress from structural vs. geotechnical strain sign conventions to shear vs. consolidation, dilatancy, direct shear tests (constant normal stress & constant volume), and triaxial effective stress paths.
+
+- Site: [Doboku no Manabiya](https://dobokunomanabiya.skyblueao77.workers.dev/en)
+- Subject: [Soil Mechanics](https://dobokunomanabiya.skyblueao77.workers.dev/en/subject/soil)
+- Interactive Simulator: https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/soil-strain-shear
+- Level: Undergraduate Year 2–3 / Core Unit / Est. Time: PT45M
+- Convention & Disclaimer: Work-in-progress (WIP) educational simulator. Soil mechanics follows compression positive (+). Never use for practical engineering design, construction, or operational decisions.
+
+## Learning Objectives
+- Distinguish structural tension-positive vs. geotechnical compression-positive strain conventions and γ vs. γ/2
+- Contrast constant-stress-ratio consolidation with increasing-stress-ratio shear and positive/negative dilatancy
+- Identify constant-pressure vs. constant-volume direct shear responses and the 3 classic shear-box limitations
+- Interpret drained/undrained triaxial tests (UU/CU/CŪ/CD), excess pore pressure Δu, and effective stress paths
+
+## Key Formulas & Definitions
+- **Axial, Volumetric & Engineering/Tensor Shear Strain (Compression +)**: `εa = −ΔH/H₀, εv = −ΔV/V₀ ≈ ε₁+ε₂+ε₃ = −Δe/(1+e₀), εxy = γxy/2` — Shortening and contraction are positive; Hooke's law τ = Gγ uses engineering shear strain γ while Mohr strain circles use γ/2.
+- **Coulomb Criterion & Triaxial Stress Invariants**: `τf = c + σ tanφ, p′ = (σ′a + 2σ′r)/3, q = σa − σr` — Tracking effective mean stress p′ and deviator stress q traces the effective stress path on the p′−q plane.
+- **Skempton Pore Pressure Parameters A, B**: `Δu = B[Δσ₃ + A(Δσ₁ − Δσ₃)] (for saturated constant confining pressure, A = Δu/Δσ₁)` — Quantifies undrained dilatancy tendency (contractive A > 0, dilative A < 0) via excess pore water pressure response.
+
+## Frequently Asked Questions (FAQ)
+### Why do Soil Mechanics and Structural Mechanics use opposite signs for normal strain ε?
+Structural Mechanics analyzes beams and tension-sensitive steel/concrete where elongation is positive, whereas Soil Mechanics studies granular media always under compression where shortening and volume contraction are defined as positive.
+
+### How do direct shear box tests and triaxial compression tests differ in practice?
+Direct shear tests are compact and quick for measuring failure along a predetermined plane under constant stress or constant volume, but suffer from area reduction, wall friction, and poor drainage control. Triaxial tests switch cleanly between drained and undrained modes while measuring pore pressure u to obtain reliable effective parameters (c′, φ′) and p′−q stress paths.
+
+---
+
+# Soil Mechanics | Mohr's Circle of Stress & Failure Criterion
+
+> Visualize principal stresses, inclined-plane stresses (σθ, τθ), effective stress shifts due to pore pressure u, and Mohr–Coulomb shear failure with real-time SVG and KaTeX steps.
+
+- Site: [Doboku no Manabiya](https://dobokunomanabiya.skyblueao77.workers.dev/en)
+- Subject: [Soil Mechanics](https://dobokunomanabiya.skyblueao77.workers.dev/en/subject/soil)
+- Interactive Simulator: https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/mohr-circle
+- Level: Undergraduate Year 2 / Core Unit / Est. Time: PT20M
+- Convention & Disclaimer: Work-in-progress (WIP) educational simulator. Soil mechanics follows compression positive (+). Never use for practical engineering design, construction, or operational decisions.
+
+## Learning Objectives
+- Connect physical plane angle θ to the 2θ angle on Mohr's circle
+- Understand leftward circle translation with pore water pressure u and liquefaction/consolidation behavior
+- Compute critical failure plane orientation θf = 45° + φ/2 from cohesion c and friction angle φ
+
+## Key Formulas & Definitions
+- **Normal & Shear Stress on an Inclined Plane (Angle θ)**: `σn = (σ₁ + σ₃)/2 + ((σ₁ − σ₃)/2)cos2θ, τn = ((σ₁ − σ₃)/2)sin2θ` — Corresponds geometrically to a point rotated by 2θ on a circle with center C = (σ₁ + σ₃)/2 and radius R = (σ₁ − σ₃)/2.
+- **Effective Stress & Mohr–Coulomb Envelope**: `σ' = σ − u, τf = c + σ' tanφ, θf = 45° + φ/2` — Increasing pore pressure u shifts the effective stress circle leftward toward the failure envelope.
+
+## Frequently Asked Questions (FAQ)
+### Why does a physical plane angle θ become 2θ on Mohr's circle?
+The stress transformation formula σn = (σ₁+σ₃)/2 + ((σ₁−σ₃)/2)cos2θ contains the double-angle 2θ. Rotating a soil plane by θ rotates the corresponding point on Mohr's circle by 2θ around its center.
+
+### Why does rising pore water pressure u push soil closer to shear failure?
+Effective stress drops according to σ' = σ − u, translating the effective Mohr's circle leftward with unchanged radius toward the Mohr–Coulomb failure envelope.
+
+---
+
+# Soil Mechanics | Rankine Earth Pressure (Active & Passive)
+
+> Adjust soil unit weight γ, friction angle φ, cohesion c, and surface surcharge q to visualize active/passive pressure diagrams, tension crack depth z₀, and resultant earth forces.
+
+- Site: [Doboku no Manabiya](https://dobokunomanabiya.skyblueao77.workers.dev/en)
+- Subject: [Soil Mechanics](https://dobokunomanabiya.skyblueao77.workers.dev/en/subject/soil)
+- Interactive Simulator: https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/rankine-earth-pressure
+- Level: Undergraduate Year 2–3 / Applied / Est. Time: PT12M
+- Convention & Disclaimer: Work-in-progress (WIP) educational simulator. Soil mechanics follows compression positive (+). Never use for practical engineering design, construction, or operational decisions.
+
+## Learning Objectives
+- Relate Ka and Kp to limit-equilibrium tangency of Mohr's circle
+- Evaluate how cohesion c creates a tension crack zone z₀ and how surcharge q reduces it
+
+## Key Formulas & Definitions
+- **Active & Passive Earth Pressure Coefficients**: `Ka = tan²(45° − φ/2), Kp = tan²(45° + φ/2)` — Active state develops when the wall moves away from backfill; passive state occurs when the wall pushes into soil.
+- **Active Earth Pressure & Tension Crack Depth**: `pa(z) = (q + γz)Ka − 2c√Ka, z₀ = (2c/(γ√Ka)) − q/γ` — When cohesion c > 0 yields negative (tensile) pressure near the surface, only the positive compression zone is integrated.
+
+## Frequently Asked Questions (FAQ)
+### What is the tension crack depth z₀ in cohesive backfill (c > 0)?
+Near the ground surface, active pressure pa(z) = (q + γz)Ka − 2c√Ka becomes negative (tensile). Because soil cannot sustain sustained tension and cracks, this simulator integrates only the positive compression zone below z₀.
+
+### How do active Ka and passive Kp coefficients compare in magnitude?
+Whenever φ > 0, Ka = tan²(45° − φ/2) < 1 < Kp = tan²(45° + φ/2) = 1/Ka holds. Soil resists wall inward compression (passive) far more strongly than it pushes on a yielding wall (active).
+
+---
+
+# Structural Mechanics | Simply Supported Beam SFD & BMD Analysis
+
+> Manipulate span L, point load P, load position a, and UDL w to see support reactions, shear force diagrams (SFD), and tension-side bending moment diagrams (BMD) update in real time.
+
+- Site: [Doboku no Manabiya](https://dobokunomanabiya.skyblueao77.workers.dev/en)
+- Subject: [Structural Mechanics](https://dobokunomanabiya.skyblueao77.workers.dev/en/subject/structural)
+- Interactive Simulator: https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/beam-sfd-bmd
+- Level: Undergraduate Year 1–2 / Fundamentals / Est. Time: PT15M
+- Convention & Disclaimer: Work-in-progress (WIP) educational simulator. Soil mechanics follows compression positive (+). Never use for practical engineering design, construction, or operational decisions.
+
+## Learning Objectives
+- Connect the SFD vertical step jump P at x = a to the slope kink in the BMD
+- Interpret linear SFD and parabolic BMD shapes over uniformly distributed load spans
+
+## Key Formulas & Definitions
+- **Simply Supported Beam Reactions (Pin–Roller)**: `RA = P(L − a)/L + wL/2, RB = Pa/L + wL/2` — Determines vertical reactions at left support A and right support B.
+- **Shear–Moment Integration Relation**: `V(x) = RA − wx − P·H(x − a), M(x) = ∫₀ˣ V(ξ)dξ` — With tension-side (bottom) positive, M_max occurs where V(x) = 0 or crosses zero at a point load.
+
+## Frequently Asked Questions (FAQ)
+### How do you locate the maximum bending moment on a simply supported beam?
+Since dM/dx = V(x), bending moment is maximized where the shear force diagram (SFD) crosses zero or reverses sign across a concentrated point load. Move the load sliders to verify visually.
+
+### Why is the Bending Moment Diagram (BMD) drawn downward when positive?
+Drawing the BMD on the tension side of the beam—standard in Japanese civil and structural textbooks—places positive sagging moments below the beam axis, matching the direction of deflection.
+
+---
+
+# Hydraulics | Uniform Open-Channel Flow & Manning's Formula
+
+> Vary bottom width B, water depth h, side slope 1:m, bed slope I, and Manning roughness n to inspect cross-sectional hydraulic properties, velocity, discharge, and flow regime.
+
+- Site: [Doboku no Manabiya](https://dobokunomanabiya.skyblueao77.workers.dev/en)
+- Subject: [Hydraulics](https://dobokunomanabiya.skyblueao77.workers.dev/en/subject/hydraulics)
+- Interactive Simulator: https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/open-channel-flow
+- Level: Undergraduate Year 1–2 / Fundamentals / Est. Time: PT12M
+- Convention & Disclaimer: Work-in-progress (WIP) educational simulator. Soil mechanics follows compression positive (+). Never use for practical engineering design, construction, or operational decisions.
+
+## Learning Objectives
+- Understand why wetted perimeter P excludes the free water surface in open channels
+- Assess how roughness n and slope I affect velocity, discharge, and Froude number Fr
+
+## Key Formulas & Definitions
+- **Trapezoidal Channel Geometry & Hydraulic Radius**: `A = (B + mh)h, P = B + 2h√(1 + m²), R = A/P` — Setting side slope m = 0 reduces the formulas to a rectangular cross section.
+- **Manning's Velocity & Froude Number**: `v = (1/n) · R^(2/3) · I^(1/2), Q = A · v, Fr = v / √(g · (A / T))` — Uses hydraulic depth hm = A/T with top width T = B + 2mh to classify subcritical vs. supercritical flow.
+
+## Frequently Asked Questions (FAQ)
+### Why is the free water surface excluded from wetted perimeter P?
+Because air offers negligible shear resistance compared with solid bed and bank walls. Wetted perimeter P sums only the solid-water boundary, giving hydraulic radius R = A / P.
+
+### How does the Froude number Fr classify open-channel flow regimes?
+Fr < 1 is tranquil subcritical flow where downstream disturbances travel upstream, Fr = 1 is critical flow, and Fr > 1 is rapid supercritical flow where downstream waves cannot propagate upstream.
+
+---
+
+# Mathematical Programming | Linear Programming (Graphical to Simplex, Duality & Transportation)
+
+> Explore feasible regions, step-by-step simplex pivoting, primal-dual transformations and shadow prices, basis sensitivity bounds, and transportation/assignment optimization in 5 chapters.
+
+- Site: [Doboku no Manabiya](https://dobokunomanabiya.skyblueao77.workers.dev/en)
+- Subject: [Mathematical Programming](https://dobokunomanabiya.skyblueao77.workers.dev/en/subject/math-programming)
+- Interactive Simulator: https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/lp-optimization
+- Level: Undergraduate Year 2–4 / Core Unit / Est. Time: PT60M
+- Convention & Disclaimer: Work-in-progress (WIP) educational simulator. Soil mechanics follows compression positive (+). Never use for practical engineering design, construction, or operational decisions.
+
+## Learning Objectives
+- Apply the positive-coefficient rule in the minimum-ratio test and execute two-phase simplex
+- Construct dual LPs systematically and interpret shadow prices within basis-preserving ranges
+- Compare greedy heuristics vs. global optimum in transportation and assignment models
+
+## Key Formulas & Definitions
+- **Simplex Minimum-Ratio Test**: `r = argmin { bᵢ / aᵢₖ | aᵢₖ > 0 }` — Evaluates only rows with positive entering-column coefficients to keep basic variables non-negative.
+- **Strong Duality & Complementary Slackness**: `cᵀx* = bᵀy*, yᵢ*(bᵢ − aᵢᵀx*) = 0, xⱼ*(aⱼᵀy* − cⱼ) = 0` — At optimality, non-zero slack forces the corresponding dual variable (shadow price) to zero.
+
+## Frequently Asked Questions (FAQ)
+### Why are rows with coefficient a ≤ 0 excluded from the simplex minimum-ratio test (b/a)?
+When increasing an entering variable, basic variables in rows with a ≤ 0 do not decrease toward zero, so those rows impose no non-negativity upper bound. If every row has a ≤ 0, the LP is unbounded.
+
+### What caution applies when interpreting shadow prices in infrastructure planning?
+A shadow price only measures the marginal change in the optimal objective value (such as profit increase in maximization or cost reduction in minimization) while the current optimal basis stays valid; large capacity expansions trigger basis changes, and real planning must also weigh safety, equity, and resilience.
+
+---
+
+# Mathematical Programming | Nonlinear Programming (Optimality, Strict Convexity & Newton's Method)
+
+> Use interactive 2D contour plots and live gradient/Hessian diagnostics to classify local minima and saddle points, analyze parameter sensitivity via the Envelope Theorem, and compare Newton vs. gradient steps.
+
+- Site: [Doboku no Manabiya](https://dobokunomanabiya.skyblueao77.workers.dev/en)
+- Subject: [Mathematical Programming](https://dobokunomanabiya.skyblueao77.workers.dev/en/subject/math-programming)
+- Interactive Simulator: https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/nlp-optimization
+- Level: Undergraduate Year 3–4 / Applied / Est. Time: PT40M
+- Convention & Disclaimer: Work-in-progress (WIP) educational simulator. Soil mechanics follows compression positive (+). Never use for practical engineering design, construction, or operational decisions.
+
+## Learning Objectives
+- Distinguish positive-definite (min), negative-definite (max), and indefinite (saddle) stationary points
+- Connect strict convexity, Implicit Function sensitivity, and the Envelope Theorem
+- Contrast Newton's quadratic convergence against steepest descent and recognize domain-exit risks without line search
+
+## Key Formulas & Definitions
+- **First/Second-Order Optimality (Sylvester's Criterion)**: `∇f(x*) = 0, D₁ = H₁₁ > 0, D₂ = det(H(x*)) > 0` — When all leading principal minors of the Hessian at a stationary point are positive, the point is a strict local minimum.
+- **Implicit Function Sensitivity & Envelope Theorem**: `H(x*;θ)(dx*/dθ) = −∂∇f/∂θ, dF*(θ)/dθ = ∂f(x*(θ);θ)/∂θ` — First-order stationarity ∇f = 0 eliminates the chain-rule dx*/dθ term when differentiating the optimal value.
+- **Multivariate Newton Iteration**: `x⁽ᵏ⁺¹⁾ = x⁽ᵏ⁾ − H(x⁽ᵏ⁾)⁻¹∇f(x⁽ᵏ⁾)` — Uses inverse Hessian curvature to converge in 1 step on positive-definite quadratics and quadratically near general strict minima.
+
+## Frequently Asked Questions (FAQ)
+### Does satisfying ∇f(x*) = 0 guarantee a local minimum?
+No. Stationary points include maxima and saddle points as well. A positive-definite Hessian H(x*) (all eigenvalues > 0, or D₁ > 0 and det(H) > 0 in 2D) is sufficient to guarantee a strict local minimum, though not necessary (for example, f(x, y) = x⁴ + y⁴ at the origin); if H(x*) is only positive-semidefinite, the second-order test is inconclusive.
+
+### What risks arise in pure Newton's method without a line search?
+Although Newton converges quadratically near a strict minimum, starting far from the solution can step outside the domain (such as x ≤ 0) or move toward saddle points in nonconvex regions unless damped by a line search.
+
+---
+
+# Structural Mechanics | Cantilever Beam SFD, BMD & Elastic Deflection
+
+> Inspect fixed-end reactions RA and MA, SFD, BMD, flexural rigidity EI from section dimensions (E, b, h), and tip deflection δ_max / slope θ_max computed by superposition.
+
+- Site: [Doboku no Manabiya](https://dobokunomanabiya.skyblueao77.workers.dev/en)
+- Subject: [Structural Mechanics](https://dobokunomanabiya.skyblueao77.workers.dev/en/subject/structural)
+- Interactive Simulator: https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/cantilever-beam
+- Level: Undergraduate Year 1–2 / Fundamentals–Applied / Est. Time: PT20M
+- Convention & Disclaimer: Work-in-progress (WIP) educational simulator. Soil mechanics follows compression positive (+). Never use for practical engineering design, construction, or operational decisions.
+
+## Learning Objectives
+- Explain why negative bending moment (top tension) puts the BMD on the upper side of a cantilever
+- See how section depth h cubed dominates flexural stiffness EI and deflection reduction
+- Apply superposition for point loads, distributed loads, and concentrated end moments
+
+## Key Formulas & Definitions
+- **Cantilever Fixed-End Force & Moment Reactions**: `RA = P + wL, MA = −(Pa + wL²/2 + M₀)` — Under downward loads, a left-fixed cantilever develops maximum shear and negative bending moment (top tension) at the wall.
+- **Rectangular Moment of Inertia & Tip Deflection**: `I = bh³/12, δ_max = Pa²(3L−a)/(6EI) + wL⁴/(8EI) + M₀L²/(2EI)` — Integrates the elastic curve equation EI y″ = −M(x) and combines load cases by superposition.
+
+## Frequently Asked Questions (FAQ)
+### Why is the BMD of a cantilever beam drawn above the beam axis?
+Downward loads cause tension on the top fibers (negative bending moment). Following the tension-side BMD convention places negative moments above the beam.
+
+### Which increases stiffness more effectively: beam width b or depth h?
+For a rectangular section, I = bh³/12 scales linearly with width b but with the cube of depth h. Doubling depth h increases flexural rigidity EI eightfold and cuts deflection δ to 1/8.
+
+---
+
+# Hydraulics | Specific Energy Curve, Critical Depth & Hydraulic Jump
+
+> Synchronize the E-h specific energy curve with a longitudinal hydraulic-jump profile to explore subcritical/critical/supercritical states, alternate depths, and Belanger momentum balance.
+
+- Site: [Doboku no Manabiya](https://dobokunomanabiya.skyblueao77.workers.dev/en)
+- Subject: [Hydraulics](https://dobokunomanabiya.skyblueao77.workers.dev/en/subject/hydraulics)
+- Interactive Simulator: https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/specific-energy-jump
+- Level: Undergraduate Year 2 / Applied / Est. Time: PT20M
+- Convention & Disclaimer: Work-in-progress (WIP) educational simulator. Soil mechanics follows compression positive (+). Never use for practical engineering design, construction, or operational decisions.
+
+## Learning Objectives
+- Read subcritical and supercritical alternate depths at equal specific energy on the E-h curve
+- Verify Fr = 1 and E_min = 1.5 hc at critical depth hc
+- Distinguish momentum-conserving sequent depth h₂ from energy-conserving alternate depth h_alt
+
+## Key Formulas & Definitions
+- **Specific Energy & Critical Depth (Rectangular Channel)**: `E = h + q²/(2gh²), hc = (q²/g)^(1/3), E_min = (3/2)hc` — Critical depth hc minimizes specific energy E for a given unit discharge q.
+- **Belanger Hydraulic Jump & Energy Loss**: `h₂ = (h₁/2)(√(1 + 8Fr₁²) − 1), ΔE = (h₂ − h₁)³ / (4 h₁ h₂)` — Derived from momentum conservation for a sudden transition from supercritical (h₁) to subcritical (h₂) flow.
+
+## Frequently Asked Questions (FAQ)
+### What is the difference between alternate depth (h_alt) and jump sequent depth (h₂)?
+Alternate depth solves equal specific energy (E₁ = E₂, zero head loss), whereas sequent depth h₂ satisfies momentum conservation (Belanger equation) across a turbulent hydraulic jump with head loss ΔE > 0, so h₂ < h_alt.
+
+### Why do spillways and stilling basins intentionally trigger hydraulic jumps?
+Discharging high-velocity supercritical flow directly into natural channels causes severe bed scour; forcing a hydraulic jump dissipates energy ΔE and transitions flow safely to subcritical conditions.

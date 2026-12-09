@@ -1,5 +1,6 @@
 import React from 'react';
 import { formatRational, type SimplexStep } from '../../utils/mathProgramming';
+import { useI18n } from '../../utils/i18n';
 import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 
@@ -28,6 +29,7 @@ export const SimplexTableauView: React.FC<SimplexTableauViewProps> = ({
   highlightNegative = false,
   caption,
 }) => {
+  const { t } = useI18n();
   const zRow = overrideZRow ?? step.zRow;
   const zVal = overrideZValue ?? step.zValue;
   const rhs = overrideRhs ?? step.rhs;
@@ -38,7 +40,7 @@ export const SimplexTableauView: React.FC<SimplexTableauViewProps> = ({
     <div
       tabIndex={0}
       role="region"
-      aria-label={caption ?? 'シンプレックス・タブロー'}
+      aria-label={caption ?? t('シンプレックス・タブロー', 'Simplex Tableau')}
       className="overflow-x-auto overscroll-x-contain rounded-lg border border-[var(--border-subtle)]"
     >
       <table className="w-full border-collapse text-xs font-mono-num">
@@ -46,10 +48,10 @@ export const SimplexTableauView: React.FC<SimplexTableauViewProps> = ({
         <thead>
           <tr className="app-surface-subtle border-b border-[var(--border-subtle)]">
             <th scope="col" className="px-2.5 py-2 text-left font-bold whitespace-nowrap">
-              基底変数
+              {t('基底変数', 'Basic Var.')}
             </th>
             <th scope="col" className="px-2.5 py-2 text-right font-bold whitespace-nowrap">
-              基底変数の値
+              {t('基底変数の値', 'RHS Value')}
             </th>
             <th scope="col" className="px-2 py-2 text-center font-bold">
               <MathFormula math="z" />
@@ -75,7 +77,7 @@ export const SimplexTableauView: React.FC<SimplexTableauViewProps> = ({
             })}
             {highlightPivot && (
               <th scope="col" className="px-2.5 py-2 text-right font-bold whitespace-nowrap">
-                <MathText text="最小比 ($b/a$)" />
+                <MathText text={t('最小比 ($b/a$)', 'Min Ratio ($b/a$)')} />
               </th>
             )}
           </tr>
@@ -85,7 +87,7 @@ export const SimplexTableauView: React.FC<SimplexTableauViewProps> = ({
           <tr className="bg-[var(--surface-subtle)]/50 font-semibold">
             <th scope="row" className="px-2.5 py-2 text-left">
               <MathFormula math="z" />
-              {step.phase === 1 ? ' (第1段階)' : ''}
+              {step.phase === 1 ? t(' (第1段階)', ' (Phase I)') : ''}
             </th>
             <td className="px-2.5 py-2 text-right">{formatRational(zVal)}</td>
             <td className="px-2 py-2 text-center">1</td>
@@ -169,7 +171,7 @@ export const SimplexTableauView: React.FC<SimplexTableauViewProps> = ({
                       <span className="app-text-muted">—</span>
                     ) : ratioVal === null ? (
                       <span className="text-xs app-text-muted">
-                        <MathText text="除外 ($\le 0$)" />
+                        <MathText text={t('除外 ($\\le 0$)', 'Excl. ($\\le 0$)')} />
                       </span>
                     ) : (
                       <span className={isLeaving ? 'font-bold text-amber-700 dark:text-amber-300' : ''}>

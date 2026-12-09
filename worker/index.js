@@ -441,8 +441,10 @@ export default {
     let assetRes = await env.ASSETS.fetch(assetRequest);
 
     if (assetRes.status === 404) {
+      const notFoundPath =
+        url.pathname === '/en' || url.pathname.startsWith('/en/') ? '/en/404.html' : '/404.html';
       const notFoundReq = stripConditionalRequestHeaders(
-        new Request(new URL('/404.html', url.origin), {
+        new Request(new URL(notFoundPath, url.origin), {
           method: request.method === 'HEAD' ? 'HEAD' : 'GET',
           headers: request.headers,
         })

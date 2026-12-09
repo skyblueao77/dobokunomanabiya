@@ -10,7 +10,9 @@ import {
   UNIT_METADATA_LIST,
   type UnitId,
   type UnitLevel,
+  type UnitLocalizedMetadata,
 } from './unitRegistry';
+import type { Locale } from '../utils/i18n';
 
 export type {
   ConcreteSubjectId,
@@ -20,6 +22,7 @@ export type {
   SubjectThemeKey,
   UnitId,
   UnitLevel,
+  UnitLocalizedMetadata,
 };
 
 export interface LearningUnit {
@@ -33,6 +36,7 @@ export interface LearningUnit {
   chapterCount: number;
   estimatedMinutes: number;
   tags: string[];
+  en: UnitLocalizedMetadata;
   hasPracticeSet: boolean;
   exerciseCount: number;
   previewKind: string;
@@ -51,6 +55,7 @@ export const LEARNING_UNITS: LearningUnit[] = UNIT_METADATA_LIST.map((u) => ({
   chapterCount: u.chapterCount,
   estimatedMinutes: u.estimatedMinutes,
   tags: [...u.tags],
+  en: u.en,
   hasPracticeSet: u.hasPracticeSet,
   exerciseCount: u.exerciseCount,
   previewKind: u.previewKind,
@@ -130,4 +135,44 @@ export function getSubjectMeta(id: ConcreteSubjectId): SubjectMeta {
 
 export function getUnitsBySubject(id: ConcreteSubjectId): LearningUnit[] {
   return LEARNING_UNITS.filter((u) => u.subjectId === id);
+}
+
+export function getSubjectName(subject: SubjectMeta, locale: Locale): string {
+  return locale === 'en' ? subject.englishName : subject.name;
+}
+
+export function getSubjectNavLabel(subject: SubjectMeta, locale: Locale): string {
+  return locale === 'en' ? subject.enShortName : subject.name;
+}
+
+export function getSubjectDescription(subject: SubjectMeta, locale: Locale): string {
+  return locale === 'en' ? subject.descriptionEn : subject.description;
+}
+
+export function getUnitTitle(unit: LearningUnit, locale: Locale): string {
+  return locale === 'en' ? unit.en.title : unit.title;
+}
+
+export function getUnitSubtitle(unit: LearningUnit, locale: Locale): string {
+  return locale === 'en' ? unit.en.subtitle : unit.subtitle;
+}
+
+export function getUnitStepLabel(unit: LearningUnit, locale: Locale): string {
+  return locale === 'en' ? unit.en.stepLabel : unit.stepLabel;
+}
+
+export function getUnitTags(unit: LearningUnit, locale: Locale): readonly string[] {
+  return locale === 'en' ? unit.en.tags : unit.tags;
+}
+
+export function getUnitLevelLabel(level: UnitLevel, locale: Locale): string {
+  if (locale !== 'en') return level;
+  switch (level) {
+    case '基礎':
+      return 'Fundamentals';
+    case '応用':
+      return 'Applied';
+    case '重要単元':
+      return 'Core Unit';
+  }
 }

@@ -1,5 +1,6 @@
 import React from 'react';
 import { degToRad, type MohrInputs, type MohrResult } from '../utils/mohrPhysics';
+import { useI18n } from '../utils/i18n';
 import { MathText } from './MathText';
 import { SvgMathText } from './svg/SvgMathText';
 
@@ -9,6 +10,7 @@ interface MohrCircleSVGProps {
 }
 
 export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) => {
+  const { t } = useI18n();
   const width = 640;
   const height = 440;
   const padLeft = 56;
@@ -88,23 +90,28 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
       <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-sm font-semibold">
-            モールの応力円（圧縮正・1:1 縮尺）
+            {t('モールの応力円（圧縮正・1:1 縮尺）', "Mohr's Circle of Stress (+Comp., 1:1 Scale)")}
           </span>
           {inputs.useEffectiveStress && (
             <span className="rounded-full bg-indigo-500/15 px-2.5 py-0.5 text-xs font-medium text-indigo-800 dark:text-indigo-300 border border-indigo-500/30">
-              <MathText text={`有効応力モード ($u = ${inputs.u}$ kPa)`} />
+              <MathText
+                text={t(
+                  `有効応力モード ($u = ${inputs.u}$ kPa)`,
+                  `Effective Stress Mode ($u = ${inputs.u}$ kPa)`
+                )}
+              />
             </span>
           )}
         </div>
         {result.isFailure ? (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-red-500/15 px-3 py-0.5 text-xs font-bold text-red-800 dark:text-red-300 border border-red-500/40">
             <span className="h-2 w-2 rounded-full bg-[var(--diagram-red)]" aria-hidden="true" />
-            破壊 (Failure)
+            {t('破壊 (Failure)', 'Failure')}
           </span>
         ) : (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-0.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300 border border-emerald-500/30">
             <span className="h-2 w-2 rounded-full bg-[var(--diagram-emerald)]" aria-hidden="true" />
-            安定 (Safe)
+            {t('安定 (Safe)', 'Safe')}
           </span>
         )}
       </div>
@@ -113,7 +120,10 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
         viewBox={`0 0 ${width} ${height}`}
         className="w-full h-auto block select-none"
         role="img"
-        aria-label="モールの応力円とモール・クーロンの破壊包絡線"
+        aria-label={t(
+          'モールの応力円とモール・クーロンの破壊包絡線',
+          "Mohr's circle and Mohr–Coulomb failure envelope"
+        )}
       >
         <defs>
           <clipPath id="mohr-plot-area">
@@ -181,7 +191,7 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
           textAnchor="end"
           className="text-xs font-semibold fill-current"
         >
-          σ (kPa) [圧縮正]
+          {t('σ (kPa) [圧縮正]', 'σ (kPa) [+Comp.]')}
         </text>
         <text
           x={Math.max(padLeft + 6, originX + 8)}
@@ -339,7 +349,12 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
       <div className="app-surface-subtle border-x-0 border-b-0 px-4 py-2 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs app-text-muted">
         <span className="inline-flex items-center gap-1.5">
           <span className="h-0.5 w-4 bg-[var(--diagram-amber)] inline-block" aria-hidden="true" />
-          <MathText text="破壊包絡線 ($\tau_f = c + \sigma\tan\phi$)" />
+          <MathText
+            text={t(
+              '破壊包絡線 ($\\tau_f = c + \\sigma\\tan\\phi$)',
+              'Failure Envelope ($\\tau_f = c + \\sigma\\tan\\phi$)'
+            )}
+          />
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span
@@ -350,17 +365,24 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
             }`}
             aria-hidden="true"
           />
-          {inputs.useEffectiveStress ? '有効応力円 (実線)' : '全応力円 (実線)'}
+          {inputs.useEffectiveStress
+            ? t('有効応力円 (実線)', 'Effective Stress Circle (Solid)')
+            : t('全応力円 (実線)', 'Total Stress Circle (Solid)')}
         </span>
         {inputs.useEffectiveStress && (
           <span className="inline-flex items-center gap-1.5">
             <span className="h-0.5 w-4 border-t-2 border-dashed border-[var(--diagram-muted)] inline-block" aria-hidden="true" />
-            全応力円 (破線)
+            {t('全応力円 (破線)', 'Total Stress Circle (Dashed)')}
           </span>
         )}
         <span className="inline-flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-full bg-[var(--diagram-teal)] inline-block" aria-hidden="true" />
-          <MathText text="任意角の応力点 ($2\theta$ 回転)" />
+          <MathText
+            text={t(
+              '任意角の応力点 ($2\\theta$ 回転)',
+              'Stress Point ($2\\theta$ Rotation)'
+            )}
+          />
         </span>
       </div>
     </div>

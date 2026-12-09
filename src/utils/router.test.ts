@@ -1,16 +1,41 @@
 import { describe, expect, it } from 'vitest';
 import seoHomeCatalog from '../data/seoHomeCatalog.json';
+import seoHomeCatalogEn from '../data/seoHomeCatalog.en.json';
 import seoUnitsCatalog from '../data/seoUnitsCatalog.json';
+import seoUnitsCatalogEn from '../data/seoUnitsCatalog.en.json';
 import { LEARNING_UNITS, SUBJECTS, type SubjectId } from '../data/curriculum';
-import { buildRoutePath, normalizePathname, parseLocation, type AppRoute } from './router';
+import {
+  buildRoutePath,
+  normalizePathname,
+  parseLocation,
+  switchLocalePath,
+  type AppRoute,
+} from './router';
 import { buildRouteSeoData } from './seoHead';
 
 describe('HTML5 History API router & legacy hash compatibility', () => {
-  it('parses canonical History API routes cleanly', () => {
+  it('parses canonical JA and EN History API routes cleanly', () => {
     expect(parseLocation('/', '', '')).toEqual({
       route: 'home',
       subject: 'all',
       search: '',
+      locale: 'ja',
+      legacyHashRedirectPath: null,
+    });
+
+    expect(parseLocation('/en', '', '')).toEqual({
+      route: 'home',
+      subject: 'all',
+      search: '',
+      locale: 'en',
+      legacyHashRedirectPath: null,
+    });
+
+    expect(parseLocation('/en/', '', '')).toEqual({
+      route: 'home',
+      subject: 'all',
+      search: '',
+      locale: 'en',
       legacyHashRedirectPath: null,
     });
 
@@ -18,6 +43,15 @@ describe('HTML5 History API router & legacy hash compatibility', () => {
       route: 'home',
       subject: 'soil',
       search: '',
+      locale: 'ja',
+      legacyHashRedirectPath: null,
+    });
+
+    expect(parseLocation('/en/subject/soil', '', '')).toEqual({
+      route: 'home',
+      subject: 'soil',
+      search: '',
+      locale: 'en',
       legacyHashRedirectPath: null,
     });
 
@@ -25,6 +59,7 @@ describe('HTML5 History API router & legacy hash compatibility', () => {
       route: 'home',
       subject: 'math-programming',
       search: '',
+      locale: 'ja',
       legacyHashRedirectPath: null,
     });
 
@@ -32,6 +67,15 @@ describe('HTML5 History API router & legacy hash compatibility', () => {
       route: 'mohr-circle',
       subject: 'soil',
       search: '?s1=250&eff=1',
+      locale: 'ja',
+      legacyHashRedirectPath: null,
+    });
+
+    expect(parseLocation('/en/unit/mohr-circle', '?s1=250&eff=1', '')).toEqual({
+      route: 'mohr-circle',
+      subject: 'soil',
+      search: '?s1=250&eff=1',
+      locale: 'en',
       legacyHashRedirectPath: null,
     });
 
@@ -39,22 +83,49 @@ describe('HTML5 History API router & legacy hash compatibility', () => {
       route: 'legal',
       subject: 'all',
       search: '',
+      locale: 'ja',
+      legacyHashRedirectPath: null,
+    });
+
+    expect(parseLocation('/en/legal', '', '')).toEqual({
+      route: 'legal',
+      subject: 'all',
+      search: '',
+      locale: 'en',
+      legacyHashRedirectPath: null,
+    });
+
+    expect(parseLocation('/en/reference', '', '')).toEqual({
+      route: 'reference',
+      subject: 'all',
+      search: '',
+      locale: 'en',
       legacyHashRedirectPath: null,
     });
   });
 
-  it('redirects legacy #/... hash URLs cleanly to History API paths', () => {
+  it('redirects legacy #/... and #/en/... hash URLs cleanly to History API paths', () => {
     expect(parseLocation('/', '', '#/unit/mohr-circle?s1=200')).toEqual({
       route: 'mohr-circle',
       subject: 'soil',
       search: '?s1=200',
+      locale: 'ja',
       legacyHashRedirectPath: '/unit/mohr-circle?s1=200',
+    });
+
+    expect(parseLocation('/', '', '#/en/unit/mohr-circle?s1=200')).toEqual({
+      route: 'mohr-circle',
+      subject: 'soil',
+      search: '?s1=200',
+      locale: 'en',
+      legacyHashRedirectPath: '/en/unit/mohr-circle?s1=200',
     });
 
     expect(parseLocation('/', '', '#/subject/math-programming')).toEqual({
       route: 'home',
       subject: 'math-programming',
       search: '',
+      locale: 'ja',
       legacyHashRedirectPath: '/subject/math-programming',
     });
 
@@ -62,6 +133,7 @@ describe('HTML5 History API router & legacy hash compatibility', () => {
       route: 'legal',
       subject: 'all',
       search: '',
+      locale: 'ja',
       legacyHashRedirectPath: '/legal',
     });
 
@@ -69,7 +141,16 @@ describe('HTML5 History API router & legacy hash compatibility', () => {
       route: 'home',
       subject: 'all',
       search: '',
+      locale: 'ja',
       legacyHashRedirectPath: '/',
+    });
+
+    expect(parseLocation('/', '', '#/en')).toEqual({
+      route: 'home',
+      subject: 'all',
+      search: '',
+      locale: 'en',
+      legacyHashRedirectPath: '/en',
     });
   });
 
@@ -78,61 +159,102 @@ describe('HTML5 History API router & legacy hash compatibility', () => {
       route: 'lp-optimization',
       subject: 'math-programming',
       search: '?ch=2',
+      locale: 'ja',
       legacyHashRedirectPath: null,
     });
 
-    expect(parseLocation('/legal', '', '#disclaimer')).toEqual({
+    expect(parseLocation('/en/legal', '', '#disclaimer')).toEqual({
       route: 'legal',
       subject: 'all',
       search: '',
+      locale: 'en',
       legacyHashRedirectPath: null,
     });
   });
 
-  it('normalizes pathnames and builds canonical route paths', () => {
+  it('normalizes pathnames, builds canonical route paths, and switches locale paths cleanly', () => {
     expect(normalizePathname('/unit/beam-sfd-bmd/')).toBe('/unit/beam-sfd-bmd');
+    expect(normalizePathname('/en/unit/beam-sfd-bmd/')).toBe('/en/unit/beam-sfd-bmd');
     expect(normalizePathname('//')).toBe('/');
+
     expect(buildRoutePath('home', 'all')).toBe('/');
+    expect(buildRoutePath('home', 'all', '', 'en')).toBe('/en');
     expect(buildRoutePath('home', 'hydraulics')).toBe('/subject/hydraulics');
+    expect(buildRoutePath('home', 'hydraulics', '', 'en')).toBe('/en/subject/hydraulics');
     expect(buildRoutePath('lp-optimization', 'all', '?ch=4')).toBe('/unit/lp-optimization?ch=4');
+    expect(buildRoutePath('lp-optimization', 'all', '?ch=4', 'en')).toBe(
+      '/en/unit/lp-optimization?ch=4'
+    );
     expect(buildRoutePath('reference')).toBe('/reference');
+    expect(buildRoutePath('reference', 'all', '', 'en')).toBe('/en/reference');
     expect(buildRoutePath('legal')).toBe('/legal');
+    expect(buildRoutePath('legal', 'all', '', 'en')).toBe('/en/legal');
+
+    expect(switchLocalePath('home', 'all', '', 'en')).toBe('/en');
+    expect(switchLocalePath('home', 'soil', '', 'en')).toBe('/en/subject/soil');
+    expect(switchLocalePath('mohr-circle', 'soil', '?s1=240&eff=1', 'en')).toBe(
+      '/en/unit/mohr-circle?s1=240&eff=1'
+    );
+    expect(switchLocalePath('mohr-circle', 'soil', '?s1=240&eff=1', 'ja')).toBe(
+      '/unit/mohr-circle?s1=240&eff=1'
+    );
+    expect(switchLocalePath('not-found', 'all', '', 'en')).toBe('/en');
+    expect(switchLocalePath('not-found', 'all', '', 'ja')).toBe('/');
+
     expect(parseLocation('/reference', '', '')).toEqual({
       route: 'reference',
       subject: 'all',
       search: '',
+      locale: 'ja',
       legacyHashRedirectPath: null,
     });
   });
 
-  it('resolves unknown paths to not-found with noindex SEO metadata', () => {
+  it('resolves unknown JA and EN paths to not-found with noindex SEO metadata', () => {
     expect(parseLocation('/does-not-exist', '', '')).toEqual({
       route: 'not-found',
       subject: 'all',
       search: '',
+      locale: 'ja',
+      legacyHashRedirectPath: null,
+    });
+    expect(parseLocation('/en/does-not-exist', '', '')).toEqual({
+      route: 'not-found',
+      subject: 'all',
+      search: '',
+      locale: 'en',
       legacyHashRedirectPath: null,
     });
     expect(parseLocation('/unit/nonexistent-unit', '', '')).toEqual({
       route: 'not-found',
       subject: 'all',
       search: '',
+      locale: 'ja',
       legacyHashRedirectPath: null,
     });
-    expect(parseLocation('/subject/nonexistent-subject', '', '')).toEqual({
+    expect(parseLocation('/en/subject/nonexistent-subject', '', '')).toEqual({
       route: 'not-found',
       subject: 'all',
       search: '',
+      locale: 'en',
       legacyHashRedirectPath: null,
     });
-    const seo404 = buildRouteSeoData('not-found', 'all');
-    expect(seo404.robots).toBe('noindex, nofollow');
-    expect(seo404.title).toContain('404');
+    const seo404Ja = buildRouteSeoData('not-found', 'all', undefined, 'ja');
+    expect(seo404Ja.robots).toBe('noindex, nofollow');
+    expect(seo404Ja.title).toContain('404');
+    expect(seo404Ja.alternateUrls).toBeNull();
+
+    const seo404En = buildRouteSeoData('not-found', 'all', undefined, 'en');
+    expect(seo404En.robots).toBe('noindex, nofollow');
+    expect(seo404En.title).toContain('404');
+    expect(seo404En.locale).toBe('en');
+    expect(seo404En.alternateUrls).toBeNull();
   });
 });
 
-describe('SEO & AEO metadata / JSON-LD parity', () => {
-  it('generates unique titles, descriptions, valid live canonicals, and JSON-LD for all 17 routes', () => {
-    const routesToCheck: Array<{ route: AppRoute; subject: SubjectId }> = [
+describe('SEO & AEO metadata / JSON-LD parity (JA & EN)', () => {
+  it('generates unique titles, descriptions, valid live canonicals, hreflang, and JSON-LD for all 34 routes', () => {
+    const routesPerLocale: Array<{ route: AppRoute; subject: SubjectId }> = [
       { route: 'home', subject: 'all' },
       ...SUBJECTS.map((s) => ({ route: 'home' as const, subject: s.id })),
       ...LEARNING_UNITS.map((u) => ({ route: u.id, subject: u.subjectId })),
@@ -140,41 +262,56 @@ describe('SEO & AEO metadata / JSON-LD parity', () => {
       { route: 'legal', subject: 'all' },
     ];
 
-    expect(routesToCheck).toHaveLength(17);
+    expect(routesPerLocale).toHaveLength(17);
 
     const titles = new Set<string>();
     const canonicals = new Set<string>();
-
     const brokenOrigin = `://${['dobokunomanabiya', 'workers', 'dev'].join('.')}`;
-    for (const item of routesToCheck) {
-      const seo = buildRouteSeoData(item.route, item.subject);
-      expect(seo.title.length).toBeGreaterThan(10);
-      expect(seo.description.length).toBeGreaterThan(30);
-      expect(seo.canonicalUrl).toMatch(/^https:\/\/dobokunomanabiya\.skyblueao77\.workers\.dev\//);
-      expect(seo.canonicalUrl).not.toContain(brokenOrigin);
 
-      titles.add(seo.title);
-      canonicals.add(seo.canonicalUrl);
+    for (const locale of ['ja', 'en'] as const) {
+      for (const item of routesPerLocale) {
+        const seo = buildRouteSeoData(item.route, item.subject, undefined, locale);
+        expect(seo.locale).toBe(locale);
+        expect(seo.title.length).toBeGreaterThan(10);
+        expect(seo.description.length).toBeGreaterThan(30);
+        expect(seo.canonicalUrl).toMatch(/^https:\/\/dobokunomanabiya\.skyblueao77\.workers\.dev\//);
+        expect(seo.canonicalUrl).not.toContain(brokenOrigin);
+        expect(seo.alternateUrls).not.toBeNull();
+        expect(seo.alternateUrls?.en).toMatch(/\/en(?:\/|$)/);
 
-      const graph = seo.jsonLd['@graph'];
-      expect(Array.isArray(graph)).toBe(true);
-      expect((graph as unknown[]).length).toBeGreaterThanOrEqual(2);
+        titles.add(seo.title);
+        canonicals.add(seo.canonicalUrl);
+
+        const graph = seo.jsonLd['@graph'];
+        expect(Array.isArray(graph)).toBe(true);
+        expect((graph as unknown[]).length).toBeGreaterThanOrEqual(2);
+      }
     }
 
-    expect(titles.size).toBe(17);
-    expect(canonicals.size).toBe(17);
+    expect(titles.size).toBe(34);
+    expect(canonicals.size).toBe(34);
   });
 
-  it('includes WebSite JSON-LD with alternateName only on the home route (/)', () => {
-    const homeSeo = buildRouteSeoData('home', 'all');
-    const homeGraph = homeSeo.jsonLd['@graph'] as Array<Record<string, unknown>>;
-    const homeWebSite = homeGraph.find((node) => node['@type'] === 'WebSite');
-    expect(homeWebSite).toBeDefined();
-    expect(homeWebSite!.name).toBe('土木の学び舎');
-    expect(homeWebSite!.alternateName).toEqual([
+  it('includes WebSite JSON-LD with alternateName only on the home routes (/ and /en)', () => {
+    const homeSeoJa = buildRouteSeoData('home', 'all', undefined, 'ja');
+    const homeGraphJa = homeSeoJa.jsonLd['@graph'] as Array<Record<string, unknown>>;
+    const homeWebSiteJa = homeGraphJa.find((node) => node['@type'] === 'WebSite');
+    expect(homeWebSiteJa).toBeDefined();
+    expect(homeWebSiteJa!.name).toBe('土木の学び舎');
+    expect(homeWebSiteJa!.alternateName).toEqual([
       '土木の学び舎｜土木工学・数理計画インタラクティブ学習ポータル',
     ]);
-    expect(homeWebSite!.url).toBe('https://dobokunomanabiya.skyblueao77.workers.dev/');
+    expect(homeWebSiteJa!.url).toBe('https://dobokunomanabiya.skyblueao77.workers.dev/');
+
+    const homeSeoEn = buildRouteSeoData('home', 'all', undefined, 'en');
+    const homeGraphEn = homeSeoEn.jsonLd['@graph'] as Array<Record<string, unknown>>;
+    const homeWebSiteEn = homeGraphEn.find((node) => node['@type'] === 'WebSite');
+    expect(homeWebSiteEn).toBeDefined();
+    expect(homeWebSiteEn!.name).toBe('Doboku no Manabiya');
+    expect(homeWebSiteEn!.alternateName).toEqual([
+      'Doboku no Manabiya | Interactive Civil Engineering & Optimization Portal',
+    ]);
+    expect(homeWebSiteEn!.url).toBe('https://dobokunomanabiya.skyblueao77.workers.dev/en');
 
     const subRoutes: Array<{ route: AppRoute; subject: SubjectId }> = [
       ...SUBJECTS.map((s) => ({ route: 'home' as const, subject: s.id })),
@@ -182,34 +319,41 @@ describe('SEO & AEO metadata / JSON-LD parity', () => {
       { route: 'reference', subject: 'all' },
       { route: 'legal', subject: 'all' },
     ];
-    for (const item of subRoutes) {
-      const seo = buildRouteSeoData(item.route, item.subject);
-      const graph = seo.jsonLd['@graph'] as Array<Record<string, unknown>>;
-      expect(graph.some((node) => node['@type'] === 'WebSite')).toBe(false);
+    for (const locale of ['ja', 'en'] as const) {
+      for (const item of subRoutes) {
+        const seo = buildRouteSeoData(item.route, item.subject, undefined, locale);
+        const graph = seo.jsonLd['@graph'] as Array<Record<string, unknown>>;
+        expect(graph.some((node) => node['@type'] === 'WebSite')).toBe(false);
+      }
     }
   });
 
-  it('keeps FAQPage JSON-LD 100% identical to visible catalog FAQs', () => {
-    const homeSeo = buildRouteSeoData('home', 'all');
-    const homeGraph = homeSeo.jsonLd['@graph'] as Array<Record<string, unknown>>;
-    const homeFaq = homeGraph.find((node) => node['@type'] === 'FAQPage');
-    expect(homeFaq).toBeDefined();
-    const homeQuestions = (homeFaq!.mainEntity as Array<Record<string, unknown>>).map((q) => ({
-      question: q.name,
-      answer: (q.acceptedAnswer as Record<string, unknown>).text,
-    }));
-    expect(homeQuestions).toEqual(seoHomeCatalog.portalFaqs);
-
-    for (const unit of LEARNING_UNITS) {
-      const unitSeo = buildRouteSeoData(unit.id, unit.subjectId);
-      const unitGraph = unitSeo.jsonLd['@graph'] as Array<Record<string, unknown>>;
-      const faqNode = unitGraph.find((node) => node['@type'] === 'FAQPage');
-      expect(faqNode).toBeDefined();
-      const unitQuestions = (faqNode!.mainEntity as Array<Record<string, unknown>>).map((q) => ({
+  it('keeps FAQPage JSON-LD 100% identical to visible catalog FAQs in both JA and EN', () => {
+    for (const [locale, homeCat, unitsCat] of [
+      ['ja', seoHomeCatalog, seoUnitsCatalog],
+      ['en', seoHomeCatalogEn, seoUnitsCatalogEn],
+    ] as const) {
+      const homeSeo = buildRouteSeoData('home', 'all', undefined, locale);
+      const homeGraph = homeSeo.jsonLd['@graph'] as Array<Record<string, unknown>>;
+      const homeFaq = homeGraph.find((node) => node['@type'] === 'FAQPage');
+      expect(homeFaq).toBeDefined();
+      const homeQuestions = (homeFaq!.mainEntity as Array<Record<string, unknown>>).map((q) => ({
         question: q.name,
         answer: (q.acceptedAnswer as Record<string, unknown>).text,
       }));
-      expect(unitQuestions).toEqual(seoUnitsCatalog.unitFaqs[unit.id]);
+      expect(homeQuestions).toEqual(homeCat.portalFaqs);
+
+      for (const unit of LEARNING_UNITS) {
+        const unitSeo = buildRouteSeoData(unit.id, unit.subjectId, undefined, locale);
+        const unitGraph = unitSeo.jsonLd['@graph'] as Array<Record<string, unknown>>;
+        const faqNode = unitGraph.find((node) => node['@type'] === 'FAQPage');
+        expect(faqNode).toBeDefined();
+        const unitQuestions = (faqNode!.mainEntity as Array<Record<string, unknown>>).map((q) => ({
+          question: q.name,
+          answer: (q.acceptedAnswer as Record<string, unknown>).text,
+        }));
+        expect(unitQuestions).toEqual(unitsCat.unitFaqs[unit.id]);
+      }
     }
   });
 });

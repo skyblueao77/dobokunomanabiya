@@ -1,0 +1,686 @@
+{
+  "routes": {
+    "legal": {
+      "path": "/en/legal",
+      "title": "Terms, Disclaimer, Privacy, Engineering Ethics & Accessibility | Doboku no Manabiya",
+      "description": "Read the Doboku no Manabiya work-in-progress disclaimer (no engineering design use), terms of use, privacy policy (localStorage only, no cookies), engineering ethics, and WCAG 2.2 AA accessibility policy.",
+      "h1": "Terms, Disclaimer, Privacy Policy, Engineering Ethics & Accessibility",
+      "lead": "Doboku no Manabiya is a work-in-progress educational prototype and must not be used for practical engineering design, construction, or operational decisions. Please review our legal, ethical, and accessibility policies.",
+      "keywords": [
+        "Terms of Use",
+        "Disclaimer",
+        "Privacy Policy",
+        "Engineering Ethics",
+        "Accessibility Policy",
+        "WCAG 2.2",
+        "Doboku no Manabiya"
+      ],
+      "educationalLevel": "General & Learner Guidelines",
+      "timeRequired": "PT10M",
+      "keyFormulas": [],
+      "learningObjectives": [
+        "Understand the scope of this work-in-progress educational site and prohibition of practical design use",
+        "Review privacy guarantees (client-side execution, localStorage keys, zero tracking cookies)",
+        "Recognize engineering ethics responsibilities against black-box modeling"
+      ]
+    },
+    "reference": {
+      "path": "/en/reference",
+      "title": "Formula Cheat Sheet, Unit Converter & Sign Conventions | Doboku no Manabiya",
+      "description": "All-in-one civil engineering & mathematical programming formula cheat sheet across 10 units, interactive stress/force/slope/discharge unit converter, and sign convention table.",
+      "h1": "Civil Engineering & Optimization Formula Cheat Sheet & Unit Converter",
+      "lead": "Convert stress (kPa, MPa, tf/m²), force, channel slope, and discharge units instantly, compare standard sign conventions, and jump directly to all 10 interactive unit simulators.",
+      "keywords": [
+        "Civil Engineering Formulas",
+        "Unit Converter",
+        "kPa MPa Conversion",
+        "Sign Conventions",
+        "Structural Mechanics Formulas",
+        "Hydraulics Formulas",
+        "Soil Mechanics Formulas",
+        "Doboku no Manabiya"
+      ],
+      "educationalLevel": "Undergraduate & KOSEN Reference",
+      "timeRequired": "PT10M",
+      "keyFormulas": [],
+      "learningObjectives": [
+        "Convert accurately between SI units and traditional engineering gravitational units",
+        "Compare Soil Mechanics (compression positive) and Structural Mechanics (tension-side BMD) sign conventions",
+        "Review representative governing equations across all units for study and homework checks"
+      ]
+    }
+  },
+  "units": {
+    "geomechanics-continuum": {
+      "path": "/en/unit/geomechanics-continuum",
+      "markdownPath": "/en/unit/geomechanics-continuum.md",
+      "subjectId": "soil",
+      "title": "Ground Stress & Deformation (Continuum Mechanics to Elastic Soil) | Soil Mechanics | Doboku no Manabiya",
+      "shortTitle": "Ground Stress & Deformation (Continuum Mechanics to Elastic Soil)",
+      "description": "Master 2D/3D continuum stress tensors, Cauchy's stress formula, principal stresses & invariants, Mohr's pole method, Boussinesq ground stress increments, superposition, and elastic deformation across 6 chapters and 12 exercises.",
+      "h1": "Soil Mechanics & Continuum | Ground Stress Tensors to Elastic Deformation",
+      "lead": "Learn multi-dimensional stress tensors, Cauchy's formula, principal invariants, Mohr's pole method, Boussinesq ground stresses & superposition, and elastic deformation through Understand, Imagine, and Exercise sections.",
+      "keywords": [
+        "Continuum Mechanics",
+        "Stress Tensor",
+        "Cauchy Formula",
+        "Principal Stress",
+        "Stress Invariants",
+        "Mohr's Circle",
+        "Pole Method",
+        "Boussinesq",
+        "Effective Stress",
+        "Elastic Ground"
+      ],
+      "educationalLevel": "Undergraduate Year 2–3 / Applied",
+      "timeRequired": "PT60M",
+      "keyFormulas": [
+        {
+          "name": "Cauchy's Stress Formula",
+          "formula": "t⁽ⁿ⁾ = σ · n (tₓ = σₓ nₓ + τᵧₓ nᵧ, tᵧ = τₓᵧ nₓ + σᵧ nᵧ)",
+          "tex": "\\mathbf{t}^{(n)} = \\boldsymbol{\\sigma}\\mathbf{n}\\quad (t_x = \\sigma_x n_x + \\tau_{yx} n_y,\\; t_y = \\tau_{xy} n_x + \\sigma_y n_y)",
+          "meaning": "Computes the traction vector on an arbitrary inclined plane with outward unit normal vector n.",
+          "meaningMath": "Computes the traction vector on an arbitrary inclined plane with outward unit normal vector $\\mathbf{n}$."
+        },
+        {
+          "name": "Principal Stresses & First/Second Invariants",
+          "formula": "I₁ = σₓ + σᵧ = σ₁ + σ₃, I₂ = σₓσᵧ − τₓᵧ² = σ₁σ₃",
+          "tex": "I_1 = \\sigma_x + \\sigma_y = \\sigma_1 + \\sigma_3,\\quad I_2 = \\sigma_x\\sigma_y - \\tau_{xy}^2 = \\sigma_1\\sigma_3",
+          "meaning": "Derives principal stresses from the characteristic equation using rotation-invariant stress quantities."
+        },
+        {
+          "name": "Boussinesq Vertical Stress Under a Point Load",
+          "formula": "Δσz = (3P / (2πz²)) · [1 / (1 + (r/z)²)]^(5/2)",
+          "tex": "\\Delta\\sigma_z = \\frac{3P}{2\\pi z^2}\\left[\\frac{1}{1 + (r/z)^2}\\right]^{5/2}",
+          "meaning": "Vertical stress increment at depth z and radial distance r due to a surface point load P on an elastic half-space.",
+          "meaningMath": "Vertical stress increment at depth $z$ and radial distance $r$ due to a surface point load $P$ on an elastic half-space."
+        }
+      ],
+      "learningObjectives": [
+        "Read 2D/3D stress tensor components and shear stress signs under the compression-positive convention",
+        "Locate principal plane directions and arbitrary-plane stresses graphically using Mohr's pole method",
+        "Compute subsurface stress increments (point, line, strip loads) and elastic strains/settlements via Hooke's law"
+      ]
+    },
+    "soil-strain-shear": {
+      "path": "/en/unit/soil-strain-shear",
+      "markdownPath": "/en/unit/soil-strain-shear.md",
+      "subjectId": "soil",
+      "title": "Strain Definitions & Soil Shear Behavior (Direct & Triaxial Tests) | Soil Mechanics | Doboku no Manabiya",
+      "shortTitle": "Strain Definitions & Soil Shear Behavior (Direct & Triaxial Tests)",
+      "description": "Study compression-positive normal, volumetric, and engineering/tensor shear strains (γ vs γ/2), shear vs consolidation & dilatancy, direct shear box testing, and triaxial compression tests (CD/CŪ/UU, Skempton A & B) across 4 chapters and 8 exercises.",
+      "h1": "Soil Mechanics | Strain Definitions & Soil Shear Behavior (Direct & Triaxial)",
+      "lead": "Progress from structural vs. geotechnical strain sign conventions to shear vs. consolidation, dilatancy, direct shear tests (constant normal stress & constant volume), and triaxial effective stress paths.",
+      "keywords": [
+        "Strain Definitions",
+        "Compression Positive",
+        "Engineering Shear Strain",
+        "Dilatancy",
+        "Direct Shear Test",
+        "Indirect Shear Test",
+        "Shear Box",
+        "Triaxial Compression",
+        "Skempton Parameters",
+        "Effective Stress Path",
+        "Soil Mechanics"
+      ],
+      "educationalLevel": "Undergraduate Year 2–3 / Core Unit",
+      "timeRequired": "PT45M",
+      "keyFormulas": [
+        {
+          "name": "Axial, Volumetric & Engineering/Tensor Shear Strain (Compression +)",
+          "formula": "εa = −ΔH/H₀, εv = −ΔV/V₀ ≈ ε₁+ε₂+ε₃ = −Δe/(1+e₀), εxy = γxy/2",
+          "tex": "\\varepsilon_a = -\\frac{\\Delta H}{H_0},\\quad \\varepsilon_v = -\\frac{\\Delta V}{V_0} \\approx \\varepsilon_1 + \\varepsilon_2 + \\varepsilon_3 = -\\frac{\\Delta e}{1 + e_0},\\quad \\varepsilon_{xy} = \\frac{\\gamma_{xy}}{2}",
+          "meaning": "Shortening and contraction are positive; Hooke's law τ = Gγ uses engineering shear strain γ while Mohr strain circles use γ/2.",
+          "meaningMath": "Shortening and contraction are positive; Hooke's law $\\tau = G\\gamma$ uses engineering shear strain $\\gamma$ while Mohr strain circles use $\\gamma/2$."
+        },
+        {
+          "name": "Coulomb Criterion & Triaxial Stress Invariants",
+          "formula": "τf = c + σ tanφ, p′ = (σ′a + 2σ′r)/3, q = σa − σr",
+          "tex": "\\tau_f = c + \\sigma\\tan\\phi,\\quad p' = \\frac{\\sigma'_a + 2\\sigma'_r}{3},\\quad q = \\sigma_a - \\sigma_r",
+          "meaning": "Tracking effective mean stress p′ and deviator stress q traces the effective stress path on the p′−q plane.",
+          "meaningMath": "Tracking effective mean stress $p'$ and deviator stress $q$ traces the effective stress path on the $p'-q$ plane."
+        },
+        {
+          "name": "Skempton Pore Pressure Parameters A, B",
+          "formula": "Δu = B[Δσ₃ + A(Δσ₁ − Δσ₃)] (for saturated constant confining pressure, A = Δu/Δσ₁)",
+          "tex": "\\Delta u = B[\\Delta\\sigma_3 + A(\\Delta\\sigma_1 - \\Delta\\sigma_3)]\\quad (\\text{saturated constant }\\sigma_3:\\; A = \\Delta u / \\Delta\\sigma_1)",
+          "meaning": "Quantifies undrained dilatancy tendency (contractive A > 0, dilative A < 0) via excess pore water pressure response.",
+          "meaningMath": "Quantifies undrained dilatancy tendency (contractive $A > 0$, dilative $A < 0$) via excess pore water pressure response."
+        }
+      ],
+      "learningObjectives": [
+        "Distinguish structural tension-positive vs. geotechnical compression-positive strain conventions and γ vs. γ/2",
+        "Contrast constant-stress-ratio consolidation with increasing-stress-ratio shear and positive/negative dilatancy",
+        "Identify constant-pressure vs. constant-volume direct shear responses and the 3 classic shear-box limitations",
+        "Interpret drained/undrained triaxial tests (UU/CU/CŪ/CD), excess pore pressure Δu, and effective stress paths"
+      ]
+    },
+    "mohr-circle": {
+      "path": "/en/unit/mohr-circle",
+      "markdownPath": "/en/unit/mohr-circle.md",
+      "subjectId": "soil",
+      "title": "Mohr's Circle, Failure Criterion & Effective Stress | Soil Mechanics | Doboku no Manabiya",
+      "shortTitle": "Mohr's Circle of Stress & Failure Criterion",
+      "description": "Interactive Mohr's circle under compression-positive conventions, linking soil element angle θ to circle rotation 2θ, Mohr–Coulomb failure envelope, Terzaghi effective stress, and 3 auto-graded problems.",
+      "h1": "Soil Mechanics | Mohr's Circle of Stress & Failure Criterion",
+      "lead": "Visualize principal stresses, inclined-plane stresses (σθ, τθ), effective stress shifts due to pore pressure u, and Mohr–Coulomb shear failure with real-time SVG and KaTeX steps.",
+      "keywords": [
+        "Mohr's Circle",
+        "Mohr-Coulomb Criterion",
+        "Effective Stress",
+        "Pore Water Pressure",
+        "Friction Angle",
+        "Shear Resistance",
+        "Cohesion",
+        "Soil Mechanics",
+        "Compression Positive"
+      ],
+      "educationalLevel": "Undergraduate Year 2 / Core Unit",
+      "timeRequired": "PT20M",
+      "keyFormulas": [
+        {
+          "name": "Normal & Shear Stress on an Inclined Plane (Angle θ)",
+          "formula": "σn = (σ₁ + σ₃)/2 + ((σ₁ − σ₃)/2)cos2θ, τn = ((σ₁ − σ₃)/2)sin2θ",
+          "tex": "\\sigma_n = \\frac{\\sigma_1 + \\sigma_3}{2} + \\frac{\\sigma_1 - \\sigma_3}{2}\\cos 2\\theta,\\quad \\tau_n = \\frac{\\sigma_1 - \\sigma_3}{2}\\sin 2\\theta",
+          "meaning": "Corresponds geometrically to a point rotated by 2θ on a circle with center C = (σ₁ + σ₃)/2 and radius R = (σ₁ − σ₃)/2.",
+          "meaningMath": "Corresponds geometrically to a point rotated by $2\\theta$ on a circle with center $C = (\\sigma_1 + \\sigma_3)/2$ and radius $R = (\\sigma_1 - \\sigma_3)/2$."
+        },
+        {
+          "name": "Effective Stress & Mohr–Coulomb Envelope",
+          "formula": "σ' = σ − u, τf = c + σ' tanφ, θf = 45° + φ/2",
+          "tex": "\\sigma' = \\sigma - u,\\quad \\tau_f = c + \\sigma'\\tan\\phi,\\quad \\theta_f = 45^\\circ + \\frac{\\phi}{2}",
+          "meaning": "Increasing pore pressure u shifts the effective stress circle leftward toward the failure envelope.",
+          "meaningMath": "Increasing pore pressure $u$ shifts the effective stress circle leftward toward the failure envelope."
+        }
+      ],
+      "learningObjectives": [
+        "Connect physical plane angle θ to the 2θ angle on Mohr's circle",
+        "Understand leftward circle translation with pore water pressure u and liquefaction/consolidation behavior",
+        "Compute critical failure plane orientation θf = 45° + φ/2 from cohesion c and friction angle φ"
+      ]
+    },
+    "rankine-earth-pressure": {
+      "path": "/en/unit/rankine-earth-pressure",
+      "markdownPath": "/en/unit/rankine-earth-pressure.md",
+      "subjectId": "soil",
+      "title": "Rankine Earth Pressure (Active, Passive & Tension Cracks) | Soil Mechanics | Doboku no Manabiya",
+      "shortTitle": "Rankine Earth Pressure (Active & Passive)",
+      "description": "Compute and visualize Rankine active/passive coefficients Ka and Kp, surcharge q and cohesion c effects, tension crack depth z₀, and resultant forces Pa and Pp on a vertical retaining wall.",
+      "h1": "Soil Mechanics | Rankine Earth Pressure (Active & Passive)",
+      "lead": "Adjust soil unit weight γ, friction angle φ, cohesion c, and surface surcharge q to visualize active/passive pressure diagrams, tension crack depth z₀, and resultant earth forces.",
+      "keywords": [
+        "Rankine Earth Pressure",
+        "Active Earth Pressure",
+        "Passive Earth Pressure",
+        "Ka Kp",
+        "Tension Crack Depth",
+        "Retaining Wall",
+        "Soil Mechanics"
+      ],
+      "educationalLevel": "Undergraduate Year 2–3 / Applied",
+      "timeRequired": "PT12M",
+      "keyFormulas": [
+        {
+          "name": "Active & Passive Earth Pressure Coefficients",
+          "formula": "Ka = tan²(45° − φ/2), Kp = tan²(45° + φ/2)",
+          "tex": "K_a = \\tan^2\\left(45^\\circ - \\frac{\\phi}{2}\\right),\\quad K_p = \\tan^2\\left(45^\\circ + \\frac{\\phi}{2}\\right)",
+          "meaning": "Active state develops when the wall moves away from backfill; passive state occurs when the wall pushes into soil."
+        },
+        {
+          "name": "Active Earth Pressure & Tension Crack Depth",
+          "formula": "pa(z) = (q + γz)Ka − 2c√Ka, z₀ = (2c/(γ√Ka)) − q/γ",
+          "tex": "p_a(z) = (q + \\gamma z)K_a - 2c\\sqrt{K_a},\\quad z_0 = \\frac{2c}{\\gamma\\sqrt{K_a}} - \\frac{q}{\\gamma}",
+          "meaning": "When cohesion c > 0 yields negative (tensile) pressure near the surface, only the positive compression zone is integrated.",
+          "meaningMath": "When cohesion $c > 0$ yields negative (tensile) pressure near the surface, only the positive compression zone is integrated."
+        }
+      ],
+      "learningObjectives": [
+        "Relate Ka and Kp to limit-equilibrium tangency of Mohr's circle",
+        "Evaluate how cohesion c creates a tension crack zone z₀ and how surcharge q reduces it"
+      ]
+    },
+    "beam-sfd-bmd": {
+      "path": "/en/unit/beam-sfd-bmd",
+      "markdownPath": "/en/unit/beam-sfd-bmd.md",
+      "subjectId": "structural",
+      "title": "Simply Supported Beam: SFD & BMD Analysis | Structural Mechanics | Doboku no Manabiya",
+      "shortTitle": "Simply Supported Beam: SFD & BMD Analysis",
+      "description": "Interactive simply supported beam analyzer for simultaneous point load P at position a and uniformly distributed load w: reactions RA/RB, SFD, tension-side BMD, and maximum bending moment.",
+      "h1": "Structural Mechanics | Simply Supported Beam SFD & BMD Analysis",
+      "lead": "Manipulate span L, point load P, load position a, and UDL w to see support reactions, shear force diagrams (SFD), and tension-side bending moment diagrams (BMD) update in real time.",
+      "keywords": [
+        "Simply Supported Beam",
+        "Shear Force Diagram",
+        "Bending Moment Diagram",
+        "SFD",
+        "BMD",
+        "Support Reactions",
+        "Structural Mechanics"
+      ],
+      "educationalLevel": "Undergraduate Year 1–2 / Fundamentals",
+      "timeRequired": "PT15M",
+      "keyFormulas": [
+        {
+          "name": "Simply Supported Beam Reactions (Pin–Roller)",
+          "formula": "RA = P(L − a)/L + wL/2, RB = Pa/L + wL/2",
+          "tex": "R_A = \\frac{P(L - a)}{L} + \\frac{wL}{2},\\quad R_B = \\frac{Pa}{L} + \\frac{wL}{2}",
+          "meaning": "Determines vertical reactions at left support A and right support B."
+        },
+        {
+          "name": "Shear–Moment Integration Relation",
+          "formula": "V(x) = RA − wx − P·H(x − a), M(x) = ∫₀ˣ V(ξ)dξ",
+          "tex": "V(x) = R_A - wx - P\\cdot H(x - a),\\quad M(x) = \\int_0^x V(\\xi)\\,d\\xi",
+          "meaning": "With tension-side (bottom) positive, M_max occurs where V(x) = 0 or crosses zero at a point load.",
+          "meaningMath": "With tension-side (bottom) positive, $M_{\\max}$ occurs where $V(x) = 0$ or crosses zero at a point load."
+        }
+      ],
+      "learningObjectives": [
+        "Connect the SFD vertical step jump P at x = a to the slope kink in the BMD",
+        "Interpret linear SFD and parabolic BMD shapes over uniformly distributed load spans"
+      ]
+    },
+    "open-channel-flow": {
+      "path": "/en/unit/open-channel-flow",
+      "markdownPath": "/en/unit/open-channel-flow.md",
+      "subjectId": "hydraulics",
+      "title": "Uniform Open-Channel Flow, Manning's Formula & Froude Number | Hydraulics | Doboku no Manabiya",
+      "shortTitle": "Uniform Open-Channel Flow & Manning's Formula",
+      "description": "Compute area A, wetted perimeter P, hydraulic radius R, Manning mean velocity v, discharge Q, and Froude regime (subcritical/critical/supercritical) for trapezoidal and rectangular channels.",
+      "h1": "Hydraulics | Uniform Open-Channel Flow & Manning's Formula",
+      "lead": "Vary bottom width B, water depth h, side slope 1:m, bed slope I, and Manning roughness n to inspect cross-sectional hydraulic properties, velocity, discharge, and flow regime.",
+      "keywords": [
+        "Open-Channel Flow",
+        "Manning's Formula",
+        "Hydraulic Radius",
+        "Wetted Perimeter",
+        "Froude Number",
+        "Subcritical Flow",
+        "Supercritical Flow",
+        "Hydraulics"
+      ],
+      "educationalLevel": "Undergraduate Year 1–2 / Fundamentals",
+      "timeRequired": "PT12M",
+      "keyFormulas": [
+        {
+          "name": "Trapezoidal Channel Geometry & Hydraulic Radius",
+          "formula": "A = (B + mh)h, P = B + 2h√(1 + m²), R = A/P",
+          "tex": "A = (B + mh)h,\\quad P = B + 2h\\sqrt{1 + m^2},\\quad R = \\frac{A}{P}",
+          "meaning": "Setting side slope m = 0 reduces the formulas to a rectangular cross section.",
+          "meaningMath": "Setting side slope $m = 0$ reduces the formulas to a rectangular cross section."
+        },
+        {
+          "name": "Manning's Velocity & Froude Number",
+          "formula": "v = (1/n) · R^(2/3) · I^(1/2), Q = A · v, Fr = v / √(g · (A / T))",
+          "tex": "v = \\frac{1}{n} R^{2/3} I^{1/2},\\quad Q = A\\cdot v,\\quad Fr = \\frac{v}{\\sqrt{g\\,(A/T)}}",
+          "meaning": "Uses hydraulic depth hm = A/T with top width T = B + 2mh to classify subcritical vs. supercritical flow.",
+          "meaningMath": "Uses hydraulic depth $h_m = A/T$ with top width $T = B + 2mh$ to classify subcritical vs. supercritical flow."
+        }
+      ],
+      "learningObjectives": [
+        "Understand why wetted perimeter P excludes the free water surface in open channels",
+        "Assess how roughness n and slope I affect velocity, discharge, and Froude number Fr"
+      ]
+    },
+    "lp-optimization": {
+      "path": "/en/unit/lp-optimization",
+      "markdownPath": "/en/unit/lp-optimization.md",
+      "subjectId": "math-programming",
+      "title": "Linear Programming (Graphical, Simplex, Duality, Sensitivity & Transportation) | Math Programming | Doboku no Manabiya",
+      "shortTitle": "Linear Programming (Graphical, Simplex, Duality & Transportation)",
+      "description": "Master Linear Programming across 5 chapters and 10 exercises: formulation & graphical solver, Gauss–Jordan pivoting & two-phase simplex, duality & complementary slackness, sensitivity ranges, and transportation/assignment problems.",
+      "h1": "Mathematical Programming | Linear Programming (Graphical to Simplex, Duality & Transportation)",
+      "lead": "Explore feasible regions, step-by-step simplex pivoting, primal-dual transformations and shadow prices, basis sensitivity bounds, and transportation/assignment optimization in 5 chapters.",
+      "keywords": [
+        "Linear Programming",
+        "LP",
+        "Graphical Method",
+        "Simplex Method",
+        "Two-Phase Simplex",
+        "Duality",
+        "Complementary Slackness",
+        "Shadow Price",
+        "Sensitivity Analysis",
+        "Transportation Problem",
+        "Assignment Problem"
+      ],
+      "educationalLevel": "Undergraduate Year 2–4 / Core Unit",
+      "timeRequired": "PT60M",
+      "keyFormulas": [
+        {
+          "name": "Simplex Minimum-Ratio Test",
+          "formula": "r = argmin { bᵢ / aᵢₖ | aᵢₖ > 0 }",
+          "tex": "r = \\arg\\min \\left\\{ \\frac{b_i}{a_{ik}} \\;\\middle|\\; a_{ik} > 0 \\right\\}",
+          "meaning": "Evaluates only rows with positive entering-column coefficients to keep basic variables non-negative."
+        },
+        {
+          "name": "Strong Duality & Complementary Slackness",
+          "formula": "cᵀx* = bᵀy*, yᵢ*(bᵢ − aᵢᵀx*) = 0, xⱼ*(aⱼᵀy* − cⱼ) = 0",
+          "tex": "\\mathbf{c}^\\top \\mathbf{x}^* = \\mathbf{b}^\\top \\mathbf{y}^*,\\quad y_i^*(b_i - \\mathbf{a}_i^\\top \\mathbf{x}^*) = 0,\\quad x_j^*(\\mathbf{a}_j^\\top \\mathbf{y}^* - c_j) = 0",
+          "meaning": "At optimality, non-zero slack forces the corresponding dual variable (shadow price) to zero."
+        }
+      ],
+      "learningObjectives": [
+        "Apply the positive-coefficient rule in the minimum-ratio test and execute two-phase simplex",
+        "Construct dual LPs systematically and interpret shadow prices within basis-preserving ranges",
+        "Compare greedy heuristics vs. global optimum in transportation and assignment models"
+      ]
+    },
+    "nlp-optimization": {
+      "path": "/en/unit/nlp-optimization",
+      "markdownPath": "/en/unit/nlp-optimization.md",
+      "subjectId": "math-programming",
+      "title": "Nonlinear Programming (Optimality, Hessian, Strict Convexity & Newton's Method) | Math Programming | Doboku no Manabiya",
+      "shortTitle": "Nonlinear Programming (Optimality, Strict Convexity & Newton's Method)",
+      "description": "Learn unconstrained nonlinear optimization in 3 chapters and 6 exercises: 1st/2nd-order optimality & Hessian definiteness, strict convexity & Implicit Function / Envelope Theorems, and multivariate Newton vs. steepest descent.",
+      "h1": "Mathematical Programming | Nonlinear Programming (Optimality, Strict Convexity & Newton's Method)",
+      "lead": "Use interactive 2D contour plots and live gradient/Hessian diagnostics to classify local minima and saddle points, analyze parameter sensitivity via the Envelope Theorem, and compare Newton vs. gradient steps.",
+      "keywords": [
+        "Nonlinear Programming",
+        "NLP",
+        "Optimality Conditions",
+        "Hessian Matrix",
+        "Positive Definite",
+        "Saddle Point",
+        "Strictly Convex",
+        "Implicit Function Theorem",
+        "Envelope Theorem",
+        "Newton's Method",
+        "Steepest Descent"
+      ],
+      "educationalLevel": "Undergraduate Year 3–4 / Applied",
+      "timeRequired": "PT40M",
+      "keyFormulas": [
+        {
+          "name": "First/Second-Order Optimality (Sylvester's Criterion)",
+          "formula": "∇f(x*) = 0, D₁ = H₁₁ > 0, D₂ = det(H(x*)) > 0",
+          "tex": "\\nabla f(\\mathbf{x}^*) = \\mathbf{0},\\quad D_1 = H_{11} > 0,\\quad D_2 = \\det(H(\\mathbf{x}^*)) > 0",
+          "meaning": "When all leading principal minors of the Hessian at a stationary point are positive, the point is a strict local minimum."
+        },
+        {
+          "name": "Implicit Function Sensitivity & Envelope Theorem",
+          "formula": "H(x*;θ)(dx*/dθ) = −∂∇f/∂θ, dF*(θ)/dθ = ∂f(x*(θ);θ)/∂θ",
+          "tex": "H(\\mathbf{x}^*; \\theta)\\frac{d\\mathbf{x}^*}{d\\theta} = -\\frac{\\partial \\nabla f}{\\partial \\theta},\\quad \\frac{dF^*(\\theta)}{d\\theta} = \\frac{\\partial f(\\mathbf{x}^*(\\theta); \\theta)}{\\partial \\theta}",
+          "meaning": "First-order stationarity ∇f = 0 eliminates the chain-rule dx*/dθ term when differentiating the optimal value.",
+          "meaningMath": "First-order stationarity $\\nabla f = \\mathbf{0}$ eliminates the chain-rule $d\\mathbf{x}^*/d\\theta$ term when differentiating the optimal value."
+        },
+        {
+          "name": "Multivariate Newton Iteration",
+          "formula": "x⁽ᵏ⁺¹⁾ = x⁽ᵏ⁾ − H(x⁽ᵏ⁾)⁻¹∇f(x⁽ᵏ⁾)",
+          "tex": "\\mathbf{x}^{(k+1)} = \\mathbf{x}^{(k)} - H(\\mathbf{x}^{(k)})^{-1}\\nabla f(\\mathbf{x}^{(k)})",
+          "meaning": "Uses inverse Hessian curvature to converge in 1 step on positive-definite quadratics and quadratically near general strict minima."
+        }
+      ],
+      "learningObjectives": [
+        "Distinguish positive-definite (min), negative-definite (max), and indefinite (saddle) stationary points",
+        "Connect strict convexity, Implicit Function sensitivity, and the Envelope Theorem",
+        "Contrast Newton's quadratic convergence against steepest descent and recognize domain-exit risks without line search"
+      ]
+    },
+    "cantilever-beam": {
+      "path": "/en/unit/cantilever-beam",
+      "markdownPath": "/en/unit/cantilever-beam.md",
+      "subjectId": "structural",
+      "title": "Cantilever Beam: SFD, BMD & Elastic Deflection (EI & Elastic Curve) | Structural Mechanics | Doboku no Manabiya",
+      "shortTitle": "Cantilever Beam: SFD, BMD & Deflection",
+      "description": "Visualize fixed-end reactions, SFD, tension-side BMD, second moment of area I = bh³/12, and tip deflection & slope via superposition of point load P, UDL w, and end moment M₀.",
+      "h1": "Structural Mechanics | Cantilever Beam SFD, BMD & Elastic Deflection",
+      "lead": "Inspect fixed-end reactions RA and MA, SFD, BMD, flexural rigidity EI from section dimensions (E, b, h), and tip deflection δ_max / slope θ_max computed by superposition.",
+      "keywords": [
+        "Cantilever Beam",
+        "SFD",
+        "BMD",
+        "Deflection",
+        "Elastic Curve",
+        "Second Moment of Area",
+        "Flexural Rigidity EI",
+        "Structural Mechanics"
+      ],
+      "educationalLevel": "Undergraduate Year 1–2 / Fundamentals–Applied",
+      "timeRequired": "PT20M",
+      "keyFormulas": [
+        {
+          "name": "Cantilever Fixed-End Force & Moment Reactions",
+          "formula": "RA = P + wL, MA = −(Pa + wL²/2 + M₀)",
+          "tex": "R_A = P + wL,\\quad M_A = -\\left(Pa + \\frac{wL^2}{2} + M_0\\right)",
+          "meaning": "Under downward loads, a left-fixed cantilever develops maximum shear and negative bending moment (top tension) at the wall."
+        },
+        {
+          "name": "Rectangular Moment of Inertia & Tip Deflection",
+          "formula": "I = bh³/12, δ_max = Pa²(3L−a)/(6EI) + wL⁴/(8EI) + M₀L²/(2EI)",
+          "tex": "I = \\frac{bh^3}{12},\\quad \\delta_{\\max} = \\frac{Pa^2(3L - a)}{6EI} + \\frac{wL^4}{8EI} + \\frac{M_0 L^2}{2EI}",
+          "meaning": "Integrates the elastic curve equation EI y″ = −M(x) and combines load cases by superposition.",
+          "meaningMath": "Integrates the elastic curve equation $EI\\,y'' = -M(x)$ and combines load cases by superposition."
+        }
+      ],
+      "learningObjectives": [
+        "Explain why negative bending moment (top tension) puts the BMD on the upper side of a cantilever",
+        "See how section depth h cubed dominates flexural stiffness EI and deflection reduction",
+        "Apply superposition for point loads, distributed loads, and concentrated end moments"
+      ]
+    },
+    "specific-energy-jump": {
+      "path": "/en/unit/specific-energy-jump",
+      "markdownPath": "/en/unit/specific-energy-jump.md",
+      "subjectId": "hydraulics",
+      "title": "Specific Energy Curve, Critical Depth & Hydraulic Jump | Hydraulics | Doboku no Manabiya",
+      "shortTitle": "Specific Energy Curve, Critical Depth & Hydraulic Jump",
+      "description": "Plot the E-h specific energy curve, critical depth hc, E_min, and alternate depths for rectangular open channels, and compute Belanger sequent depth h₂ and energy loss ΔE across a hydraulic jump.",
+      "h1": "Hydraulics | Specific Energy Curve, Critical Depth & Hydraulic Jump",
+      "lead": "Synchronize the E-h specific energy curve with a longitudinal hydraulic-jump profile to explore subcritical/critical/supercritical states, alternate depths, and Belanger momentum balance.",
+      "keywords": [
+        "Specific Energy",
+        "Critical Depth",
+        "Alternate Depth",
+        "Hydraulic Jump",
+        "Sequent Depth",
+        "Belanger Equation",
+        "Energy Loss",
+        "Hydraulics"
+      ],
+      "educationalLevel": "Undergraduate Year 2 / Applied",
+      "timeRequired": "PT20M",
+      "keyFormulas": [
+        {
+          "name": "Specific Energy & Critical Depth (Rectangular Channel)",
+          "formula": "E = h + q²/(2gh²), hc = (q²/g)^(1/3), E_min = (3/2)hc",
+          "tex": "E = h + \\frac{q^2}{2gh^2},\\quad h_c = \\left(\\frac{q^2}{g}\\right)^{1/3},\\quad E_{\\min} = \\frac{3}{2}h_c",
+          "meaning": "Critical depth hc minimizes specific energy E for a given unit discharge q.",
+          "meaningMath": "Critical depth $h_c$ minimizes specific energy $E$ for a given unit discharge $q$."
+        },
+        {
+          "name": "Belanger Hydraulic Jump & Energy Loss",
+          "formula": "h₂ = (h₁/2)(√(1 + 8Fr₁²) − 1), ΔE = (h₂ − h₁)³ / (4 h₁ h₂)",
+          "tex": "h_2 = \\frac{h_1}{2}\\left(\\sqrt{1 + 8Fr_1^2} - 1\\right),\\quad \\Delta E = \\frac{(h_2 - h_1)^3}{4 h_1 h_2}",
+          "meaning": "Derived from momentum conservation for a sudden transition from supercritical (h₁) to subcritical (h₂) flow.",
+          "meaningMath": "Derived from momentum conservation for a sudden transition from supercritical ($h_1$) to subcritical ($h_2$) flow."
+        }
+      ],
+      "learningObjectives": [
+        "Read subcritical and supercritical alternate depths at equal specific energy on the E-h curve",
+        "Verify Fr = 1 and E_min = 1.5 hc at critical depth hc",
+        "Distinguish momentum-conserving sequent depth h₂ from energy-conserving alternate depth h_alt"
+      ]
+    }
+  },
+  "unitFaqs": {
+    "geomechanics-continuum": [
+      {
+        "question": "Why is Mohr's pole method so useful for plane stress problems?",
+        "answer": "Once the pole P on Mohr's circle is found, drawing a line from P parallel to any physical plane immediately intersects the circle at that plane's normal and shear stress (and locates principal plane directions), reducing sign errors."
+      },
+      {
+        "question": "What assumptions underlie Boussinesq's subsurface stress equation?",
+        "answer": "Boussinesq assumes a homogeneous, isotropic, weightless, linearly elastic semi-infinite half-space. Layered or unsaturated soils can disperse stress differently, so practical design must follow geotechnical codes and field data."
+      }
+    ],
+    "soil-strain-shear": [
+      {
+        "question": "Why do Soil Mechanics and Structural Mechanics use opposite signs for normal strain ε?",
+        "answer": "Structural Mechanics analyzes beams and tension-sensitive steel/concrete where elongation is positive, whereas Soil Mechanics studies granular media always under compression where shortening and volume contraction are defined as positive."
+      },
+      {
+        "question": "How do direct shear box tests and triaxial compression tests differ in practice?",
+        "answer": "Direct shear tests are compact and quick for measuring failure along a predetermined plane under constant stress or constant volume, but suffer from area reduction, wall friction, and poor drainage control. Triaxial tests switch cleanly between drained and undrained modes while measuring pore pressure u to obtain reliable effective parameters (c′, φ′) and p′−q stress paths."
+      }
+    ],
+    "mohr-circle": [
+      {
+        "question": "Why does a physical plane angle θ become 2θ on Mohr's circle?",
+        "answer": "The stress transformation formula σn = (σ₁+σ₃)/2 + ((σ₁−σ₃)/2)cos2θ contains the double-angle 2θ. Rotating a soil plane by θ rotates the corresponding point on Mohr's circle by 2θ around its center."
+      },
+      {
+        "question": "Why does rising pore water pressure u push soil closer to shear failure?",
+        "answer": "Effective stress drops according to σ' = σ − u, translating the effective Mohr's circle leftward with unchanged radius toward the Mohr–Coulomb failure envelope."
+      }
+    ],
+    "rankine-earth-pressure": [
+      {
+        "question": "What is the tension crack depth z₀ in cohesive backfill (c > 0)?",
+        "answer": "Near the ground surface, active pressure pa(z) = (q + γz)Ka − 2c√Ka becomes negative (tensile). Because soil cannot sustain sustained tension and cracks, this simulator integrates only the positive compression zone below z₀."
+      },
+      {
+        "question": "How do active Ka and passive Kp coefficients compare in magnitude?",
+        "answer": "Whenever φ > 0, Ka = tan²(45° − φ/2) < 1 < Kp = tan²(45° + φ/2) = 1/Ka holds. Soil resists wall inward compression (passive) far more strongly than it pushes on a yielding wall (active)."
+      }
+    ],
+    "beam-sfd-bmd": [
+      {
+        "question": "How do you locate the maximum bending moment on a simply supported beam?",
+        "answer": "Since dM/dx = V(x), bending moment is maximized where the shear force diagram (SFD) crosses zero or reverses sign across a concentrated point load. Move the load sliders to verify visually."
+      },
+      {
+        "question": "Why is the Bending Moment Diagram (BMD) drawn downward when positive?",
+        "answer": "Drawing the BMD on the tension side of the beam—standard in Japanese civil and structural textbooks—places positive sagging moments below the beam axis, matching the direction of deflection."
+      }
+    ],
+    "cantilever-beam": [
+      {
+        "question": "Why is the BMD of a cantilever beam drawn above the beam axis?",
+        "answer": "Downward loads cause tension on the top fibers (negative bending moment). Following the tension-side BMD convention places negative moments above the beam."
+      },
+      {
+        "question": "Which increases stiffness more effectively: beam width b or depth h?",
+        "answer": "For a rectangular section, I = bh³/12 scales linearly with width b but with the cube of depth h. Doubling depth h increases flexural rigidity EI eightfold and cuts deflection δ to 1/8."
+      }
+    ],
+    "open-channel-flow": [
+      {
+        "question": "Why is the free water surface excluded from wetted perimeter P?",
+        "answer": "Because air offers negligible shear resistance compared with solid bed and bank walls. Wetted perimeter P sums only the solid-water boundary, giving hydraulic radius R = A / P."
+      },
+      {
+        "question": "How does the Froude number Fr classify open-channel flow regimes?",
+        "answer": "Fr < 1 is tranquil subcritical flow where downstream disturbances travel upstream, Fr = 1 is critical flow, and Fr > 1 is rapid supercritical flow where downstream waves cannot propagate upstream."
+      }
+    ],
+    "specific-energy-jump": [
+      {
+        "question": "What is the difference between alternate depth (h_alt) and jump sequent depth (h₂)?",
+        "answer": "Alternate depth solves equal specific energy (E₁ = E₂, zero head loss), whereas sequent depth h₂ satisfies momentum conservation (Belanger equation) across a turbulent hydraulic jump with head loss ΔE > 0, so h₂ < h_alt."
+      },
+      {
+        "question": "Why do spillways and stilling basins intentionally trigger hydraulic jumps?",
+        "answer": "Discharging high-velocity supercritical flow directly into natural channels causes severe bed scour; forcing a hydraulic jump dissipates energy ΔE and transitions flow safely to subcritical conditions."
+      }
+    ],
+    "lp-optimization": [
+      {
+        "question": "Why are rows with coefficient a ≤ 0 excluded from the simplex minimum-ratio test (b/a)?",
+        "answer": "When increasing an entering variable, basic variables in rows with a ≤ 0 do not decrease toward zero, so those rows impose no non-negativity upper bound. If every row has a ≤ 0, the LP is unbounded."
+      },
+      {
+        "question": "What caution applies when interpreting shadow prices in infrastructure planning?",
+        "answer": "A shadow price only measures the marginal change in the optimal objective value (such as profit increase in maximization or cost reduction in minimization) while the current optimal basis stays valid; large capacity expansions trigger basis changes, and real planning must also weigh safety, equity, and resilience."
+      }
+    ],
+    "nlp-optimization": [
+      {
+        "question": "Does satisfying ∇f(x*) = 0 guarantee a local minimum?",
+        "answer": "No. Stationary points include maxima and saddle points as well. A positive-definite Hessian H(x*) (all eigenvalues > 0, or D₁ > 0 and det(H) > 0 in 2D) is sufficient to guarantee a strict local minimum, though not necessary (for example, f(x, y) = x⁴ + y⁴ at the origin); if H(x*) is only positive-semidefinite, the second-order test is inconclusive."
+      },
+      {
+        "question": "What risks arise in pure Newton's method without a line search?",
+        "answer": "Although Newton converges quadratically near a strict minimum, starting far from the solution can step outside the domain (such as x ≤ 0) or move toward saddle points in nonconvex regions unless damped by a line search."
+      }
+    ]
+  },
+  "unitFaqsMath": {
+    "soil-strain-shear": [
+      {
+        "questionMath": "Why do Soil Mechanics and Structural Mechanics use opposite signs for normal strain $\\varepsilon$?"
+      },
+      {
+        "answerMath": "Direct shear tests are compact and quick for measuring failure along a predetermined plane under constant stress or constant volume, but suffer from area reduction, wall friction, and poor drainage control. Triaxial tests switch cleanly between drained and undrained modes while measuring pore pressure $u$ to obtain reliable effective parameters ($c'$, $\\phi'$) and $p'-q$ stress paths."
+      }
+    ],
+    "mohr-circle": [
+      {
+        "questionMath": "Why does a physical plane angle $\\theta$ become $2\\theta$ on Mohr's circle?",
+        "answerMath": "The stress transformation formula $\\sigma_n = (\\sigma_1+\\sigma_3)/2 + ((\\sigma_1-\\sigma_3)/2)\\cos 2\\theta$ contains the double-angle $2\\theta$. Rotating a soil plane by $\\theta$ rotates the corresponding point on Mohr's circle by $2\\theta$ around its center."
+      },
+      {
+        "questionMath": "Why does rising pore water pressure $u$ push soil closer to shear failure?",
+        "answerMath": "Effective stress drops according to $\\sigma' = \\sigma - u$, translating the effective Mohr's circle leftward with unchanged radius toward the Mohr–Coulomb failure envelope."
+      }
+    ],
+    "rankine-earth-pressure": [
+      {
+        "questionMath": "What is the tension crack depth $z_0$ in cohesive backfill ($c > 0$)?",
+        "answerMath": "Near the ground surface, active pressure $p_a(z) = (q + \\gamma z)K_a - 2c\\sqrt{K_a}$ becomes negative (tensile). Because soil cannot sustain sustained tension and cracks, this simulator integrates only the positive compression zone below $z_0$."
+      },
+      {
+        "questionMath": "How do active $K_a$ and passive $K_p$ coefficients compare in magnitude?",
+        "answerMath": "Whenever $\\phi > 0$, $K_a = \\tan^2(45^\\circ - \\phi/2) < 1 < K_p = \\tan^2(45^\\circ + \\phi/2) = 1/K_a$ holds. Soil resists wall inward compression (passive) far more strongly than it pushes on a yielding wall (active)."
+      }
+    ],
+    "beam-sfd-bmd": [
+      {
+        "answerMath": "Since $dM/dx = V(x)$, bending moment is maximized where the shear force diagram (SFD) crosses zero or reverses sign across a concentrated point load. Move the load sliders to verify visually."
+      },
+      {}
+    ],
+    "cantilever-beam": [
+      {},
+      {
+        "questionMath": "Which increases stiffness more effectively: beam width $b$ or depth $h$?",
+        "answerMath": "For a rectangular section, $I = bh^3/12$ scales linearly with width $b$ but with the cube of depth $h$. Doubling depth $h$ increases flexural rigidity $EI$ eightfold and cuts deflection $\\delta$ to $1/8$."
+      }
+    ],
+    "open-channel-flow": [
+      {
+        "questionMath": "Why is the free water surface excluded from wetted perimeter $P$?",
+        "answerMath": "Because air offers negligible shear resistance compared with solid bed and bank walls. Wetted perimeter $P$ sums only the solid-water boundary, giving hydraulic radius $R = A / P$."
+      },
+      {
+        "questionMath": "How does the Froude number $Fr$ classify open-channel flow regimes?",
+        "answerMath": "$Fr < 1$ is tranquil subcritical flow where downstream disturbances travel upstream, $Fr = 1$ is critical flow, and $Fr > 1$ is rapid supercritical flow where downstream waves cannot propagate upstream."
+      }
+    ],
+    "specific-energy-jump": [
+      {
+        "questionMath": "What is the difference between alternate depth ($h_{\\text{alt}}$) and jump sequent depth ($h_2$)?",
+        "answerMath": "Alternate depth solves equal specific energy ($E_1 = E_2$, zero head loss), whereas sequent depth $h_2$ satisfies momentum conservation (Belanger equation) across a turbulent hydraulic jump with head loss $\\Delta E > 0$, so $h_2 < h_{\\text{alt}}$."
+      },
+      {
+        "answerMath": "Discharging high-velocity supercritical flow directly into natural channels causes severe bed scour; forcing a hydraulic jump dissipates energy $\\Delta E$ and transitions flow safely to subcritical conditions."
+      }
+    ],
+    "lp-optimization": [
+      {
+        "questionMath": "Why are rows with coefficient $a \\le 0$ excluded from the simplex minimum-ratio test ($b/a$)?",
+        "answerMath": "When increasing an entering variable, basic variables in rows with $a \\le 0$ do not decrease toward zero, so those rows impose no non-negativity upper bound. If every row has $a \\le 0$, the LP is unbounded."
+      },
+      {}
+    ],
+    "nlp-optimization": [
+      {
+        "questionMath": "Does satisfying $\\nabla f(\\mathbf{x}^*) = \\mathbf{0}$ guarantee a local minimum?",
+        "answerMath": "No. Stationary points include maxima and saddle points as well. A positive-definite Hessian $H(\\mathbf{x}^*)$ (all eigenvalues $> 0$, or $D_1 > 0$ and $\\det(H) > 0$ in 2D) is sufficient to guarantee a strict local minimum, though not necessary (for example, $f(x, y) = x^4 + y^4$ at the origin); if $H(\\mathbf{x}^*)$ is only positive-semidefinite, the second-order test is inconclusive."
+      },
+      {
+        "answerMath": "Although Newton converges quadratically near a strict minimum, starting far from the solution can step outside the domain (such as $x \\le 0$) or move toward saddle points in nonconvex regions unless damped by a line search."
+      }
+    ]
+  }
+}

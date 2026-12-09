@@ -46,20 +46,30 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
   it('normalizes trailing slash URLs while preserving root and query string', () => {
     expect(normalizeTrailingSlashUrl(new URL('https://example.com/'))).toBeNull();
     expect(normalizeTrailingSlashUrl(new URL('https://example.com/unit/mohr-circle'))).toBeNull();
+    expect(normalizeTrailingSlashUrl(new URL('https://example.com/en'))).toBeNull();
+    const enRoot = normalizeTrailingSlashUrl(new URL('https://example.com/en/'));
+    expect(enRoot?.pathname).toBe('/en');
     const normalized = normalizeTrailingSlashUrl(
-      new URL('https://example.com/unit/mohr-circle/?s1=200')
+      new URL('https://example.com/en/unit/mohr-circle/?s1=200')
     );
-    expect(normalized?.pathname).toBe('/unit/mohr-circle');
+    expect(normalized?.pathname).toBe('/en/unit/mohr-circle');
     expect(normalized?.search).toBe('?s1=200');
   });
 
-  it('returns 308 Permanent Redirect for trailing slash paths', async () => {
+  it('returns 308 Permanent Redirect for trailing slash paths including /en/', async () => {
     const req = new Request('https://dobokunomanabiya.skyblueao77.workers.dev/unit/mohr-circle/?s1=200');
     const res = await worker.fetch(req, {
       ASSETS: { fetch: async () => new Response('unexpected', { status: 500 }) },
     });
     expect(res.status).toBe(308);
     expect(res.headers.get('Location')).toBe('/unit/mohr-circle?s1=200');
+
+    const enReq = new Request('https://dobokunomanabiya.skyblueao77.workers.dev/en/');
+    const enRes = await worker.fetch(enReq, {
+      ASSETS: { fetch: async () => new Response('unexpected', { status: 500 }) },
+    });
+    expect(enRes.status).toBe(308);
+    expect(enRes.headers.get('Location')).toBe('/en');
   });
 
   it('strips If-None-Match/If-Modified-Since before fetching HTML so 304 never mismatches nonces', async () => {
@@ -111,15 +121,63 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     }
   });
 
-  it('returns HTTP 404 when asset lookup misses (no Soft-404)', async () => {
-    const req = new Request('https://dobokunomanabiya.skyblueao77.workers.dev/nonexistent-page');
-    const res = await worker.fetch(req, {
-      ASSETS: {
-        fetch: async () => new Response('Not Found', { status: 404 }),
-      },
-    });
-    expect(res.status).toBe(404);
-    expect(res.headers.get('Content-Type')).toContain('charset=utf-8');
+  it('serves localized /en/404.html for missing /en/* paths and /404.html for missing JA paths', async () => {
+    const originalRewriter = (globalThis as { HTMLRewriter?: unknown }).HTMLRewriter;
+    class MockHTMLRewriter {
+      on() {
+        return this;
+      }
+      transform(res: Response) {
+        return res;
+      }
+    }
+    (globalThis as { HTMLRewriter?: unknown }).HTMLRewriter = MockHTMLRewriter;
+    try {
+      const fetchedPaths: string[] = [];
+      const mockEnv = {
+        ASSETS: {
+          fetch: async (req: Request) => {
+            const p = new URL(req.url).pathname;
+            fetchedPaths.push(p);
+            if (p === '/en/404.html') {
+              return new Response('<!doctype html><html lang="en"><body>404 EN</body></html>', {
+                status: 200,
+                headers: { 'Content-Type': 'text/html; charset=utf-8' },
+              });
+            }
+            if (p === '/404.html') {
+              return new Response('<!doctype html><html lang="ja"><body>404 JA</body></html>', {
+                status: 200,
+                headers: { 'Content-Type': 'text/html; charset=utf-8' },
+              });
+            }
+            return new Response('Not Found', { status: 404 });
+          },
+        },
+      };
+
+      const jaRes = await worker.fetch(
+        new Request('https://dobokunomanabiya.skyblueao77.workers.dev/nonexistent-page'),
+        mockEnv
+      );
+      expect(jaRes.status).toBe(404);
+      expect(await jaRes.text()).toContain('lang="ja"');
+
+      const enRes = await worker.fetch(
+        new Request('https://dobokunomanabiya.skyblueao77.workers.dev/en/nonexistent-page'),
+        mockEnv
+      );
+      expect(enRes.status).toBe(404);
+      expect(await enRes.text()).toContain('lang="en"');
+      expect(fetchedPaths).toEqual([
+        '/nonexistent-page',
+        '/404.html',
+        '/en/nonexistent-page',
+        '/en/404.html',
+      ]);
+    } finally {
+      (globalThis as { HTMLRewriter?: unknown }).HTMLRewriter = originalRewriter;
+    }
   });
 
   it('handles POST /api/feedback with validation, PII masking, structured logs, and optional D1', async () => {

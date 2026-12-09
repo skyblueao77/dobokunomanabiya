@@ -3,7 +3,7 @@ export const FEEDBACK_CATEGORIES = [
   'calculation',
   'typo',
   'request',
-] ;
+];
 
 export const MAX_FEEDBACK_BODY_BYTES = 8192;
 export const MIN_FEEDBACK_MESSAGE_LENGTH = 5;
@@ -48,6 +48,7 @@ export function validateFeedbackPayload(raw) {
       ok: false,
       spam: false,
       field: 'form',
+      code: 'INVALID_FORMAT',
       error: '送信データの形式が正しくありません。',
     };
   }
@@ -59,6 +60,7 @@ export function validateFeedbackPayload(raw) {
       ok: false,
       spam: false,
       field: 'form',
+      code: 'INVALID_FORMAT',
       error: '送信データの形式が正しくありません。',
     };
   }
@@ -69,6 +71,7 @@ export function validateFeedbackPayload(raw) {
       ok: false,
       spam: true,
       field: 'website',
+      code: 'SPAM',
       error: 'Spam detected',
     };
   }
@@ -79,6 +82,7 @@ export function validateFeedbackPayload(raw) {
       ok: false,
       spam: false,
       field: 'category',
+      code: 'INVALID_CATEGORY',
       error: '報告種別を選択してください。',
     };
   }
@@ -88,6 +92,7 @@ export function validateFeedbackPayload(raw) {
       ok: false,
       spam: false,
       field: 'message',
+      code: 'MESSAGE_TOO_SHORT',
       error: `詳細は ${MIN_FEEDBACK_MESSAGE_LENGTH} 文字以上で入力してください。`,
     };
   }
@@ -98,6 +103,7 @@ export function validateFeedbackPayload(raw) {
       ok: false,
       spam: false,
       field: 'message',
+      code: 'MESSAGE_TOO_SHORT',
       error: `詳細は ${MIN_FEEDBACK_MESSAGE_LENGTH} 文字以上で入力してください。`,
     };
   }
@@ -106,6 +112,7 @@ export function validateFeedbackPayload(raw) {
       ok: false,
       spam: false,
       field: 'message',
+      code: 'MESSAGE_TOO_LONG',
       error: `詳細は ${MAX_FEEDBACK_MESSAGE_LENGTH} 文字以内で入力してください。`,
     };
   }
@@ -115,6 +122,7 @@ export function validateFeedbackPayload(raw) {
       ok: false,
       spam: false,
       field: 'locationHint',
+      code: 'INVALID_LOCATION_HINT_TYPE',
       error: '該当箇所の形式が正しくありません。',
     };
   }
@@ -125,6 +133,7 @@ export function validateFeedbackPayload(raw) {
       ok: false,
       spam: false,
       field: 'locationHint',
+      code: 'LOCATION_HINT_TOO_LONG',
       error: `該当箇所は ${MAX_LOCATION_HINT_LENGTH} 文字以内で入力してください。`,
     };
   }
@@ -134,6 +143,7 @@ export function validateFeedbackPayload(raw) {
       ok: false,
       spam: false,
       field: 'form',
+      code: 'INVALID_TARGET_PATH',
       error: '対象パスの形式が正しくありません。',
     };
   }
@@ -143,6 +153,7 @@ export function validateFeedbackPayload(raw) {
       ok: false,
       spam: false,
       field: 'form',
+      code: 'INVALID_UNIT_ID',
       error: '単元IDの形式が正しくありません。',
     };
   }

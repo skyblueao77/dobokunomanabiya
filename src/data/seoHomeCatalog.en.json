@@ -1,0 +1,322 @@
+{
+  "siteName": "Doboku no Manabiya",
+  "siteSubtitle": "Interactive Civil Engineering & Optimization Portal",
+  "defaultSiteUrl": "https://dobokunomanabiya.skyblueao77.workers.dev",
+  "lastModified": "2026-12-05",
+  "ogImagePath": "/og-image.png",
+  "repositoryUrl": "https://github.com/skyblueao77/dobokunomanabiya",
+  "routes": {
+    "home": {
+      "path": "/en",
+      "title": "Doboku no Manabiya | Interactive Civil Engineering & Optimization Portal",
+      "description": "Doboku no Manabiya is an interactive civil engineering and mathematical optimization learning portal aligned with Japanese university/KOSEN standards: Soil Mechanics (compression positive), Structural Mechanics (SFD/BMD), Hydraulics (Manning's formula), and Linear/Nonlinear Programming.",
+      "h1": "Doboku no Manabiya",
+      "lead": "Free, zero-login, browser-based interactive simulators and step-by-step calculations aligned with Japanese civil engineering textbooks (compression-positive soil mechanics, tension-side BMD, hydraulics, and optimization).",
+      "keywords": [
+        "Civil Engineering",
+        "Soil Mechanics",
+        "Structural Mechanics",
+        "Hydraulics",
+        "Mathematical Programming",
+        "Mohr's Circle",
+        "Rankine Earth Pressure",
+        "SFD BMD",
+        "Manning's Formula",
+        "Simplex Method",
+        "Cantilever Beam",
+        "Specific Energy",
+        "Hydraulic Jump",
+        "Triaxial Test",
+        "Interactive Simulator"
+      ],
+      "educationalLevel": "Undergraduate & KOSEN (Intro to Advanced)",
+      "timeRequired": "PT310M",
+      "keyFormulas": [
+        {
+          "name": "Principal Stresses & Transformation (Compression +)",
+          "formula": "σ₁, σ₃ = (σₓ + σᵧ)/2 ± √[((σₓ − σᵧ)/2)² + τₓᵧ²]",
+          "tex": "\\sigma_1, \\sigma_3 = \\frac{\\sigma_x + \\sigma_y}{2} \\pm \\sqrt{\\left(\\frac{\\sigma_x - \\sigma_y}{2}\\right)^2 + \\tau_{xy}^2}",
+          "meaning": "Computes major and minor principal stresses in a 2D compression-positive stress state."
+        },
+        {
+          "name": "Rankine Active & Passive Earth Pressure Coefficients",
+          "formula": "Ka = tan²(45° − φ/2), Kp = tan²(45° + φ/2)",
+          "tex": "K_a = \\tan^2\\left(45^\\circ - \\frac{\\phi}{2}\\right),\\quad K_p = \\tan^2\\left(45^\\circ + \\frac{\\phi}{2}\\right)",
+          "meaning": "Determines active and passive lateral earth pressure coefficients on a retaining wall from internal friction angle φ.",
+          "meaningMath": "Determines active and passive lateral earth pressure coefficients on a retaining wall from internal friction angle $\\phi$."
+        },
+        {
+          "name": "Simply Supported Beam Bending Moment",
+          "formula": "RA = P(L − a)/L + wL/2, dM/dx = V(x)",
+          "tex": "R_A = \\frac{P(L - a)}{L} + \\frac{wL}{2},\\quad \\frac{dM}{dx} = V(x)",
+          "meaning": "Derives the bending moment diagram (BMD) by integrating shear force V(x) from support reactions.",
+          "meaningMath": "Derives the bending moment diagram (BMD) by integrating shear force $V(x)$ from support reactions."
+        },
+        {
+          "name": "Manning's Mean Velocity Formula",
+          "formula": "v = (1/n) · R^(2/3) · I^(1/2), Q = A · v",
+          "tex": "v = \\frac{1}{n} R^{2/3} I^{1/2},\\quad Q = A \\cdot v",
+          "meaning": "Computes uniform open-channel velocity and discharge from roughness n, hydraulic radius R, and slope I.",
+          "meaningMath": "Computes uniform open-channel velocity and discharge from roughness $n$, hydraulic radius $R$, and slope $I$."
+        },
+        {
+          "name": "LP Strong Duality & Complementary Slackness",
+          "formula": "cᵀx* = bᵀy*, yᵢ*(bᵢ − (Ax*)ᵢ) = 0",
+          "tex": "\\mathbf{c}^\\top \\mathbf{x}^* = \\mathbf{b}^\\top \\mathbf{y}^*,\\quad y_i^*(b_i - (A\\mathbf{x}^*)_i) = 0",
+          "meaning": "Verifies optimality and shadow prices from primal-dual objective equality and complementary slackness."
+        },
+        {
+          "name": "Unconstrained Optimality & Newton's Method",
+          "formula": "∇f(x*) = 0, H(x*) ≻ 0, x⁽ᵏ⁺¹⁾ = x⁽ᵏ⁾ − H(x⁽ᵏ⁾)⁻¹∇f(x⁽ᵏ⁾)",
+          "tex": "\\nabla f(\\mathbf{x}^*) = \\mathbf{0},\\quad H(\\mathbf{x}^*) \\succ 0,\\quad \\mathbf{x}^{(k+1)} = \\mathbf{x}^{(k)} - H(\\mathbf{x}^{(k)})^{-1}\\nabla f(\\mathbf{x}^{(k)})",
+          "meaning": "First-order stationarity, Hessian positive definiteness, and quadratically convergent Newton steps."
+        }
+      ],
+      "learningObjectives": [
+        "Understand diagrams and step-by-step derivations under Japanese civil engineering conventions (compression-positive soil stress, tension-side BMD)",
+        "Build geometric intuition for physical sensitivity and optimization via interactive parameter sliders",
+        "Reinforce mastery with original auto-graded exercises and worked steps (always cross-check with textbooks)"
+      ]
+    }
+  },
+  "subjects": {
+    "structural": {
+      "path": "/en/subject/structural",
+      "name": "Structural Mechanics",
+      "englishName": "Structural Mechanics",
+      "title": "Structural Mechanics Units (Simple & Cantilever Beams, SFD/BMD, Deflection) | Doboku no Manabiya",
+      "description": "Interactive Structural Mechanics modules covering support reactions, shear force diagrams (SFD), bending moment diagrams (BMD drawn on the tension side), second moment of area, and elastic deflection.",
+      "h1": "Structural Mechanics | Interactive Learning Units",
+      "lead": "Explore equilibrium reactions, SFD, BMD (tension-side positive), and elastic deflection in real time for statically determinate simple and cantilever beams under point loads P, UDL w, and end moments M0.",
+      "keywords": [
+        "Structural Mechanics",
+        "Simply Supported Beam",
+        "Cantilever Beam",
+        "SFD",
+        "BMD",
+        "Shear Force Diagram",
+        "Bending Moment Diagram",
+        "Support Reactions",
+        "Beam Deflection",
+        "Second Moment of Area",
+        "Statically Determinate"
+      ],
+      "educationalLevel": "Undergraduate Year 1–2 / KOSEN",
+      "timeRequired": "PT35M",
+      "keyFormulas": [
+        {
+          "name": "Simple Beam Support Reactions",
+          "formula": "RA = P(L − a)/L + wL/2, RB = Pa/L + wL/2",
+          "tex": "R_A = \\frac{P(L - a)}{L} + \\frac{wL}{2},\\quad R_B = \\frac{Pa}{L} + \\frac{wL}{2}",
+          "meaning": "Computes vertical support reactions from force and moment equilibrium."
+        },
+        {
+          "name": "Shear–Moment Differential Relation",
+          "formula": "dM(x)/dx = V(x), dV(x)/dx = −w(x)",
+          "tex": "\\frac{dM(x)}{dx} = V(x),\\quad \\frac{dV(x)}{dx} = -w(x)",
+          "meaning": "Bending moment reaches a local extremum where the SFD crosses zero."
+        },
+        {
+          "name": "Moment of Inertia & Elastic Curve",
+          "formula": "I = bh³/12, EI y″(x) = −M(x)",
+          "tex": "I = \\frac{bh^3}{12},\\quad EI\\,y''(x) = -M(x)",
+          "meaning": "Relates rectangular flexural rigidity EI and bending moment to beam slope and deflection."
+        }
+      ],
+      "learningObjectives": [
+        "Master SFD and tension-side positive BMD sign conventions",
+        "Track how maximum bending moment shifts with point load position a and distributed load w"
+      ]
+    },
+    "hydraulics": {
+      "path": "/en/subject/hydraulics",
+      "name": "Hydraulics",
+      "englishName": "Hydraulics",
+      "title": "Hydraulics Units (Open-Channel Flow, Manning's Formula, Specific Energy, Hydraulic Jump) | Doboku no Manabiya",
+      "description": "Interactive Hydraulics simulators for uniform open-channel flow (Manning's formula, hydraulic radius, Froude classification) and specific energy curves, critical depth, and Belanger hydraulic jumps.",
+      "h1": "Hydraulics | Interactive Learning Units",
+      "lead": "Analyze trapezoidal and rectangular open channels using Manning's formula, Froude regime classification, specific energy E-h curves, critical depth, and Belanger hydraulic jumps interactively.",
+      "keywords": [
+        "Hydraulics",
+        "Open-Channel Flow",
+        "Manning's Formula",
+        "Hydraulic Radius",
+        "Froude Number",
+        "Specific Energy",
+        "Critical Depth",
+        "Hydraulic Jump",
+        "Subcritical Flow",
+        "Supercritical Flow",
+        "Discharge"
+      ],
+      "educationalLevel": "Undergraduate Year 1–2 / KOSEN",
+      "timeRequired": "PT35M",
+      "keyFormulas": [
+        {
+          "name": "Manning's Uniform Flow Formula",
+          "formula": "v = (1/n) · R^(2/3) · I^(1/2), R = A/P",
+          "tex": "v = \\frac{1}{n} R^{2/3} I^{1/2},\\quad R = \\frac{A}{P}",
+          "meaning": "Computes mean velocity using hydraulic radius R = A/P from flow area A and wetted perimeter P.",
+          "meaningMath": "Computes mean velocity using hydraulic radius $R = A/P$ from flow area $A$ and wetted perimeter $P$."
+        },
+        {
+          "name": "Froude Number & Flow Regime",
+          "formula": "Fr = v / √(g · (A / T))",
+          "tex": "Fr = \\frac{v}{\\sqrt{g\\,(A / T)}}",
+          "meaning": "Fr < 1 indicates subcritical flow, Fr = 1 critical flow, and Fr > 1 supercritical flow.",
+          "meaningMath": "$Fr < 1$ indicates subcritical flow, $Fr = 1$ critical flow, and $Fr > 1$ supercritical flow."
+        },
+        {
+          "name": "Specific Energy & Belanger Hydraulic Jump",
+          "formula": "E = h + q²/(2gh²), h₂ = (h₁/2)(√(1 + 8Fr₁²) − 1)",
+          "tex": "E = h + \\frac{q^2}{2gh^2},\\quad h_2 = \\frac{h_1}{2}\\left(\\sqrt{1 + 8\\mathrm{Fr}_1^2} - 1\\right)",
+          "meaning": "Finds critical depth at minimum specific energy and sequent depth across a hydraulic jump."
+        }
+      ],
+      "learningObjectives": [
+        "Compute geometric properties A, P, R, T for trapezoidal (and rectangular m = 0) channels",
+        "Understand how roughness n and slope I govern velocity, discharge, and Froude regime"
+      ]
+    },
+    "soil": {
+      "path": "/en/subject/soil",
+      "name": "Soil Mechanics",
+      "englishName": "Soil Mechanics",
+      "title": "Soil Mechanics Units (Continuum Stress, Shear Testing, Mohr's Circle, Rankine Earth Pressure) | Doboku no Manabiya",
+      "description": "Soil Mechanics simulators under compression-positive textbook conventions: ground continuum stress tensors, Cauchy formula & pole method, strain definitions & direct/triaxial shear tests, Mohr's circle, effective stress, and Rankine earth pressure.",
+      "h1": "Soil Mechanics | Interactive Learning Units",
+      "lead": "Study compression-positive (+) soil mechanics across 4 structured units: Mohr's circle & failure criterion, Rankine active/passive earth pressure, strain definitions & direct/triaxial shear tests, and continuum stress tensors, Cauchy formula, pole method & Boussinesq ground stresses.",
+      "keywords": [
+        "Soil Mechanics",
+        "Compression Positive",
+        "Strain Definitions",
+        "Direct Shear",
+        "Triaxial Test",
+        "Dilatancy",
+        "Mohr's Circle",
+        "Mohr-Coulomb Criterion",
+        "Effective Stress",
+        "Pole Method",
+        "Boussinesq",
+        "Rankine Earth Pressure"
+      ],
+      "educationalLevel": "Undergraduate Year 2–3 / Applied",
+      "timeRequired": "PT140M",
+      "keyFormulas": [
+        {
+          "name": "Compression-Positive Strains & Engineering Shear Strain",
+          "formula": "εa = −ΔH/H₀, εv = −ΔV/V₀ = −Δe/(1+e₀), εxy = γxy/2",
+          "tex": "\\varepsilon_a = -\\frac{\\Delta H}{H_0},\\quad \\varepsilon_v = -\\frac{\\Delta V}{V_0} = -\\frac{\\Delta e}{1+e_0},\\quad \\varepsilon_{xy} = \\frac{\\gamma_{xy}}{2}",
+          "meaning": "Shortening/contraction is positive; Hooke's law uses engineering shear strain γ while Mohr strain circles plot γ/2.",
+          "meaningMath": "Shortening/contraction is positive; Hooke's law uses engineering shear strain $\\gamma$ while Mohr strain circles plot $\\gamma/2$."
+        },
+        {
+          "name": "Mohr's Circle Inclined-Plane Stresses (Compression +)",
+          "formula": "σn = (σ₁ + σ₃)/2 + ((σ₁ − σ₃)/2)cos2θ, τn = ((σ₁ − σ₃)/2)sin2θ",
+          "tex": "\\sigma_n = \\frac{\\sigma_1 + \\sigma_3}{2} + \\frac{\\sigma_1 - \\sigma_3}{2}\\cos 2\\theta,\\quad \\tau_n = \\frac{\\sigma_1 - \\sigma_3}{2}\\sin 2\\theta",
+          "meaning": "Gives normal and shear stress on a plane rotated by angle θ from the major principal plane.",
+          "meaningMath": "Gives normal and shear stress on a plane rotated by angle $\\theta$ from the major principal plane."
+        },
+        {
+          "name": "Terzaghi Effective Stress & Mohr–Coulomb Failure",
+          "formula": "σ' = σ − u, τf = c + σ' tanφ",
+          "tex": "\\sigma' = \\sigma - u,\\quad \\tau_f = c + \\sigma'\\tan\\phi",
+          "meaning": "Effective stress σ' = σ − u after subtracting pore water pressure u governs soil strength and deformation.",
+          "meaningMath": "Effective stress $\\sigma' = \\sigma - u$ after subtracting pore water pressure $u$ governs soil strength and deformation."
+        },
+        {
+          "name": "Rankine Active & Passive Coefficients",
+          "formula": "Ka = tan²(45° − φ/2), Kp = tan²(45° + φ/2), z₀ = 2c/(γ√Ka)",
+          "tex": "K_a = \\tan^2\\left(45^\\circ - \\frac{\\phi}{2}\\right),\\quad K_p = \\tan^2\\left(45^\\circ + \\frac{\\phi}{2}\\right),\\quad z_0 = \\frac{2c}{\\gamma\\sqrt{K_a}}",
+          "meaning": "Computes lateral earth pressure distribution and tension crack depth behind a retaining wall."
+        }
+      ],
+      "learningObjectives": [
+        "Apply compression-positive (+) sign conventions accurately for soil stress, axial/volumetric strain, and shear strain γ vs. γ/2",
+        "Interpret dilatancy, pore pressure, and p'–q effective stress paths in direct shear and triaxial (CD/CŪ/UU) tests",
+        "Separate total and effective stresses and evaluate shear failure via the Mohr–Coulomb envelope",
+        "Analyze Rankine active/passive retaining wall pressures and Boussinesq subsurface stress increments"
+      ]
+    },
+    "math-programming": {
+      "path": "/en/subject/math-programming",
+      "name": "Mathematical Programming",
+      "englishName": "Mathematical Programming",
+      "title": "Mathematical Programming Units (Linear & Nonlinear Optimization) | Doboku no Manabiya",
+      "description": "Interactive Mathematical Programming courses for infrastructure and civil planning: Linear Programming (graphical solver, simplex method, duality, sensitivity, transportation/assignment) and Nonlinear Programming (optimality, Hessian, Envelope Theorem, Newton's method).",
+      "h1": "Mathematical Programming | Interactive Learning Units",
+      "lead": "Master Linear Programming (5 chapters, 10 exercises) and Nonlinear Programming (3 chapters, 6 exercises) through structured Understand, Imagine, and Exercise workflows.",
+      "keywords": [
+        "Mathematical Programming",
+        "Linear Programming",
+        "Simplex Method",
+        "Duality",
+        "Sensitivity Analysis",
+        "Shadow Price",
+        "Transportation Problem",
+        "Assignment Problem",
+        "Nonlinear Programming",
+        "Hessian Matrix",
+        "Envelope Theorem",
+        "Newton's Method"
+      ],
+      "educationalLevel": "Undergraduate Year 2–4 / Advanced",
+      "timeRequired": "PT100M",
+      "keyFormulas": [
+        {
+          "name": "LP Duality Theorem & Shadow Prices",
+          "formula": "max cᵀx (Ax ≤ b, x ≥ 0) ⇔ min bᵀy (Aᵀy ≥ c, y ≥ 0), cᵀx* = bᵀy*",
+          "tex": "\\max \\mathbf{c}^\\top \\mathbf{x}\\ (A\\mathbf{x} \\le \\mathbf{b},\\ \\mathbf{x} \\ge \\mathbf{0}) \\iff \\min \\mathbf{b}^\\top \\mathbf{y}\\ (A^\\top \\mathbf{y} \\ge \\mathbf{c},\\ \\mathbf{y} \\ge \\mathbf{0}),\\quad \\mathbf{c}^\\top \\mathbf{x}^* = \\mathbf{b}^\\top \\mathbf{y}^*",
+          "meaning": "Dual variables yᵢ* give the marginal value (shadow price) of relaxing primal RHS resource bᵢ.",
+          "meaningMath": "Dual variables $y_i^*$ give the marginal value (shadow price) of relaxing primal RHS resource $b_i$."
+        },
+        {
+          "name": "Implicit Function Sensitivity & Envelope Theorem",
+          "formula": "H(x*;θ)(dx*/dθ) = −∂∇f/∂θ, dF*(θ)/dθ = ∂f(x*;θ)/∂θ",
+          "tex": "H(\\mathbf{x}^*; \\theta)\\frac{d\\mathbf{x}^*}{d\\theta} = -\\frac{\\partial \\nabla f}{\\partial \\theta},\\quad \\frac{dF^*(\\theta)}{d\\theta} = \\frac{\\partial f(\\mathbf{x}^*; \\theta)}{\\partial \\theta}",
+          "meaning": "Computes optimal-solution sensitivity and optimal-value derivative with respect to parameter θ.",
+          "meaningMath": "Computes optimal-solution sensitivity and optimal-value derivative with respect to parameter $\\theta$."
+        }
+      ],
+      "learningObjectives": [
+        "Execute entering-variable selection, minimum-ratio tests (b/a), and the two-phase simplex method accurately",
+        "Construct dual problems, verify complementary slackness, and interpret shadow prices within valid basis ranges",
+        "Classify optima/saddle points via Hessian definiteness and compare Newton vs. steepest-descent convergence"
+      ]
+    }
+  },
+  "portalFaqs": [
+    {
+      "question": "What is Doboku no Manabiya?",
+      "answer": "Doboku no Manabiya is a free, browser-based interactive learning portal aligned with Japanese university and KOSEN civil engineering curricula (Soil Mechanics, Structural Mechanics, Hydraulics, and Mathematical Programming). It is currently a work in progress for study support only; always verify concepts and answers against official textbooks and standards."
+    },
+    {
+      "question": "Do I need an account or app installation?",
+      "answer": "No login, registration, or app download is required. All interactive simulators run directly in your browser. Your unit/exercise progress and theme preferences are saved locally in localStorage, and PWA caching lets you study offline."
+    },
+    {
+      "question": "Which subjects and units are included?",
+      "answer": "The portal covers 4 subjects and 10 units plus a formula cheat sheet & unit converter: Structural Mechanics (Simple Beam SFD/BMD, Cantilever Beam SFD/BMD & Deflection), Hydraulics (Uniform Open-Channel Flow / Manning's Formula, Specific Energy & Hydraulic Jump), Soil Mechanics (Ground Continuum Stress & Deformation, Strain Definitions & Direct/Triaxial Shear, Mohr's Circle, Rankine Earth Pressure), and Mathematical Programming (Linear Programming, Nonlinear Programming)."
+    },
+    {
+      "question": "Which sign conventions are used in Soil Mechanics and Structural Mechanics?",
+      "answer": "Following standard Japanese civil engineering textbooks, Soil Mechanics uses compression positive (+) and tension negative (−), while Structural Mechanics draws Bending Moment Diagrams (BMD) on the tension side (positive downward). Because mechanical engineering often uses tension positive, sign conventions are explicitly noted on each unit and on the Reference page."
+    },
+    {
+      "question": "What optimization methods are covered in Mathematical Programming?",
+      "answer": "Linear Programming covers formulation & graphical solving, Gauss–Jordan pivoting, simplex tableaus (including two-phase), duality & complementarity, sensitivity analysis, and transportation/assignment problems (10 exercises). Nonlinear Programming covers 1st/2nd-order optimality & Hessian tests, strict convexity & Envelope Theorem sensitivity, and multivariate Newton's method (6 exercises)."
+    },
+    {
+      "question": "Can I use simulation results for real engineering design or construction decisions?",
+      "answer": "No. Never use this site for structural design, construction planning, safety checks, capital budgeting, or emergency dispatch. It is a work-in-progress educational prototype that uses simplified models and may contain errors; always rely on official codes and licensed engineers."
+    },
+    {
+      "question": "Can I share configured parameters or chapter positions via URL?",
+      "answer": "Yes. All 10 units support the Copy Link button and URL query-parameter synchronization so you can share exact inputs or active chapters with classmates or instructors, as well as Print / PDF export."
+    },
+    {
+      "question": "Does the site support mobile devices, dark mode, and screen readers?",
+      "answer": "Yes. Designed toward JIS X 8341-3:2016 and WCAG 2.2 Level AA, it provides responsive layouts, light/dark/forced-colors support, keyboard navigation, skip links, and aria-live announcements. Please report any issues via the feedback form or GitHub Issues."
+    }
+  ]
+}

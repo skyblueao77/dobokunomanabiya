@@ -19,8 +19,7 @@ import {
   ChapterExercisePanel,
   type ContinuumExercise,
 } from '../continuum/ChapterExercisePanel';
-
-const UNIT_PATH = buildRoutePath('rankine-earth-pressure');
+import { useI18n } from '../../utils/i18n';
 
 const DEFAULT_RANKINE: RankineInputs = {
   height: 5,
@@ -30,19 +29,27 @@ const DEFAULT_RANKINE: RankineInputs = {
   q: 10,
 };
 
-const RANKINE_PRESETS: { label: string; inputs: RankineInputs; mode?: 'active' | 'passive' }[] = [
+const RANKINE_PRESETS: {
+  label: string;
+  labelEn: string;
+  inputs: RankineInputs;
+  mode?: 'active' | 'passive';
+}[] = [
   {
     label: '砂質土（$c=0$・標準）',
+    labelEn: 'Sandy Soil ($c=0$, Std)',
     inputs: { height: 5, gamma: 18, phi: 30, c: 0, q: 0 },
     mode: 'active',
   },
   {
     label: '粘性土・引張亀裂あり',
+    labelEn: 'Cohesive (Tension Crack)',
     inputs: { height: 6, gamma: 17, phi: 15, c: 15, q: 0 },
     mode: 'active',
   },
   {
     label: '上載荷重あり擁壁',
+    labelEn: 'With Surface Surcharge',
     inputs: { height: 5, gamma: 19, phi: 35, c: 0, q: 20 },
     mode: 'active',
   },
@@ -82,6 +89,8 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
   onBackToPortal,
   onOpenFeedback,
 }) => {
+  const { locale, isEn, t } = useI18n();
+  const unitPath = buildRoutePath('rankine-earth-pressure', 'all', '', locale);
   const [initialState] = useState(() => parseInitialRankineState());
   const [inputs, setInputs] = useState<RankineInputs>(initialState.inputs);
   const [mode, setMode] = useState<'active' | 'passive'>(initialState.mode);
@@ -91,7 +100,7 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
   const arrowResultId = `${svgUid}-rankine-result`;
 
   useEffect(() => {
-    if (normalizePathname(window.location.pathname) !== UNIT_PATH) {
+    if (normalizePathname(window.location.pathname) !== unitPath) {
       return;
     }
     const isDefault =
@@ -102,8 +111,8 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
       inputs.c === DEFAULT_RANKINE.c &&
       inputs.q === DEFAULT_RANKINE.q;
     if (isDefault) {
-      if (window.location.pathname + window.location.search !== UNIT_PATH) {
-        window.history.replaceState(null, '', UNIT_PATH);
+      if (window.location.pathname + window.location.search !== unitPath) {
+        window.history.replaceState(null, '', unitPath);
       }
       return;
     }
@@ -115,11 +124,11 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
       q: String(inputs.q),
       mode,
     });
-    const nextUrl = `${UNIT_PATH}?${params.toString()}`;
+    const nextUrl = `${unitPath}?${params.toString()}`;
     if (window.location.pathname + window.location.search !== nextUrl) {
       window.history.replaceState(null, '', nextUrl);
     }
-  }, [inputs, mode]);
+  }, [inputs, mode, unitPath]);
 
   const applyPresetAndScroll = (preset: RankineInputs, nextMode: 'active' | 'passive' = 'active') => {
     setInputs(preset);
@@ -131,49 +140,77 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
     () => [
       {
         id: 'rankine-q1',
-        category: '砂質土の主働土圧合力',
-        title: '問1：砂質土（$c = 0,\\ q = 0$）における主働土圧合力 $P_a$',
-        statement:
+        category: t('砂質土の主働土圧合力', 'Sandy Soil Active Thrust'),
+        title: t(
+          '問1：砂質土（$c = 0,\\ q = 0$）における主働土圧合力 $P_a$',
+          'Q1: Active Earth Pressure Resultant $P_a$ in Cohesionless Soil'
+        ),
+        statement: t(
           '擁壁高さ $H = 4$ m、背面土の単位体積重量 $\\gamma = 18$ kN/m³、内部摩擦角 $\\phi = 30^\\circ$、粘着力 $c = 0$、上載荷重 $q = 0$ のとき、ランキン主働土圧合力 $P_a$（kN/m）を求めよ。',
+          'For a vertical retaining wall of height $H = 4$ m retaining dry sand with unit weight $\\gamma = 18$ kN/m³, friction angle $\\phi = 30^\\circ$, cohesion $c = 0$, and surcharge $q = 0$, compute the Rankine active resultant force $P_a$ (kN/m).'
+        ),
         kind: 'numeric',
         expectedValue: 48,
         tolerance: 0.5,
         unit: 'kN/m',
-        inputHint: '例: 35',
-        hint: '$\\phi = 30^\\circ$ のとき $K_a = \\tan^2(45^\\circ - 15^\\circ) = \\tan^2(30^\\circ) = 1/3$、合力 $P_a = \\frac{1}{2}\\gamma H^2 K_a$ です。',
+        inputHint: t('例: 35', 'e.g. 35'),
+        hint: t(
+          '$\\phi = 30^\\circ$ のとき $K_a = \\tan^2(45^\\circ - 15^\\circ) = \\tan^2(30^\\circ) = 1/3$、合力 $P_a = \\frac{1}{2}\\gamma H^2 K_a$ です。',
+          'With $\\phi = 30^\\circ$, $K_a = \\tan^2(45^\\circ - 15^\\circ) = \\tan^2(30^\\circ) = 1/3$ and $P_a = \\frac{1}{2}\\gamma H^2 K_a$.'
+        ),
         steps: [
           {
-            label: '主働土圧係数 $K_a$ を求める',
+            label: t('主働土圧係数 $K_a$ を求める', 'Compute active coefficient $K_a$'),
             math: 'K_a = \\tan^2\\left(45^\\circ - \\frac{30^\\circ}{2}\\right) = \\tan^2(30^\\circ) = \\frac{1}{3} \\approx 0.333',
           },
           {
-            label: '三角形土圧分布の面積から合力 $P_a$ を求める',
+            label: t(
+              '三角形土圧分布の面積から合力 $P_a$ を求める',
+              'Compute resultant force $P_a$ from the triangular pressure diagram area'
+            ),
             math: 'P_a = \\frac{1}{2}\\gamma H^2 K_a = \\frac{1}{2} \\times 18 \\times 4^2 \\times \\frac{1}{3} = 48\\text{ kN/m}',
           },
         ],
-        answerSummary: '$P_a = 48$ kN/m（作用高さ $y_a = H/3 \\approx 1.33$ m）',
+        answerSummary: t(
+          '$P_a = 48$ kN/m（作用高さ $y_a = H/3 \\approx 1.33$ m）',
+          '$P_a = 48$ kN/m (line of action $y_a = H/3 \\approx 1.33$ m above base)'
+        ),
         onApplyPreset: () =>
           applyPresetAndScroll({ height: 4, gamma: 18, phi: 30, c: 0, q: 0 }, 'active'),
       },
       {
         id: 'rankine-q2',
-        category: '上載荷重と合力作用位置',
-        title: '問2：上載荷重があるときの主働土圧合力の作用高さ $y_a$',
-        statement:
+        category: t('上載荷重と合力作用位置', 'Surcharge & Line of Action'),
+        title: t(
+          '問2：上載荷重があるときの主働土圧合力の作用高さ $y_a$',
+          'Q2: Height of Active Resultant $y_a$ Under Uniform Surcharge'
+        ),
+        statement: t(
           '擁壁高さ $H = 6$ m、$\\gamma = 20$ kN/m³、$\\phi = 30^\\circ$、$c = 0$ の砂質土地盤に地表面上載荷重 $q = 40$ kPa が作用している（台形土圧分布）。主働土圧合力の壁底からの作用高さ $y_a$（m）を求めよ。',
+          'A uniform surface surcharge $q = 40$ kPa acts on sandy backfill ($H = 6$ m, $\\gamma = 20$ kN/m³, $\\phi = 30^\\circ$, $c = 0$), forming a trapezoidal distribution. Find the height $y_a$ (m) of $P_a$ measured from the wall base.'
+        ),
         kind: 'numeric',
         expectedValue: 2.4,
         tolerance: 0.05,
         unit: 'm',
-        inputHint: '例: 1.8',
-        hint: '台形分布の図心高さは $y_a = \\frac{H}{3}\\cdot\\frac{2p_{\\text{top}} + p_{\\text{bot}}}{p_{\\text{top}} + p_{\\text{bot}}}$ です。$q=40,\\ \\gamma H=120$ より $p_{\\text{top}} : p_{\\text{bot}} = 1 : 4$ となります。',
+        inputHint: t('例: 1.8', 'e.g. 1.8'),
+        hint: t(
+          '台形分布の図心高さは $y_a = \\frac{H}{3}\\cdot\\frac{2p_{\\text{top}} + p_{\\text{bot}}}{p_{\\text{top}} + p_{\\text{bot}}}$ です。$q=40,\\ \\gamma H=120$ より $p_{\\text{top}} : p_{\\text{bot}} = 1 : 4$ となります。',
+          'For a trapezoid, centroid height from the base is $y_a = \\frac{H}{3}\\cdot\\frac{2p_{\\text{top}} + p_{\\text{bot}}}{p_{\\text{top}} + p_{\\text{bot}}}$. Since $q=40$ and $\\gamma H=120$, $p_{\\text{top}} : p_{\\text{bot}} = 1 : 4$.'
+        ),
         steps: [
           {
-            label: '壁頂と壁底の主働土圧強度の比を求める',
+            label: t(
+              '壁頂と壁底の主働土圧強度の比を求める',
+              'Find the ratio of top to bottom active pressure'
+            ),
             math: 'p_a(0) = 40 K_a,\\quad p_a(6) = (40 + 20 \\times 6)K_a = 160 K_a \\implies p_a(0):p_a(6) = 1:4',
           },
           {
-            label: '台形の図心公式から壁底からの高さ $y_a$ を算出する',
+            label: t(
+              '台形の図心公式から壁底からの高さ $y_a$ を算出する',
+              'Compute height $y_a$ above the base using the trapezoid centroid formula'
+            ),
             math: 'y_a = \\frac{H}{3}\\cdot\\frac{2p_a(0) + p_a(6)}{p_a(0) + p_a(6)} = \\frac{6}{3}\\cdot\\frac{2(1) + 4}{1 + 4} = 2 \\times \\frac{6}{5} = 2.40\\text{ m}',
           },
         ],
@@ -183,23 +220,37 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
       },
       {
         id: 'rankine-q3',
-        category: '粘性土の引張亀裂深さ',
-        title: '問3：非排水粘土（$\\phi = 0^\\circ$）の引張亀裂深さ $z_0$',
-        statement:
+        category: t('粘性土の引張亀裂深さ', 'Tension Crack Depth in Clay'),
+        title: t(
+          '問3：非排水粘土（$\\phi = 0^\\circ$）の引張亀裂深さ $z_0$',
+          'Q3: Tension Crack Depth $z_0$ in Undrained Clay ($\\phi = 0^\\circ$)'
+        ),
+        statement: t(
           '擁壁高さ $H = 5$ m、$\\gamma = 18$ kN/m³、$\\phi = 0^\\circ$、粘着力 $c = 18$ kPa、上載荷重 $q = 0$ の粘性土地盤における引張亀裂深さ $z_0$（m）を求めよ。',
+          'For cohesive backfill with $H = 5$ m, $\\gamma = 18$ kN/m³, $\\phi = 0^\\circ$, cohesion $c = 18$ kPa, and $q = 0$, compute the theoretical tension crack depth $z_0$ (m).'
+        ),
         kind: 'numeric',
         expectedValue: 2.0,
         tolerance: 0.05,
         unit: 'm',
-        inputHint: '例: 1.5',
-        hint: '$\\phi = 0^\\circ$ のとき $K_a = \\tan^2(45^\\circ) = 1$ なので、$p_a(z) = \\gamma z - 2c = 0$ を解くと $z_0 = 2c/\\gamma$ です。',
+        inputHint: t('例: 1.5', 'e.g. 1.5'),
+        hint: t(
+          '$\\phi = 0^\\circ$ のとき $K_a = \\tan^2(45^\\circ) = 1$ なので、$p_a(z) = \\gamma z - 2c = 0$ を解くと $z_0 = 2c/\\gamma$ です。',
+          'For $\\phi = 0^\\circ$, $K_a = \\tan^2(45^\\circ) = 1$, so $p_a(z) = \\gamma z - 2c = 0$ gives $z_0 = 2c/\\gamma$.'
+        ),
         steps: [
           {
-            label: '$\\phi = 0^\\circ$ より主働土圧係数 $K_a = 1$ を得る',
+            label: t(
+              '$\\phi = 0^\\circ$ より主働土圧係数 $K_a = 1$ を得る',
+              'Since $\\phi = 0^\\circ$, active earth pressure coefficient $K_a = 1$'
+            ),
             math: 'K_a = \\tan^2(45^\\circ) = 1',
           },
           {
-            label: '$p_a(z_0) = 0$ より引張亀裂深さ $z_0$ を求める',
+            label: t(
+              '$p_a(z_0) = 0$ より引張亀裂深さ $z_0$ を求める',
+              'Solve $p_a(z_0) = 0$ for tension crack depth $z_0$'
+            ),
             math: 'z_0 = \\frac{2c}{\\gamma\\sqrt{K_a}} = \\frac{2 \\times 18}{18 \\times 1} = 2.0\\text{ m}',
           },
         ],
@@ -208,7 +259,7 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
           applyPresetAndScroll({ height: 5, gamma: 18, phi: 0, c: 18, q: 0 }, 'active'),
       },
     ],
-    []
+    [t]
   );
 
   const isActive = mode === 'active';
@@ -238,10 +289,15 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
       <UnitHeaderShell
         unitId={unitId}
         subjectTheme="soil"
-        subjectName="土質力学"
-        title="土質力学｜ランキン土圧（主働・受働土圧）"
+        subjectName={t('土質力学', 'Soil Mechanics')}
+        title={t('土質力学｜ランキン土圧（主働・受働土圧）', 'Soil Mechanics | Rankine Earth Pressure (Active & Passive)')}
         description={
-          <MathText text="擁壁背面に作用する主働土圧係数 $K_a$・受働土圧係数 $K_p$・引張亀裂深さ・合力および作用位置をリアルタイム計算します。" />
+          <MathText
+            text={t(
+              '擁壁背面に作用する主働土圧係数 $K_a$・受働土圧係数 $K_p$・引張亀裂深さ・合力および作用位置をリアルタイム計算します。',
+              'Compute Rankine active/passive coefficients $K_a$ and $K_p$, tension crack depth $z_0$, resultant thrust, and line of action in real time.'
+            )}
+          />
         }
         isCompleted={isCompleted}
         onToggleUnitComplete={onToggleUnitComplete}
@@ -256,10 +312,12 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
       <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         <aside className="simulator-controls lg:col-span-4 app-surface rounded-xl p-4 space-y-4">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
-            擁壁・背面土パラメータ
+            {t('擁壁・背面土パラメータ', 'Wall & Backfill Parameters')}
           </h2>
           <div className="space-y-1.5">
-            <p className="text-xs font-semibold app-text-muted">典型ケース（ワンクリック読込）</p>
+            <p className="text-xs font-semibold app-text-muted">
+              {t('典型ケース（ワンクリック読込）', 'Typical Presets (1-Click Load)')}
+            </p>
             <div className="flex flex-wrap gap-1.5">
               {RANKINE_PRESETS.map((preset) => (
                   <button
@@ -271,13 +329,13 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
                     }}
                     className="interactive-btn app-surface-subtle rounded-md px-2.5 py-1 text-xs font-medium cursor-pointer"
                   >
-                    <MathText text={preset.label} />
+                    <MathText text={isEn ? preset.labelEn : preset.label} />
                   </button>
                 ))}
               </div>
             </div>
             <SliderInput
-              label="擁壁高さ"
+              label={t('擁壁高さ', 'Wall Height')}
               symbol="H"
               symbolTex="H"
               unit="m"
@@ -288,7 +346,7 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
               onChange={(v) => setInputs((p) => ({ ...p, height: v }))}
             />
             <SliderInput
-              label="単位体積重量"
+              label={t('単位体積重量', 'Soil Unit Weight')}
               symbol="γ"
               symbolTex="\gamma"
               unit="kN/m³"
@@ -299,7 +357,7 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
               onChange={(v) => setInputs((p) => ({ ...p, gamma: v }))}
             />
             <SliderInput
-              label="内部摩擦角"
+              label={t('内部摩擦角', 'Friction Angle')}
               symbol="φ"
               symbolTex="\phi"
               unit="°"
@@ -310,7 +368,7 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
               onChange={(v) => setInputs((p) => ({ ...p, phi: v }))}
             />
             <SliderInput
-              label="粘着力"
+              label={t('粘着力', 'Cohesion')}
               symbol="c"
               symbolTex="c"
               unit="kPa"
@@ -321,7 +379,7 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
               onChange={(v) => setInputs((p) => ({ ...p, c: v }))}
             />
             <SliderInput
-              label="地表面上載荷重"
+              label={t('地表面上載荷重', 'Surface Surcharge')}
               symbol="q"
               symbolTex="q"
               unit="kPa"
@@ -338,9 +396,16 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
             <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-sm font-semibold">
-                  {isActive ? '主働土圧分布図' : '受働土圧分布図'}（鉛直背面壁）
+                  {t(
+                    `${isActive ? '主働土圧分布図' : '受働土圧分布図'}（鉛直背面壁）`,
+                    `${isActive ? 'Active' : 'Passive'} Earth Pressure Distribution (Vertical Wall)`
+                  )}
                 </h2>
-                <div role="group" aria-label="表示する土圧モード" className="inline-flex rounded-lg border border-[var(--border-control)] overflow-hidden text-xs">
+                <div
+                  role="group"
+                  aria-label={t('表示する土圧モード', 'Earth pressure mode')}
+                  className="inline-flex rounded-lg border border-[var(--border-control)] overflow-hidden text-xs"
+                >
                   <button
                     type="button"
                     aria-pressed={isActive}
@@ -349,7 +414,7 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
                       isActive ? 'bg-blue-700 text-white' : 'app-surface border-0'
                     }`}
                   >
-                    <MathText text="主働土圧 $P_a$" />
+                    <MathText text={t('主働土圧 $P_a$', 'Active $P_a$')} />
                   </button>
                   <button
                     type="button"
@@ -359,15 +424,20 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
                       !isActive ? 'bg-teal-700 text-white' : 'app-surface border-y-0 border-r-0'
                     }`}
                   >
-                    <MathText text="受働土圧 $P_p$" />
+                    <MathText text={t('受働土圧 $P_p$', 'Passive $P_p$')} />
                   </button>
                 </div>
               </div>
               <span className="text-xs font-mono-num font-bold text-blue-700 dark:text-blue-300">
                 <MathText
-                  text={`合力 $${isActive ? 'P_a' : 'P_p'} = ${resultantForce}$ kN/m${
-                    resultantHeight !== null ? ` (壁底より $y = ${resultantHeight}$ m)` : ''
-                  }`}
+                  text={t(
+                    `合力 $${isActive ? 'P_a' : 'P_p'} = ${resultantForce}$ kN/m${
+                      resultantHeight !== null ? ` (壁底より $y = ${resultantHeight}$ m)` : ''
+                    }`,
+                    `Resultant $${isActive ? 'P_a' : 'P_p'} = ${resultantForce}$ kN/m${
+                      resultantHeight !== null ? ` ($y = ${resultantHeight}$ m above base)` : ''
+                    }`
+                  )}
                 />
               </span>
             </div>
@@ -376,7 +446,10 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
               viewBox="0 0 560 288"
               className="w-full h-auto block select-none"
               role="img"
-              aria-label={`高さ ${inputs.height} m の擁壁背面のランキン${isActive ? '主働' : '受働'}土圧分布図。合力 ${resultantForce} kN/m${resultantHeight !== null ? `、壁底からの作用高さ ${resultantHeight} m` : '（全高引張域）'}。`}
+              aria-label={t(
+                `高さ ${inputs.height} m の擁壁背面のランキン${isActive ? '主働' : '受働'}土圧分布図。合力 ${resultantForce} kN/m${resultantHeight !== null ? `、壁底からの作用高さ ${resultantHeight} m` : '（全高引張域）'}。`,
+                `Rankine ${isActive ? 'active' : 'passive'} earth pressure diagram behind a ${inputs.height} m wall. Resultant ${resultantForce} kN/m${resultantHeight !== null ? ` at height ${resultantHeight} m above base` : ' (full-height tension zone)'}.`
+              )}
             >
               <defs>
                 <marker
@@ -434,7 +507,7 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
                   textAnchor="middle"
                   className="text-xs font-semibold fill-[var(--diagram-amber)] font-mono-num"
                 >
-                  上載荷重 q = {inputs.q} kPa
+                  {t(`上載荷重 q = ${inputs.q} kPa`, `Surcharge q = ${inputs.q} kPa`)}
                 </text>
               )}
 
@@ -473,8 +546,14 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
                     className="text-xs font-semibold fill-[var(--diagram-red)] font-mono-num"
                     text={
                       res.isFullHeightTension
-                        ? `全高引張域 (理論 z_0 = ${res.theoreticalTensionCrackDepth} m ≥ H)`
-                        : `引張亀裂 z_0 = ${res.tensionCrackDepth} m`
+                        ? t(
+                            `全高引張域 (理論 z_0 = ${res.theoreticalTensionCrackDepth} m ≥ H)`,
+                            `Full tension zone (z_0 = ${res.theoreticalTensionCrackDepth} m ≥ H)`
+                          )
+                        : t(
+                            `引張亀裂 z_0 = ${res.tensionCrackDepth} m`,
+                            `Tension crack z_0 = ${res.tensionCrackDepth} m`
+                          )
                     }
                   />
                 </>
@@ -514,7 +593,10 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
                   y={(wallTopY + wallBotY) / 2}
                   textAnchor="middle"
                   className="text-xs font-bold fill-[var(--diagram-red)]"
-                  text="粘着力により全高で p_a(z) ≤ 0（自立可能域・P_a = 0 kN/m）"
+                  text={t(
+                    '粘着力により全高で p_a(z) ≤ 0（自立可能域・P_a = 0 kN/m）',
+                    'p_a(z) ≤ 0 over full height (Self-standing, P_a = 0 kN/m)'
+                  )}
                 />
               )}
 
@@ -585,25 +667,34 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
 
             <details className="border-t border-[var(--border-subtle)] px-4 py-2 text-xs group">
               <summary className="diagram-summary flex items-center justify-between cursor-pointer font-semibold app-text-muted py-1 list-none">
-                <span>図解の数値サマリー（スクリーンリーダー・検算用）</span>
+                <span>
+                  {t(
+                    '図解の数値サマリー（スクリーンリーダー・検算用）',
+                    'Numerical Summary (Screen Reader & Verification)'
+                  )}
+                </span>
                 <ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
               </summary>
               <dl className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 pb-1 font-mono-num">
-                <div><dt className="app-text-muted"><MathText text="土圧係数 $K_a / K_p$" /></dt><dd className="font-bold">{res.ka} / {res.kp}</dd></div>
-                <div><dt className="app-text-muted"><MathText text="主働土圧強度 $p_a(0) / p_a(H)$" /></dt><dd className="font-bold">{res.paTop} / {res.paBottom} kPa</dd></div>
-                <div><dt className="app-text-muted"><MathText text="引張亀裂深さ $z_0$" /></dt><dd className="font-bold">{res.tensionCrackDepth} m (理論 {res.theoreticalTensionCrackDepth} m)</dd></div>
-                <div><dt className="app-text-muted"><MathText text="主働合力 $P_a / y_a$" /></dt><dd className="font-bold">{res.totalActiveForce} kN/m / {res.activeForceHeight !== null ? `${res.activeForceHeight} m` : '—'}</dd></div>
-                <div><dt className="app-text-muted"><MathText text="受働土圧強度 $p_p(0) / p_p(H)$" /></dt><dd className="font-bold">{res.ppTop} / {res.ppBottom} kPa</dd></div>
-                <div><dt className="app-text-muted"><MathText text="受働合力 $P_p / y_p$" /></dt><dd className="font-bold">{res.totalPassiveForce} kN/m / {res.passiveForceHeight} m</dd></div>
+                <div><dt className="app-text-muted"><MathText text={t('土圧係数 $K_a / K_p$', 'Coeff. $K_a / K_p$')} /></dt><dd className="font-bold">{res.ka} / {res.kp}</dd></div>
+                <div><dt className="app-text-muted"><MathText text={t('主働土圧強度 $p_a(0) / p_a(H)$', 'Active $p_a(0) / p_a(H)$')} /></dt><dd className="font-bold">{res.paTop} / {res.paBottom} kPa</dd></div>
+                <div><dt className="app-text-muted"><MathText text={t('引張亀裂深さ $z_0$', 'Tension Crack $z_0$')} /></dt><dd className="font-bold">{res.tensionCrackDepth} m ({t('理論', 'theor.')} {res.theoreticalTensionCrackDepth} m)</dd></div>
+                <div><dt className="app-text-muted"><MathText text={t('主働合力 $P_a / y_a$', 'Active $P_a / y_a$')} /></dt><dd className="font-bold">{res.totalActiveForce} kN/m / {res.activeForceHeight !== null ? `${res.activeForceHeight} m` : '—'}</dd></div>
+                <div><dt className="app-text-muted"><MathText text={t('受働土圧強度 $p_p(0) / p_p(H)$', 'Passive $p_p(0) / p_p(H)$')} /></dt><dd className="font-bold">{res.ppTop} / {res.ppBottom} kPa</dd></div>
+                <div><dt className="app-text-muted"><MathText text={t('受働合力 $P_p / y_p$', 'Passive $P_p / y_p$')} /></dt><dd className="font-bold">{res.totalPassiveForce} kN/m / {res.passiveForceHeight} m</dd></div>
               </dl>
             </details>
           </div>
 
           <section className="@container app-surface rounded-xl p-4 space-y-3">
-            <h2 className="text-sm font-semibold">途中計算ステップ（ランキン土圧の算定）</h2>
+            <h2 className="text-sm font-semibold">
+              {t('途中計算ステップ（ランキン土圧の算定）', 'Step-by-Step Calculation (Rankine Earth Pressure)')}
+            </h2>
             <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-3 text-sm">
               <div className="app-surface-subtle rounded-lg p-3 space-y-1 min-w-0">
-                <h3 className="text-xs font-semibold app-text-muted">1. 主働・受働土圧係数</h3>
+                <h3 className="text-xs font-semibold app-text-muted">
+                  {t('1. 主働・受働土圧係数', '1. Active & Passive Coefficients')}
+                </h3>
                 <MathFormula
                   wrap
                   math={`K_a = \\tan^2\\left(45^\\circ - \\frac{${inputs.phi}^\\circ}{2}\\right) = ${res.ka}`}
@@ -614,7 +705,9 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
                 />
               </div>
               <div className="app-surface-subtle rounded-lg p-3 space-y-1 min-w-0">
-                <h3 className="text-xs font-semibold app-text-muted">2. 土圧強度・合力・作用高さ</h3>
+                <h3 className="text-xs font-semibold app-text-muted">
+                  {t('2. 土圧強度・合力・作用高さ', '2. Pressures, Resultants & Line of Action')}
+                </h3>
                 <MathFormula
                   wrap
                   math={`p_a(H) = (${inputs.q} + ${inputs.gamma}\\times${inputs.height})K_a - 2(${inputs.c})\\sqrt{K_a} = ${res.paBottom}\\text{ kPa}`}
@@ -638,9 +731,9 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
       </div>
 
       <ChapterExercisePanel
-        chapterTitle="ランキン土圧（主働・受働土圧）"
-        heading="テスト対策・オリジナル演習問題（全3問）"
-        progressLabel="演習達成"
+        chapterTitle={t('ランキン土圧（主働・受働土圧）', 'Rankine Earth Pressure (Active & Passive)')}
+        heading={t('テスト対策・オリジナル演習問題（全3問）', 'Practice Problems (3 Questions)')}
+        progressLabel={t('演習達成', 'Exercises')}
         exercises={exercises}
         completedIds={completedExerciseIds}
         onToggleDone={onToggleExerciseDone}

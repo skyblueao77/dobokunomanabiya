@@ -1,103 +1,308 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://dobokunomanabiya.skyblueao77.workers.dev/</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://dobokunomanabiya.skyblueao77.workers.dev/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://dobokunomanabiya.skyblueao77.workers.dev/en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dobokunomanabiya.skyblueao77.workers.dev/" />
     <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://dobokunomanabiya.skyblueao77.workers.dev/subject/structural</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://dobokunomanabiya.skyblueao77.workers.dev/subject/structural" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://dobokunomanabiya.skyblueao77.workers.dev/en/subject/structural" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dobokunomanabiya.skyblueao77.workers.dev/subject/structural" />
     <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://dobokunomanabiya.skyblueao77.workers.dev/subject/hydraulics</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://dobokunomanabiya.skyblueao77.workers.dev/subject/hydraulics" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://dobokunomanabiya.skyblueao77.workers.dev/en/subject/hydraulics" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dobokunomanabiya.skyblueao77.workers.dev/subject/hydraulics" />
     <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://dobokunomanabiya.skyblueao77.workers.dev/subject/soil</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://dobokunomanabiya.skyblueao77.workers.dev/subject/soil" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://dobokunomanabiya.skyblueao77.workers.dev/en/subject/soil" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dobokunomanabiya.skyblueao77.workers.dev/subject/soil" />
     <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://dobokunomanabiya.skyblueao77.workers.dev/subject/math-programming</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://dobokunomanabiya.skyblueao77.workers.dev/subject/math-programming" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://dobokunomanabiya.skyblueao77.workers.dev/en/subject/math-programming" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dobokunomanabiya.skyblueao77.workers.dev/subject/math-programming" />
     <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://dobokunomanabiya.skyblueao77.workers.dev/unit/geomechanics-continuum</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/geomechanics-continuum" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/geomechanics-continuum" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/geomechanics-continuum" />
     <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://dobokunomanabiya.skyblueao77.workers.dev/unit/soil-strain-shear</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/soil-strain-shear" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/soil-strain-shear" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/soil-strain-shear" />
     <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://dobokunomanabiya.skyblueao77.workers.dev/unit/mohr-circle</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/mohr-circle" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/mohr-circle" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/mohr-circle" />
     <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://dobokunomanabiya.skyblueao77.workers.dev/unit/rankine-earth-pressure</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/rankine-earth-pressure" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/rankine-earth-pressure" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/rankine-earth-pressure" />
     <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://dobokunomanabiya.skyblueao77.workers.dev/unit/beam-sfd-bmd</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/beam-sfd-bmd" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/beam-sfd-bmd" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/beam-sfd-bmd" />
     <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://dobokunomanabiya.skyblueao77.workers.dev/unit/open-channel-flow</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/open-channel-flow" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/open-channel-flow" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/open-channel-flow" />
     <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://dobokunomanabiya.skyblueao77.workers.dev/unit/lp-optimization</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/lp-optimization" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/lp-optimization" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/lp-optimization" />
     <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://dobokunomanabiya.skyblueao77.workers.dev/unit/nlp-optimization</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/nlp-optimization" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/nlp-optimization" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/nlp-optimization" />
     <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://dobokunomanabiya.skyblueao77.workers.dev/unit/cantilever-beam</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/cantilever-beam" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/cantilever-beam" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/cantilever-beam" />
     <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://dobokunomanabiya.skyblueao77.workers.dev/unit/specific-energy-jump</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/specific-energy-jump" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/specific-energy-jump" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/specific-energy-jump" />
     <lastmod>2026-12-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
     <loc>https://dobokunomanabiya.skyblueao77.workers.dev/legal</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://dobokunomanabiya.skyblueao77.workers.dev/legal" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://dobokunomanabiya.skyblueao77.workers.dev/en/legal" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dobokunomanabiya.skyblueao77.workers.dev/legal" />
     <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.4</priority>
   </url>
   <url>
     <loc>https://dobokunomanabiya.skyblueao77.workers.dev/reference</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://dobokunomanabiya.skyblueao77.workers.dev/reference" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://dobokunomanabiya.skyblueao77.workers.dev/en/reference" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dobokunomanabiya.skyblueao77.workers.dev/reference" />
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://dobokunomanabiya.skyblueao77.workers.dev/en</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://dobokunomanabiya.skyblueao77.workers.dev/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://dobokunomanabiya.skyblueao77.workers.dev/en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dobokunomanabiya.skyblueao77.workers.dev/" />
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://dobokunomanabiya.skyblueao77.workers.dev/en/subject/structural</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://dobokunomanabiya.skyblueao77.workers.dev/subject/structural" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://dobokunomanabiya.skyblueao77.workers.dev/en/subject/structural" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dobokunomanabiya.skyblueao77.workers.dev/subject/structural" />
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://dobokunomanabiya.skyblueao77.workers.dev/en/subject/hydraulics</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://dobokunomanabiya.skyblueao77.workers.dev/subject/hydraulics" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://dobokunomanabiya.skyblueao77.workers.dev/en/subject/hydraulics" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dobokunomanabiya.skyblueao77.workers.dev/subject/hydraulics" />
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://dobokunomanabiya.skyblueao77.workers.dev/en/subject/soil</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://dobokunomanabiya.skyblueao77.workers.dev/subject/soil" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://dobokunomanabiya.skyblueao77.workers.dev/en/subject/soil" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dobokunomanabiya.skyblueao77.workers.dev/subject/soil" />
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://dobokunomanabiya.skyblueao77.workers.dev/en/subject/math-programming</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://dobokunomanabiya.skyblueao77.workers.dev/subject/math-programming" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://dobokunomanabiya.skyblueao77.workers.dev/en/subject/math-programming" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dobokunomanabiya.skyblueao77.workers.dev/subject/math-programming" />
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/geomechanics-continuum</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/geomechanics-continuum" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/geomechanics-continuum" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/geomechanics-continuum" />
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/soil-strain-shear</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/soil-strain-shear" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/soil-strain-shear" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/soil-strain-shear" />
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/mohr-circle</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/mohr-circle" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/mohr-circle" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/mohr-circle" />
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/rankine-earth-pressure</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/rankine-earth-pressure" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/rankine-earth-pressure" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/rankine-earth-pressure" />
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/beam-sfd-bmd</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/beam-sfd-bmd" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/beam-sfd-bmd" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/beam-sfd-bmd" />
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/open-channel-flow</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/open-channel-flow" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/open-channel-flow" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/open-channel-flow" />
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/lp-optimization</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/lp-optimization" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/lp-optimization" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/lp-optimization" />
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/nlp-optimization</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/nlp-optimization" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/nlp-optimization" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/nlp-optimization" />
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/cantilever-beam</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/cantilever-beam" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/cantilever-beam" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/cantilever-beam" />
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/specific-energy-jump</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/specific-energy-jump" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/specific-energy-jump" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dobokunomanabiya.skyblueao77.workers.dev/unit/specific-energy-jump" />
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://dobokunomanabiya.skyblueao77.workers.dev/en/legal</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://dobokunomanabiya.skyblueao77.workers.dev/legal" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://dobokunomanabiya.skyblueao77.workers.dev/en/legal" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dobokunomanabiya.skyblueao77.workers.dev/legal" />
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://dobokunomanabiya.skyblueao77.workers.dev/en/reference</loc>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://dobokunomanabiya.skyblueao77.workers.dev/reference" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://dobokunomanabiya.skyblueao77.workers.dev/en/reference" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://dobokunomanabiya.skyblueao77.workers.dev/reference" />
     <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

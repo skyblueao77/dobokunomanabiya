@@ -12,6 +12,7 @@ import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { SvgMathText } from '../svg/SvgMathText';
 import { ChapterExercisePanel, type ContinuumExercise } from './ChapterExercisePanel';
+import { useI18n } from '../../utils/i18n';
 
 interface Ch2Props {
   completedIds: string[];
@@ -24,6 +25,7 @@ export const Ch2CauchyTransform: React.FC<Ch2Props> = ({
   onToggleDone,
   onMarkDone,
 }) => {
+  const { t } = useI18n();
   const [sxx, setSxx] = useState(160);
   const [syy, setSyy] = useState(80);
   const [txy, setTxy] = useState(30);
@@ -49,72 +51,106 @@ export const Ch2CauchyTransform: React.FC<Ch2Props> = ({
 
   const rot2d = useMemo(() => calculateTransform2D(sxx, syy, txy, theta), [sxx, syy, txy, theta]);
 
-  const exercises: ContinuumExercise[] = [
-    {
-      id: 'ch2-q1',
-      title: '問1：コーシーの公式による斜面の垂直応力 $\\sigma_n$',
-      category: 'コーシーの公式',
-      statement:
-        "2次元応力場（圧縮正）において $\\sigma_x = 160$ kPa, $\\sigma_y = 80$ kPa, $\\tau_{xy} = 30$ kPa であるとき、法線ベクトルが $x$ 軸から反時計回りに $\\theta = 30^\\circ$ をなす断面（$\\mathbf{n} = (\\cos 30^\\circ, \\sin 30^\\circ)$）に作用する垂直応力 $\\sigma_n$ ($= \\sigma_{x'}$) を求めよ。",
-      kind: 'numeric',
-      expectedValue: 165.98,
-      tolerance: 0.6,
-      unit: 'kPa',
-      inputHint: '小数第1位または第2位まで入力（例: 142.5）',
-      hint: "$\\sigma_{x'} = \\frac{\\sigma_x+\\sigma_y}{2} + \\frac{\\sigma_x-\\sigma_y}{2}\\cos(2\\theta) + \\tau_{xy}\\sin(2\\theta)$ または $\\mathbf{n}^T \\boldsymbol{\\sigma} \\mathbf{n}$ を計算します。$2\\theta = 60^\\circ$ です。",
-      steps: [
-        {
-          label: '法線ベクトル $\\mathbf{n}$ とコーシーの公式 $\\mathbf{t} = \\boldsymbol{\\sigma}\\mathbf{n}$ を計算する',
-          math: '\\mathbf{n} = \\begin{pmatrix} \\cos 30^\\circ \\\\ \\sin 30^\\circ \\end{pmatrix} = \\begin{pmatrix} 0.8660 \\\\ 0.5000 \\end{pmatrix},\\quad \\mathbf{t} = \\begin{pmatrix} 160 & 30 \\\\ 30 & 80 \\end{pmatrix}\\begin{pmatrix} 0.8660 \\\\ 0.5000 \\end{pmatrix} = \\begin{pmatrix} 153.56 \\\\ 65.98 \\end{pmatrix}',
+  const exercises = useMemo<ContinuumExercise[]>(
+    () => [
+      {
+        id: 'ch2-q1',
+        title: t(
+          '問1：コーシーの公式による斜面の垂直応力 $\\sigma_n$',
+          'Q1: Normal Stress $\\sigma_n$ on an Inclined Plane via Cauchy Formula'
+        ),
+        category: t('コーシーの公式', "Cauchy's Formula"),
+        statement: t(
+          "2次元応力場（圧縮正）において $\\sigma_x = 160$ kPa, $\\sigma_y = 80$ kPa, $\\tau_{xy} = 30$ kPa であるとき、法線ベクトルが $x$ 軸から反時計回りに $\\theta = 30^\\circ$ をなす断面（$\\mathbf{n} = (\\cos 30^\\circ, \\sin 30^\\circ)$）に作用する垂直応力 $\\sigma_n$ ($= \\sigma_{x'}$) を求めよ。",
+          "In a 2D compression-positive stress field ($\\sigma_x = 160$ kPa, $\\sigma_y = 80$ kPa, $\\tau_{xy} = 30$ kPa), compute the normal stress $\\sigma_n = \\sigma_{x'}$ (kPa) acting on a plane whose unit normal $\\mathbf{n} = (\\cos 30^\\circ, \\sin 30^\\circ)$ makes angle $\\theta = 30^\\circ$ CCW from the $x$-axis."
+        ),
+        kind: 'numeric',
+        expectedValue: 165.98,
+        tolerance: 0.6,
+        unit: 'kPa',
+        inputHint: t(
+          '小数第1位または第2位まで入力（例: 142.5）',
+          'Enter to 1 or 2 decimal places (e.g. 142.5)'
+        ),
+        hint: t(
+          "$\\sigma_{x'} = \\frac{\\sigma_x+\\sigma_y}{2} + \\frac{\\sigma_x-\\sigma_y}{2}\\cos(2\\theta) + \\tau_{xy}\\sin(2\\theta)$ または $\\mathbf{n}^T \\boldsymbol{\\sigma} \\mathbf{n}$ を計算します。$2\\theta = 60^\\circ$ です。",
+          "Compute $\\sigma_{x'} = \\frac{\\sigma_x+\\sigma_y}{2} + \\frac{\\sigma_x-\\sigma_y}{2}\\cos(2\\theta) + \\tau_{xy}\\sin(2\\theta)$ or $\\mathbf{n}^T \\boldsymbol{\\sigma} \\mathbf{n}$ with $2\\theta = 60^\\circ$."
+        ),
+        steps: [
+          {
+            label: t(
+              '法線ベクトル $\\mathbf{n}$ とコーシーの公式 $\\mathbf{t} = \\boldsymbol{\\sigma}\\mathbf{n}$ を計算する',
+              "Compute unit normal $\\mathbf{n}$ and traction vector $\\mathbf{t} = \\boldsymbol{\\sigma}\\mathbf{n}$"
+            ),
+            math: '\\mathbf{n} = \\begin{pmatrix} \\cos 30^\\circ \\\\ \\sin 30^\\circ \\end{pmatrix} = \\begin{pmatrix} 0.8660 \\\\ 0.5000 \\end{pmatrix},\\quad \\mathbf{t} = \\begin{pmatrix} 160 & 30 \\\\ 30 & 80 \\end{pmatrix}\\begin{pmatrix} 0.8660 \\\\ 0.5000 \\end{pmatrix} = \\begin{pmatrix} 153.56 \\\\ 65.98 \\end{pmatrix}',
+          },
+          {
+            label: t(
+              '垂直応力 $\\sigma_n = \\mathbf{n} \\cdot \\mathbf{t}$（または座標変換公式）を求める',
+              'Compute normal stress $\\sigma_n = \\mathbf{n} \\cdot \\mathbf{t}$'
+            ),
+            math: '\\sigma_n = \\frac{160+80}{2} + \\frac{160-80}{2}\\cos 60^\\circ + 30\\sin 60^\\circ = 120 + 20 + 25.98 \\approx 165.98\\text{ kPa}',
+          },
+        ],
+        answerSummary: '165.98 kPa',
+        onApplyPreset: () => {
+          setConvention('compression');
+          setSxx(160);
+          setSyy(80);
+          setTxy(30);
+          setTheta(30);
+          setTiltZ(0);
         },
-        {
-          label: '垂直応力 $\\sigma_n = \\mathbf{n} \\cdot \\mathbf{t}$（または座標変換公式）を求める',
-          math: '\\sigma_n = \\frac{160+80}{2} + \\frac{160-80}{2}\\cos 60^\\circ + 30\\sin 60^\\circ = 120 + 20 + 25.98 \\approx 165.98\\text{ kPa}',
-        },
-      ],
-      answerSummary: '165.98 kPa',
-      onApplyPreset: () => {
-        setConvention('compression');
-        setSxx(160);
-        setSyy(80);
-        setTxy(30);
-        setTheta(30);
-        setTiltZ(0);
       },
-    },
-    {
-      id: 'ch2-q2',
-      title: "問2：座標変換後のせん断応力 $\\tau_{x'y'}$",
-      category: '座標変換公式',
-      statement:
-        "問1と同じ応力状態（$\\sigma_x = 160$ kPa, $\\sigma_y = 80$ kPa, $\\tau_{xy} = 30$ kPa）において、座標軸を反時計回りに $\\theta = 30^\\circ$ 回転した後のせん断応力 $\\tau_{x'y'}$ を求めよ（符号も含めて回答）。",
-      kind: 'numeric',
-      expectedValue: -19.64,
-      tolerance: 0.6,
-      unit: 'kPa',
-      inputHint: '負号が必要な場合は - を付けて入力してください（例: -24.5）。',
-      hint: "$\\tau_{x'y'} = -\\frac{\\sigma_x - \\sigma_y}{2}\\sin(2\\theta) + \\tau_{xy}\\cos(2\\theta)$ を用います。",
-      steps: [
-        {
-          label: '座標変換公式に $2\\theta = 60^\\circ$ を代入する',
-          math: "\\tau_{x'y'} = -\\frac{160-80}{2}\\sin(60^\\circ) + 30\\cos(60^\\circ)",
+      {
+        id: 'ch2-q2',
+        title: t(
+          "問2：座標変換後のせん断応力 $\\tau_{x'y'}$",
+          "Q2: Transformed Shear Stress $\\tau_{x'y'}$ After Coordinate Rotation"
+        ),
+        category: t('座標変換公式', 'Stress Transformation'),
+        statement: t(
+          "問1と同じ応力状態（$\\sigma_x = 160$ kPa, $\\sigma_y = 80$ kPa, $\\tau_{xy} = 30$ kPa）において、座標軸を反時計回りに $\\theta = 30^\\circ$ 回転した後のせん断応力 $\\tau_{x'y'}$ を求めよ（符号も含めて回答）。",
+          "Using the same stress state as Q1 ($\\sigma_x = 160$ kPa, $\\sigma_y = 80$ kPa, $\\tau_{xy} = 30$ kPa), compute the transformed shear stress $\\tau_{x'y'}$ (including sign) after rotating axes CCW by $\\theta = 30^\\circ$."
+        ),
+        kind: 'numeric',
+        expectedValue: -19.64,
+        tolerance: 0.6,
+        unit: 'kPa',
+        inputHint: t(
+          '負号が必要な場合は - を付けて入力してください（例: -24.5）。',
+          'Include the minus sign if negative (e.g. -24.5).'
+        ),
+        hint: t(
+          "$\\tau_{x'y'} = -\\frac{\\sigma_x - \\sigma_y}{2}\\sin(2\\theta) + \\tau_{xy}\\cos(2\\theta)$ を用います。",
+          "Apply $\\tau_{x'y'} = -\\frac{\\sigma_x - \\sigma_y}{2}\\sin(2\\theta) + \\tau_{xy}\\cos(2\\theta)$."
+        ),
+        steps: [
+          {
+            label: t(
+              '座標変換公式に $2\\theta = 60^\\circ$ を代入する',
+              'Substitute $2\\theta = 60^\\circ$ into the shear transformation equation'
+            ),
+            math: "\\tau_{x'y'} = -\\frac{160-80}{2}\\sin(60^\\circ) + 30\\cos(60^\\circ)",
+          },
+          {
+            label: t('数値を計算する', 'Evaluate numerically'),
+            math: "\\tau_{x'y'} = -40 \\times \\frac{\\sqrt{3}}{2} + 30 \\times 0.5 = -34.64 + 15.00 \\approx -19.64\\text{ kPa}",
+          },
+        ],
+        answerSummary: '-19.64 kPa',
+        onApplyPreset: () => {
+          setConvention('compression');
+          setSxx(160);
+          setSyy(80);
+          setTxy(30);
+          setTheta(30);
+          setTiltZ(0);
         },
-        {
-          label: '数値を計算する',
-          math: "\\tau_{x'y'} = -40 \\times \\frac{\\sqrt{3}}{2} + 30 \\times 0.5 = -34.64 + 15.00 \\approx -19.64\\text{ kPa}",
-        },
-      ],
-      answerSummary: '-19.64 kPa',
-      onApplyPreset: () => {
-        setConvention('compression');
-        setSxx(160);
-        setSyy(80);
-        setTxy(30);
-        setTheta(30);
-        setTiltZ(0);
       },
-    },
-  ];
+    ],
+    [t]
+  );
 
   // SVG くさび・ベクトル可視化 (2D投影 xy 平面)
   const cx = 180;
@@ -143,18 +179,30 @@ export const Ch2CauchyTransform: React.FC<Ch2Props> = ({
       <section className="@container app-surface rounded-xl p-5 space-y-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
-            1. 理解：コーシーの公式と座標変換の本質
+            {t(
+              '1. 理解：コーシーの公式と座標変換の本質',
+              "1. Concept: Cauchy's Stress Formula & Coordinate Rotation"
+            )}
           </h2>
           <span className="rounded-md bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-300 border border-blue-500/30">
-            第2章：コーシーの公式・座標変換
+            {t('第2章：コーシーの公式・座標変換', "Ch. 2: Cauchy's Formula & Transformation")}
           </span>
         </div>
 
         <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4 text-sm leading-relaxed">
           <div className="app-surface-subtle rounded-lg p-4 space-y-2 min-w-0">
-            <h3 className="font-bold text-sm">コーシーの公式（微小四面体の力のつり合い）</h3>
+            <h3 className="font-bold text-sm">
+              {t('コーシーの公式（微小四面体の力のつり合い）', "Cauchy's Formula (Tetrahedron Force Balance)")}
+            </h3>
             <p className="text-xs sm:text-sm app-text-muted">
-              直交座標面上の応力成分（<MathFormula math="\boldsymbol{\sigma}" />）さえ分かっていれば、単位法線ベクトル <MathFormula math="\mathbf{n}" /> を持つ<strong>あらゆる傾きの断面</strong>に働く応力ベクトル <MathFormula math="\mathbf{t}" /> は、単なる行列積で直ちに求まります。
+              {t(
+                <>
+                  直交座標面上の応力成分（<MathFormula math="\boldsymbol{\sigma}" />）さえ分かっていれば、単位法線ベクトル <MathFormula math="\mathbf{n}" /> を持つ<strong>あらゆる傾きの断面</strong>に働く応力ベクトル <MathFormula math="\mathbf{t}" /> は、単なる行列積で直ちに求まります。
+                </>,
+                <>
+                  Once the Cartesian stress tensor <MathFormula math="\boldsymbol{\sigma}" /> is known, the traction vector <MathFormula math="\mathbf{t}" /> on <strong>any oblique plane</strong> with unit normal <MathFormula math="\mathbf{n}" /> follows immediately by matrix multiplication.
+                </>
+              )}
             </p>
             <MathFormula
               wrap
@@ -164,10 +212,19 @@ export const Ch2CauchyTransform: React.FC<Ch2Props> = ({
 
           <div className="app-surface-subtle rounded-lg p-4 space-y-2 min-w-0">
             <h3 className="font-bold text-sm">
-              座標変換（基底の回転 <MathFormula math="\boldsymbol{\sigma}' = \mathbf{Q}\boldsymbol{\sigma}\mathbf{Q}^T" />）
+              {t('座標変換（基底の回転 ', 'Coordinate Rotation (')}
+              <MathFormula math="\boldsymbol{\sigma}' = \mathbf{Q}\boldsymbol{\sigma}\mathbf{Q}^T" />
+              {t('）', ')')}
             </h3>
             <p className="text-xs sm:text-sm app-text-muted">
-              座標軸を角度 <MathFormula math="\theta" /> 回転した新座標系 <MathFormula math="(x', y')" /> の応力成分は、<MathFormula math="x'" /> 軸・<MathFormula math="y'" /> 軸にコーシーの公式を適用したものです。2次元では倍角 <MathFormula math="2\theta" /> の変換式となり、<strong>垂直応力の和 <MathFormula math="\sigma_{x'}+\sigma_{y'}=\sigma_x+\sigma_y" /> が常に保存</strong>されます。
+              {t(
+                <>
+                  座標軸を角度 <MathFormula math="\theta" /> 回転した新座標系 <MathFormula math="(x', y')" /> の応力成分は、<MathFormula math="x'" /> 軸・<MathFormula math="y'" /> 軸にコーシーの公式を適用したものです。2次元では倍角 <MathFormula math="2\theta" /> の変換式となり、<strong>垂直応力の和 <MathFormula math="\sigma_{x'}+\sigma_{y'}=\sigma_x+\sigma_y" /> が常に保存</strong>されます。
+                </>,
+                <>
+                  Rotating axes by <MathFormula math="\theta" /> to <MathFormula math="(x', y')" /> applies Cauchy’s formula to each rotated basis vector. In 2D, this produces double-angle <MathFormula math="2\theta" /> formulas while <strong>preserving the trace <MathFormula math="\sigma_{x'}+\sigma_{y'}=\sigma_x+\sigma_y" /></strong>.
+                </>
+              )}
             </p>
             <MathFormula
               wrap
@@ -181,7 +238,9 @@ export const Ch2CauchyTransform: React.FC<Ch2Props> = ({
       <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
           <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2 gap-2 flex-wrap">
-            <h2 className="text-sm font-bold">2. 想像：断面法線・座標回転シミュレーター</h2>
+            <h2 className="text-sm font-bold">
+              {t('2. 想像：断面法線・座標回転シミュレーター', '2. Explore: Plane Normal & Axis Rotation')}
+            </h2>
             <div className="inline-flex rounded-lg border border-[var(--border-control)] overflow-hidden text-xs">
               <button
                 type="button"
@@ -190,7 +249,7 @@ export const Ch2CauchyTransform: React.FC<Ch2Props> = ({
                   convention === 'compression' ? 'bg-blue-700 text-white' : 'app-surface-subtle'
                 }`}
               >
-                圧縮正
+                {t('圧縮正', '+Comp.')}
               </button>
               <button
                 type="button"
@@ -199,22 +258,22 @@ export const Ch2CauchyTransform: React.FC<Ch2Props> = ({
                   convention === 'tension' ? 'bg-amber-700 text-white' : 'app-surface-subtle'
                 }`}
               >
-                引張正
+                {t('引張正', '+Tens.')}
               </button>
             </div>
           </div>
 
-          <SliderInput label="x 方向垂直応力" symbol="σx" symbolTex="\sigma_x" unit="kPa" value={sxx} min={-200} max={300} step={5} onChange={setSxx} />
-          <SliderInput label="y 方向垂直応力" symbol="σy" symbolTex="\sigma_y" unit="kPa" value={syy} min={-200} max={300} step={5} onChange={setSyy} />
-          <SliderInput label="xy せん断応力" symbol="τxy" symbolTex="\tau_{xy}" unit="kPa" value={txy} min={-120} max={120} step={5} onChange={setTxy} />
-          <SliderInput label="断面・座標回転角" symbol="θ" symbolTex="\theta" unit="°" value={theta} min={0} max={180} step={1} onChange={setTheta} />
+          <SliderInput label={t('x 方向垂直応力', 'Normal Stress x')} symbol="σx" symbolTex="\sigma_x" unit="kPa" value={sxx} min={-200} max={300} step={5} onChange={setSxx} />
+          <SliderInput label={t('y 方向垂直応力', 'Normal Stress y')} symbol="σy" symbolTex="\sigma_y" unit="kPa" value={syy} min={-200} max={300} step={5} onChange={setSyy} />
+          <SliderInput label={t('xy せん断応力', 'xy Shear Stress')} symbol="τxy" symbolTex="\tau_{xy}" unit="kPa" value={txy} min={-120} max={120} step={5} onChange={setTxy} />
+          <SliderInput label={t('断面・座標回転角', 'Plane / Axis Angle')} symbol="θ" symbolTex="\theta" unit="°" value={theta} min={0} max={180} step={1} onChange={setTheta} />
 
           <div className="border-t border-[var(--border-subtle)] pt-3 space-y-3">
             <div className="text-xs font-semibold text-indigo-700 dark:text-indigo-300">
-              3次元拡張（法線ベクトルの z 方向傾き）
+              {t('3次元拡張（法線ベクトルの z 方向傾き）', '3D Extension (Normal Tilt Out of xy Plane)')}
             </div>
-            <SliderInput label="z 方向垂直応力" symbol="σz" symbolTex="\sigma_z" unit="kPa" value={szz3d} min={-200} max={300} step={5} onChange={setSzz3d} />
-            <SliderInput label="法線の仰角 (0°=2D平面)" symbol="φz" symbolTex="\varphi_z" unit="°" value={tiltZ} min={0} max={90} step={1} onChange={setTiltZ} />
+            <SliderInput label={t('z 方向垂直応力', 'Normal Stress z')} symbol="σz" symbolTex="\sigma_z" unit="kPa" value={szz3d} min={-200} max={300} step={5} onChange={setSzz3d} />
+            <SliderInput label={t('法線の仰角 (0°=2D平面)', 'Normal Elevation (0°=2D)')} symbol="φz" symbolTex="\varphi_z" unit="°" value={tiltZ} min={0} max={90} step={1} onChange={setTiltZ} />
           </div>
         </aside>
 
@@ -222,7 +281,12 @@ export const Ch2CauchyTransform: React.FC<Ch2Props> = ({
           <div className="app-surface rounded-xl overflow-hidden shadow-sm">
             <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex items-center justify-between flex-wrap gap-2">
               <span className="text-sm font-semibold">
-                <MathText text="斜面の応力ベクトル分解（$\mathbf{t} = \sigma_n\mathbf{n} + \mathbf{t}_s$）と回転座標 $(x', y')$" />
+                <MathText
+                  text={t(
+                    "斜面の応力ベクトル分解（$\\mathbf{t} = \\sigma_n\\mathbf{n} + \\mathbf{t}_s$）と回転座標 $(x', y')$",
+                    "Traction Decomposition ($\\mathbf{t} = \\sigma_n\\mathbf{n} + \\mathbf{t}_s$) & Rotated Axes $(x', y')$"
+                  )}
+                />
               </span>
               <span className="text-xs font-mono-num app-text-muted">
                 <MathText text={`$\\mathbf{n} = (${round4(nVec[0])},\\ ${round4(nVec[1])},\\ ${round4(nVec[2])})$`} />
@@ -234,7 +298,10 @@ export const Ch2CauchyTransform: React.FC<Ch2Props> = ({
                 viewBox="0 0 360 280"
                 className="w-full max-w-[430px] h-auto select-none"
                 role="img"
-                aria-label="切断面上の法線ベクトルと応力ベクトルの垂直・せん断分解図"
+                aria-label={t(
+                  '切断面上の法線ベクトルと応力ベクトルの垂直・せん断分解図',
+                  'Normal vector and traction decomposition into normal and shear components on an inclined cut plane'
+                )}
               >
                 <defs>
                   <marker id="c2-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -354,7 +421,7 @@ export const Ch2CauchyTransform: React.FC<Ch2Props> = ({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 w-full text-xs mt-1">
                 <div className="app-surface-subtle rounded-lg p-2.5">
                   <div className="app-text-muted">
-                    <MathText text="垂直応力 $\sigma_n$" />
+                    <MathText text={t('垂直応力 $\\sigma_n$', 'Normal Stress $\\sigma_n$')} />
                   </div>
                   <div className="font-bold text-blue-700 dark:text-blue-300 font-mono-num text-sm">
                     {round2(cauchy.sigmaN)} kPa
@@ -362,7 +429,7 @@ export const Ch2CauchyTransform: React.FC<Ch2Props> = ({
                 </div>
                 <div className="app-surface-subtle rounded-lg p-2.5">
                   <div className="app-text-muted">
-                    <MathText text="せん断応力大きさ $\tau_n$" />
+                    <MathText text={t('せん断応力大きさ $\\tau_n$', 'Shear Magnitude $\\tau_n$')} />
                   </div>
                   <div className="font-bold text-teal-700 dark:text-teal-300 font-mono-num text-sm">
                     {round2(cauchy.tauN)} kPa
@@ -370,7 +437,7 @@ export const Ch2CauchyTransform: React.FC<Ch2Props> = ({
                 </div>
                 <div className="app-surface-subtle rounded-lg p-2.5">
                   <div className="app-text-muted">
-                    <MathText text="合応力大きさ $\|\mathbf{t}\|$" />
+                    <MathText text={t('合応力大きさ $\\|\\mathbf{t}\\|$', 'Resultant $\\|\\mathbf{t}\\|$')} />
                   </div>
                   <div className="font-bold text-violet-700 dark:text-violet-300 font-mono-num text-sm">
                     {round2(cauchy.tractionMagnitude)} kPa
@@ -382,7 +449,10 @@ export const Ch2CauchyTransform: React.FC<Ch2Props> = ({
 
           <div className="app-surface rounded-xl p-4 shadow-sm space-y-2">
             <h3 className="text-xs font-bold app-text-muted">
-              リアルタイム計算（{convention === 'compression' ? '圧縮正' : '引張正'}・コーシーの公式 &amp; 2D座標変換）
+              {t(
+                `リアルタイム計算（${convention === 'compression' ? '圧縮正' : '引張正'}・コーシーの公式 & 2D座標変換）`,
+                `Real-Time Result (${convention === 'compression' ? 'Compression +' : 'Tension +'}, Cauchy & 2D Rotation)`
+              )}
             </h3>
             <MathFormula
               wrap
@@ -400,7 +470,7 @@ export const Ch2CauchyTransform: React.FC<Ch2Props> = ({
 
       {/* 3. 演習 */}
       <ChapterExercisePanel
-        chapterTitle="第2章：コーシーの公式・座標変換"
+        chapterTitle={t('第2章：コーシーの公式・座標変換', "Ch. 2: Cauchy's Formula & Transformation")}
         exercises={exercises}
         completedIds={completedIds}
         onToggleDone={onToggleDone}

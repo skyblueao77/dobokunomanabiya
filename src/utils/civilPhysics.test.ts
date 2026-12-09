@@ -5,6 +5,8 @@ import {
   calculateRankineEarthPressure,
   calculateSimplySupportedBeam,
   calculateSpecificEnergyAndJump,
+  formatFlowRegime,
+  formatJumpType,
 } from './civilPhysics';
 
 describe('civilPhysics', () => {
@@ -196,5 +198,19 @@ describe('civilPhysics', () => {
     expect(res.canJump).toBe(false);
     expect(res.sequentDepth).toBeNull();
     expect(res.energyLoss).toBe(0);
+  });
+
+  it('formats flow regimes and jump types cleanly in both Japanese and English', () => {
+    expect(formatFlowRegime('subcritical', 'ja')).toBe('常流 (Subcritical)');
+    expect(formatFlowRegime('critical', 'en')).toBe('Critical Flow');
+    expect(formatFlowRegime('supercritical', 'en')).toBe('Supercritical Flow');
+    expect(formatFlowRegime('subcritical', 'en')).toBe('Subcritical Flow');
+
+    expect(formatJumpType('none', 'en')).toBe('No Jump (Subcritical / Critical)');
+    expect(formatJumpType('undular', 'en')).toBe('Undular Jump');
+    expect(formatJumpType('weak', 'en')).toBe('Weak Jump');
+    expect(formatJumpType('oscillating', 'en')).toBe('Oscillating Jump');
+    expect(formatJumpType('steady', 'en')).toBe('Steady Jump');
+    expect(formatJumpType('strong', 'en')).toBe('Strong Jump');
   });
 });

@@ -1,5 +1,6 @@
 import React, { useId, useState } from 'react';
 import { MathFormula } from './MathFormula';
+import { useI18n } from '../utils/i18n';
 
 interface SliderInputProps {
   label: string;
@@ -24,6 +25,7 @@ export const SliderInput: React.FC<SliderInputProps> = ({
   step = 1,
   onChange,
 }) => {
+  const { t } = useI18n();
   const numId = useId();
   const rangeId = useId();
   const [isEditing, setIsEditing] = useState(false);
@@ -98,7 +100,7 @@ export const SliderInput: React.FC<SliderInputProps> = ({
       </div>
       <input
         id={rangeId}
-        aria-label={`${label} (${symbol}) スライダー`}
+        aria-label={t(`${label} (${symbol}) スライダー`, `${label} (${symbol}) slider`)}
         aria-valuetext={formattedValueText}
         type="range"
         min={min}

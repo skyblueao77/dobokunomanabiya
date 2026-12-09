@@ -338,4 +338,73 @@ describe('mathProgramming', () => {
       NLP_MODELS['infra-cost'].evaluate(1, 1, 2)
     );
   });
+
+  it('produces English step descriptions, status labels, and NLP model metadata when locale is en', () => {
+    const hasJapanese = /[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF]/;
+
+    const gj = runGaussJordanCustomOrder(
+      [
+        [2, 0, 1],
+        [0, 4, 0],
+        [1, 2, 0],
+      ],
+      [11, 12, 9],
+      [
+        [1, 1],
+        [2, 0],
+        [0, 2],
+      ],
+      'en'
+    );
+    expect(gj.steps[0].description).toBe('Initial augmented matrix [A | b]');
+    for (const s of gj.steps) {
+      expect(s.description).not.toMatch(hasJapanese);
+    }
+
+    const sim = runSimplexSteps(
+      {
+        sense: 'max',
+        c: [5, 3, 7],
+        constraints: [
+          { a: [2, 1, 2], op: '<=', b: 24 },
+          { a: [1, 2, 3], op: '<=', b: 30 },
+        ],
+      },
+      'en'
+    );
+    expect(sim.finalStatus).toBe('optimal');
+    for (const step of sim.steps) {
+      expect(step.note.trim().length).toBeGreaterThan(0);
+      expect(step.note).not.toMatch(hasJapanese);
+    }
+
+    const csRows = evaluateComplementarySlackness(
+      {
+        sense: 'max',
+        c: [5, 4],
+        constraints: [
+          { a: [2, 1], op: '<=', b: 18 },
+          { a: [1, 2], op: '<=', b: 18 },
+          { a: [1, 0], op: '<=', b: 7 },
+        ],
+      },
+      [6, 6],
+      [2, 1, 0],
+      'en'
+    );
+    expect(csRows.length).toBeGreaterThan(0);
+    for (const row of csRows) {
+      expect(row.label).toContain('slack');
+      expect(row.label).not.toMatch(hasJapanese);
+    }
+
+    for (const model of Object.values(NLP_MODELS)) {
+      expect(model.nameEn.trim().length).toBeGreaterThan(0);
+      expect(model.nameEn).not.toMatch(hasJapanese);
+      for (const sp of model.stationaryPoints ?? []) {
+        expect(sp.labelEn.trim().length).toBeGreaterThan(0);
+        expect(sp.labelEn).not.toMatch(hasJapanese);
+      }
+    }
+  });
 });
