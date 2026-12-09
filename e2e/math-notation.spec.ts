@@ -1,32 +1,17 @@
 import { expect, test, type Page } from '@playwright/test';
-
-const CORE_ROUTES = [
-  '/',
-  '/subject/structural',
-  '/subject/hydraulics',
-  '/subject/soil',
-  '/subject/math-programming',
-  '/unit/geomechanics-continuum',
-  '/unit/soil-strain-shear',
-  '/unit/mohr-circle',
-  '/unit/rankine-earth-pressure',
-  '/unit/beam-sfd-bmd',
-  '/unit/cantilever-beam',
-  '/unit/open-channel-flow',
-  '/unit/specific-energy-jump',
-  '/unit/lp-optimization',
-  '/unit/nlp-optimization',
-  '/reference',
-  '/legal',
-];
+import { CORE_ROUTES } from './routes';
 
 async function expandAllHintsAndSteps(page: Page) {
-  const hintButtons = page.locator('button:has-text("ヒントを見る")');
+  const hintButtons = page.locator(
+    'button:has-text("ヒントを見る"), button:has-text("Show hint")'
+  );
   const hintCount = await hintButtons.count();
   for (let i = 0; i < hintCount; i++) {
     await hintButtons.first().click();
   }
-  const stepButtons = page.locator('button:has-text("ステップ解説を見る")');
+  const stepButtons = page.locator(
+    'button:has-text("ステップ解説を見る"), button:has-text("Show step-by-step")'
+  );
   const stepCount = await stepButtons.count();
   for (let i = 0; i < stepCount; i++) {
     await stepButtons.first().click();
@@ -87,23 +72,28 @@ async function scanNotationViolations(page: Page, contextLabel: string): Promise
 }
 
 test.describe('KaTeX / SVG math notation consistency across all routes', () => {
-  test('zero raw _, ^, or non-unit Unicode subscripts/superscripts in visible text and SVG', async ({
+  test(`zero raw _, ^, or non-unit Unicode subscripts/superscripts across all ${CORE_ROUTES.length} JA+EN routes`, async ({
     page,
   }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(240_000);
     const allViolations: string[] = [];
 
     for (const route of CORE_ROUTES) {
       await page.goto(route, { waitUntil: 'networkidle' });
       await expect(page.locator('h1#main-content')).toBeVisible();
 
-      if (route === '/' || route.startsWith('/subject/')) {
+      if (
+        route === '/' ||
+        route === '/en' ||
+        route.startsWith('/subject/') ||
+        route.startsWith('/en/subject/')
+      ) {
         const refHeading = page.locator('#formula-reference-heading');
         await refHeading.scrollIntoViewIfNeeded();
         await expect(page.locator('.katex').first()).toBeVisible({ timeout: 10_000 });
       }
 
-      if (route.startsWith('/unit/')) {
+      if (route.startsWith('/unit/') || route.startsWith('/en/unit/')) {
         const chapterTabs = page.locator('[role="tablist"] [role="tab"]');
         const tabCount = await chapterTabs.count();
         if (tabCount > 0) {

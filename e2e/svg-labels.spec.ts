@@ -1,19 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-
-const UNIT_ROUTES = [
-  '/unit/geomechanics-continuum',
-  '/unit/soil-strain-shear',
-  '/unit/mohr-circle',
-  '/unit/rankine-earth-pressure',
-  '/unit/beam-sfd-bmd',
-  '/unit/cantilever-beam',
-  '/unit/open-channel-flow',
-  '/unit/specific-energy-jump',
-  '/unit/lp-optimization',
-  '/unit/nlp-optimization',
-];
+import { ALL_UNIT_ROUTES } from './routes';
 
 interface SvgAuditReport {
   outOfBounds: string[];
@@ -123,10 +111,10 @@ async function inspectSvgs(
 }
 
 test.describe('SVG label bounds and collision verification', () => {
-  test('all unit SVGs keep labels inside bounds and collision-free on initial state', async ({
+  test(`all ${ALL_UNIT_ROUTES.length} unit SVGs keep labels inside bounds and collision-free on initial state`, async ({
     page,
   }) => {
-    test.setTimeout(180_000);
+    test.setTimeout(240_000);
     await page.setViewportSize({ width: 1280, height: 800 });
 
     const allOutOfBounds: string[] = [];
@@ -153,7 +141,7 @@ test.describe('SVG label bounds and collision verification', () => {
       }
     };
 
-    for (const route of UNIT_ROUTES) {
+    for (const route of ALL_UNIT_ROUTES) {
       await page.goto(route, { waitUntil: 'networkidle' });
       await expect(page.locator('h1#main-content')).toBeVisible();
 

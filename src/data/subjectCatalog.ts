@@ -22,7 +22,9 @@ export interface SubjectDefinition {
   readonly id: string;
   readonly name: string;
   readonly englishName: string;
+  readonly enShortName: string;
   readonly description: string;
+  readonly descriptionEn: string;
   readonly themeKey: SubjectThemeKey;
   readonly iconKey: SubjectIconKey;
 }
@@ -36,7 +38,10 @@ export const SUBJECT_CATALOG = [
     id: 'structural',
     name: '構造力学',
     englishName: 'Structural Mechanics',
+    enShortName: 'Structural',
     description: '静定ばり（単純梁・片持ち梁）の反力・SFD・BMD・弾性たわみ解析',
+    descriptionEn:
+      'Support reactions, SFD, BMD, and elastic deflection analysis of statically determinate beams',
     themeKey: 'structural',
     iconKey: 'beam',
   },
@@ -44,7 +49,10 @@ export const SUBJECT_CATALOG = [
     id: 'hydraulics',
     name: '水理学',
     englishName: 'Hydraulics',
+    enShortName: 'Hydraulics',
     description: '開水路等流・マニングの公式・比エネルギー曲線・限界水深・跳水解析',
+    descriptionEn:
+      "Open-channel uniform flow, Manning's formula, specific energy curves, critical depth, and hydraulic jumps",
     themeKey: 'hydraulics',
     iconKey: 'waves',
   },
@@ -52,7 +60,10 @@ export const SUBJECT_CATALOG = [
     id: 'soil',
     name: '土質力学',
     englishName: 'Soil Mechanics',
+    enShortName: 'Soil',
     description: '応力状態・破壊規準・土圧・有効応力など地盤工学の基盤単元',
+    descriptionEn:
+      'Stress state, failure criteria, earth pressure, shear testing, and continuum geomechanics',
     themeKey: 'soil',
     iconKey: 'layers',
   },
@@ -60,7 +71,10 @@ export const SUBJECT_CATALOG = [
     id: 'math-programming',
     name: '数理計画',
     englishName: 'Mathematical Programming',
+    enShortName: 'Optimization',
     description: '線形計画・シンプレックス法・双対理論・感度分析・非線形最適化の基盤単元',
+    descriptionEn:
+      'Linear programming, simplex method, duality, sensitivity analysis, and nonlinear optimization',
     themeKey: 'math-programming',
     iconKey: 'sigma',
   },

@@ -1,9 +1,11 @@
 import React from 'react';
 import { AlertTriangle, RefreshCw, RotateCcw } from 'lucide-react';
 import { attemptChunkRecoveryReload, isChunkLoadError } from '../utils/pwaUpdater';
+import type { Locale } from '../utils/i18n';
 
 interface ErrorBoundaryProps {
   children: React.ReactNode;
+  locale?: Locale;
   onReset?: () => void;
 }
 
@@ -25,7 +27,7 @@ export class ErrorBoundary extends React.Component<
   static getDerivedStateFromError(error: Error): ErrorBoundaryState {
     return {
       hasError: true,
-      message: error.message || '予期しない表示エラーが発生しました。',
+      message: error.message || 'Unexpected rendering error / 予期しない表示エラーが発生しました。',
       isChunkError: isChunkLoadError(error),
     };
   }
@@ -37,6 +39,7 @@ export class ErrorBoundary extends React.Component<
   }
 
   render() {
+    const isEn = this.props.locale === 'en';
     if (this.state.hasError) {
       return (
         <div
@@ -48,12 +51,18 @@ export class ErrorBoundary extends React.Component<
             <div className="space-y-1">
               <h2 className="text-base font-bold">
                 {this.state.isChunkError
-                  ? 'サイトが新しいバージョンに更新されました'
-                  : '学習モジュールの表示に失敗しました'}
+                  ? isEn
+                    ? 'A new version of the site is available'
+                    : 'サイトが新しいバージョンに更新されました'
+                  : isEn
+                    ? 'Failed to render learning module'
+                    : '学習モジュールの表示に失敗しました'}
               </h2>
               <p className="text-sm app-text-muted">
                 {this.state.isChunkError
-                  ? '古いバージョンの画面が開いていたため、ページの再読み込みが必要です。'
+                  ? isEn
+                    ? 'An older version was loaded in this tab. Please reload the page to load the latest files.'
+                    : '古いバージョンの画面が開いていたため、ページの再読み込みが必要です。'
                   : this.state.message}
               </p>
             </div>
@@ -66,7 +75,7 @@ export class ErrorBoundary extends React.Component<
                 className="interactive-btn inline-flex items-center gap-2 rounded-lg bg-blue-700 text-white px-4 py-2 text-sm font-semibold cursor-pointer"
               >
                 <RefreshCw className="h-4 w-4" aria-hidden="true" />
-                ページを再読み込みする
+                {isEn ? 'Reload page' : 'ページを再読み込みする'}
               </button>
             ) : (
               <button
@@ -78,7 +87,7 @@ export class ErrorBoundary extends React.Component<
                 className="interactive-btn inline-flex items-center gap-2 rounded-lg bg-blue-700 text-white px-4 py-2 text-sm font-semibold cursor-pointer"
               >
                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                再読み込みする
+                {isEn ? 'Return to Portal' : '再読み込みする'}
               </button>
             )}
           </div>

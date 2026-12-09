@@ -1,4 +1,5 @@
 import React, { useCallback, useMemo } from 'react';
+import { useI18n } from '../../utils/i18n';
 import { NLP_MODELS, round2, type NlpModelId } from '../../utils/mathProgramming';
 import { MathFormula } from '../MathFormula';
 import { SvgMathText } from '../svg/SvgMathText';
@@ -28,6 +29,7 @@ export const NlpContourPlot: React.FC<NlpContourPlotProps> = ({
   highlightOptimum,
   ariaLabel,
 }) => {
+  const { t } = useI18n();
   const model = NLP_MODELS[modelId];
   const [minX, minY] = model.domainMin;
   const [maxX, maxY] = model.domainMax;
@@ -93,7 +95,7 @@ export const NlpContourPlot: React.FC<NlpContourPlotProps> = ({
 
     // 等高線レベル（最小点付近を密に見せるため2次スケール）
     const levels = [0.02, 0.06, 0.12, 0.22, 0.35, 0.52, 0.72, 0.92].map(
-      (t) => fMin + span * t
+      (frac) => fMin + span * frac
     );
 
     const paths: string[] = [];
@@ -435,20 +437,20 @@ export const NlpContourPlot: React.FC<NlpContourPlotProps> = ({
           strokeOpacity="0.45"
         />
 
-        {xTicks.map((t) => (
-          <g key={`xt-${t}`}>
-            <line x1={toPxX(t)} y1={padT + plotH} x2={toPxX(t)} y2={padT + plotH + 4} stroke="currentColor" strokeOpacity="0.6" />
-            <text x={toPxX(t)} y={padT + plotH + 16} textAnchor="middle" className="text-xs fill-[var(--text-muted)] font-mono-num">
-              {t}
+        {xTicks.map((tick) => (
+          <g key={`xt-${tick}`}>
+            <line x1={toPxX(tick)} y1={padT + plotH} x2={toPxX(tick)} y2={padT + plotH + 4} stroke="currentColor" strokeOpacity="0.6" />
+            <text x={toPxX(tick)} y={padT + plotH + 16} textAnchor="middle" className="text-xs fill-[var(--text-muted)] font-mono-num">
+              {tick}
             </text>
           </g>
         ))}
 
-        {yTicks.map((t) => (
-          <g key={`yt-${t}`}>
-            <line x1={padL - 4} y1={toPxY(t)} x2={padL} y2={toPxY(t)} stroke="currentColor" strokeOpacity="0.6" />
-            <text x={padL - 7} y={toPxY(t) + 3} textAnchor="end" className="text-xs fill-[var(--text-muted)] font-mono-num">
-              {t}
+        {yTicks.map((tick) => (
+          <g key={`yt-${tick}`}>
+            <line x1={padL - 4} y1={toPxY(tick)} x2={padL} y2={toPxY(tick)} stroke="currentColor" strokeOpacity="0.6" />
+            <text x={padL - 7} y={toPxY(tick) + 3} textAnchor="end" className="text-xs fill-[var(--text-muted)] font-mono-num">
+              {tick}
             </text>
           </g>
         ))}
@@ -471,10 +473,11 @@ export const NlpContourPlot: React.FC<NlpContourPlotProps> = ({
 
       <div className="flex flex-wrap items-center justify-center gap-3 text-xs app-text-muted pt-1 font-mono-num">
         <span>
-          谷底目安 <MathFormula math={`f_{\\min} \\approx ${round2(minF)}`} />
+          {t('谷底目安', 'Valley floor approx.')} <MathFormula math={`f_{\\min} \\approx ${round2(minF)}`} />
         </span>
         <span>
-          ／ 濃色ほど値大 (上限クリップ <MathFormula math={`\\approx ${round2(minF + spanF)}`} />)
+          {t('／ 濃色ほど値大 (上限クリップ', '/ Darker = higher (clipped at')}{' '}
+          <MathFormula math={`\\approx ${round2(minF + spanF)}`} />)
         </span>
       </div>
     </div>

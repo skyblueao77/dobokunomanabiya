@@ -1,5 +1,7 @@
-import React, { lazy } from 'react';
+import React, { lazy, useMemo } from 'react';
+import { getSubjectMeta, getSubjectName } from '../../data/curriculum';
 import type { StandardUnitModuleProps } from '../../data/unitRegistry';
+import { useI18n } from '../../utils/i18n';
 import { buildRoutePath } from '../../utils/router';
 import {
   CourseModuleShell,
@@ -29,15 +31,6 @@ const Ch4TriaxialShear = lazy(() =>
 
 export type SoilShearChapterIndex = 1 | 2 | 3 | 4;
 
-const SOIL_SHEAR_CHAPTERS: readonly CourseChapterDescriptor<SoilShearChapterIndex>[] = [
-  { id: 1, shortTitle: '1. ひずみの定義', exerciseIds: ['shear-ch1-q1', 'shear-ch1-q2'] },
-  { id: 2, shortTitle: '2. せん断と試験分類', exerciseIds: ['shear-ch2-q1', 'shear-ch2-q2'] },
-  { id: 3, shortTitle: '3. 一面せん断（直接せん断）', exerciseIds: ['shear-ch3-q1', 'shear-ch3-q2'] },
-  { id: 4, shortTitle: '4. 三軸せん断（間接せん断）', exerciseIds: ['shear-ch4-q1', 'shear-ch4-q2'] },
-];
-
-const UNIT_PATH = buildRoutePath('soil-strain-shear');
-
 export const SoilStrainShearCourseModule: React.FC<StandardUnitModuleProps> = ({
   unitId,
   isCompleted,
@@ -47,22 +40,59 @@ export const SoilStrainShearCourseModule: React.FC<StandardUnitModuleProps> = ({
   onMarkExerciseDone,
   onBackToPortal,
   onOpenFeedback,
-}) => (
-  <CourseModuleShell
-    unitId={unitId}
-    subjectTheme="soil"
-    subjectName="土質力学"
-    unitPath={UNIT_PATH}
-    title="土質力学｜ひずみの定義と土のせん断特性（一面せん断・三軸試験）"
-    description="圧縮正規約における各種ひずみの定義、圧密とせん断の本質的違い、直接せん断（一面せん断）と間接せん断（三軸圧縮）の応答と有効応力経路を4章構成で学びます。"
-    tablistAriaLabel="ひずみと土のせん断特性コースの学習ステップ（第1章〜第4章）"
-    chapters={SOIL_SHEAR_CHAPTERS}
-    isCompleted={isCompleted}
-    onToggleUnitComplete={onToggleUnitComplete}
-    completedExerciseIds={completedExerciseIds}
-    onBackToPortal={onBackToPortal}
-    onOpenFeedback={onOpenFeedback}
-    renderChapter={(chId) => {
+}) => {
+  const { locale, t } = useI18n();
+  const chapters = useMemo<readonly CourseChapterDescriptor<SoilShearChapterIndex>[]>(
+    () => [
+      {
+        id: 1,
+        shortTitle: t('1. ひずみの定義', '1. Strain Definitions'),
+        exerciseIds: ['shear-ch1-q1', 'shear-ch1-q2'],
+      },
+      {
+        id: 2,
+        shortTitle: t('2. せん断と試験分類', '2. Shear & Test Types'),
+        exerciseIds: ['shear-ch2-q1', 'shear-ch2-q2'],
+      },
+      {
+        id: 3,
+        shortTitle: t('3. 一面せん断（直接せん断）', '3. Direct Shear Test'),
+        exerciseIds: ['shear-ch3-q1', 'shear-ch3-q2'],
+      },
+      {
+        id: 4,
+        shortTitle: t('4. 三軸せん断（間接せん断）', '4. Triaxial Shear Test'),
+        exerciseIds: ['shear-ch4-q1', 'shear-ch4-q2'],
+      },
+    ],
+    [t]
+  );
+
+  return (
+    <CourseModuleShell
+      unitId={unitId}
+      subjectTheme="soil"
+      subjectName={getSubjectName(getSubjectMeta('soil'), locale)}
+      unitPath={buildRoutePath('soil-strain-shear', 'all', '', locale)}
+      title={t(
+        '土質力学｜ひずみの定義と土のせん断特性（一面せん断・三軸試験）',
+        'Soil Mechanics | Strain Definitions & Shear Behavior (Direct & Triaxial)'
+      )}
+      description={t(
+        '圧縮正規約における各種ひずみの定義、圧密とせん断の本質的違い、直接せん断（一面せん断）と間接せん断（三軸圧縮）の応答と有効応力経路を4章構成で学びます。',
+        'Learn strain definitions under the compression-positive convention, consolidation vs. shearing, and stress-strain & effective stress paths in direct shear and triaxial tests across 4 chapters.'
+      )}
+      tablistAriaLabel={t(
+        'ひずみと土のせん断特性コースの学習ステップ（第1章〜第4章）',
+        'Strain and Soil Shear Course Chapters (Ch. 1 to Ch. 4)'
+      )}
+      chapters={chapters}
+      isCompleted={isCompleted}
+      onToggleUnitComplete={onToggleUnitComplete}
+      completedExerciseIds={completedExerciseIds}
+      onBackToPortal={onBackToPortal}
+      onOpenFeedback={onOpenFeedback}
+      renderChapter={(chId) => {
       switch (chId) {
         case 1:
           return (
@@ -99,6 +129,7 @@ export const SoilStrainShearCourseModule: React.FC<StandardUnitModuleProps> = ({
       }
     }}
   />
-);
+  );
+};
 
 export default SoilStrainShearCourseModule;

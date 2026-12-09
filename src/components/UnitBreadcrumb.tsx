@@ -1,7 +1,8 @@
 import React from 'react';
 import { ChevronRight, Home } from 'lucide-react';
-import { getSubjectMeta, type SubjectId } from '../data/curriculum';
+import { getSubjectMeta, getSubjectName, type SubjectId } from '../data/curriculum';
 import { buildRoutePath, isPlainLeftClick, type AppRoute } from '../utils/router';
+import { useI18n } from '../utils/i18n';
 import { PhraseText } from './PhraseText';
 
 interface UnitBreadcrumbProps {
@@ -15,12 +16,13 @@ export const UnitBreadcrumb: React.FC<UnitBreadcrumbProps> = ({
   unitTitle,
   onNavigate,
 }) => {
+  const { locale, t } = useI18n();
   const subject = getSubjectMeta(subjectId);
-  const homePath = buildRoutePath('home', 'all');
-  const subjectPath = buildRoutePath('home', subjectId);
+  const homePath = buildRoutePath('home', 'all', '', locale);
+  const subjectPath = buildRoutePath('home', subjectId, '', locale);
 
   return (
-    <nav aria-label="パンくずリスト" className="text-xs app-text-muted">
+    <nav aria-label={t('パンくずリスト', 'Breadcrumb')} className="text-xs app-text-muted">
       <ol className="flex flex-wrap items-center gap-1.5">
         <li>
           <a
@@ -34,7 +36,7 @@ export const UnitBreadcrumb: React.FC<UnitBreadcrumbProps> = ({
             className="inline-flex items-center gap-1 font-medium hover:text-[var(--text-primary)] hover:underline"
           >
             <Home className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>ホーム</span>
+            <span>{t('ホーム', 'Home')}</span>
           </a>
         </li>
         <li aria-hidden="true" className="inline-flex items-center">
@@ -51,7 +53,7 @@ export const UnitBreadcrumb: React.FC<UnitBreadcrumbProps> = ({
             }}
             className="font-medium hover:text-[var(--text-primary)] hover:underline"
           >
-            {subject.name}
+            {getSubjectName(subject, locale)}
           </a>
         </li>
         <li aria-hidden="true" className="inline-flex items-center">

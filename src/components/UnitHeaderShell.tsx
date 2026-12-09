@@ -9,6 +9,7 @@ import {
 import type { SubjectThemeKey } from '../data/subjectCatalog';
 import type { UnitId } from '../data/unitRegistry';
 import { buildRoutePath, isPlainLeftClick } from '../utils/router';
+import { useI18n } from '../utils/i18n';
 import type { FeedbackContext } from '../utils/feedback';
 import { CopyShareButton } from './CopyShareButton';
 import { PhraseText } from './PhraseText';
@@ -48,6 +49,8 @@ export const UnitHeaderShell: React.FC<UnitHeaderShellProps> = ({
   exerciseSummary,
   secondaryLink,
 }) => {
+  const { locale, t } = useI18n();
+
   return (
     <header
       data-subject-theme={subjectTheme}
@@ -56,7 +59,7 @@ export const UnitHeaderShell: React.FC<UnitHeaderShellProps> = ({
       <div className="space-y-1.5 max-w-2xl min-w-0">
         <div className="flex flex-wrap items-center gap-2.5 no-print">
           <a
-            href={buildRoutePath('home', 'all')}
+            href={buildRoutePath('home', 'all', '', locale)}
             onClick={(e) => {
               if (isPlainLeftClick(e)) {
                 e.preventDefault();
@@ -66,7 +69,7 @@ export const UnitHeaderShell: React.FC<UnitHeaderShellProps> = ({
             className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            ポータル一覧に戻る
+            {t('ポータル一覧に戻る', 'Back to Portal')}
           </a>
           <span className="subject-pill inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold">
             {subjectName}
@@ -107,7 +110,7 @@ export const UnitHeaderShell: React.FC<UnitHeaderShellProps> = ({
             className="interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            初期値
+            {t('初期値', 'Reset')}
           </button>
         )}
         {showPrintButton && (
@@ -117,7 +120,7 @@ export const UnitHeaderShell: React.FC<UnitHeaderShellProps> = ({
             className="interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer"
           >
             <Printer className="h-3.5 w-3.5" aria-hidden="true" />
-            印刷 / PDF
+            {t('印刷 / PDF', 'Print / PDF')}
           </button>
         )}
         <button
@@ -132,7 +135,7 @@ export const UnitHeaderShell: React.FC<UnitHeaderShellProps> = ({
           className="interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer"
         >
           <MessageSquareWarning className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" aria-hidden="true" />
-          誤り・改善を報告
+          {t('誤り・改善を報告', 'Report Error')}
         </button>
         <button
           type="button"
@@ -145,7 +148,9 @@ export const UnitHeaderShell: React.FC<UnitHeaderShellProps> = ({
           }`}
         >
           <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-          {isCompleted ? '単元完了済み' : 'この単元を完了にする'}
+          {isCompleted
+            ? t('単元完了済み', 'Completed')
+            : t('この単元を完了にする', 'Mark Complete')}
         </button>
       </div>
     </header>

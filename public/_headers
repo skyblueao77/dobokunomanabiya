@@ -32,6 +32,24 @@
 /reference
   Cache-Control: no-cache
 
+/en
+  Cache-Control: no-cache
+
+/en/index.html
+  Cache-Control: no-cache
+
+/en/subject/*
+  Cache-Control: no-cache
+
+/en/unit/*
+  Cache-Control: no-cache
+
+/en/legal
+  Cache-Control: no-cache
+
+/en/reference
+  Cache-Control: no-cache
+
 /robots.txt
   ! Content-Type
   Content-Type: text/plain; charset=utf-8
@@ -52,7 +70,22 @@
   Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=3600
 
+/en/llms.txt
+  ! Content-Type
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600
+
+/en/llms-full.txt
+  ! Content-Type
+  Content-Type: text/plain; charset=utf-8
+  Cache-Control: public, max-age=3600
+
 /unit/*.md
+  ! Content-Type
+  Content-Type: text/markdown; charset=utf-8
+  Cache-Control: public, max-age=3600
+
+/en/unit/*.md
   ! Content-Type
   Content-Type: text/markdown; charset=utf-8
   Cache-Control: public, max-age=3600

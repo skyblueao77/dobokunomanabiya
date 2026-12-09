@@ -5,6 +5,13 @@ import type { FeedbackContext } from '../utils/feedback';
 export type UnitLevel = '基礎' | '応用' | '重要単元';
 export type UnitBudgetKind = 'standalone' | 'course-shell';
 
+export interface UnitLocalizedMetadata {
+  readonly title: string;
+  readonly subtitle: string;
+  readonly stepLabel: string;
+  readonly tags: readonly string[];
+}
+
 export interface UnitMetadataEntry {
   readonly id: string;
   readonly subjectId: ConcreteSubjectId;
@@ -16,6 +23,7 @@ export interface UnitMetadataEntry {
   readonly chapterCount: number;
   readonly estimatedMinutes: number;
   readonly tags: readonly string[];
+  readonly en: UnitLocalizedMetadata;
   readonly hasPracticeSet: boolean;
   readonly exerciseCount: number;
   readonly exerciseIds: readonly string[];
@@ -25,9 +33,9 @@ export interface UnitMetadataEntry {
 
 /**
  * 新しい単元を追加する場合は:
- * 1) UNIT_METADATA_LIST に単元定義を1オブジェクト追加
+ * 1) UNIT_METADATA_LIST に単元定義を1オブジェクト追加（en メタデータ必須）
  * 2) UNIT_LOADERS に `() => import(...)` を1行追加
- * 3) seoUnitsCatalog.json に SEO/FAQ/代表公式を追加
+ * 3) seoUnitsCatalog.json / seoUnitsCatalog.en.json に SEO/FAQ/代表公式を追加
  * （App.tsx / PortalHeader.tsx / ReferencePage.tsx の手動編集は不要です）
  */
 export const UNIT_METADATA_LIST = [
@@ -43,6 +51,13 @@ export const UNIT_METADATA_LIST = [
     chapterCount: 6,
     estimatedMinutes: 60,
     tags: ['応力テンソル', 'コーシーの公式', '主応力・不変量', '用極法', 'Boussinesq'],
+    en: {
+      title: 'Ground Stress & Deformation (Continuum Mechanics to Elastic Soil)',
+      subtitle:
+        'Multi-dimensional stress tensors, Cauchy formula, principal stresses & invariants, Mohr pole method, Boussinesq ground stresses & elastic settlement (6 chapters)',
+      stepLabel: 'Step 4 · Advanced Course',
+      tags: ['Stress Tensor', 'Cauchy Formula', 'Invariants', 'Pole Method', 'Boussinesq'],
+    },
     hasPracticeSet: true,
     exerciseCount: 12,
     exerciseIds: [
@@ -74,6 +89,13 @@ export const UNIT_METADATA_LIST = [
     chapterCount: 4,
     estimatedMinutes: 45,
     tags: ['ひずみの定義', '圧縮正', 'ダイレイタンシー', '一面せん断', '三軸せん断', '有効応力経路'],
+    en: {
+      title: 'Strain Definitions & Soil Shear Behavior (Direct Shear & Triaxial Tests)',
+      subtitle:
+        'Compression-positive strain definitions, shear vs. consolidation & dilatancy, direct shear box, and triaxial shear with Skempton coefficients & stress paths (4 chapters)',
+      stepLabel: 'Step 3 · Core Course',
+      tags: ['Strain Definitions', 'Compression (+)', 'Dilatancy', 'Direct Shear', 'Triaxial', 'Stress Path'],
+    },
     hasPracticeSet: true,
     exerciseCount: 8,
     exerciseIds: [
@@ -100,6 +122,13 @@ export const UNIT_METADATA_LIST = [
     chapterCount: 1,
     estimatedMinutes: 20,
     tags: ['圧縮正', '破壊規準', '有効応力'],
+    en: {
+      title: "Mohr's Circle of Stress & Failure Criterion",
+      subtitle:
+        'Compression-positive convention, 2θ rotation, Mohr–Coulomb failure envelope, and Terzaghi effective stress',
+      stepLabel: 'Step 1 · Basics',
+      tags: ['Compression (+)', 'Failure Criterion', 'Effective Stress'],
+    },
     hasPracticeSet: true,
     exerciseCount: 3,
     exerciseIds: ['1', '2', '3'],
@@ -117,6 +146,13 @@ export const UNIT_METADATA_LIST = [
     chapterCount: 1,
     estimatedMinutes: 15,
     tags: ['擁壁設計', 'Ka / Kp', '土圧合力'],
+    en: {
+      title: 'Rankine Earth Pressure (Active & Passive)',
+      subtitle:
+        'Retaining-wall coefficients Ka & Kp, resultant force location, tension crack depth, and cohesion c',
+      stepLabel: 'Step 2 · Applied',
+      tags: ['Retaining Wall', 'Ka / Kp', 'Resultant Force'],
+    },
     hasPracticeSet: true,
     exerciseCount: 3,
     exerciseIds: ['rankine-q1', 'rankine-q2', 'rankine-q3'],
@@ -134,6 +170,13 @@ export const UNIT_METADATA_LIST = [
     chapterCount: 1,
     estimatedMinutes: 15,
     tags: ['SFD', 'BMD', '支点反力'],
+    en: {
+      title: 'Simply Supported Beam: SFD & BMD Analysis',
+      subtitle:
+        'Support reactions, shear force diagram (SFD), and bending moment diagram (BMD) under point & distributed loads',
+      stepLabel: 'Step 1 · Intro',
+      tags: ['SFD', 'BMD', 'Support Reactions'],
+    },
     hasPracticeSet: true,
     exerciseCount: 3,
     exerciseIds: ['beam-q1', 'beam-q2', 'beam-q3'],
@@ -151,6 +194,13 @@ export const UNIT_METADATA_LIST = [
     chapterCount: 1,
     estimatedMinutes: 20,
     tags: ['片持ち梁', 'たわみ曲線', '断面二次モーメント'],
+    en: {
+      title: 'Cantilever Beam: SFD, BMD & Deflection',
+      subtitle:
+        'Fixed-end reactions, end moment, second moment of area EI, and tip deflection via elastic curve',
+      stepLabel: 'Step 2 · Applied',
+      tags: ['Cantilever', 'Deflection Curve', 'Moment of Inertia'],
+    },
     hasPracticeSet: true,
     exerciseCount: 3,
     exerciseIds: ['cantilever-q1', 'cantilever-q2', 'cantilever-q3'],
@@ -168,6 +218,13 @@ export const UNIT_METADATA_LIST = [
     chapterCount: 1,
     estimatedMinutes: 15,
     tags: ['マニング式', 'フルード数', '常流/射流'],
+    en: {
+      title: "Uniform Open-Channel Flow & Manning's Formula",
+      subtitle:
+        'Hydraulic radius R, mean velocity v, discharge Q, and Froude regime in trapezoidal & rectangular channels',
+      stepLabel: 'Step 1 · Intro',
+      tags: ["Manning's Formula", 'Froude Number', 'Subcritical / Supercritical'],
+    },
     hasPracticeSet: true,
     exerciseCount: 3,
     exerciseIds: ['channel-q1', 'channel-q2', 'channel-q3'],
@@ -185,6 +242,13 @@ export const UNIT_METADATA_LIST = [
     chapterCount: 1,
     estimatedMinutes: 20,
     tags: ['比エネルギー', '限界水深', '跳水', 'エネルギー損失'],
+    en: {
+      title: 'Specific Energy Curve, Critical Depth & Hydraulic Jump',
+      subtitle:
+        'E-h curve, critical depth hc, alternate depths, Belanger sequent depth h2, and energy loss ΔE',
+      stepLabel: 'Step 2 · Applied',
+      tags: ['Specific Energy', 'Critical Depth', 'Hydraulic Jump', 'Energy Loss'],
+    },
     hasPracticeSet: true,
     exerciseCount: 3,
     exerciseIds: ['energy-q1', 'energy-q2', 'energy-q3'],
@@ -203,6 +267,13 @@ export const UNIT_METADATA_LIST = [
     chapterCount: 5,
     estimatedMinutes: 60,
     tags: ['図解法', 'シンプレックス法', '双対理論', '感度分析', '輸送/割当'],
+    en: {
+      title: 'Linear Programming (Graphical, Simplex, Duality & Transportation)',
+      subtitle:
+        'LP formulation & graphical solver, pivoting, simplex tableau, duality & complementarity, sensitivity analysis, and transportation/assignment (5 chapters)',
+      stepLabel: 'Step 1 · Core Course',
+      tags: ['Graphical LP', 'Simplex Method', 'Duality', 'Sensitivity', 'Transportation'],
+    },
     hasPracticeSet: true,
     exerciseCount: 10,
     exerciseIds: [
@@ -232,6 +303,13 @@ export const UNIT_METADATA_LIST = [
     chapterCount: 3,
     estimatedMinutes: 40,
     tags: ['ヘッセ行列', '狭義凸性', '包絡線定理', 'ニュートン法'],
+    en: {
+      title: "Nonlinear Programming (Optimality, Strict Convexity & Newton's Method)",
+      subtitle:
+        "1st/2nd-order optimality & Hessian test, strict convexity & sensitivity, Envelope Theorem, and multivariate Newton's method (3 chapters)",
+      stepLabel: 'Step 2 · Advanced Course',
+      tags: ['Hessian', 'Strict Convexity', 'Envelope Theorem', "Newton's Method"],
+    },
     hasPracticeSet: true,
     exerciseCount: 6,
     exerciseIds: [

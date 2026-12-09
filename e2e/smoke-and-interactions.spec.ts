@@ -1,9 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { CORE_ROUTES } from './routes';
+import { CORE_ROUTES, EN_CORE_ROUTES } from './routes';
 
 test.describe('Core routes & interactive simulators E2E', () => {
-  test(`all ${CORE_ROUTES.length} routes render cleanly with zero console, page, or CSP errors`, async ({ page }) => {
-    test.setTimeout(90_000);
+  test(`all ${CORE_ROUTES.length} routes render cleanly with zero console, page, or CSP errors`, async ({
+    page,
+  }) => {
+    test.setTimeout(150_000);
     const errors: string[] = [];
     await page.addInitScript(() => {
       window.addEventListener('securitypolicyviolation', (e) => {
@@ -18,13 +20,17 @@ test.describe('Core routes & interactive simulators E2E', () => {
     });
 
     for (const route of CORE_ROUTES) {
+      const expectedLang = route === '/en' || route.startsWith('/en/') ? 'en' : 'ja';
       await page.goto(route, { waitUntil: 'networkidle' });
+      await expect(page.locator('html')).toHaveAttribute('lang', expectedLang);
       await expect(page.locator('h1#main-content')).toBeVisible();
     }
-    // Verify reload also runs cleanly with zero CSP/runtime errors
-    await page.goto('/', { waitUntil: 'networkidle' });
-    await page.reload({ waitUntil: 'networkidle' });
-    await expect(page.locator('h1#main-content')).toBeVisible();
+    // Verify reload also runs cleanly with zero CSP/runtime errors in both JA and EN
+    for (const root of ['/', '/en']) {
+      await page.goto(root, { waitUntil: 'networkidle' });
+      await page.reload({ waitUntil: 'networkidle' });
+      await expect(page.locator('h1#main-content')).toBeVisible();
+    }
 
     expect(errors).toEqual([]);
   });
@@ -50,6 +56,30 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await search.fill('ランキン');
     await expect(page.getByText('表示中の単元：1 件')).toBeVisible();
     await expect(page.getByText(/演習問題達成/)).toBeVisible();
+  });
+
+  test('language switcher preserves route and query params while sharing study progress', async ({
+    page,
+  }) => {
+    await page.goto('/unit/mohr-circle?s1=220', { waitUntil: 'networkidle' });
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
+
+    // Switch to English preserving unit + s1=220 (along with synchronized default params)
+    await page.getByRole('link', { name: 'EN (Switch to English)' }).click();
+    await expect(page).toHaveURL(/\/en\/unit\/mohr-circle\?.*s1=220/);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('h1#main-content')).toContainText('Mohr');
+
+    // Complete Q1 in English and confirm progress persists when switching back to Japanese
+    const q1Input = page.locator('#ans-mohr-q1');
+    await q1Input.fill('190');
+    await q1Input.locator('xpath=ancestor::div[1]//button[contains(., "Check Answer")]').click();
+    await expect(page.locator('#err-mohr-q1')).toContainText('Correct!');
+
+    await page.getByRole('link', { name: '日本語版へ切り替える' }).click();
+    await expect(page).toHaveURL(/\/unit\/mohr-circle\?.*s1=220/);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
+    await expect(page.getByText('演習達成: 1 / 3')).toBeVisible();
   });
 
   test('BeamDiagramModule supports free numeric typing, presets, URL sync, and auto-graded exercise', async ({
@@ -130,11 +160,17 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await expect(page.locator('#err-energy-q2')).toContainText('0.20');
   });
 
-  test('ReferencePage converts civil engineering units accurately', async ({ page }) => {
+  test('ReferencePage converts civil engineering units accurately (JA & EN)', async ({ page }) => {
     await page.goto('/reference');
     await expect(page.locator('h1#main-content')).toContainText('公式チートシート');
     const valInput = page.getByLabel('換算元の数値');
     await valInput.fill('250');
+    await expect(page.getByText('0.25', { exact: true })).toBeVisible();
+
+    await page.goto('/en/reference');
+    await expect(page.locator('h1#main-content')).toContainText('Formula Cheat Sheet');
+    const enValInput = page.getByLabel('Source value');
+    await enValInput.fill('250');
     await expect(page.getByText('0.25', { exact: true })).toBeVisible();
   });
 
@@ -246,5 +282,147 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await dialog.getByLabel(/詳細内容/).fill('表示されている途中式の符号を確認したいです。');
     await dialog.getByRole('button', { name: '匿名で送信する' }).click();
     await expect(dialog.getByText('ご報告ありがとうございました！')).toBeVisible();
+  });
+
+  test('English PortalHome search, tabs, and FeedbackDialog submission work', async ({ page }) => {
+    await page.goto('/en', { waitUntil: 'networkidle' });
+    await page.getByRole('tab', { name: /All \(10\)/ }).click();
+    const search = page.getByLabel('Search units and keywords');
+    await search.fill('Rankine');
+    await expect(page.getByText(/Showing\s+1\s+unit/)).toBeVisible();
+
+    await page.getByRole('button', { name: 'Request a New Unit' }).click();
+    const dialog = page.locator('dialog[open]');
+    await expect(dialog).toBeVisible();
+    await dialog
+      .getByLabel(/Details/)
+      .fill('Please consider adding a structural dynamics modal analysis simulator.');
+    await dialog.getByRole('button', { name: 'Submit Anonymously' }).click();
+    await expect(dialog.getByText('Thank you for your report!')).toBeVisible();
+    await dialog.getByRole('button', { name: 'Return to Simulator' }).click();
+    await expect(dialog).toBeHidden();
+  });
+
+  test(`zero Japanese text leaks across all ${EN_CORE_ROUTES.length} English routes, all 18 chapter tabs, hints, steps, and dialogs`, async ({
+    page,
+  }) => {
+    test.setTimeout(240_000);
+    const leaks: string[] = [];
+
+    const scanPageForJapaneseLeaks = async (ctx: string) => {
+      const found = await page.evaluate((label) => {
+        const out: string[] = [];
+        const jpRe = /[\u3000-\u303F\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF\uFF00-\uFFEF]/;
+
+        const isHidden = (el: Element | null): boolean => {
+          let cur: Element | null = el;
+          while (cur && cur !== document.body) {
+            if (cur.hasAttribute('hidden')) return true;
+            const style = getComputedStyle(cur);
+            if (style.display === 'none' || style.visibility === 'hidden') return true;
+            cur = cur.parentElement;
+          }
+          return false;
+        };
+
+        if (jpRe.test(document.title)) {
+          out.push(`[${label}] <title>: ${document.title}`);
+        }
+        const metaDesc = document
+          .querySelector('meta[name="description"]')
+          ?.getAttribute('content');
+        if (metaDesc && jpRe.test(metaDesc)) {
+          out.push(`[${label}] meta[name=description]: ${metaDesc}`);
+        }
+
+        // Visible DOM text outside explicit [lang="ja"] switcher element
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        let node: Node | null;
+        while ((node = walker.nextNode())) {
+          const text = (node.nodeValue ?? '').trim();
+          if (!text) continue;
+          const parent = node.parentElement;
+          if (!parent) continue;
+          if (parent.closest('[lang="ja"], script, style, noscript')) continue;
+          if (isHidden(parent)) continue;
+          if (jpRe.test(text)) {
+            out.push(`[${label}] text: "${text.slice(0, 120)}"`);
+          }
+        }
+
+        // Visible SVG <text> nodes
+        for (const svgText of document.querySelectorAll('svg text')) {
+          if (svgText.closest('[lang="ja"]')) continue;
+          if (isHidden(svgText)) continue;
+          const raw = (svgText.textContent ?? '').trim();
+          if (raw && jpRe.test(raw)) {
+            out.push(`[${label}] svg text: "${raw.slice(0, 120)}"`);
+          }
+        }
+
+        // Visible ARIA / form attributes (note language switcher link itself carries lang="ja")
+        for (const el of document.querySelectorAll('[aria-label], [placeholder], [title]')) {
+          if (el.closest('[lang="ja"]')) continue;
+          if (isHidden(el)) continue;
+          for (const attr of ['aria-label', 'placeholder', 'title'] as const) {
+            const val = el.getAttribute(attr);
+            if (val && jpRe.test(val)) {
+              out.push(`[${label}] ${attr}: "${val.slice(0, 120)}"`);
+            }
+          }
+        }
+
+        return out;
+      }, ctx);
+      leaks.push(...found);
+    };
+
+    const expandAllEnHintsAndSteps = async () => {
+      const hintButtons = page.locator('button:has-text("Show hint")');
+      while ((await hintButtons.count()) > 0) {
+        await hintButtons.first().click();
+      }
+      const stepButtons = page.locator('button:has-text("Show step-by-step")');
+      while ((await stepButtons.count()) > 0) {
+        await stepButtons.first().click();
+      }
+    };
+
+    for (const route of EN_CORE_ROUTES) {
+      await page.goto(route, { waitUntil: 'networkidle' });
+      await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+      await expect(page.locator('h1#main-content')).toBeVisible();
+
+      if (route.startsWith('/en/unit/')) {
+        const chapterTabs = page.locator('[role="tablist"] [role="tab"]');
+        const tabCount = await chapterTabs.count();
+        if (tabCount > 0) {
+          for (let i = 0; i < tabCount; i++) {
+            const tab = chapterTabs.nth(i);
+            const tabName = (await tab.innerText()).trim();
+            await tab.click();
+            await page.waitForTimeout(150);
+            await expandAllEnHintsAndSteps();
+            await scanPageForJapaneseLeaks(`${route} [${tabName}]`);
+          }
+          continue;
+        }
+      }
+
+      await expandAllEnHintsAndSteps();
+      await scanPageForJapaneseLeaks(route);
+    }
+
+    // Also inspect Display Settings popover & FeedbackDialog on /en
+    await page.goto('/en', { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'Open display settings' }).click();
+    await scanPageForJapaneseLeaks('/en [settings popover]');
+    await page.getByRole('button', { name: 'Open display settings' }).click();
+
+    await page.getByRole('button', { name: 'Report Error', exact: true }).click();
+    await expect(page.locator('dialog[open]')).toBeVisible();
+    await scanPageForJapaneseLeaks('/en [feedback dialog]');
+
+    expect(leaks, `Japanese text leaked onto /en:\n${leaks.slice(0, 50).join('\n')}`).toEqual([]);
   });
 });

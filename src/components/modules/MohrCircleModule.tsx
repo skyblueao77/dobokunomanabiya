@@ -15,8 +15,7 @@ import { PracticeProblems } from '../PracticeProblems';
 import { UnitHeaderShell } from '../UnitHeaderShell';
 import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
-
-const UNIT_PATH = buildRoutePath('mohr-circle');
+import { useI18n } from '../../utils/i18n';
 
 const DEFAULT_INPUTS: MohrInputs = {
   sigma1: 200,
@@ -63,12 +62,14 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
   onNavigateUnit,
   onOpenFeedback,
 }) => {
+  const { locale, t } = useI18n();
+  const unitPath = buildRoutePath('mohr-circle', 'all', '', locale);
   const [inputs, setInputs] = useState<MohrInputs>(() => parseInitialInputs());
 
   const result = useMemo(() => calculateMohrCircle(inputs), [inputs]);
 
   useEffect(() => {
-    if (normalizePathname(window.location.pathname) !== UNIT_PATH) {
+    if (normalizePathname(window.location.pathname) !== unitPath) {
       return;
     }
     const isDefault =
@@ -80,8 +81,8 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
       inputs.u === DEFAULT_INPUTS.u &&
       inputs.useEffectiveStress === DEFAULT_INPUTS.useEffectiveStress;
     if (isDefault) {
-      if (window.location.pathname + window.location.search !== UNIT_PATH) {
-        window.history.replaceState(null, '', UNIT_PATH);
+      if (window.location.pathname + window.location.search !== unitPath) {
+        window.history.replaceState(null, '', unitPath);
       }
       return;
     }
@@ -94,11 +95,11 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
       u: String(inputs.u),
       eff: inputs.useEffectiveStress ? '1' : '0',
     });
-    const nextUrl = `${UNIT_PATH}?${params.toString()}`;
+    const nextUrl = `${unitPath}?${params.toString()}`;
     if (window.location.pathname + window.location.search !== nextUrl) {
       window.history.replaceState(null, '', nextUrl);
     }
-  }, [inputs]);
+  }, [inputs, unitPath]);
 
   const updateField = <K extends keyof MohrInputs>(key: K, value: MohrInputs[K]) => {
     setInputs((prev) => {
@@ -125,17 +126,23 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
       <UnitHeaderShell
         unitId={unitId}
         subjectTheme="soil"
-        subjectName="土質力学"
-        title="土質力学｜モールの応力円・破壊規準"
-        description="圧縮正（＋）・引張負（−）の教科書規約に基づき、主応力・任意面の応力・有効応力・破壊判定をリアルタイム可視化します。"
+        subjectName={t('土質力学', 'Soil Mechanics')}
+        title={t('土質力学｜モールの応力円・破壊規準', "Soil Mechanics | Mohr's Circle & Failure Criterion")}
+        description={t(
+          '圧縮正（＋）・引張負（−）の教科書規約に基づき、主応力・任意面の応力・有効応力・破壊判定をリアルタイム可視化します。',
+          'Visualize principal stresses, arbitrary plane stresses, effective stress, and failure evaluation in real time under compression-positive (+) soil mechanics conventions.'
+        )}
         isCompleted={isCompleted}
         onToggleUnitComplete={onToggleUnitComplete}
         onBackToPortal={onBackToPortal}
         onResetDefaults={() => setInputs(DEFAULT_INPUTS)}
         onOpenFeedback={onOpenFeedback}
         secondaryLink={{
-          label: '一般応力・用極法（応力と変形コース 第4章）へ →',
-          href: buildRoutePath('geomechanics-continuum', 'all', '?ch=4'),
+          label: t(
+            '一般応力・用極法（応力と変形コース 第4章）へ →',
+            'General Stress & Pole Method (Continuum Course Ch. 4) →'
+          ),
+          href: buildRoutePath('geomechanics-continuum', 'all', '?ch=4', locale),
           onClick: () => onNavigateUnit('geomechanics-continuum', '?ch=4'),
         }}
       />
@@ -145,12 +152,12 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
         <aside className="simulator-controls lg:col-span-4 space-y-4">
           <div className="app-surface rounded-xl p-4 shadow-sm space-y-4">
             <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
-              応力状態・地盤定数の設定
+              {t('応力状態・地盤定数の設定', 'Stress State & Soil Parameters')}
             </h2>
 
             <div className="space-y-3.5">
               <SliderInput
-                label="最大主応力"
+                label={t('最大主応力', 'Major Principal Stress')}
                 symbol="σ₁"
                 symbolTex="\sigma_1"
                 unit="kPa"
@@ -161,7 +168,7 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
                 onChange={(v) => updateField('sigma1', v)}
               />
               <SliderInput
-                label="最小主応力"
+                label={t('最小主応力', 'Minor Principal Stress')}
                 symbol="σ₃"
                 symbolTex="\sigma_3"
                 unit="kPa"
@@ -172,7 +179,7 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
                 onChange={(v) => updateField('sigma3', v)}
               />
               <SliderInput
-                label="対象面の角度"
+                label={t('対象面の角度', 'Target Plane Angle')}
                 symbol="θ"
                 symbolTex="\theta"
                 unit="°"
@@ -186,10 +193,10 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
 
             <div className="border-t border-[var(--border-subtle)] pt-3.5 space-y-3.5">
               <div className="text-xs font-semibold text-amber-700 dark:text-amber-300">
-                モール・クーロンの破壊規準
+                {t('モール・クーロンの破壊規準', 'Mohr–Coulomb Failure Criterion')}
               </div>
               <SliderInput
-                label="粘着力"
+                label={t('粘着力', 'Cohesion')}
                 symbol="c"
                 symbolTex="c"
                 unit="kPa"
@@ -200,7 +207,7 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
                 onChange={(v) => updateField('c', v)}
               />
               <SliderInput
-                label="内部摩擦角"
+                label={t('内部摩擦角', 'Internal Friction Angle')}
                 symbol="φ"
                 symbolTex="\phi"
                 unit="°"
@@ -218,7 +225,7 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
                   htmlFor="effective-stress-toggle"
                   className="text-xs font-semibold text-indigo-700 dark:text-indigo-300 cursor-pointer"
                 >
-                  有効応力モード（全応力と比較）
+                  {t('有効応力モード（全応力と比較）', 'Effective Stress Mode (vs. Total)')}
                 </label>
                 <button
                   id="effective-stress-toggle"
@@ -243,7 +250,7 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
               </div>
 
               <SliderInput
-                label="間隙水圧"
+                label={t('間隙水圧', 'Pore Water Pressure')}
                 symbol="u"
                 symbolTex="u"
                 unit="kPa"
@@ -278,13 +285,13 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
                   }`}
                 >
                   {result.isTensionLoss
-                    ? '有効応力喪失・引張破壊域（液状化等）'
+                    ? t('有効応力喪失・引張破壊域（液状化等）', 'Zero Effective Stress / Tensile Failure Region')
                     : result.isFailure
-                      ? '破壊状態（Failure）'
-                      : '安定状態（Safe）'}
+                      ? t('破壊状態（Failure）', 'Failure State')
+                      : t('安定状態（Safe）', 'Safe State')}
                 </div>
                 <p>
-                  理論上のせん断面角度:{' '}
+                  {t('理論上のせん断面角度:', 'Theoretical shear plane angle:')}{' '}
                   <span className="font-bold">
                     <MathFormula math={`\\theta_f = ${result.thetaF}^\\circ`} />
                   </span>
@@ -292,13 +299,21 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
                 {result.isTensionLoss ? (
                   <p className="text-red-700 dark:text-red-300">
                     <MathText
-                      text={`$${inputs.useEffectiveStress ? "C'" : 'C'}\\sin\\phi + c\\cos\\phi \\le 0$ のためせん断強さを喪失しています（$R_f = 0$ kPa）。`}
+                      text={t(
+                        `$${inputs.useEffectiveStress ? "C'" : 'C'}\\sin\\phi + c\\cos\\phi \\le 0$ のためせん断強さを喪失しています（$R_f = 0$ kPa）。`,
+                        `$${inputs.useEffectiveStress ? "C'" : 'C'}\\sin\\phi + c\\cos\\phi \\le 0$, so shear strength is lost ($R_f = 0$ kPa).`
+                      )}
                     />
                   </p>
                 ) : (
                   result.safetyFactor !== null && (
                     <p>
-                      <MathText text="破壊に対する余裕度 ($R_f / R$):" />{' '}
+                      <MathText
+                        text={t(
+                          '破壊に対する余裕度 ($R_f / R$):',
+                          'Margin against failure ($R_f / R$):'
+                        )}
+                      />{' '}
                       <span className="font-bold font-mono-num">{result.safetyFactor}</span>
                     </p>
                   )

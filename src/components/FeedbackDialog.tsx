@@ -10,16 +10,20 @@ import {
   X,
 } from 'lucide-react';
 import {
-  FEEDBACK_CATEGORY_OPTIONS,
   MAX_FEEDBACK_MESSAGE_LENGTH,
   MAX_LOCATION_HINT_LENGTH,
   MIN_FEEDBACK_MESSAGE_LENGTH,
   buildPrefilledGitHubIssueUrl,
   getFeedbackCategoryLabel,
+  getFeedbackCategoryOptions,
+  getFeedbackValidationMessage,
   validateFeedbackPayload,
   type FeedbackCategory,
   type FeedbackContext,
 } from '../utils/feedback';
+import { buildRoutePath } from '../utils/router';
+import { useI18n } from '../utils/i18n';
+import type { UnitId } from '../data/unitRegistry';
 
 interface FeedbackDialogProps {
   open: boolean;
@@ -32,6 +36,9 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
   initialContext,
   onClose,
 }) => {
+  const { locale, isEn, t } = useI18n();
+  const categoryOptions = getFeedbackCategoryOptions(locale);
+
   const baseId = useId();
   const titleId = `${baseId}-title`;
   const messageId = `${baseId}-message`;
@@ -105,11 +112,12 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
     };
   }, [open, hasDraft]);
 
+  const defaultHomePath = buildRoutePath('home', 'all', '', locale);
   const effectiveTargetPath = includeUrl
-    ? initialContext.targetPath || '/'
+    ? initialContext.targetPath || defaultHomePath
     : initialContext.unitId
-      ? `/unit/${initialContext.unitId}`
-      : '/';
+      ? buildRoutePath(initialContext.unitId as UnitId, 'all', '', locale)
+      : defaultHomePath;
 
   const validateMessageField = (value: string): string => {
     const check = validateFeedbackPayload({
@@ -121,7 +129,7 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
       website: '',
     });
     if (!check.ok && check.field === 'message') {
-      return check.error;
+      return getFeedbackValidationMessage(check.code, check.error, locale);
     }
     return '';
   };
@@ -141,11 +149,12 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
 
     const check = validateFeedbackPayload(payload);
     if (!check.ok && !check.spam) {
+      const localizedErr = getFeedbackValidationMessage(check.code, check.error, locale);
       if (check.field === 'message') {
-        setMessageError(check.error);
+        setMessageError(localizedErr);
         messageRef.current?.focus();
       } else {
-        setSubmitState({ kind: 'error', detail: check.error });
+        setSubmitState({ kind: 'error', detail: localizedErr });
       }
       return;
     }
@@ -165,11 +174,22 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
         error?: string;
       };
       if (!res.ok || !json.ok) {
+        const defaultServerMsg = t(
+          'サーバーへの送信に失敗しました。下のボタンから内容をコピーまたは GitHub Issues をご利用ください。',
+          'Server submission failed. You can copy your report below or open a prefilled GitHub Issue.'
+        );
+        const detail = isEn
+          ? res.status === 429
+            ? 'Submission rate limit reached. Please wait a minute and try again.'
+            : res.status === 413
+              ? 'Submission payload is too large (max 8 KB).'
+              : res.status === 403
+                ? 'Request origin is not permitted.'
+                : defaultServerMsg
+          : json.error || defaultServerMsg;
         setSubmitState({
           kind: 'error',
-          detail:
-            json.error ||
-            'サーバーへの送信に失敗しました。下のボタンから内容をコピーまたは GitHub Issues をご利用ください。',
+          detail,
         });
         return;
       }
@@ -179,19 +199,28 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
     } catch {
       setSubmitState({
         kind: 'error',
-        detail:
+        detail: t(
           '通信に失敗しました（オフライン等の可能性）。入力内容は保持されているため、コピーまたは GitHub Issues 経由でお知らせいただけます。',
+          'Network error (you may be offline). Your draft is preserved—copy your text below or submit via GitHub Issues.'
+        ),
       });
     }
   };
 
   const handleCopyReport = async () => {
-    const summary = [
-      `種別: ${getFeedbackCategoryLabel(category)}`,
-      `対象パス: ${effectiveTargetPath}`,
-      ...(locationHint.trim() ? [`該当箇所: ${locationHint.trim()}`] : []),
-      `詳細:\n${message.trim()}`,
-    ].join('\n');
+    const summary = isEn
+      ? [
+          `Category: ${getFeedbackCategoryLabel(category, locale)}`,
+          `Target Path: ${effectiveTargetPath}`,
+          ...(locationHint.trim() ? [`Section: ${locationHint.trim()}`] : []),
+          `Details:\n${message.trim()}`,
+        ].join('\n')
+      : [
+          `種別: ${getFeedbackCategoryLabel(category, locale)}`,
+          `対象パス: ${effectiveTargetPath}`,
+          ...(locationHint.trim() ? [`該当箇所: ${locationHint.trim()}`] : []),
+          `詳細:\n${message.trim()}`,
+        ].join('\n');
     try {
       await navigator.clipboard.writeText(summary);
       setCopiedFallback(true);
@@ -201,13 +230,16 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
     }
   };
 
-  const githubIssueUrl = buildPrefilledGitHubIssueUrl({
-    category,
-    targetPath: effectiveTargetPath,
-    unitTitle: initialContext.unitTitle,
-    locationHint,
-    message,
-  });
+  const githubIssueUrl = buildPrefilledGitHubIssueUrl(
+    {
+      category,
+      targetPath: effectiveTargetPath,
+      unitTitle: initialContext.unitTitle,
+      locationHint,
+      message,
+    },
+    locale
+  );
 
   const dialogClosedBy = hasDraft ? 'closerequest' : 'any';
 
@@ -232,16 +264,19 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                 className="h-5 w-5 text-amber-700 dark:text-amber-400 shrink-0"
                 aria-hidden="true"
               />
-              <span>誤りの報告・改善リクエスト</span>
+              <span>{t('誤りの報告・改善リクエスト', 'Report Error / Feedback')}</span>
             </h1>
             <p className="text-xs app-text-muted">
-              ログイン不要・匿名で送信できます。いただいた報告は教材の修正・新単元追加の参考にします。
+              {t(
+                'ログイン不要・匿名で送信できます。いただいた報告は教材の修正・新単元追加の参考にします。',
+                'No login required — submit anonymously. Reports help fix formulas, diagrams, and prioritize new units.'
+              )}
             </p>
           </div>
           <button
             type="button"
             onClick={() => dialogRef.current?.close('close-btn')}
-            aria-label="報告ダイアログを閉じる"
+            aria-label={t('報告ダイアログを閉じる', 'Close feedback dialog')}
             className="interactive-btn app-surface rounded-lg p-2 text-xs font-semibold cursor-pointer shrink-0"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -257,13 +292,16 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
             >
               <p className="text-sm font-bold text-emerald-800 dark:text-emerald-300 inline-flex items-center gap-2">
                 <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
-                <span>ご報告ありがとうございました！</span>
+                <span>{t('ご報告ありがとうございました！', 'Thank you for your report!')}</span>
               </p>
               <p className="text-xs sm:text-sm leading-relaxed">
-                フィードバックを受け付けました。内容を確認し、数式・図解・解説の改善に活用いたします。
+                {t(
+                  'フィードバックを受け付けました。内容を確認し、数式・図解・解説の改善に活用いたします。',
+                  'Your feedback has been received. We will review it to improve formulas, diagrams, and explanations.'
+                )}
               </p>
               <p className="text-xs font-mono-num app-text-muted">
-                受付ID: {submitState.reportId.slice(0, 8)}
+                {t('受付ID:', 'Report ID:')} {submitState.reportId.slice(0, 8)}
               </p>
             </div>
             <div className="flex justify-end">
@@ -272,7 +310,7 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                 onClick={() => dialogRef.current?.close('done')}
                 className="interactive-btn rounded-lg bg-blue-700 text-white px-4 py-2 text-xs sm:text-sm font-semibold cursor-pointer"
               >
-                学習画面に戻る
+                {t('学習画面に戻る', 'Return to Simulator')}
               </button>
             </div>
           </div>
@@ -293,7 +331,9 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
             {/* 対象ページコンテキスト表示 & 添付選択 */}
             <div className="app-surface-subtle rounded-xl p-3 space-y-2 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-1">
-                <span className="font-bold">対象ページ・再現条件</span>
+                <span className="font-bold">
+                  {t('対象ページ・再現条件', 'Target Page & Context')}
+                </span>
                 {initialContext.unitTitle && (
                   <span className="app-text-muted truncate max-w-full">
                     {initialContext.unitTitle}
@@ -311,17 +351,23 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                   onChange={(e) => setIncludeUrl(e.target.checked)}
                   className="h-4 w-4 accent-[var(--accent-color)]"
                 />
-                <span>現在のページURL・計算パラメータを一緒に送信する（原因特定に役立ちます）</span>
+                <span>
+                  {t(
+                    '現在のページURL・計算パラメータを一緒に送信する（原因特定に役立ちます）',
+                    'Include current page URL and simulator parameters (helps reproduce issues)'
+                  )}
+                </span>
               </label>
             </div>
 
             {/* 種別選択（4択ラジオ） */}
             <fieldset className="space-y-2">
               <legend className="text-xs sm:text-sm font-bold mb-1">
-                報告・リクエストの種別 <span className="text-red-700 dark:text-red-400">*</span>
+                {t('報告・リクエストの種別', 'Feedback Category')}{' '}
+                <span className="text-red-700 dark:text-red-400">*</span>
               </legend>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {FEEDBACK_CATEGORY_OPTIONS.map((opt) => {
+                {categoryOptions.map((opt) => {
                   const checked = category === opt.id;
                   return (
                     <label
@@ -353,7 +399,7 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
             {/* 該当箇所（任意） */}
             <div className="space-y-1">
               <label htmlFor={hintId} className="block text-xs sm:text-sm font-bold">
-                該当箇所・機能名（任意）
+                {t('該当箇所・機能名（任意）', 'Section / Feature (Optional)')}
               </label>
               <input
                 id={hintId}
@@ -362,7 +408,10 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                 maxLength={MAX_LOCATION_HINT_LENGTH}
                 value={locationHint}
                 onChange={(e) => setLocationHint(e.target.value)}
-                placeholder="例：第2章 演習問題1、受働土圧の式、スマホのグラフ表示 など"
+                placeholder={t(
+                  '例：第2章 演習問題1、受働土圧の式、スマホのグラフ表示 など',
+                  'e.g., Chapter 2 Exercise 1, Passive pressure formula Kp, Mobile chart layout'
+                )}
                 className="app-surface w-full rounded-lg px-3 py-2 text-[max(1rem,1em)]"
               />
             </div>
@@ -370,7 +419,8 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
             {/* 詳細内容（必須） */}
             <div className="space-y-1">
               <label htmlFor={messageId} className="block text-xs sm:text-sm font-bold">
-                詳細内容 <span className="text-red-700 dark:text-red-400" aria-hidden="true">*</span>
+                {t('詳細内容', 'Details')}{' '}
+                <span className="text-red-700 dark:text-red-400" aria-hidden="true">*</span>
               </label>
               <textarea
                 ref={messageRef}
@@ -395,12 +445,19 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                     setMessageError(validateMessageField(e.target.value));
                   }
                 }}
-                placeholder={`気づいた誤りや正しい式の候補、改善してほしい点をご記入ください（${MIN_FEEDBACK_MESSAGE_LENGTH}〜${MAX_FEEDBACK_MESSAGE_LENGTH}文字）`}
+                placeholder={
+                  isEn
+                    ? `Describe the error, expected formula, or suggested improvement (${MIN_FEEDBACK_MESSAGE_LENGTH}–${MAX_FEEDBACK_MESSAGE_LENGTH} chars)`
+                    : `気づいた誤りや正しい式の候補、改善してほしい点をご記入ください（${MIN_FEEDBACK_MESSAGE_LENGTH}〜${MAX_FEEDBACK_MESSAGE_LENGTH}文字）`
+                }
                 className="app-surface w-full rounded-lg px-3 py-2 text-[max(1rem,1em)] leading-relaxed"
               />
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs app-text-muted">
                 <span id={messageHelpId}>
-                  氏名・メールアドレス・電話番号などの個人情報は入力しないでください。
+                  {t(
+                    '氏名・メールアドレス・電話番号などの個人情報は入力しないでください。',
+                    'Please do not include personal information such as your name, email, or phone number.'
+                  )}
                 </span>
                 <span className="font-mono-num shrink-0">
                   {message.length} / {MAX_FEEDBACK_MESSAGE_LENGTH}
@@ -435,7 +492,11 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                     ) : (
                       <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                     )}
-                    <span>{copiedFallback ? 'コピーしました' : '報告内容をコピー'}</span>
+                    <span>
+                      {copiedFallback
+                        ? t('コピーしました', 'Copied')
+                        : t('報告内容をコピー', 'Copy Report')}
+                    </span>
                   </button>
                   <a
                     href={githubIssueUrl}
@@ -443,7 +504,7 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                     rel="noopener noreferrer"
                     className="interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-semibold"
                   >
-                    <span>GitHub Issues で開く</span>
+                    <span>{t('GitHub Issues で開く', 'Open GitHub Issue')}</span>
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 </div>
@@ -457,7 +518,7 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                 rel="noopener noreferrer"
                 className="text-xs app-text-muted underline hover:text-[var(--text-primary)] inline-flex items-center gap-1 py-1"
               >
-                <span>GitHub Issues で公開報告する</span>
+                <span>{t('GitHub Issues で公開報告する', 'Submit publicly on GitHub Issues')}</span>
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
               </a>
 
@@ -467,7 +528,7 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                   onClick={() => dialogRef.current?.close('cancel')}
                   className="interactive-btn app-surface rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold cursor-pointer"
                 >
-                  キャンセル
+                  {t('キャンセル', 'Cancel')}
                 </button>
                 <button
                   type="submit"
@@ -475,7 +536,11 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                   className="interactive-btn inline-flex items-center gap-1.5 rounded-lg bg-blue-700 text-white px-4 py-2 text-xs sm:text-sm font-semibold cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   <Send className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{submitState.kind === 'submitting' ? '送信中…' : '匿名で送信する'}</span>
+                  <span>
+                    {submitState.kind === 'submitting'
+                      ? t('送信中…', 'Submitting…')
+                      : t('匿名で送信する', 'Submit Anonymously')}
+                  </span>
                 </button>
               </div>
             </div>

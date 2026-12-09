@@ -11,6 +11,7 @@ import {
 import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { mathMarkupToPlain } from '../../utils/mathMarkup';
+import { useI18n } from '../../utils/i18n';
 
 export interface ContinuumExercise {
   id: string;
@@ -27,7 +28,7 @@ export interface ContinuumExercise {
   // kind === 'choice'
   choices?: { id: string; label: string }[];
   correctChoiceId?: string;
-  // 共通
+  // Common
   hint: string;
   steps: { label: string; math: string }[];
   answerSummary: string;
@@ -53,12 +54,15 @@ type SubmissionState =
 export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
   chapterTitle,
   heading,
-  progressLabel = 'この章の達成',
+  progressLabel,
   exercises,
   completedIds,
   onToggleDone,
   onMarkDone,
 }) => {
+  const { isEn, t } = useI18n();
+  const resolvedProgressLabel = progressLabel ?? t('この章の達成', 'Chapter Progress');
+
   const [numericInputs, setNumericInputs] = useState<Record<string, string>>({});
   const [choiceInputs, setChoiceInputs] = useState<Record<string, string>>({});
   const [submissions, setSubmissions] = useState<Record<string, SubmissionState>>({});
@@ -73,7 +77,10 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
       const raw = (numericInputs[ex.id] ?? '').trim();
       const parsed = Number(raw);
       if (raw === '' || !Number.isFinite(parsed)) {
-        const msg = '半角数字で数値を入力してから判定してください。';
+        const msg = t(
+          '半角数字で数値を入力してから判定してください。',
+          'Please enter a valid number before checking.'
+        );
         setSubmissions((prev) => ({
           ...prev,
           [ex.id]: { status: 'invalid-input', message: msg },
@@ -90,7 +97,11 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
           [ex.id]: { status: 'correct', answerSummary: ex.answerSummary },
         }));
         onMarkDone(ex.id);
-        setLiveAnnouncement(mathMarkupToPlain(`${ex.title}: 正解です！ (${ex.answerSummary})`));
+        setLiveAnnouncement(
+          mathMarkupToPlain(
+            `${ex.title}: ${t('正解です！', 'Correct!')} (${ex.answerSummary})`
+          )
+        );
       } else {
         const userValueText = `${parsed}${ex.unit ? ' ' + ex.unit : ''}`;
         setSubmissions((prev) => ({
@@ -99,14 +110,19 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
         }));
         setLiveAnnouncement(
           mathMarkupToPlain(
-            `${ex.title}: 不正解です（入力値: ${userValueText}）。ヒントやステップ解説を確認して再挑戦してください。`
+            isEn
+              ? `${ex.title}: Incorrect (entered: ${userValueText}). Review the hint or step-by-step solution and try again.`
+              : `${ex.title}: 不正解です（入力値: ${userValueText}）。ヒントやステップ解説を確認して再挑戦してください。`
           )
         );
       }
     } else {
       const picked = choiceInputs[ex.id];
       if (!picked) {
-        const msg = '選択肢を1つ選んでから判定してください。';
+        const msg = t(
+          '選択肢を1つ選んでから判定してください。',
+          'Please select one option before checking.'
+        );
         setSubmissions((prev) => ({
           ...prev,
           [ex.id]: { status: 'invalid-input', message: msg },
@@ -121,14 +137,23 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
           [ex.id]: { status: 'correct', answerSummary: ex.answerSummary },
         }));
         onMarkDone(ex.id);
-        setLiveAnnouncement(mathMarkupToPlain(`${ex.title}: 正解です！ (${ex.answerSummary})`));
+        setLiveAnnouncement(
+          mathMarkupToPlain(
+            `${ex.title}: ${t('正解です！', 'Correct!')} (${ex.answerSummary})`
+          )
+        );
       } else {
         setSubmissions((prev) => ({
           ...prev,
           [ex.id]: { status: 'incorrect' },
         }));
         setLiveAnnouncement(
-          mathMarkupToPlain(`${ex.title}: 不正解です。ヒントを確認してもう一度考えてみましょう。`)
+          mathMarkupToPlain(
+            t(
+              `${ex.title}: 不正解です。ヒントを確認してもう一度考えてみましょう。`,
+              `${ex.title}: Incorrect. Check the hint and try again.`
+            )
+          )
         );
       }
     }
@@ -139,14 +164,20 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
       <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-base font-bold">
-            {heading ?? `3. 演習問題（${chapterTitle}）`}
+            {heading ??
+              (isEn
+                ? `3. Exercises (${chapterTitle})`
+                : `3. 演習問題（${chapterTitle}）`)}
           </h2>
           <p className="text-xs app-text-muted mt-0.5">
-            自分で計算・考察して解答を判定できます。条件をシミュレーターへ読み込んで視覚的に検算もできます。
+            {t(
+              '自分で計算・考察して解答を判定できます。条件をシミュレーターへ読み込んで視覚的に検算もできます。',
+              'Solve and verify your answers automatically, or load problem presets into the simulator to double-check visually.'
+            )}
           </p>
         </div>
         <span className="text-xs font-semibold font-mono-num app-surface rounded-md px-2.5 py-1">
-          {progressLabel}: {solvedCount} / {exercises.length}
+          {resolvedProgressLabel}: {solvedCount} / {exercises.length}
         </span>
       </div>
 
@@ -188,7 +219,7 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                     ) : (
                       <Circle className="w-3.5 h-3.5" aria-hidden="true" />
                     )}
-                    {isDone ? '演習完了' : '完了にする'}
+                    {isDone ? t('演習完了', 'Completed') : t('完了にする', 'Mark Done')}
                   </button>
 
                   {ex.onApplyPreset && (
@@ -198,7 +229,7 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                       className="interactive-btn app-surface-subtle inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer"
                     >
                       <Play className="w-3.5 h-3.5" aria-hidden="true" />
-                      シミュレーターに読み込む
+                      {t('シミュレーターに読み込む', 'Load into Simulator')}
                     </button>
                   )}
                 </div>
@@ -227,7 +258,8 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                 {ex.kind === 'numeric' ? (
                   <div className="space-y-1.5">
                     <label htmlFor={inputId} className="block text-xs font-semibold">
-                      解答の数値{ex.unit ? ` (${ex.unit})` : ''}
+                      {t('解答の数値', 'Numeric Answer')}
+                      {ex.unit ? ` (${ex.unit})` : ''}
                     </label>
                     {ex.inputHint && (
                       <p id={`${inputId}-hint`} className="text-xs app-text-muted">
@@ -260,7 +292,10 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                         }
                         placeholder={
                           ex.inputHint
-                            ? mathMarkupToPlain(ex.inputHint).replace(/^例[:：]\s*/, '例: ')
+                            ? mathMarkupToPlain(ex.inputHint).replace(
+                                /^(?:例|e\.g\.)[:：]\s*/i,
+                                isEn ? 'e.g. ' : '例: '
+                              )
                             : undefined
                         }
                         className="app-surface rounded-lg px-3 py-1.5 text-sm font-mono-num w-36 sm:w-44 max-w-full"
@@ -272,14 +307,14 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                         type="submit"
                         className="interactive-btn rounded-lg bg-blue-700 text-white px-4 py-1.5 text-xs font-semibold cursor-pointer"
                       >
-                        解答を判定する
+                        {t('解答を判定する', 'Check Answer')}
                       </button>
                     </div>
                   </div>
                 ) : (
                   <fieldset className="space-y-2">
                     <legend className="text-xs font-semibold mb-1">
-                      最も適切な選択肢を選んでください
+                      {t('最も適切な選択肢を選んでください', 'Select the best option')}
                     </legend>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       {(ex.choices ?? []).map((ch) => {
@@ -320,7 +355,7 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                       type="submit"
                       className="interactive-btn rounded-lg bg-blue-700 text-white px-4 py-1.5 text-xs font-semibold cursor-pointer"
                     >
-                      解答を判定する
+                      {t('解答を判定する', 'Check Answer')}
                     </button>
                   </fieldset>
                 )}
@@ -342,14 +377,21 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                     <span className="font-medium leading-relaxed">
                       {sub.status === 'correct' ? (
                         <>
-                          正解です！ (<MathText text={sub.answerSummary} />)
+                          {t('正解です！', 'Correct!')} (<MathText text={sub.answerSummary} />)
                         </>
                       ) : sub.status === 'invalid-input' ? (
                         sub.message
                       ) : sub.userValueText ? (
-                        `不正解です（入力値: ${sub.userValueText}）。ヒントやステップ解説を確認して再挑戦してください。`
+                        isEn ? (
+                          `Incorrect (entered: ${sub.userValueText}). Review the hint or step-by-step solution and try again.`
+                        ) : (
+                          `不正解です（入力値: ${sub.userValueText}）。ヒントやステップ解説を確認して再挑戦してください。`
+                        )
                       ) : (
-                        '不正解です。ヒントを確認してもう一度考えてみましょう。'
+                        t(
+                          '不正解です。ヒントを確認してもう一度考えてみましょう。',
+                          'Incorrect. Review the hint and try again.'
+                        )
                       )}
                     </span>
                   </div>
@@ -366,7 +408,9 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                   className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-amber-300 hover:underline cursor-pointer"
                 >
                   <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                  {hintOpen ? 'ヒントを閉じる' : 'ヒントを見る'}
+                  {hintOpen
+                    ? t('ヒントを閉じる', 'Hide hint')
+                    : t('ヒントを見る', 'Show hint')}
                 </button>
 
                 <button
@@ -379,12 +423,12 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                   {stepsOpen ? (
                     <>
                       <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
-                      ステップ解説を閉じる
+                      {t('ステップ解説を閉じる', 'Hide step-by-step')}
                     </>
                   ) : (
                     <>
                       <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
-                      ステップ解説を見る
+                      {t('ステップ解説を見る', 'Show step-by-step')}
                     </>
                   )}
                 </button>
@@ -395,7 +439,7 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                   id={hintId}
                   className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs leading-relaxed"
                 >
-                  <span className="font-bold">ヒント：</span>
+                  <span className="font-bold">{t('ヒント：', 'Hint: ')}</span>
                   <MathText text={ex.hint} />
                 </div>
               )}
@@ -411,7 +455,7 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                     </div>
                   ))}
                   <div className="pt-2 border-t border-[var(--border-subtle)] text-sm font-bold text-emerald-700 dark:text-emerald-300">
-                    解答: <MathText text={ex.answerSummary} />
+                    {t('解答:', 'Answer:')} <MathText text={ex.answerSummary} />
                   </div>
                 </div>
               )}

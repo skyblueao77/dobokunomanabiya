@@ -7,23 +7,35 @@ const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const distDir = path.join(rootDir, 'dist');
 const publicDir = path.join(rootDir, 'public');
 const ssrEntryPath = path.join(rootDir, '.ssr-tmp', 'entry-server.js');
-const homeCatalogPath = path.join(rootDir, 'src', 'data', 'seoHomeCatalog.json');
-const unitsCatalogPath = path.join(rootDir, 'src', 'data', 'seoUnitsCatalog.json');
 
-const homeCatalog = JSON.parse(fs.readFileSync(homeCatalogPath, 'utf8'));
-const unitsCatalog = JSON.parse(fs.readFileSync(unitsCatalogPath, 'utf8'));
-const catalog = {
-  ...homeCatalog,
-  routes: {
-    ...homeCatalog.routes,
-    ...unitsCatalog.routes,
-  },
-  units: unitsCatalog.units,
-  unitFaqs: unitsCatalog.unitFaqs,
+function loadCatalogForLocale(locale) {
+  const homeFile = locale === 'en' ? 'seoHomeCatalog.en.json' : 'seoHomeCatalog.json';
+  const unitsFile = locale === 'en' ? 'seoUnitsCatalog.en.json' : 'seoUnitsCatalog.json';
+  const homeCatalog = JSON.parse(
+    fs.readFileSync(path.join(rootDir, 'src', 'data', homeFile), 'utf8')
+  );
+  const unitsCatalog = JSON.parse(
+    fs.readFileSync(path.join(rootDir, 'src', 'data', unitsFile), 'utf8')
+  );
+  return {
+    ...homeCatalog,
+    routes: {
+      ...homeCatalog.routes,
+      ...unitsCatalog.routes,
+    },
+    units: unitsCatalog.units,
+    unitFaqs: unitsCatalog.unitFaqs,
+  };
+}
+
+const catalogs = {
+  ja: loadCatalogForLocale('ja'),
+  en: loadCatalogForLocale('en'),
 };
-const rawSiteUrl = process.env.SITE_URL || process.env.VITE_SITE_URL || catalog.defaultSiteUrl;
+
+const rawSiteUrl = process.env.SITE_URL || process.env.VITE_SITE_URL || catalogs.ja.defaultSiteUrl;
 const siteUrl = rawSiteUrl.replace(/\/+$/, '');
-const ogImageUrl = `${siteUrl}${catalog.ogImagePath}`;
+const ogImageUrl = `${siteUrl}${catalogs.ja.ogImagePath}`;
 
 function escapeHtml(value) {
   return String(value)
@@ -43,15 +55,29 @@ function writeUtf8Lf(filePath, content) {
   fs.writeFileSync(filePath, content.replace(/\r\n/g, '\n'), 'utf8');
 }
 
-function buildAllRouteDescriptors(buildRouteSeoData) {
+function routePathToDistFile(routePath) {
+  const clean = routePath.replace(/^\/+/, '');
+  return clean ? path.join(distDir, clean, 'index.html') : path.join(distDir, 'index.html');
+}
+
+function buildDescriptorsForLocale(locale, catalog, buildRouteSeoData) {
   const routes = [];
   const allUnits = Object.entries(catalog.units);
   const allSubjects = Object.entries(catalog.subjects);
+  const isEn = locale === 'en';
+  const homeHref = isEn ? '/en' : '/';
+  const homeLabel = isEn ? 'Home' : 'ホーム';
+  const refHref = isEn ? '/en/reference' : '/reference';
+  const refLabel = isEn ? 'Formulas & Unit Converter' : '公式チートシート・単位換算';
+  const legalHref = isEn ? '/en/legal' : '/legal';
+  const legalLabel = isEn
+    ? 'Terms, Disclaimer, Privacy, Ethics & Accessibility'
+    : '利用規約・免責事項・プライバシーポリシー・技術者倫理・アクセシビリティ方針';
 
-  // 1. Home "/"
+  // 1. Home ("/" or "/en")
   {
     const meta = catalog.routes.home;
-    const seo = buildRouteSeoData('home', 'all', siteUrl);
+    const seo = buildRouteSeoData('home', 'all', siteUrl, locale);
 
     const navLinks = allSubjects
       .map(([, s]) => `<a href="${escapeHtml(s.path)}">${escapeHtml(s.name)}</a>`)
@@ -77,39 +103,39 @@ function buildAllRouteDescriptors(buildRouteSeoData) {
 
     const rootHtml = `
       <header class="mx-auto max-w-7xl px-4 py-4 border-b">
-        <nav aria-label="主要ナビゲーション">
-          <a href="/"><strong>${escapeHtml(catalog.siteName)}</strong></a> ｜ ${navLinks} ｜ <a href="/reference">公式チートシート・単位換算</a> ｜ <a href="/legal">利用規約・免責事項・プライバシーポリシー・技術者倫理・アクセシビリティ方針</a>
+        <nav aria-label="${isEn ? 'Primary navigation' : '主要ナビゲーション'}">
+          <a href="${homeHref}"><strong>${escapeHtml(catalog.siteName)}</strong></a> ｜ ${navLinks} ｜ <a href="${refHref}">${refLabel}</a> ｜ <a href="${legalHref}">${legalLabel}</a>
         </nav>
       </header>
       <main id="main-content" class="mx-auto max-w-7xl px-4 py-6 space-y-6">
-        <aside aria-label="開発中および内容の正確性に関する重要なお知らせ">
-          <p><strong>開発中（WIP）</strong>：教育・学習補助専用（実務設計への利用禁止・教科書との照合必須）</p>
+        <aside aria-label="${isEn ? 'Work-in-progress and accuracy notice' : '開発中および内容の正確性に関する重要なお知らせ'}">
+          <p><strong>${isEn ? 'Work in Progress (WIP)' : '開発中（WIP）'}</strong>：${isEn ? 'Educational use only — never use for practical engineering design; verify against textbooks.' : '教育・学習補助専用（実務設計への利用禁止・教科書との照合必須）'}</p>
         </aside>
         <section>
           <h1>${escapeHtml(meta.h1)}</h1>
           <p>${escapeHtml(meta.lead)}</p>
         </section>
         <section>
-          <h2>収録単元シミュレーター一覧</h2>
+          <h2>${isEn ? 'Interactive Learning Units' : '収録単元シミュレーター一覧'}</h2>
           <ul>
         ${unitLinks}
           </ul>
         </section>
         <section>
-          <h2>主要公式リファレンス</h2>
+          <h2>${isEn ? 'Key Reference Formulas' : '主要公式リファレンス'}</h2>
           <dl>
         ${formulaItems}
           </dl>
         </section>
         <section>
-          <h2>よくある質問（FAQ）</h2>
+          <h2>${isEn ? 'Frequently Asked Questions (FAQ)' : 'よくある質問（FAQ）'}</h2>
         ${faqItems}
         </section>
       </main>`;
 
     routes.push({
       ...seo,
-      outputFile: path.join(distDir, 'index.html'),
+      outputFile: routePathToDistFile(seo.path),
       priority: '1.0',
       changefreq: 'weekly',
       rootHtml,
@@ -117,15 +143,15 @@ function buildAllRouteDescriptors(buildRouteSeoData) {
     });
   }
 
-  // 2. Subject pages "/subject/<id>"
+  // 2. Subject pages ("/subject/<id>" or "/en/subject/<id>")
   for (const [subjectId, sMeta] of allSubjects) {
-    const seo = buildRouteSeoData('home', subjectId, siteUrl);
+    const seo = buildRouteSeoData('home', subjectId, siteUrl, locale);
     const subjectUnits = allUnits.filter(([, u]) => u.subjectId === subjectId);
 
     const unitItems = subjectUnits
       .map(
         ([, u]) =>
-          `<li><a href="${escapeHtml(u.path)}">${escapeHtml(u.shortTitle)}</a>（${escapeHtml(u.educationalLevel)}）— ${escapeHtml(u.description)}</li>`
+          `<li><a href="${escapeHtml(u.path)}">${escapeHtml(u.shortTitle)}</a> (${escapeHtml(u.educationalLevel)}) — ${escapeHtml(u.description)}</li>`
       )
       .join('\n        ');
     const formulaItems = sMeta.keyFormulas
@@ -137,24 +163,24 @@ function buildAllRouteDescriptors(buildRouteSeoData) {
 
     const rootHtml = `
       <header class="mx-auto max-w-7xl px-4 py-4 border-b">
-        <nav aria-label="パンくずリスト"><a href="/">ホーム</a> &gt; <span>${escapeHtml(sMeta.name)}</span></nav>
+        <nav aria-label="${isEn ? 'Breadcrumb' : 'パンくずリスト'}"><a href="${homeHref}">${homeLabel}</a> &gt; <span>${escapeHtml(sMeta.name)}</span></nav>
       </header>
       <main id="main-content" class="mx-auto max-w-7xl px-4 py-6 space-y-6">
-        <aside aria-label="開発中および内容の正確性に関する重要なお知らせ">
-          <p><strong>開発中（WIP）</strong>：本サイトは学習補助目的の試作アプリです。実務設計・試験解答等には使用せず、教科書・公的基準と照合してください。</p>
+        <aside aria-label="${isEn ? 'Work-in-progress and accuracy notice' : '開発中および内容の正確性に関する重要なお知らせ'}">
+          <p><strong>${isEn ? 'Work in Progress (WIP)' : '開発中（WIP）'}</strong>：${isEn ? 'Educational prototype for learning support only. Verify with textbooks and codes.' : '本サイトは学習補助目的の試作アプリです。実務設計・試験解答等には使用せず、教科書・公的基準と照合してください。'}</p>
         </aside>
         <section>
           <h1>${escapeHtml(sMeta.h1)}</h1>
           <p>${escapeHtml(sMeta.lead)}</p>
         </section>
         <section>
-          <h2>${escapeHtml(sMeta.name)}の収録単元</h2>
+          <h2>${isEn ? `Units in ${escapeHtml(sMeta.name)}` : `${escapeHtml(sMeta.name)}の収録単元`}</h2>
           <ul>
         ${unitItems}
           </ul>
         </section>
         <section>
-          <h2>主要公式</h2>
+          <h2>${isEn ? 'Key Formulas' : '主要公式'}</h2>
           <dl>
         ${formulaItems}
           </dl>
@@ -163,7 +189,7 @@ function buildAllRouteDescriptors(buildRouteSeoData) {
 
     routes.push({
       ...seo,
-      outputFile: path.join(distDir, 'subject', subjectId, 'index.html'),
+      outputFile: routePathToDistFile(seo.path),
       priority: '0.8',
       changefreq: 'weekly',
       rootHtml,
@@ -171,11 +197,11 @@ function buildAllRouteDescriptors(buildRouteSeoData) {
     });
   }
 
-  // 3. Unit pages "/unit/<id>"
+  // 3. Unit pages ("/unit/<id>" or "/en/unit/<id>")
   for (const [unitId, uMeta] of allUnits) {
     const sMeta = catalog.subjects[uMeta.subjectId];
     const faqs = catalog.unitFaqs[unitId] ?? [];
-    const seo = buildRouteSeoData(unitId, uMeta.subjectId, siteUrl);
+    const seo = buildRouteSeoData(unitId, uMeta.subjectId, siteUrl, locale);
 
     const formulaItems = uMeta.keyFormulas
       .map(
@@ -196,31 +222,31 @@ function buildAllRouteDescriptors(buildRouteSeoData) {
     const rootHtml = `
       <header class="site-header border-b border-[var(--border-subtle)] bg-[var(--surface-card)]">
         <div class="mx-auto max-w-7xl px-4 py-3 text-xs app-text-muted">
-          <nav aria-label="パンくずリスト"><a href="/">ホーム</a> &gt; <a href="${escapeHtml(sMeta.path)}">${escapeHtml(sMeta.name)}</a> &gt; <span>${escapeHtml(uMeta.shortTitle)}</span></nav>
+          <nav aria-label="${isEn ? 'Breadcrumb' : 'パンくずリスト'}"><a href="${homeHref}">${homeLabel}</a> &gt; <a href="${escapeHtml(sMeta.path)}">${escapeHtml(sMeta.name)}</a> &gt; <span>${escapeHtml(uMeta.shortTitle)}</span></nav>
         </div>
       </header>
       <main id="main-content" class="mx-auto max-w-7xl px-4 sm:px-6 py-6 space-y-6">
-        <aside aria-label="開発中および内容の正確性に関する重要なお知らせ" class="app-notice-banner rounded-xl px-4 py-3 text-xs sm:text-sm leading-relaxed">
-          <p><strong class="app-notice-accent">開発中（WIP）</strong>：掲載内容・計算結果には誤りが含まれる可能性があります。教育・学習補助限定とし、実務設計・施工・意思決定には使用しないでください。</p>
+        <aside aria-label="${isEn ? 'Work-in-progress and accuracy notice' : '開発中および内容の正確性に関する重要なお知らせ'}" class="app-notice-banner rounded-xl px-4 py-3 text-xs sm:text-sm leading-relaxed">
+          <p><strong class="app-notice-accent">${isEn ? 'Work in Progress (WIP)' : '開発中（WIP）'}</strong>：${isEn ? 'Content and calculation results may contain errors. Educational use only; never use for engineering design or construction.' : '掲載内容・計算結果には誤りが含まれる可能性があります。教育・学習補助限定とし、実務設計・施工・意思決定には使用しないでください。'}</p>
         </aside>
         <article class="app-surface rounded-xl p-6 space-y-4">
           <h1 class="text-xl sm:text-2xl font-bold">${escapeHtml(uMeta.h1)}</h1>
           <p class="text-sm app-text-muted">${escapeHtml(uMeta.lead)}</p>
-          <p class="text-xs app-text-muted">対象水準：${escapeHtml(uMeta.educationalLevel)} ｜ Markdown版：<a href="${escapeHtml(uMeta.markdownPath)}">${escapeHtml(uMeta.markdownPath)}</a></p>
+          <p class="text-xs app-text-muted">${isEn ? 'Level' : '対象水準'}：${escapeHtml(uMeta.educationalLevel)} ｜ Markdown：<a href="${escapeHtml(uMeta.markdownPath)}">${escapeHtml(uMeta.markdownPath)}</a></p>
           <section class="space-y-2">
-            <h2 class="text-base font-bold">学習目標</h2>
+            <h2 class="text-base font-bold">${isEn ? 'Learning Objectives' : '学習目標'}</h2>
             <ul class="list-disc pl-5 space-y-1 text-sm app-text-muted">
         ${objItems}
             </ul>
           </section>
           <section class="space-y-2">
-            <h2 class="text-base font-bold">主要公式と定義</h2>
+            <h2 class="text-base font-bold">${isEn ? 'Key Formulas & Definitions' : '主要公式と定義'}</h2>
             <dl class="grid grid-cols-1 md:grid-cols-2 gap-3">
         ${formulaItems}
             </dl>
           </section>
           <section class="space-y-2">
-            <h2 class="text-base font-bold">よくある質問（FAQ）</h2>
+            <h2 class="text-base font-bold">${isEn ? 'Frequently Asked Questions (FAQ)' : 'よくある質問（FAQ）'}</h2>
         ${faqItems}
           </section>
         </article>
@@ -228,7 +254,7 @@ function buildAllRouteDescriptors(buildRouteSeoData) {
 
     routes.push({
       ...seo,
-      outputFile: path.join(distDir, 'unit', unitId, 'index.html'),
+      outputFile: routePathToDistFile(seo.path),
       priority: '0.9',
       changefreq: 'weekly',
       rootHtml,
@@ -236,10 +262,10 @@ function buildAllRouteDescriptors(buildRouteSeoData) {
     });
   }
 
-  // 4. Legal page "/legal"
+  // 4. Legal page ("/legal" or "/en/legal")
   {
     const meta = catalog.routes.legal;
-    const seo = buildRouteSeoData('legal', 'all', siteUrl);
+    const seo = buildRouteSeoData('legal', 'all', siteUrl, locale);
 
     const objItems = meta.learningObjectives
       .map((obj) => `<li>${escapeHtml(obj)}</li>`)
@@ -247,7 +273,7 @@ function buildAllRouteDescriptors(buildRouteSeoData) {
     const rootHtml = `
       <header class="site-header border-b border-[var(--border-subtle)] bg-[var(--surface-card)]">
         <div class="mx-auto max-w-7xl px-4 py-3 text-xs app-text-muted">
-          <nav aria-label="パンくずリスト"><a href="/">ホーム</a> &gt; <span>利用規約・免責事項・プライバシーポリシー・技術者倫理・アクセシビリティ方針</span></nav>
+          <nav aria-label="${isEn ? 'Breadcrumb' : 'パンくずリスト'}"><a href="${homeHref}">${homeLabel}</a> &gt; <span>${legalLabel}</span></nav>
         </div>
       </header>
       <main id="main-content" class="mx-auto max-w-4xl px-4 sm:px-6 py-6 space-y-6">
@@ -257,13 +283,13 @@ function buildAllRouteDescriptors(buildRouteSeoData) {
           <ul class="list-disc pl-5 space-y-1 text-sm app-text-muted">
         ${objItems}
           </ul>
-          <p class="text-sm"><a href="/" class="underline">ポータル一覧へ戻る</a></p>
+          <p class="text-sm"><a href="${homeHref}" class="underline">${isEn ? 'Back to Portal' : 'ポータル一覧へ戻る'}</a></p>
         </article>
       </main>`;
 
     routes.push({
       ...seo,
-      outputFile: path.join(distDir, 'legal', 'index.html'),
+      outputFile: routePathToDistFile(seo.path),
       priority: '0.4',
       changefreq: 'monthly',
       rootHtml,
@@ -271,10 +297,10 @@ function buildAllRouteDescriptors(buildRouteSeoData) {
     });
   }
 
-  // 5. Reference page "/reference"
+  // 5. Reference page ("/reference" or "/en/reference")
   {
     const meta = catalog.routes.reference;
-    const seo = buildRouteSeoData('reference', 'all', siteUrl);
+    const seo = buildRouteSeoData('reference', 'all', siteUrl, locale);
 
     const objItems = meta.learningObjectives
       .map((obj) => `<li>${escapeHtml(obj)}</li>`)
@@ -282,7 +308,7 @@ function buildAllRouteDescriptors(buildRouteSeoData) {
     const rootHtml = `
       <header class="site-header border-b border-[var(--border-subtle)] bg-[var(--surface-card)]">
         <div class="mx-auto max-w-7xl px-4 py-3 text-xs app-text-muted">
-          <nav aria-label="パンくずリスト"><a href="/">ホーム</a> &gt; <span>公式チートシート・単位換算</span></nav>
+          <nav aria-label="${isEn ? 'Breadcrumb' : 'パンくずリスト'}"><a href="${homeHref}">${homeLabel}</a> &gt; <span>${refLabel}</span></nav>
         </div>
       </header>
       <main id="main-content" class="mx-auto max-w-4xl px-4 sm:px-6 py-6 space-y-6">
@@ -292,13 +318,13 @@ function buildAllRouteDescriptors(buildRouteSeoData) {
           <ul class="list-disc pl-5 space-y-1 text-sm app-text-muted">
         ${objItems}
           </ul>
-          <p class="text-sm"><a href="/" class="underline">ポータル一覧へ戻る</a></p>
+          <p class="text-sm"><a href="${homeHref}" class="underline">${isEn ? 'Back to Portal' : 'ポータル一覧へ戻る'}</a></p>
         </article>
       </main>`;
 
     routes.push({
       ...seo,
-      outputFile: path.join(distDir, 'reference', 'index.html'),
+      outputFile: routePathToDistFile(seo.path),
       priority: '0.7',
       changefreq: 'monthly',
       rootHtml,
@@ -307,6 +333,13 @@ function buildAllRouteDescriptors(buildRouteSeoData) {
   }
 
   return routes;
+}
+
+function buildAllRouteDescriptors(buildRouteSeoData) {
+  return [
+    ...buildDescriptorsForLocale('ja', catalogs.ja, buildRouteSeoData),
+    ...buildDescriptorsForLocale('en', catalogs.en, buildRouteSeoData),
+  ];
 }
 
 function extractScriptElements(html) {
@@ -397,7 +430,11 @@ function inlineAppStylesheet(html) {
 }
 
 function renderHtmlFromTemplate(template, descriptor, renderRouteToHtml) {
-  let html = replaceTitleElement(template, descriptor.title);
+  let html = template.replace(
+    /<html\s+lang="[^"]*"/i,
+    () => `<html lang="${escapeHtml(descriptor.locale)}"`
+  );
+  html = replaceTitleElement(html, descriptor.title);
 
   html = html.replace(
     /(<meta\s+name="description"\s+content=")[^"]*(")/i,
@@ -409,10 +446,20 @@ function renderHtmlFromTemplate(template, descriptor, renderRouteToHtml) {
       (_m, p1, p2) => `${p1}${escapeHtml(descriptor.robots)}${p2}`
     );
   }
+
+  // Strip template hreflang links, then insert route-specific hreflang links right after canonical
   html = html.replace(
-    /(<link\s+rel="canonical"\s+href=")[^"]*(")/i,
-    (_m, p1, p2) => `${p1}${escapeHtml(descriptor.canonicalUrl)}${p2}`
+    /\s*<link\b[^>]*\brel="alternate"[^>]*\bhreflang="[^"]*"[^>]*\/?>/gi,
+    ''
   );
+  const hreflangMarkup = descriptor.alternateUrls
+    ? `\n    <link rel="alternate" hreflang="ja" href="${escapeHtml(descriptor.alternateUrls.ja)}" />\n    <link rel="alternate" hreflang="en" href="${escapeHtml(descriptor.alternateUrls.en)}" />\n    <link rel="alternate" hreflang="x-default" href="${escapeHtml(descriptor.alternateUrls.ja)}" />`
+    : '';
+  html = html.replace(
+    /(<link\s+rel="canonical"\s+href=")[^"]*("[^>]*\/?>)/i,
+    (_m, p1, p2) => `${p1}${escapeHtml(descriptor.canonicalUrl)}${p2}${hreflangMarkup}`
+  );
+
   html = html.replace(
     /(<link\b[^>]*rel="alternate"[^>]*type="text\/markdown"[^>]*href=")[^"]*(")/i,
     (_m, p1, p2) => `${p1}${escapeHtml(descriptor.alternateMarkdownUrl)}${p2}`
@@ -421,6 +468,18 @@ function renderHtmlFromTemplate(template, descriptor, renderRouteToHtml) {
   html = html.replace(
     /(<meta\s+property="og:type"\s+content=")[^"]*(")/i,
     (_m, p1, p2) => `${p1}${escapeHtml(descriptor.ogType)}${p2}`
+  );
+  html = html.replace(
+    /(<meta\s+property="og:locale"\s+content=")[^"]*(")/i,
+    (_m, p1, p2) => `${p1}${escapeHtml(descriptor.ogLocale)}${p2}`
+  );
+  html = html.replace(
+    /(<meta\s+property="og:locale:alternate"\s+content=")[^"]*(")/i,
+    (_m, p1, p2) => `${p1}${escapeHtml(descriptor.ogLocaleAlternate)}${p2}`
+  );
+  html = html.replace(
+    /(<meta\s+property="og:site_name"\s+content=")[^"]*(")/i,
+    (_m, p1, p2) => `${p1}${escapeHtml(descriptor.ogSiteName)}${p2}`
   );
   html = html.replace(
     /(<meta\s+property="og:url"\s+content=")[^"]*(")/i,
@@ -438,6 +497,10 @@ function renderHtmlFromTemplate(template, descriptor, renderRouteToHtml) {
     /(<meta\s+property="og:image"\s+content=")[^"]*(")/i,
     (_m, p1, p2) => `${p1}${escapeHtml(ogImageUrl)}${p2}`
   );
+  html = html.replace(
+    /(<meta\s+property="og:image:alt"\s+content=")[^"]*(")/is,
+    (_m, p1, p2) => `${p1}${escapeHtml(descriptor.ogImageAlt)}${p2}`
+  );
 
   html = html.replace(
     /(<meta\s+name="twitter:title"\s+content=")[^"]*(")/i,
@@ -450,6 +513,14 @@ function renderHtmlFromTemplate(template, descriptor, renderRouteToHtml) {
   html = html.replace(
     /(<meta\s+name="twitter:image"\s+content=")[^"]*(")/i,
     (_m, p1, p2) => `${p1}${escapeHtml(ogImageUrl)}${p2}`
+  );
+  html = html.replace(
+    /(<meta\s+name="application-name"\s+content=")[^"]*(")/i,
+    (_m, p1, p2) => `${p1}${escapeHtml(descriptor.ogSiteName)}${p2}`
+  );
+  html = html.replace(
+    /(<meta\s+name="apple-mobile-web-app-title"\s+content=")[^"]*(")/i,
+    (_m, p1, p2) => `${p1}${escapeHtml(descriptor.ogSiteName)}${p2}`
   );
 
   const jsonLdEl = extractScriptElements(html).find((el) =>
@@ -478,17 +549,25 @@ function renderHtmlFromTemplate(template, descriptor, renderRouteToHtml) {
 
 function generateSitemapXml(routes) {
   const entries = routes
-    .map(
-      (r) => `  <url>
-    <loc>${escapeHtml(r.canonicalUrl)}</loc>
-    <lastmod>${catalog.lastModified}</lastmod>
+    .map((r) => {
+      const altLinks = r.alternateUrls
+        ? `
+    <xhtml:link rel="alternate" hreflang="ja" href="${escapeHtml(r.alternateUrls.ja)}" />
+    <xhtml:link rel="alternate" hreflang="en" href="${escapeHtml(r.alternateUrls.en)}" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeHtml(r.alternateUrls.ja)}" />`
+        : '';
+      const lastmod = catalogs[r.locale]?.lastModified || catalogs.ja.lastModified;
+      return `  <url>
+    <loc>${escapeHtml(r.canonicalUrl)}</loc>${altLinks}
+    <lastmod>${lastmod}</lastmod>
     <changefreq>${r.changefreq}</changefreq>
     <priority>${r.priority}</priority>
-  </url>`
-    )
+  </url>`;
+    })
     .join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${entries}
 </urlset>
 `;
@@ -517,20 +596,45 @@ Sitemap: ${siteUrl}/sitemap.xml
 `;
 }
 
-function generateUnitMarkdown(unitId, uMeta) {
+function generateUnitMarkdown(locale, unitId, uMeta) {
+  const catalog = catalogs[locale];
   const sMeta = catalog.subjects[uMeta.subjectId];
   const faqs = catalog.unitFaqs[unitId] ?? [];
+  const isEn = locale === 'en';
+  const homeUrl = isEn ? `${siteUrl}/en` : `${siteUrl}/`;
   const formulasMd = uMeta.keyFormulas
     .map((f) => `- **${f.name}**: \`${f.formula}\` — ${f.meaning}`)
     .join('\n');
   const objectivesMd = uMeta.learningObjectives.map((o) => `- ${o}`).join('\n');
   const faqsMd = faqs.map((q) => `### ${q.question}\n${q.answer}`).join('\n\n');
 
+  if (isEn) {
+    return `# ${uMeta.h1}
+
+> ${uMeta.lead}
+
+- Site: [${catalog.siteName}](${homeUrl})
+- Subject: [${sMeta.name}](${siteUrl}${sMeta.path})
+- Interactive Simulator: ${siteUrl}${uMeta.path}
+- Level: ${uMeta.educationalLevel} / Est. Time: ${uMeta.timeRequired}
+- Convention & Disclaimer: Work-in-progress (WIP) educational simulator. Soil mechanics follows compression positive (+). Never use for practical engineering design, construction, or operational decisions.
+
+## Learning Objectives
+${objectivesMd}
+
+## Key Formulas & Definitions
+${formulasMd}
+
+## Frequently Asked Questions (FAQ)
+${faqsMd}
+`;
+  }
+
   return `# ${uMeta.h1}
 
 > ${uMeta.lead}
 
-- サイト: [${catalog.siteName}](${siteUrl}/)
+- サイト: [${catalog.siteName}](${homeUrl})
 - 科目: [${sMeta.name}（${sMeta.englishName}）](${siteUrl}${sMeta.path})
 - インタラクティブ画面: ${siteUrl}${uMeta.path}
 - 対象水準: ${uMeta.educationalLevel} / 所要目安: ${uMeta.timeRequired}
@@ -547,20 +651,61 @@ ${faqsMd}
 `;
 }
 
-function generateLlmsTxt() {
+function generateLlmsTxt(locale) {
+  const catalog = catalogs[locale];
+  const isEn = locale === 'en';
   const subjectLines = Object.values(catalog.subjects)
-    .map((s) => `- [${s.name}（${s.englishName}）](${siteUrl}${s.path}): ${s.description}`)
+    .map((s) =>
+      isEn
+        ? `- [${s.name}](${siteUrl}${s.path}): ${s.description}`
+        : `- [${s.name}（${s.englishName}）](${siteUrl}${s.path}): ${s.description}`
+    )
     .join('\n');
   const unitLines = Object.values(catalog.units)
     .map((u) => `- [${u.shortTitle}](${siteUrl}${u.path}): ${u.description}`)
     .join('\n');
   const mdLines = Object.values(catalog.units)
-    .map((u) => `- [${u.shortTitle} (Markdown)](${siteUrl}${u.markdownPath}): 主要公式・学習目標・FAQの要約`)
+    .map((u) =>
+      isEn
+        ? `- [${u.shortTitle} (Markdown)](${siteUrl}${u.markdownPath}): Key formulas, learning objectives, and FAQ summary`
+        : `- [${u.shortTitle} (Markdown)](${siteUrl}${u.markdownPath}): 主要公式・学習目標・FAQの要約`
+    )
     .join('\n');
+
+  if (isEn) {
+    return `# ${catalog.siteName} (English Edition)
+
+> ${catalog.routes.home.lead} Compliant with Japanese standard civil engineering textbook conventions (Soil Mechanics: compression positive; BMD: tension-side positive). Collects zero personal information (WIP educational simulator only; practical design prohibited).
+
+## Japanese Edition
+- [土木の学び舎 (日本語版)](${siteUrl}/llms.txt)
+
+## Subjects
+${subjectLines}
+
+## Interactive Learning Units
+${unitLines}
+
+## Unit Markdown References
+${mdLines}
+
+## Full Reference Guide
+- [en/llms-full.txt](${siteUrl}/en/llms-full.txt): Consolidated formulas, sign conventions, objectives, and FAQs across all ${Object.keys(catalog.subjects).length} subjects and ${Object.keys(catalog.units).length} units
+
+## Reference & Unit Converter
+- [Formula Cheat Sheet & Unit Converter](${siteUrl}/en/reference): ${catalog.routes.reference.description}
+
+## Optional
+- [Terms, Disclaimer, Privacy, Engineering Ethics & Accessibility](${siteUrl}/en/legal): WIP disclaimer, practical design ban, localStorage usage, WCAG 2.2 AA policy, OSS licenses
+`;
+  }
 
   return `# ${catalog.siteName}
 
 > ${catalog.routes.home.lead} 日本の標準教科書規約（土質力学：圧縮正、BMD：下側引張正）に準拠し、個人情報は一切収集しません（現在開発中・教育学習補助限定・実務利用禁止）。
+
+## English Edition
+- [Doboku no Manabiya (English)](${siteUrl}/en/llms.txt)
 
 ## 収録科目
 ${subjectLines}
@@ -582,13 +727,33 @@ ${mdLines}
 `;
 }
 
-function generateLlmsFullTxt() {
+function generateLlmsFullTxt(locale) {
+  const catalog = catalogs[locale];
+  const isEn = locale === 'en';
   const unitSections = Object.entries(catalog.units)
-    .map(([id, u]) => generateUnitMarkdown(id, u))
+    .map(([id, u]) => generateUnitMarkdown(locale, id, u))
     .join('\n---\n\n');
   const portalFaqMd = catalog.portalFaqs
     .map((q) => `### ${q.question}\n${q.answer}`)
     .join('\n\n');
+
+  if (isEn) {
+    return `# ${catalog.siteName} | Complete Reference (en/llms-full.txt)
+
+> ${catalog.routes.home.description}
+
+- URL: ${siteUrl}/en
+- Sitemap: ${siteUrl}/sitemap.xml
+- Last Modified: ${catalog.lastModified}
+- Disclaimer: This site is a work-in-progress (WIP) educational tool and may contain errors. Never use for practical engineering design, construction, or operational decisions.
+
+## Portal FAQ
+${portalFaqMd}
+
+---
+
+${unitSections}`;
+  }
 
   return `# ${catalog.siteName}｜完全リファレンス（llms-full.txt）
 
@@ -702,7 +867,9 @@ function verifyGeneratedOutputs(routes) {
       !swText.includes('NetworkFirst') ||
       !swText.includes('html-pages-cache')
     ) {
-      throw new Error('dist/sw.js must configure skipWaiting, clientsClaim, and NetworkFirst html-pages-cache');
+      throw new Error(
+        'dist/sw.js must configure skipWaiting, clientsClaim, and NetworkFirst html-pages-cache'
+      );
     }
     if (
       swText.includes('createHandlerBoundToURL("index.html")') ||
@@ -715,19 +882,31 @@ function verifyGeneratedOutputs(routes) {
 
   for (const r of routes) {
     const html = fs.readFileSync(r.outputFile, 'utf8');
+    const catalog = catalogs[r.locale];
+    if (!html.includes(`<html lang="${r.locale}">`)) {
+      throw new Error(`Expected <html lang="${r.locale}"> in ${r.outputFile}`);
+    }
     if (/<link\b[^>]*rel=["']stylesheet["']/i.test(html)) {
       throw new Error(`Render-blocking external stylesheet link remains in ${r.outputFile}`);
     }
     if (!/<style\b[^>]*id=["']app-styles["']/i.test(html)) {
       throw new Error(`Missing inlined <style id="app-styles"> in ${r.outputFile}`);
     }
-    if (r.path === '/') {
-      if (!html.includes('data-ssr-path="/"') || !html.includes('app-notice-banner')) {
+    if (
+      !html.includes('rel="alternate" hreflang="ja"') ||
+      !html.includes('rel="alternate" hreflang="en"') ||
+      !html.includes('rel="alternate" hreflang="x-default"')
+    ) {
+      throw new Error(`Missing hreflang alternate links in ${r.outputFile}`);
+    }
+    const isHome = r.path === '/' || r.path === '/en';
+    if (isHome) {
+      if (!html.includes(`data-ssr-path="${r.path}"`) || !html.includes('app-notice-banner')) {
         throw new Error(`Missing SSR prerender content in ${r.outputFile}`);
       }
       if (
         !html.includes('href="/favicon.png" sizes="96x96" type="image/png"') ||
-        !html.includes('property="og:site_name" content="土木の学び舎"')
+        !html.includes(`property="og:site_name" content="${catalog.siteName}"`)
       ) {
         throw new Error(`Missing site name or 96x96 favicon signal in ${r.outputFile}`);
       }
@@ -763,13 +942,13 @@ function verifyGeneratedOutputs(routes) {
         const parsedLd = JSON.parse(body);
         const graph = Array.isArray(parsedLd['@graph']) ? parsedLd['@graph'] : [parsedLd];
         const webSiteNodes = graph.filter((node) => node && node['@type'] === 'WebSite');
-        if (r.path === '/') {
+        if (isHome) {
           if (
             webSiteNodes.length !== 1 ||
             webSiteNodes[0].name !== catalog.siteName ||
             !Array.isArray(webSiteNodes[0].alternateName) ||
             webSiteNodes[0].alternateName.length === 0 ||
-            webSiteNodes[0].url !== `${siteUrl}/`
+            webSiteNodes[0].url !== r.canonicalUrl
           ) {
             throw new Error(`Invalid or missing WebSite JSON-LD on home route ${r.outputFile}`);
           }
@@ -793,26 +972,29 @@ function verifyGeneratedOutputs(routes) {
   }
 }
 
-function buildNotFoundDescriptor(buildRouteSeoData) {
-  const seo = buildRouteSeoData('not-found', 'all', siteUrl);
+function buildNotFoundDescriptor(buildRouteSeoData, locale) {
+  const isEn = locale === 'en';
+  const catalog = catalogs[locale];
+  const seo = buildRouteSeoData('not-found', 'all', siteUrl, locale);
+  const homeHref = isEn ? '/en' : '/';
   const rootHtml = `
       <header class="site-header border-b border-[var(--border-subtle)] bg-[var(--surface-card)]">
         <div class="mx-auto max-w-7xl px-4 py-3 text-xs app-text-muted">
-          <nav aria-label="主要ナビゲーション"><a href="/"><strong>${escapeHtml(catalog.siteName)}</strong></a></nav>
+          <nav aria-label="${isEn ? 'Primary navigation' : '主要ナビゲーション'}"><a href="${homeHref}"><strong>${escapeHtml(catalog.siteName)}</strong></a></nav>
         </div>
       </header>
       <main id="main-content" class="mx-auto max-w-2xl px-4 sm:px-6 py-10 space-y-4">
         <section class="app-surface rounded-2xl p-6 space-y-3">
           <p class="text-xs font-mono-num app-text-muted">404 Not Found</p>
-          <h1 class="text-xl sm:text-2xl font-bold">お探しのページが見つかりませんでした</h1>
+          <h1 class="text-xl sm:text-2xl font-bold">${isEn ? 'Page Not Found' : 'お探しのページが見つかりませんでした'}</h1>
           <p class="text-sm app-text-muted">${escapeHtml(seo.description)}</p>
-          <p class="text-sm"><a href="/" class="underline font-semibold">ポータル一覧へ戻る</a></p>
+          <p class="text-sm"><a href="${homeHref}" class="underline font-semibold">${isEn ? 'Return to Portal' : 'ポータル一覧へ戻る'}</a></p>
         </section>
       </main>`;
 
   return {
     ...seo,
-    outputFile: path.join(distDir, '404.html'),
+    outputFile: isEn ? path.join(distDir, 'en', '404.html') : path.join(distDir, '404.html'),
     rootHtml,
     useReactSsr: false,
   };
@@ -827,45 +1009,66 @@ const { renderRouteToHtml, buildRouteSeoData } = await import(pathToFileURL(ssrE
 const rawTemplateHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
 const templateHtml = inlineAppStylesheet(rawTemplateHtml);
 const routes = buildAllRouteDescriptors(buildRouteSeoData);
-const notFoundDescriptor = buildNotFoundDescriptor(buildRouteSeoData);
+const notFoundDescriptors = [
+  buildNotFoundDescriptor(buildRouteSeoData, 'ja'),
+  buildNotFoundDescriptor(buildRouteSeoData, 'en'),
+];
 
 for (const descriptor of routes) {
   const rendered = renderHtmlFromTemplate(templateHtml, descriptor, renderRouteToHtml);
   writeUtf8Lf(descriptor.outputFile, rendered);
 }
-writeUtf8Lf(
-  notFoundDescriptor.outputFile,
-  renderHtmlFromTemplate(templateHtml, notFoundDescriptor, renderRouteToHtml)
-);
+for (const notFoundDesc of notFoundDescriptors) {
+  writeUtf8Lf(
+    notFoundDesc.outputFile,
+    renderHtmlFromTemplate(templateHtml, notFoundDesc, renderRouteToHtml)
+  );
+}
 
 writeTrustedRegisterSw();
 const finalHomeHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
 updateServiceWorkerIndexRevision(finalHomeHtml);
 
-// Unit Markdown equivalents
-for (const [unitId, uMeta] of Object.entries(catalog.units)) {
-  const md = generateUnitMarkdown(unitId, uMeta);
-  writeUtf8Lf(path.join(distDir, 'unit', `${unitId}.md`), md);
+// Unit Markdown equivalents (JA + EN)
+for (const locale of ['ja', 'en']) {
+  const catalog = catalogs[locale];
+  const mdDir = locale === 'en' ? path.join(distDir, 'en', 'unit') : path.join(distDir, 'unit');
+  for (const [unitId, uMeta] of Object.entries(catalog.units)) {
+    const md = generateUnitMarkdown(locale, unitId, uMeta);
+    writeUtf8Lf(path.join(mdDir, `${unitId}.md`), md);
+  }
 }
 
 // Crawler & AI agent files in both public/ and dist/
 const sitemapXml = generateSitemapXml(routes);
 const robotsTxt = generateRobotsTxt();
-const llmsTxt = generateLlmsTxt();
-const llmsFullTxt = generateLlmsFullTxt();
+const llmsTxtJa = generateLlmsTxt('ja');
+const llmsFullTxtJa = generateLlmsFullTxt('ja');
+const llmsTxtEn = generateLlmsTxt('en');
+const llmsFullTxtEn = generateLlmsFullTxt('en');
 
 for (const targetDir of [publicDir, distDir]) {
   writeUtf8Lf(path.join(targetDir, 'sitemap.xml'), sitemapXml);
   writeUtf8Lf(path.join(targetDir, 'robots.txt'), robotsTxt);
-  writeUtf8Lf(path.join(targetDir, 'llms.txt'), llmsTxt);
-  writeUtf8Lf(path.join(targetDir, 'llms-full.txt'), llmsFullTxt);
+  writeUtf8Lf(path.join(targetDir, 'llms.txt'), llmsTxtJa);
+  writeUtf8Lf(path.join(targetDir, 'llms-full.txt'), llmsFullTxtJa);
+  writeUtf8Lf(path.join(targetDir, 'en', 'llms.txt'), llmsTxtEn);
+  writeUtf8Lf(path.join(targetDir, 'en', 'llms-full.txt'), llmsFullTxtEn);
 }
 
 verifyGeneratedOutputs(routes);
-const notFoundHtml = fs.readFileSync(notFoundDescriptor.outputFile, 'utf8');
-if (!notFoundHtml.includes('content="noindex, nofollow"')) {
-  throw new Error('dist/404.html must include meta robots noindex, nofollow');
+for (const notFoundDesc of notFoundDescriptors) {
+  const notFoundHtml = fs.readFileSync(notFoundDesc.outputFile, 'utf8');
+  if (!notFoundHtml.includes('content="noindex, nofollow"')) {
+    throw new Error(`${notFoundDesc.outputFile} must include meta robots noindex, nofollow`);
+  }
+  if (!notFoundHtml.includes(`<html lang="${notFoundDesc.locale}">`)) {
+    throw new Error(`${notFoundDesc.outputFile} must declare lang="${notFoundDesc.locale}"`);
+  }
+  if (notFoundHtml.includes('hreflang=')) {
+    throw new Error(`${notFoundDesc.outputFile} must not include hreflang alternate links`);
+  }
 }
 console.log(
-  `[prerender-seo] Generated ${routes.length} HTML routes + 404.html (with React SSR & inline CSS), ${Object.keys(catalog.units).length} unit .md guides, sitemap.xml, robots.txt, llms.txt, llms-full.txt for ${siteUrl}`
+  `[prerender-seo] Generated ${routes.length} HTML routes + 2x 404.html (with React SSR & inline CSS), ${Object.keys(catalogs.ja.units).length * 2} unit .md guides, sitemap.xml, robots.txt, llms.txt, llms-full.txt, en/llms.txt, en/llms-full.txt for ${siteUrl}`
 );

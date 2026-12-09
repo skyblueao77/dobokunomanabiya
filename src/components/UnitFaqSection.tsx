@@ -1,8 +1,9 @@
 import React from 'react';
 import { HelpCircle, MessageSquareWarning } from 'lucide-react';
-import seoUnitsCatalog from '../data/seoUnitsCatalog.json';
-import { LEARNING_UNITS, type UnitId } from '../data/curriculum';
+import { getSeoUnitsCatalog } from '../data/seoUnitsData';
+import { LEARNING_UNITS, getUnitTitle, type UnitId } from '../data/curriculum';
 import type { FeedbackContext } from '../utils/feedback';
+import { useI18n } from '../utils/i18n';
 import { MathFormula } from './MathFormula';
 import { MathText } from './MathText';
 
@@ -30,13 +31,19 @@ interface RichFaqMath {
 }
 
 export const UnitFaqSection: React.FC<UnitFaqSectionProps> = ({ unitId, onOpenFeedback }) => {
+  const { locale, t } = useI18n();
+  const seoUnitsCatalog = getSeoUnitsCatalog(locale);
+
   const unitMeta = (seoUnitsCatalog.units as Record<string, UnitCatalogEntry | undefined>)[
     unitId
   ];
   const faqs =
-    (seoUnitsCatalog.unitFaqs as Record<string, Array<{ question: string; answer: string }> | undefined>)[
-      unitId
-    ] ?? [];
+    (
+      seoUnitsCatalog.unitFaqs as Record<
+        string,
+        Array<{ question: string; answer: string }> | undefined
+      >
+    )[unitId] ?? [];
   const faqsMath =
     (seoUnitsCatalog.unitFaqsMath as Record<string, RichFaqMath[] | undefined>)[unitId] ?? [];
   const unitInfo = LEARNING_UNITS.find((u) => u.id === unitId);
@@ -56,14 +63,19 @@ export const UnitFaqSection: React.FC<UnitFaqSectionProps> = ({ unitId, onOpenFe
           className="text-base font-bold inline-flex items-center gap-2"
         >
           <HelpCircle className="h-4 w-4 text-blue-700 dark:text-blue-400" aria-hidden="true" />
-          この単元の重要公式・よくある質問（FAQ）
+          {t(
+            'この単元の重要公式・よくある質問（FAQ）',
+            'Key Formulas & Frequently Asked Questions (FAQ)'
+          )}
         </h2>
-        <span className="text-xs app-text-muted">学習ポイントの整理</span>
+        <span className="text-xs app-text-muted">
+          {t('学習ポイントの整理', 'Unit Summary')}
+        </span>
       </div>
 
       {unitMeta && unitMeta.keyFormulas.length > 0 && (
         <div className="space-y-2">
-          <h3 className="text-sm font-bold">主要公式と定義</h3>
+          <h3 className="text-sm font-bold">{t('主要公式と定義', 'Key Formulas & Definitions')}</h3>
           <dl className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {unitMeta.keyFormulas.map((rawItem) => {
               const item = rawItem as RichKeyFormula;
@@ -85,7 +97,7 @@ export const UnitFaqSection: React.FC<UnitFaqSectionProps> = ({ unitId, onOpenFe
 
       {faqs.length > 0 && (
         <div className="space-y-2.5 pt-1">
-          <h3 className="text-sm font-bold">よくある質問（FAQ）</h3>
+          <h3 className="text-sm font-bold">{t('よくある質問（FAQ）', 'Frequently Asked Questions')}</h3>
           <div className="space-y-2.5">
             {faqs.map((faq, idx) => {
               const rich = faqsMath[idx];
@@ -110,21 +122,26 @@ export const UnitFaqSection: React.FC<UnitFaqSectionProps> = ({ unitId, onOpenFe
       {onOpenFeedback && (
         <div className="border-t border-[var(--border-subtle)] pt-3 flex flex-wrap items-center justify-between gap-2 text-xs no-print">
           <span className="app-text-muted">
-            この単元の数式・符号・図解・演習問題にお気づきの点がありますか？
+            {t(
+              'この単元の数式・符号・図解・演習問題にお気づきの点がありますか？',
+              'Spotted a formula, sign convention, diagram, or exercise issue in this unit?'
+            )}
           </span>
           <button
             type="button"
             onClick={() =>
               onOpenFeedback({
                 unitId,
-                unitTitle: unitInfo?.title ?? unitMeta?.shortTitle,
+                unitTitle: unitInfo ? getUnitTitle(unitInfo, locale) : unitMeta?.shortTitle,
                 category: 'formula',
               })
             }
             className="interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-semibold cursor-pointer"
           >
             <MessageSquareWarning className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" aria-hidden="true" />
-            <span>現在の計算条件付きで誤りを報告する</span>
+            <span>
+              {t('現在の計算条件付きで誤りを報告する', 'Report Error with Current Parameters')}
+            </span>
           </button>
         </div>
       )}

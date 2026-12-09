@@ -3,6 +3,7 @@ import {
   ChevronDown,
   Compass,
   Download,
+  Globe,
   Menu,
   MessageSquareWarning,
   Monitor,
@@ -15,10 +16,20 @@ import {
 } from 'lucide-react';
 import {
   SUBJECTS,
+  getSubjectName,
+  getSubjectNavLabel,
+  getUnitLevelLabel,
+  getUnitTitle,
   getUnitsBySubject,
   type SubjectId,
 } from '../data/curriculum';
-import { buildRoutePath, isPlainLeftClick, type AppRoute } from '../utils/router';
+import {
+  buildRoutePath,
+  isPlainLeftClick,
+  switchLocalePath,
+  type AppRoute,
+} from '../utils/router';
+import { getAlternateLocale, useI18n, type Locale } from '../utils/i18n';
 import { PhraseText } from './PhraseText';
 import {
   exportProgressJson,
@@ -39,7 +50,9 @@ const NAV_GROUP_KEYS: readonly string[] = [
 interface PortalHeaderProps {
   activeRoute: AppRoute;
   activeSubject: SubjectId;
+  currentSearch?: string;
   onNavigate: (route: AppRoute, subjectOverride?: SubjectId) => void;
+  onSwitchLocale: (nextLocale: Locale) => void;
   themePref: ThemePreference;
   onChangeTheme: (pref: ThemePreference) => void;
   onRefreshApp: () => Promise<{ status: 'reloading' | 'offline' }>;
@@ -117,7 +130,9 @@ function positionPopoverFallback(
 export const PortalHeader: React.FC<PortalHeaderProps> = ({
   activeRoute,
   activeSubject,
+  currentSearch = '',
   onNavigate,
+  onSwitchLocale,
   themePref,
   onChangeTheme,
   onRefreshApp,
@@ -126,6 +141,10 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
   onResetProgress,
   onOpenFeedback,
 }) => {
+  const { locale, isEn, t } = useI18n();
+  const altLocale = getAlternateLocale(locale);
+  const altHref = switchLocalePath(activeRoute, activeSubject, currentSearch, altLocale);
+
   const baseId = useId();
   const menuId = `${baseId}-site-menu`;
   const settingsId = `${baseId}-settings`;
@@ -154,9 +173,15 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
       link.click();
       link.remove();
       URL.revokeObjectURL(url);
-      setProgressNotice({ kind: 'ok', text: '学習進捗を JSON ファイルとして保存しました。' });
+      setProgressNotice({
+        kind: 'ok',
+        text: t('学習進捗を JSON ファイルとして保存しました。', 'Study progress saved as JSON.'),
+      });
     } catch {
-      setProgressNotice({ kind: 'err', text: '進捗の書き出しに失敗しました。' });
+      setProgressNotice({
+        kind: 'err',
+        text: t('進捗の書き出しに失敗しました。', 'Failed to export progress.'),
+      });
     }
   };
 
@@ -169,13 +194,22 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
       const parsed: unknown = JSON.parse(text);
       const normalized = validateAndNormalizeProgress(parsed);
       if (!normalized) {
-        setProgressNotice({ kind: 'err', text: '進捗データの形式が正しくありません。' });
+        setProgressNotice({
+          kind: 'err',
+          text: t('進捗データの形式が正しくありません。', 'Invalid progress data format.'),
+        });
         return;
       }
       onImportProgress(normalized);
-      setProgressNotice({ kind: 'ok', text: '学習進捗をファイルから復元しました。' });
+      setProgressNotice({
+        kind: 'ok',
+        text: t('学習進捗をファイルから復元しました。', 'Study progress restored from file.'),
+      });
     } catch {
-      setProgressNotice({ kind: 'err', text: 'JSON ファイルの読み込みに失敗しました。' });
+      setProgressNotice({
+        kind: 'err',
+        text: t('JSON ファイルの読み込みに失敗しました。', 'Failed to read JSON file.'),
+      });
     }
   };
 
@@ -195,7 +229,10 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
     dialog.returnValue = '';
     if (choice === 'reset') {
       onResetProgress();
-      setProgressNotice({ kind: 'ok', text: '学習進捗を初期化しました。' });
+      setProgressNotice({
+        kind: 'ok',
+        text: t('学習進捗を初期化しました。', 'Study progress has been reset.'),
+      });
     }
   };
 
@@ -206,11 +243,21 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
     try {
       const res = await onRefreshApp();
       if (res.status === 'offline') {
-        setRefreshNotice('現在オフラインのため更新できません。通信環境を確認してください。');
+        setRefreshNotice(
+          t(
+            '現在オフラインのため更新できません。通信環境を確認してください。',
+            'Cannot check updates while offline. Check your connection.'
+          )
+        );
         setIsRefreshing(false);
       }
     } catch {
-      setRefreshNotice('更新の確認に失敗しました。ページを再読み込みしてください。');
+      setRefreshNotice(
+        t(
+          '更新の確認に失敗しました。ページを再読み込みしてください。',
+          'Update check failed. Please reload the page.'
+        )
+      );
       setIsRefreshing(false);
     }
   };
@@ -386,6 +433,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
   };
 
   const isPortalAllCurrent = activeRoute === 'home' && activeSubject === 'all';
+  const homeHref = buildRoutePath('home', 'all', '', locale);
 
   return (
     <header
@@ -394,12 +442,12 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
       }`}
     >
       <a href="#main-content" className="skip-link visually-hidden">
-        メインコンテンツへスキップ
+        {t('メインコンテンツへスキップ', 'Skip to main content')}
       </a>
 
-      <div className="header-inner mx-auto max-w-7xl px-2.5 sm:px-6 py-2 flex items-center justify-between gap-2 sm:gap-3">
+      <div className="header-inner mx-auto max-w-7xl px-1.5 min-[380px]:px-3 sm:px-6 py-2 flex items-center justify-between gap-1 min-[380px]:gap-2 sm:gap-3">
         <a
-          href={buildRoutePath('home', 'all')}
+          href={homeHref}
           onClick={(e) => {
             if (isPlainLeftClick(e)) {
               e.preventDefault();
@@ -407,31 +455,32 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
               closeAllNavigationPopovers();
             }
           }}
-          className="site-logo flex items-center gap-1.5 sm:gap-2 rounded-lg px-1 py-1 shrink-0"
+          className="site-logo flex items-center gap-1.5 sm:gap-2 rounded-lg px-0.5 min-[380px]:px-1 py-1 shrink-0"
         >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-700 text-white shadow-sm">
+          <span className="flex h-7 w-7 min-[380px]:h-8 min-[380px]:w-8 shrink-0 items-center justify-center rounded-lg bg-blue-700 text-white shadow-sm">
             <Compass className="h-4 w-4" aria-hidden="true" />
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="text-sm sm:text-base font-bold leading-tight whitespace-nowrap">
-              土木の学び舎
+            <span className="text-[11px] min-[360px]:text-xs min-[420px]:text-sm sm:text-base font-bold leading-tight whitespace-nowrap">
+              {t('土木の学び舎', 'Doboku no Manabiya')}
             </span>
-            <span className="app-notice-badge hidden min-[380px]:inline-flex shrink-0 rounded px-1.5 py-0.5 text-xs font-bold leading-none">
-              開発中
+            <span className="app-notice-badge hidden min-[480px]:inline-flex shrink-0 rounded px-1.5 py-0.5 text-xs font-bold leading-none">
+              {t('開発中', 'WIP')}
             </span>
           </span>
         </a>
 
-        <nav className="site-nav" aria-label="主要ナビゲーション">
+        <nav className="site-nav" aria-label={t('主要ナビゲーション', 'Primary')}>
           <button
             type="button"
             popoverTarget={menuId}
             popoverTargetAction="toggle"
             aria-controls={menuId}
-            className="menu-button interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-2.5 sm:px-3 py-1.5 text-xs font-semibold cursor-pointer"
+            aria-label={t('メニュー', 'Menu')}
+            className="menu-button interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-2 sm:px-3 py-1.5 text-xs font-semibold cursor-pointer"
           >
             <Menu className="h-4 w-4" aria-hidden="true" />
-            <span>メニュー</span>
+            <span className="hidden min-[440px]:inline">{t('メニュー', 'Menu')}</span>
           </button>
 
           <ul
@@ -442,7 +491,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
           >
             <li>
               <a
-                href={buildRoutePath('home', 'all')}
+                href={homeHref}
                 aria-current={isPortalAllCurrent ? 'page' : undefined}
                 onClick={(e) => {
                   if (isPlainLeftClick(e)) {
@@ -451,9 +500,9 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                     closeAllNavigationPopovers();
                   }
                 }}
-                className="nav-link-item inline-flex items-center rounded-md px-3 py-2 text-xs sm:text-sm font-medium hover:bg-[var(--surface-subtle)] transition-colors"
+                className="nav-link-item inline-flex items-center rounded-md px-2.5 py-2 text-xs sm:text-sm font-medium hover:bg-[var(--surface-subtle)] transition-colors"
               >
-                ポータル一覧
+                {t('ポータル一覧', 'Portal')}
               </a>
             </li>
 
@@ -461,6 +510,10 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
               const units = getUnitsBySubject(subject.id);
               const subId = `${baseId}-sub-${subject.id}`;
               const isSubjectActive = activeSubject === subject.id;
+              const subjectLabel = isWide
+                ? getSubjectNavLabel(subject, locale)
+                : getSubjectName(subject, locale);
+              const fullSubjectName = getSubjectName(subject, locale);
 
               return (
                 <li
@@ -480,9 +533,9 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                     popoverTarget={subId}
                     data-active-subject={isSubjectActive ? 'true' : undefined}
                     onClick={(e) => handleTriggerClick(subject.id, e)}
-                    className="dropdown-trigger nav-link-item inline-flex items-center justify-between gap-1 rounded-md px-3 py-2 text-xs sm:text-sm font-semibold hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
+                    className="dropdown-trigger nav-link-item inline-flex items-center justify-between gap-1 rounded-md px-2.5 py-2 text-xs sm:text-sm font-semibold hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
                   >
-                    <span>{subject.name}</span>
+                    <span>{subjectLabel}</span>
                     <ChevronDown
                       className="chevron-icon h-3.5 w-3.5 shrink-0 transition-transform duration-150"
                       aria-hidden="true"
@@ -502,7 +555,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                       return (
                         <li key={unit.id}>
                           <a
-                            href={buildRoutePath(unit.id)}
+                            href={buildRoutePath(unit.id, 'all', '', locale)}
                             aria-current={isUnitCurrent ? 'page' : undefined}
                             onClick={(e) => {
                               if (isPlainLeftClick(e)) {
@@ -514,10 +567,13 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                             className="dropdown-link flex flex-col items-start text-start gap-0.5 rounded-lg px-3 py-2 text-xs sm:text-sm hover:bg-[var(--surface-subtle)] transition-colors"
                           >
                             <span className="font-semibold leading-snug">
-                              <PhraseText text={unit.title} />
+                              <PhraseText text={getUnitTitle(unit, locale)} />
                             </span>
                             <span className="text-xs app-text-muted">
-                              {unit.level} ・ 目安 {unit.estimatedMinutes}分
+                              {getUnitLevelLabel(unit.level, locale)} ・{' '}
+                              {isEn
+                                ? `Est. ${unit.estimatedMinutes} min`
+                                : `目安 ${unit.estimatedMinutes}分`}
                             </span>
                           </a>
                         </li>
@@ -525,7 +581,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                     })}
                     <li className="dropdown-divider-item border-t border-[var(--border-subtle)] mt-1 pt-1">
                       <a
-                        href={buildRoutePath('home', subject.id)}
+                        href={buildRoutePath('home', subject.id, '', locale)}
                         aria-current={
                           activeRoute === 'home' && activeSubject === subject.id
                             ? 'page'
@@ -540,7 +596,11 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                         }}
                         className="dropdown-link flex items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold text-[var(--accent-color)] hover:bg-[var(--surface-subtle)] transition-colors"
                       >
-                        <span>{subject.name}の一覧を見る（{units.length}単元）</span>
+                        <span>
+                          {isEn
+                            ? `View all ${fullSubjectName} (${units.length} units)`
+                            : `${fullSubjectName}の一覧を見る（${units.length}単元）`}
+                        </span>
                       </a>
                     </li>
                   </ul>
@@ -566,9 +626,13 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                     OVERFLOW_SUBJECTS.some((s) => s.id === activeSubject) ? 'true' : undefined
                   }
                   onClick={(e) => handleTriggerClick('__more__', e)}
-                  className="dropdown-trigger nav-link-item inline-flex items-center justify-between gap-1 rounded-md px-3 py-2 text-xs sm:text-sm font-semibold hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
+                  className="dropdown-trigger nav-link-item inline-flex items-center justify-between gap-1 rounded-md px-2.5 py-2 text-xs sm:text-sm font-semibold hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
                 >
-                  <span>他分野 ({OVERFLOW_SUBJECTS.length})</span>
+                  <span>
+                    {isEn
+                      ? `More (${OVERFLOW_SUBJECTS.length})`
+                      : `他分野 (${OVERFLOW_SUBJECTS.length})`}
+                  </span>
                   <ChevronDown
                     className="chevron-icon h-3.5 w-3.5 shrink-0 transition-transform duration-150"
                     aria-hidden="true"
@@ -587,7 +651,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                     return (
                       <li key={subject.id}>
                         <a
-                          href={buildRoutePath('home', subject.id)}
+                          href={buildRoutePath('home', subject.id, '', locale)}
                           aria-current={
                             activeRoute === 'home' && activeSubject === subject.id
                               ? 'page'
@@ -602,9 +666,13 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                           }}
                           className="dropdown-link flex flex-col items-start text-start gap-0.5 rounded-lg px-3 py-2 text-xs sm:text-sm hover:bg-[var(--surface-subtle)] transition-colors"
                         >
-                          <span className="font-semibold leading-snug">{subject.name}</span>
+                          <span className="font-semibold leading-snug">
+                            {getSubjectName(subject, locale)}
+                          </span>
                           <span className="text-xs app-text-muted">
-                            {units.length}単元 ・ {subject.englishName}
+                            {isEn
+                              ? `${units.length} units`
+                              : `${units.length}単元 ・ ${subject.englishName}`}
                           </span>
                         </a>
                       </li>
@@ -615,7 +683,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
             )}
             <li>
               <a
-                href={buildRoutePath('reference')}
+                href={buildRoutePath('reference', 'all', '', locale)}
                 aria-current={activeRoute === 'reference' ? 'page' : undefined}
                 onClick={(e) => {
                   if (isPlainLeftClick(e)) {
@@ -626,24 +694,42 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                 }}
                 className="nav-link-item inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs sm:text-sm font-medium hover:bg-[var(--surface-subtle)] transition-colors"
               >
-                公式・換算
+                {t('公式・換算', 'Formulas')}
               </a>
             </li>
           </ul>
         </nav>
 
-        <div className="header-actions flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="header-actions flex items-center gap-1 min-[380px]:gap-2 shrink-0">
+          <a
+            href={altHref}
+            hrefLang={altLocale}
+            lang={altLocale}
+            aria-label={isEn ? '日本語版へ切り替える' : 'EN (Switch to English)'}
+            onClick={(e) => {
+              if (isPlainLeftClick(e)) {
+                e.preventDefault();
+                onSwitchLocale(altLocale);
+                closeAllNavigationPopovers();
+              }
+            }}
+            className="interactive-btn app-surface inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold cursor-pointer"
+          >
+            <Globe className="hidden min-[420px]:block h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>{isEn ? '日本語' : 'EN'}</span>
+          </a>
+
           <button
             ref={settingsBtnRef}
             type="button"
             popoverTarget={settingsId}
             popoverTargetAction="toggle"
             aria-controls={settingsId}
-            aria-label="表示設定を開く"
-            className="settings-button interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
+            aria-label={t('表示設定を開く', 'Open display settings')}
+            className="settings-button interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-2 sm:px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
           >
             <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-            <span className="hidden sm:inline">表示設定</span>
+            <span className="hidden sm:inline">{t('表示設定', 'Settings')}</span>
           </button>
 
           <div
@@ -654,25 +740,29 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
           >
             <div className="space-y-3">
               <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
-                <span className="text-sm font-bold">表示テーマ設定</span>
+                <span className="text-sm font-bold">{t('表示テーマ設定', 'Display & Data')}</span>
                 <button
                   type="button"
                   popoverTarget={settingsId}
                   popoverTargetAction="hide"
                   className="text-xs app-text-muted hover:underline px-2 py-1 cursor-pointer"
                 >
-                  閉じる
+                  {t('閉じる', 'Close')}
                 </button>
               </div>
               <fieldset className="space-y-2">
                 <legend className="text-xs app-text-muted mb-1">
-                  配色モード（OS設定と連動 / 手動固定）
+                  {t('配色モード（OS設定と連動 / 手動固定）', 'Color theme (OS sync or fixed)')}
                 </legend>
                 {(
                   [
-                    { id: 'system', label: 'システム設定に合わせる', Icon: Monitor },
-                    { id: 'light', label: 'ライトモード', Icon: Sun },
-                    { id: 'dark', label: 'ダークモード', Icon: Moon },
+                    {
+                      id: 'system',
+                      label: t('システム設定に合わせる', 'Match system'),
+                      Icon: Monitor,
+                    },
+                    { id: 'light', label: t('ライトモード', 'Light mode'), Icon: Sun },
+                    { id: 'dark', label: t('ダークモード', 'Dark mode'), Icon: Moon },
                   ] as const
                 ).map(({ id, label, Icon }) => (
                   <label
@@ -698,7 +788,9 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
               </fieldset>
 
               <div className="border-t border-[var(--border-subtle)] pt-3 space-y-2">
-                <p className="text-xs font-bold">アプリ更新・キャッシュ管理</p>
+                <p className="text-xs font-bold">
+                  {t('アプリ更新・キャッシュ管理', 'App Updates & Cache')}
+                </p>
                 <button
                   type="button"
                   disabled={isRefreshing}
@@ -709,9 +801,18 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                     className={`h-3.5 w-3.5 shrink-0${isRefreshing ? ' animate-spin' : ''}`}
                     aria-hidden="true"
                   />
-                  <span>{isRefreshing ? '確認・更新中…' : '最新バージョンを確認・キャッシュ更新'}</span>
+                  <span>
+                    {isRefreshing
+                      ? t('確認・更新中…', 'Checking updates…')
+                      : t('最新バージョンを確認・キャッシュ更新', 'Check updates & clear cache')}
+                  </span>
                 </button>
-                <p className="text-xs app-text-muted">学習進捗やテーマ設定は消えません。</p>
+                <p className="text-xs app-text-muted">
+                  {t(
+                    '学習進捗やテーマ設定は消えません。',
+                    'Your study progress and theme settings stay intact.'
+                  )}
+                </p>
                 {refreshNotice && (
                   <p role="status" aria-live="polite" className="text-xs app-notice-accent font-medium">
                     {refreshNotice}
@@ -720,7 +821,9 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
               </div>
 
               <div className="border-t border-[var(--border-subtle)] pt-3 space-y-2">
-                <p className="text-xs font-bold">学習進捗データの管理（端末内保存）</p>
+                <p className="text-xs font-bold">
+                  {t('学習進捗データの管理（端末内保存）', 'Study Progress (Saved Locally)')}
+                </p>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
@@ -728,7 +831,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                     className="interactive-btn app-surface inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold cursor-pointer"
                   >
                     <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>JSON保存</span>
+                    <span>{t('JSON保存', 'Export JSON')}</span>
                   </button>
                   <button
                     type="button"
@@ -736,7 +839,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                     className="interactive-btn app-surface inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold cursor-pointer"
                   >
                     <Upload className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>JSON復元</span>
+                    <span>{t('JSON復元', 'Import JSON')}</span>
                   </button>
                 </div>
                 <input
@@ -754,7 +857,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                   className="interactive-btn w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-red-500/45 bg-red-500/10 text-red-700 dark:text-red-300 px-3 py-2 text-xs font-semibold cursor-pointer"
                 >
                   <Trash2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>学習進捗をリセット</span>
+                  <span>{t('学習進捗をリセット', 'Reset study progress')}</span>
                 </button>
                 {progressNotice && (
                   <p
@@ -782,7 +885,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                     className="interactive-btn app-surface w-full inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold cursor-pointer"
                   >
                     <MessageSquareWarning className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>誤りの報告・改善リクエスト</span>
+                    <span>{t('誤りの報告・改善リクエスト', 'Report Error / Feedback')}</span>
                   </button>
                 </div>
               )}
@@ -799,10 +902,13 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
         className="rounded-2xl p-6 shadow-2xl w-[min(92dvw,24rem)] space-y-4"
       >
         <h2 id={resetDialogTitleId} className="text-base font-bold">
-          学習進捗をリセットしますか？
+          {t('学習進捗をリセットしますか？', 'Reset study progress?')}
         </h2>
         <p className="text-xs sm:text-sm app-text-muted leading-relaxed">
-          完了済みの単元および全演習問題の記録がこのブラウザから消去されます。必要に応じて先に「JSON保存」でバックアップしてください（配色テーマ設定は保持されます）。
+          {t(
+            '完了済みの単元および全演習問題の記録がこのブラウザから消去されます。必要に応じて先に「JSON保存」でバックアップしてください（配色テーマ設定は保持されます）。',
+            'This will clear all completed units and exercise records from this browser. Use "Export JSON" beforehand to back up your data (color theme preference will be kept).'
+          )}
         </p>
         <form method="dialog" className="flex flex-wrap justify-end gap-2 pt-2">
           <button
@@ -811,14 +917,14 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
             autoFocus
             className="interactive-btn app-surface rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold cursor-pointer"
           >
-            キャンセル
+            {t('キャンセル', 'Cancel')}
           </button>
           <button
             type="submit"
             value="reset"
             className="interactive-btn rounded-lg bg-red-700 text-white px-4 py-2 text-xs sm:text-sm font-semibold cursor-pointer"
           >
-            進捗をリセットする
+            {t('進捗をリセットする', 'Reset progress')}
           </button>
         </form>
       </dialog>

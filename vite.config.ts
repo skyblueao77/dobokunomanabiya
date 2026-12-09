@@ -1,3 +1,5 @@
+import fs from 'node:fs'
+import path from 'node:path'
 import { randomUUID } from 'node:crypto'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import react from '@vitejs/plugin-react'
@@ -92,6 +94,27 @@ function feedbackApiMockPlugin(): Plugin {
     },
     configurePreviewServer(server) {
       attachMiddleware(server.middlewares)
+      // Serve extensionless clean URLs (/en, /en/unit/..., /reference) from dist/<path>/index.html
+      server.middlewares.use((req, res, next) => {
+        if ((req.method !== 'GET' && req.method !== 'HEAD') || !req.url) {
+          next()
+          return
+        }
+        const rawPath = req.url.split('?')[0]
+        if (!rawPath || rawPath === '/' || rawPath.includes('.')) {
+          next()
+          return
+        }
+        const cleanRel = rawPath.replace(/^\/+|\/+$/g, '')
+        const candidateHtml = path.join(server.config.root, server.config.build.outDir, cleanRel, 'index.html')
+        if (fs.existsSync(candidateHtml)) {
+          res.statusCode = 200
+          res.setHeader('Content-Type', 'text/html; charset=utf-8')
+          res.end(req.method === 'HEAD' ? undefined : fs.readFileSync(candidateHtml))
+          return
+        }
+        next()
+      })
     },
   }
 }
@@ -128,8 +151,8 @@ export default defineConfig({
         skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true,
-        // Precache only lightweight core shell assets; lazy route chunks & KaTeX fonts cache on demand
-        globPatterns: ['assets/index-*.js', 'registerSW.js', 'manifest.webmanifest', 'favicon.{ico,png,svg}', 'icon-192.png'],
+        // Precache only lightweight core shell assets; includeAssets handles icons & lazy chunks cache on demand
+        globPatterns: ['assets/index-*.js', 'registerSW.js', 'manifest.webmanifest'],
         globIgnores: ['assets/index-*.css', 'og-image.png'],
         navigateFallback: null,
         runtimeCaching: [
@@ -140,7 +163,7 @@ export default defineConfig({
               cacheName: 'html-pages-cache',
               networkTimeoutSeconds: 4,
               expiration: {
-                maxEntries: 20,
+                maxEntries: 40,
                 maxAgeSeconds: 60 * 60 * 24 * 7,
               },
               cacheableResponse: {
@@ -148,7 +171,7 @@ export default defineConfig({
               },
               plugins: [
                 {
-                  handlerDidError: async () => {
+                  handlerDidError: async ({ request }) => {
                     const cacheApi = (
                       globalThis as unknown as {
                         caches?: {
@@ -161,6 +184,17 @@ export default defineConfig({
                       }
                     ).caches;
                     if (!cacheApi) return Response.error();
+                    let isEnPath = false;
+                    try {
+                      const pathname = new URL(request.url).pathname;
+                      isEnPath = pathname === '/en' || pathname.startsWith('/en/');
+                    } catch {
+                      isEnPath = false;
+                    }
+                    if (isEnPath) {
+                      const enCached = await cacheApi.match('/en');
+                      if (enCached) return enCached;
+                    }
                     const rootCached = await cacheApi.match('/');
                     if (rootCached) return rootCached;
                     const pageCache = await cacheApi.open('html-pages-cache');

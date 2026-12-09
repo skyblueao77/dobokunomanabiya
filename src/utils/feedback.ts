@@ -1,5 +1,6 @@
 import {
   type FeedbackCategory,
+  type FeedbackValidationErrorCode,
   type SanitizedFeedbackData,
   MAX_FEEDBACK_MESSAGE_LENGTH,
   MAX_LOCATION_HINT_LENGTH,
@@ -7,8 +8,13 @@ import {
   maskPii,
   validateFeedbackPayload,
 } from './feedbackCore.js';
+import type { Locale } from './i18n';
 
-export type { FeedbackCategory, SanitizedFeedbackData };
+export type {
+  FeedbackCategory,
+  FeedbackValidationErrorCode,
+  SanitizedFeedbackData,
+};
 export {
   MAX_FEEDBACK_MESSAGE_LENGTH,
   MAX_LOCATION_HINT_LENGTH,
@@ -52,21 +58,107 @@ export const FEEDBACK_CATEGORY_OPTIONS: ReadonlyArray<{
   },
 ];
 
+const FEEDBACK_CATEGORY_OPTIONS_EN: ReadonlyArray<{
+  id: FeedbackCategory;
+  label: string;
+  hint: string;
+}> = [
+  {
+    id: 'formula',
+    label: 'Formula, Sign, or Unit Error',
+    hint: 'Equation symbols, compression (+)/tension (−) sign conventions, or unit conversion issues',
+  },
+  {
+    id: 'calculation',
+    label: 'Calculation or Diagram Bug',
+    hint: 'Unexpected numeric output, clipped SVG labels, or chart layout defects',
+  },
+  {
+    id: 'typo',
+    label: 'Explanation or Exercise Typo',
+    hint: 'Wording slips, mismatched options, or unclear worked steps',
+  },
+  {
+    id: 'request',
+    label: 'Usability or New Unit Request',
+    hint: 'UI improvements or suggestions for new civil engineering modules',
+  },
+];
+
+export function getFeedbackCategoryOptions(locale: Locale = 'ja') {
+  return locale === 'en' ? FEEDBACK_CATEGORY_OPTIONS_EN : FEEDBACK_CATEGORY_OPTIONS;
+}
+
 export const GITHUB_NEW_ISSUE_URL =
   'https://github.com/skyblueao77/dobokunomanabiya/issues/new';
 
-export function getFeedbackCategoryLabel(category: FeedbackCategory): string {
-  return FEEDBACK_CATEGORY_OPTIONS.find((opt) => opt.id === category)?.label ?? category;
+export function getFeedbackCategoryLabel(
+  category: FeedbackCategory,
+  locale: Locale = 'ja'
+): string {
+  return getFeedbackCategoryOptions(locale).find((opt) => opt.id === category)?.label ?? category;
 }
 
-export function buildPrefilledGitHubIssueUrl(input: {
-  category: FeedbackCategory;
-  targetPath: string;
-  unitTitle?: string;
-  locationHint?: string;
-  message: string;
-}): string {
-  const catLabel = getFeedbackCategoryLabel(input.category);
+export function getFeedbackValidationMessage(
+  code: FeedbackValidationErrorCode | undefined,
+  fallback: string,
+  locale: Locale = 'ja'
+): string {
+  if (locale !== 'en') return fallback;
+  switch (code) {
+    case 'INVALID_FORMAT':
+      return 'Invalid submission format.';
+    case 'INVALID_CATEGORY':
+      return 'Please select a feedback category.';
+    case 'MESSAGE_TOO_SHORT':
+      return `Please enter at least ${MIN_FEEDBACK_MESSAGE_LENGTH} characters in Details.`;
+    case 'MESSAGE_TOO_LONG':
+      return `Details must be ${MAX_FEEDBACK_MESSAGE_LENGTH} characters or fewer.`;
+    case 'INVALID_LOCATION_HINT_TYPE':
+      return 'Invalid format for location hint.';
+    case 'LOCATION_HINT_TOO_LONG':
+      return `Location hint must be ${MAX_LOCATION_HINT_LENGTH} characters or fewer.`;
+    case 'INVALID_TARGET_PATH':
+      return 'Invalid target path.';
+    case 'INVALID_UNIT_ID':
+      return 'Invalid unit ID.';
+    default:
+      return fallback;
+  }
+}
+
+export function buildPrefilledGitHubIssueUrl(
+  input: {
+    category: FeedbackCategory;
+    targetPath: string;
+    unitTitle?: string;
+    locationHint?: string;
+    message: string;
+  },
+  locale: Locale = 'ja'
+): string {
+  const catLabel = getFeedbackCategoryLabel(input.category, locale);
+  if (locale === 'en') {
+    const titleTarget = input.unitTitle ? `[${input.unitTitle}] ` : '[Portal] ';
+    const title = `${titleTarget}${catLabel}`;
+    const bodyLines = [
+      '## Category',
+      `- ${catLabel}`,
+      '',
+      '## Page & Context',
+      `- Target Path: \`${input.targetPath || '/en'}\``,
+      ...(input.locationHint?.trim() ? [`- Section: ${maskPii(input.locationHint.trim())}`] : []),
+      '',
+      '## Details',
+      maskPii(input.message.trim()) || '(Please describe details here)',
+    ];
+    const params = new URLSearchParams({
+      title,
+      body: bodyLines.join('\n'),
+    });
+    return `${GITHUB_NEW_ISSUE_URL}?${params.toString()}`;
+  }
+
   const titleTarget = input.unitTitle ? `【${input.unitTitle}】` : '【サイト全体】';
   const title = `${titleTarget}${catLabel}`;
   const bodyLines = [

@@ -3,18 +3,34 @@ import {
   LEARNING_UNITS,
   SUBJECTS,
   UNIT_EXERCISE_IDS,
+  getSubjectDescription,
   getSubjectMeta,
+  getSubjectName,
+  getSubjectNavLabel,
   getTotalExerciseProgress,
   getUnifiedCompletedExerciseIds,
   getUnitExerciseProgress,
+  getUnitLevelLabel,
+  getUnitStepLabel,
+  getUnitSubtitle,
+  getUnitTags,
+  getUnitTitle,
   getUnitsBySubject,
 } from './curriculum';
 import { UNIT_REGISTRY } from './unitRegistry';
+
+const HAS_JAPANESE_RE = /[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF]/;
 
 describe('curriculum', () => {
   it('orders top-bar subjects as 構造力学, 水理学, 土質力学, 数理計画', () => {
     expect(SUBJECTS.map((s) => s.id)).toEqual(['structural', 'hydraulics', 'soil', 'math-programming']);
     expect(SUBJECTS.map((s) => s.name)).toEqual(['構造力学', '水理学', '土質力学', '数理計画']);
+    expect(SUBJECTS.map((s) => getSubjectName(s, 'en'))).toEqual([
+      'Structural Mechanics',
+      'Hydraulics',
+      'Soil Mechanics',
+      'Mathematical Programming',
+    ]);
   });
 
   it('returns learning units grouped by subject without gaps', () => {
@@ -43,9 +59,32 @@ describe('curriculum', () => {
     ]);
   });
 
-  it('resolves subject metadata for every subject id', () => {
+  it('resolves subject metadata and bilingual strings for every subject id', () => {
     for (const s of SUBJECTS) {
       expect(getSubjectMeta(s.id)).toEqual(s);
+      expect(getSubjectName(s, 'en')).toBe(s.englishName);
+      expect(getSubjectNavLabel(s, 'en')).toBe(s.enShortName);
+      expect(getSubjectDescription(s, 'en')).toBe(s.descriptionEn);
+      expect(getSubjectName(s, 'en')).not.toMatch(HAS_JAPANESE_RE);
+      expect(getSubjectDescription(s, 'en')).not.toMatch(HAS_JAPANESE_RE);
+    }
+  });
+
+  it('provides complete English metadata without Japanese text for every learning unit', () => {
+    for (const unit of LEARNING_UNITS) {
+      expect(getUnitTitle(unit, 'ja')).toBe(unit.title);
+      expect(getUnitTitle(unit, 'en').trim().length).toBeGreaterThan(0);
+      expect(getUnitSubtitle(unit, 'en').trim().length).toBeGreaterThan(0);
+      expect(getUnitStepLabel(unit, 'en').trim().length).toBeGreaterThan(0);
+      expect(getUnitTags(unit, 'en').length).toBeGreaterThan(0);
+      expect(getUnitLevelLabel(unit.level, 'en')).not.toMatch(HAS_JAPANESE_RE);
+
+      expect(getUnitTitle(unit, 'en')).not.toMatch(HAS_JAPANESE_RE);
+      expect(getUnitSubtitle(unit, 'en')).not.toMatch(HAS_JAPANESE_RE);
+      expect(getUnitStepLabel(unit, 'en')).not.toMatch(HAS_JAPANESE_RE);
+      for (const tag of getUnitTags(unit, 'en')) {
+        expect(tag).not.toMatch(HAS_JAPANESE_RE);
+      }
     }
   });
 

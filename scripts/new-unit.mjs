@@ -35,11 +35,17 @@ const args = parseArgs(process.argv.slice(2));
 const unitId = (args.id || '').trim();
 const subjectId = (args.subject || '').trim();
 const title = (args.title || '').trim() || `${unitId} 学習シミュレーター`;
+const defaultEnTitle = `${toPascalCase(unitId)
+  .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+  .replace(/([A-Z])([A-Z][a-z])/g, '$1 $2')} Simulator`;
+const titleEn = (args['title-en'] || '').trim() || defaultEnTitle;
 const level = args.level || '基礎';
 const minutes = Number(args.minutes || 20);
 
 if (!unitId || !/^[a-z0-9-]+$/.test(unitId)) {
-  console.error('Usage: npm run new:unit -- --id <kebab-case-id> --subject <subject-id> [--title "単元タイトル"] [--level 基礎|応用|重要単元] [--minutes 20]');
+  console.error(
+    'Usage: npm run new:unit -- --id <kebab-case-id> --subject <subject-id> [--title "単元タイトル"] [--title-en "English Unit Title"] [--level 基礎|応用|重要単元] [--minutes 20]'
+  );
   process.exit(1);
 }
 if (!subjectId) {
@@ -57,7 +63,8 @@ if (fs.existsSync(modulePath)) {
 
 const moduleTemplate = `import React, { useMemo, useState } from 'react';
 import type { StandardUnitModuleProps } from '../../data/unitRegistry';
-import { getSubjectMeta } from '../../data/curriculum';
+import { getSubjectMeta, getSubjectName } from '../../data/curriculum';
+import { useI18n } from '../../utils/i18n';
 import { UnitHeaderShell } from '../UnitHeaderShell';
 import { SliderInput } from '../SliderInput';
 import { MathText } from '../MathText';
@@ -75,27 +82,35 @@ export const ${componentName}: React.FC<StandardUnitModuleProps> = ({
   onBackToPortal,
   onOpenFeedback,
 }) => {
+  const { locale, t } = useI18n();
   const subject = getSubjectMeta('${subjectId}' as Parameters<typeof getSubjectMeta>[0]);
+  const subjectName = getSubjectName(subject, locale);
   const [paramA, setParamA] = useState(DEFAULT_PARAM);
 
   const exercises = useMemo<ContinuumExercise[]>(
     () => [
       {
         id: '${unitId}-q1',
-        category: '基本確認',
-        title: '問1：基本値の確認',
-        statement: 'パラメータ $a = 10$ のときの確認問題です。数値 10 を入力して判定してください。',
+        category: t('基本確認', 'Concept Check'),
+        title: t('問1：基本値の確認', 'Q1: Baseline Parameter Check'),
+        statement: t(
+          'パラメータ $a = 10$ のときの確認問題です。数値 10 を入力して判定してください。',
+          'Verify the baseline calculation with parameter $a = 10$. Enter 10 and check your answer.'
+        ),
         kind: 'numeric',
         expectedValue: 10,
         tolerance: 0.1,
         unit: '',
-        inputHint: '例: 10',
-        hint: 'サンプル問題です。物理式と解説を書き換えてご使用ください。',
-        steps: [{ label: '計算式', math: 'a = 10' }],
+        inputHint: t('例: 10', 'e.g. 10'),
+        hint: t(
+          'サンプル問題です。物理式と解説を書き換えてご使用ください。',
+          'This is a placeholder problem. Replace it with domain-specific governing equations and worked steps.'
+        ),
+        steps: [{ label: t('計算式', 'Formula'), math: 'a = 10' }],
         answerSummary: '$a = 10$',
       },
     ],
-    []
+    [t]
   );
 
   return (
@@ -103,9 +118,12 @@ export const ${componentName}: React.FC<StandardUnitModuleProps> = ({
       <UnitHeaderShell
         unitId={unitId}
         subjectTheme={subject.themeKey}
-        subjectName={subject.name}
-        title="${title}"
-        description="この単元の概要文をここに記述してください。"
+        subjectName={subjectName}
+        title={t(${JSON.stringify(title)}, ${JSON.stringify(titleEn)})}
+        description={t(
+          'この単元の概要文をここに記述してください。',
+          'Describe the scope, assumptions, and governing equations for this unit.'
+        )}
         isCompleted={isCompleted}
         onToggleUnitComplete={onToggleUnitComplete}
         onBackToPortal={onBackToPortal}
@@ -116,11 +134,13 @@ export const ${componentName}: React.FC<StandardUnitModuleProps> = ({
       <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         <aside className="simulator-controls lg:col-span-4 app-surface rounded-xl p-4 space-y-4">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
-            パラメータ設定
+            {t('パラメータ設定', 'Parameters')}
           </h2>
           <SliderInput
             id="${unitId}-param-a"
-            label="サンプルパラメータ a"
+            label={t('サンプルパラメータ', 'Sample Parameter')}
+            symbol="a"
+            symbolTex="a"
             value={paramA}
             min={1}
             max={50}
@@ -131,17 +151,22 @@ export const ${componentName}: React.FC<StandardUnitModuleProps> = ({
         </aside>
 
         <section className="lg:col-span-8 app-surface rounded-xl p-4 sm:p-5 space-y-4">
-          <h2 className="text-sm font-bold">図解・計算結果</h2>
+          <h2 className="text-sm font-bold">{t('図解・計算結果', 'Diagram & Results')}</h2>
           <p className="text-sm app-text-muted">
-            <MathText text="現在の設定値：$a = ${'${paramA}'}$" />
+            <MathText
+              text={t(
+                \`現在の設定値：$a = \${paramA}$\`,
+                \`Current parameter value: $a = \${paramA}$\`
+              )}
+            />
           </p>
         </section>
       </div>
 
       <ChapterExercisePanel
-        chapterTitle="${title}"
-        heading="演習問題（自動採点対応）"
-        progressLabel="演習達成"
+        chapterTitle={t(${JSON.stringify(title)}, ${JSON.stringify(titleEn)})}
+        heading={t('演習問題（自動採点対応）', 'Practice Problems (Auto-Graded)')}
+        progressLabel={t('演習達成', 'Solved')}
         exercises={exercises}
         completedIds={completedExerciseIds}
         onToggleDone={onToggleExerciseDone}
@@ -157,6 +182,8 @@ export default ${componentName};
 fs.mkdirSync(path.dirname(modulePath), { recursive: true });
 fs.writeFileSync(modulePath, moduleTemplate.replace(/\r\n/g, '\n'), 'utf8');
 
+const safeMinutes = Number.isFinite(minutes) ? minutes : 20;
+
 const seoUnitsPath = path.join(rootDir, 'src', 'data', 'seoUnitsCatalog.json');
 const seoUnits = JSON.parse(fs.readFileSync(seoUnitsPath, 'utf8'));
 if (!seoUnits.units[unitId]) {
@@ -171,7 +198,7 @@ if (!seoUnits.units[unitId]) {
     lead: `${title}をインタラクティブな図解と演習問題で学びます。`,
     keywords: [title, '土木工学', '学習シミュレーター'],
     educationalLevel: '大学・高専',
-    timeRequired: `PT${Number.isFinite(minutes) ? minutes : 20}M`,
+    timeRequired: `PT${safeMinutes}M`,
     keyFormulas: [
       {
         name: '代表公式',
@@ -191,9 +218,60 @@ if (!seoUnits.units[unitId]) {
   fs.writeFileSync(seoUnitsPath, JSON.stringify(seoUnits, null, 2) + '\n', 'utf8');
 }
 
+const subjectEnMap = {
+  structural: 'Structural Mechanics',
+  hydraulics: 'Hydraulics',
+  soil: 'Soil Mechanics',
+  'math-programming': 'Mathematical Programming',
+};
+const subjectEnLabel = subjectEnMap[subjectId] || subjectId;
+
+const seoUnitsEnPath = path.join(rootDir, 'src', 'data', 'seoUnitsCatalog.en.json');
+if (fs.existsSync(seoUnitsEnPath)) {
+  const seoUnitsEn = JSON.parse(fs.readFileSync(seoUnitsEnPath, 'utf8'));
+  if (!seoUnitsEn.units[unitId]) {
+    seoUnitsEn.units[unitId] = {
+      path: `/en/unit/${unitId}`,
+      markdownPath: `/en/unit/${unitId}.md`,
+      subjectId,
+      title: `${titleEn} | ${subjectEnLabel} | Doboku no Manabiya`,
+      shortTitle: titleEn,
+      description: `Explore interactive visualizations, step-by-step calculations, and practice exercises for ${titleEn}.`,
+      h1: titleEn,
+      lead: `Master ${titleEn} through interactive diagrams and auto-graded exercises.`,
+      keywords: [titleEn, subjectEnLabel, 'Civil Engineering', 'Interactive Simulator'],
+      educationalLevel: 'Undergraduate & KOSEN',
+      timeRequired: `PT${safeMinutes}M`,
+      keyFormulas: [
+        {
+          name: 'Representative Governing Equation',
+          formula: 'y = f(x)',
+          tex: 'y = f(x)',
+          meaning: 'Describe the core governing equation for this unit.',
+        },
+      ],
+      learningObjectives: [`Understand the core principles and workflow of ${titleEn}`],
+    };
+    seoUnitsEn.unitFaqs[unitId] = [
+      {
+        question: `What will I learn in ${titleEn}?`,
+        answer: `You can interactively adjust parameters, inspect step-by-step calculations, and check your understanding with auto-graded problems for ${titleEn}.`,
+      },
+    ];
+    fs.writeFileSync(seoUnitsEnPath, JSON.stringify(seoUnitsEn, null, 2) + '\n', 'utf8');
+  }
+}
+
 console.log(`Created module scaffold: ${path.relative(rootDir, modulePath)}`);
-console.log(`Updated SEO catalog:   ${path.relative(rootDir, seoUnitsPath)}`);
+console.log(`Updated JA SEO catalog: ${path.relative(rootDir, seoUnitsPath)}`);
+console.log(`Updated EN SEO catalog: ${path.relative(rootDir, seoUnitsEnPath)}`);
 console.log('\nNext steps:');
-console.log(`1. Add '${unitId}' entry to UNIT_METADATA_LIST in src/data/unitRegistry.ts (level: '${level}', exerciseIds: ['${unitId}-q1']).`);
-console.log(`2. Add '${unitId}': () => import('../components/modules/${componentName}') to UNIT_LOADERS in src/data/unitRegistry.ts.`);
-console.log('3. Run: npm run lint && npm test && npm run build && npm run check:budgets');
+console.log(
+  `1. Add '${unitId}' entry to UNIT_METADATA_LIST in src/data/unitRegistry.ts (level: '${level}', exerciseIds: ['${unitId}-q1'], including required en metadata):`
+);
+console.log(`   en: { title: ${JSON.stringify(titleEn)}, subtitle: '...', stepLabel: 'Step ...', tags: ['...'] }`);
+console.log(
+  `2. Add '${unitId}': () => import('../components/modules/${componentName}') to UNIT_LOADERS in src/data/unitRegistry.ts.`
+);
+console.log('3. Update formulas/FAQs in both seoUnitsCatalog.json and seoUnitsCatalog.en.json.');
+console.log('4. Run: npm run lint && npm test && npm run build && npm run check:budgets && npm run test:e2e');

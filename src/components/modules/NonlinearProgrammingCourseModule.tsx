@@ -1,5 +1,7 @@
-import React, { lazy } from 'react';
+import React, { lazy, useMemo } from 'react';
+import { getSubjectMeta, getSubjectName } from '../../data/curriculum';
 import type { StandardUnitModuleProps } from '../../data/unitRegistry';
+import { useI18n } from '../../utils/i18n';
 import { buildRoutePath } from '../../utils/router';
 import {
   CourseModuleShell,
@@ -20,14 +22,6 @@ const NlpCh3Newton = lazy(() =>
 
 export type NlpChapterIndex = 1 | 2 | 3;
 
-const NLP_CHAPTERS: readonly CourseChapterDescriptor<NlpChapterIndex>[] = [
-  { id: 1, shortTitle: '1. 最適性条件とヘッセ行列', exerciseIds: ['nlp-ch1-q1', 'nlp-ch1-q2'] },
-  { id: 2, shortTitle: '2. 狭義凸性と感度分析', exerciseIds: ['nlp-ch2-q1', 'nlp-ch2-q2'] },
-  { id: 3, shortTitle: '3. ニュートン法と収束', exerciseIds: ['nlp-ch3-q1', 'nlp-ch3-q2'] },
-];
-
-const UNIT_PATH = buildRoutePath('nlp-optimization');
-
 export const NonlinearProgrammingCourseModule: React.FC<StandardUnitModuleProps> = ({
   unitId,
   isCompleted,
@@ -37,50 +31,87 @@ export const NonlinearProgrammingCourseModule: React.FC<StandardUnitModuleProps>
   onMarkExerciseDone,
   onBackToPortal,
   onOpenFeedback,
-}) => (
-  <CourseModuleShell
-    unitId={unitId}
-    subjectTheme="math-programming"
-    subjectName="数理計画"
-    unitPath={UNIT_PATH}
-    title="数理計画｜非線形計画法（最適性条件・狭義凸性・包絡線定理・ニュートン法）"
-    description="制約なし非線形最適化の理論と計算手法を、等高線マップと勾配・ヘッセ行列のリアルタイム可視化で直感的に習得します。"
-    tablistAriaLabel="非線形計画法コースの学習ステップ（第1章〜第3章）"
-    chapters={NLP_CHAPTERS}
-    isCompleted={isCompleted}
-    onToggleUnitComplete={onToggleUnitComplete}
-    completedExerciseIds={completedExerciseIds}
-    onBackToPortal={onBackToPortal}
-    onOpenFeedback={onOpenFeedback}
-    renderChapter={(chId) => {
-      switch (chId) {
-        case 1:
-          return (
-            <NlpCh1Optimality
-              completedIds={completedExerciseIds}
-              onToggleDone={onToggleExerciseDone}
-              onMarkDone={onMarkExerciseDone}
-            />
-          );
-        case 2:
-          return (
-            <NlpCh2ConvexSensitivity
-              completedIds={completedExerciseIds}
-              onToggleDone={onToggleExerciseDone}
-              onMarkDone={onMarkExerciseDone}
-            />
-          );
-        case 3:
-          return (
-            <NlpCh3Newton
-              completedIds={completedExerciseIds}
-              onToggleDone={onToggleExerciseDone}
-              onMarkDone={onMarkExerciseDone}
-            />
-          );
-      }
-    }}
-  />
-);
+}) => {
+  const { locale, t } = useI18n();
+
+  const chapters = useMemo<readonly CourseChapterDescriptor<NlpChapterIndex>[]>(
+    () => [
+      {
+        id: 1,
+        shortTitle: t('1. 最適性条件とヘッセ行列', '1. Optimality Conditions & Hessian'),
+        exerciseIds: ['nlp-ch1-q1', 'nlp-ch1-q2'],
+      },
+      {
+        id: 2,
+        shortTitle: t('2. 狭義凸性と感度分析', '2. Strict Convexity & Sensitivity'),
+        exerciseIds: ['nlp-ch2-q1', 'nlp-ch2-q2'],
+      },
+      {
+        id: 3,
+        shortTitle: t('3. ニュートン法と収束', "3. Newton's Method & Convergence"),
+        exerciseIds: ['nlp-ch3-q1', 'nlp-ch3-q2'],
+      },
+    ],
+    [t]
+  );
+
+  const unitPath = buildRoutePath('nlp-optimization', 'all', '', locale);
+  const subjectName = getSubjectName(getSubjectMeta('math-programming'), locale);
+
+  return (
+    <CourseModuleShell
+      unitId={unitId}
+      subjectTheme="math-programming"
+      subjectName={subjectName}
+      unitPath={unitPath}
+      title={t(
+        '数理計画｜非線形計画法（最適性条件・狭義凸性・包絡線定理・ニュートン法）',
+        "Mathematical Optimization | Nonlinear Programming (Optimality, Convexity, Envelope Theorem & Newton's Method)"
+      )}
+      description={t(
+        '制約なし非線形最適化の理論と計算手法を、等高線マップと勾配・ヘッセ行列のリアルタイム可視化で直感的に習得します。',
+        'Master unconstrained nonlinear optimization theory and algorithms through interactive contour maps, gradients, and real-time Hessian inspection.'
+      )}
+      tablistAriaLabel={t(
+        '非線形計画法コースの学習ステップ（第1章〜第3章）',
+        'Nonlinear programming course chapters (Chapters 1 to 3)'
+      )}
+      chapters={chapters}
+      isCompleted={isCompleted}
+      onToggleUnitComplete={onToggleUnitComplete}
+      completedExerciseIds={completedExerciseIds}
+      onBackToPortal={onBackToPortal}
+      onOpenFeedback={onOpenFeedback}
+      renderChapter={(chId) => {
+        switch (chId) {
+          case 1:
+            return (
+              <NlpCh1Optimality
+                completedIds={completedExerciseIds}
+                onToggleDone={onToggleExerciseDone}
+                onMarkDone={onMarkExerciseDone}
+              />
+            );
+          case 2:
+            return (
+              <NlpCh2ConvexSensitivity
+                completedIds={completedExerciseIds}
+                onToggleDone={onToggleExerciseDone}
+                onMarkDone={onMarkExerciseDone}
+              />
+            );
+          case 3:
+            return (
+              <NlpCh3Newton
+                completedIds={completedExerciseIds}
+                onToggleDone={onToggleExerciseDone}
+                onMarkDone={onMarkExerciseDone}
+              />
+            );
+        }
+      }}
+    />
+  );
+};
 
 export default NonlinearProgrammingCourseModule;

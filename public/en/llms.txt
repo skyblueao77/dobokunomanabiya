@@ -1,0 +1,45 @@
+# Doboku no Manabiya (English Edition)
+
+> Free, zero-login, browser-based interactive simulators and step-by-step calculations aligned with Japanese civil engineering textbooks (compression-positive soil mechanics, tension-side BMD, hydraulics, and optimization). Compliant with Japanese standard civil engineering textbook conventions (Soil Mechanics: compression positive; BMD: tension-side positive). Collects zero personal information (WIP educational simulator only; practical design prohibited).
+
+## Japanese Edition
+- [土木の学び舎 (日本語版)](https://dobokunomanabiya.skyblueao77.workers.dev/llms.txt)
+
+## Subjects
+- [Structural Mechanics](https://dobokunomanabiya.skyblueao77.workers.dev/en/subject/structural): Interactive Structural Mechanics modules covering support reactions, shear force diagrams (SFD), bending moment diagrams (BMD drawn on the tension side), second moment of area, and elastic deflection.
+- [Hydraulics](https://dobokunomanabiya.skyblueao77.workers.dev/en/subject/hydraulics): Interactive Hydraulics simulators for uniform open-channel flow (Manning's formula, hydraulic radius, Froude classification) and specific energy curves, critical depth, and Belanger hydraulic jumps.
+- [Soil Mechanics](https://dobokunomanabiya.skyblueao77.workers.dev/en/subject/soil): Soil Mechanics simulators under compression-positive textbook conventions: ground continuum stress tensors, Cauchy formula & pole method, strain definitions & direct/triaxial shear tests, Mohr's circle, effective stress, and Rankine earth pressure.
+- [Mathematical Programming](https://dobokunomanabiya.skyblueao77.workers.dev/en/subject/math-programming): Interactive Mathematical Programming courses for infrastructure and civil planning: Linear Programming (graphical solver, simplex method, duality, sensitivity, transportation/assignment) and Nonlinear Programming (optimality, Hessian, Envelope Theorem, Newton's method).
+
+## Interactive Learning Units
+- [Ground Stress & Deformation (Continuum Mechanics to Elastic Soil)](https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/geomechanics-continuum): Master 2D/3D continuum stress tensors, Cauchy's stress formula, principal stresses & invariants, Mohr's pole method, Boussinesq ground stress increments, superposition, and elastic deformation across 6 chapters and 12 exercises.
+- [Strain Definitions & Soil Shear Behavior (Direct & Triaxial Tests)](https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/soil-strain-shear): Study compression-positive normal, volumetric, and engineering/tensor shear strains (γ vs γ/2), shear vs consolidation & dilatancy, direct shear box testing, and triaxial compression tests (CD/CŪ/UU, Skempton A & B) across 4 chapters and 8 exercises.
+- [Mohr's Circle of Stress & Failure Criterion](https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/mohr-circle): Interactive Mohr's circle under compression-positive conventions, linking soil element angle θ to circle rotation 2θ, Mohr–Coulomb failure envelope, Terzaghi effective stress, and 3 auto-graded problems.
+- [Rankine Earth Pressure (Active & Passive)](https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/rankine-earth-pressure): Compute and visualize Rankine active/passive coefficients Ka and Kp, surcharge q and cohesion c effects, tension crack depth z₀, and resultant forces Pa and Pp on a vertical retaining wall.
+- [Simply Supported Beam: SFD & BMD Analysis](https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/beam-sfd-bmd): Interactive simply supported beam analyzer for simultaneous point load P at position a and uniformly distributed load w: reactions RA/RB, SFD, tension-side BMD, and maximum bending moment.
+- [Uniform Open-Channel Flow & Manning's Formula](https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/open-channel-flow): Compute area A, wetted perimeter P, hydraulic radius R, Manning mean velocity v, discharge Q, and Froude regime (subcritical/critical/supercritical) for trapezoidal and rectangular channels.
+- [Linear Programming (Graphical, Simplex, Duality & Transportation)](https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/lp-optimization): Master Linear Programming across 5 chapters and 10 exercises: formulation & graphical solver, Gauss–Jordan pivoting & two-phase simplex, duality & complementary slackness, sensitivity ranges, and transportation/assignment problems.
+- [Nonlinear Programming (Optimality, Strict Convexity & Newton's Method)](https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/nlp-optimization): Learn unconstrained nonlinear optimization in 3 chapters and 6 exercises: 1st/2nd-order optimality & Hessian definiteness, strict convexity & Implicit Function / Envelope Theorems, and multivariate Newton vs. steepest descent.
+- [Cantilever Beam: SFD, BMD & Deflection](https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/cantilever-beam): Visualize fixed-end reactions, SFD, tension-side BMD, second moment of area I = bh³/12, and tip deflection & slope via superposition of point load P, UDL w, and end moment M₀.
+- [Specific Energy Curve, Critical Depth & Hydraulic Jump](https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/specific-energy-jump): Plot the E-h specific energy curve, critical depth hc, E_min, and alternate depths for rectangular open channels, and compute Belanger sequent depth h₂ and energy loss ΔE across a hydraulic jump.
+
+## Unit Markdown References
+- [Ground Stress & Deformation (Continuum Mechanics to Elastic Soil) (Markdown)](https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/geomechanics-continuum.md): Key formulas, learning objectives, and FAQ summary
+- [Strain Definitions & Soil Shear Behavior (Direct & Triaxial Tests) (Markdown)](https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/soil-strain-shear.md): Key formulas, learning objectives, and FAQ summary
+- [Mohr's Circle of Stress & Failure Criterion (Markdown)](https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/mohr-circle.md): Key formulas, learning objectives, and FAQ summary
+- [Rankine Earth Pressure (Active & Passive) (Markdown)](https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/rankine-earth-pressure.md): Key formulas, learning objectives, and FAQ summary
+- [Simply Supported Beam: SFD & BMD Analysis (Markdown)](https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/beam-sfd-bmd.md): Key formulas, learning objectives, and FAQ summary
+- [Uniform Open-Channel Flow & Manning's Formula (Markdown)](https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/open-channel-flow.md): Key formulas, learning objectives, and FAQ summary
+- [Linear Programming (Graphical, Simplex, Duality & Transportation) (Markdown)](https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/lp-optimization.md): Key formulas, learning objectives, and FAQ summary
+- [Nonlinear Programming (Optimality, Strict Convexity & Newton's Method) (Markdown)](https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/nlp-optimization.md): Key formulas, learning objectives, and FAQ summary
+- [Cantilever Beam: SFD, BMD & Deflection (Markdown)](https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/cantilever-beam.md): Key formulas, learning objectives, and FAQ summary
+- [Specific Energy Curve, Critical Depth & Hydraulic Jump (Markdown)](https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/specific-energy-jump.md): Key formulas, learning objectives, and FAQ summary
+
+## Full Reference Guide
+- [en/llms-full.txt](https://dobokunomanabiya.skyblueao77.workers.dev/en/llms-full.txt): Consolidated formulas, sign conventions, objectives, and FAQs across all 4 subjects and 10 units
+
+## Reference & Unit Converter
+- [Formula Cheat Sheet & Unit Converter](https://dobokunomanabiya.skyblueao77.workers.dev/en/reference): All-in-one civil engineering & mathematical programming formula cheat sheet across 10 units, interactive stress/force/slope/discharge unit converter, and sign convention table.
+
+## Optional
+- [Terms, Disclaimer, Privacy, Engineering Ethics & Accessibility](https://dobokunomanabiya.skyblueao77.workers.dev/en/legal): WIP disclaimer, practical design ban, localStorage usage, WCAG 2.2 AA policy, OSS licenses

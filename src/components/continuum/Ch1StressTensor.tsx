@@ -10,6 +10,7 @@ import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { SvgMathText } from '../svg/SvgMathText';
 import { ChapterExercisePanel, type ContinuumExercise } from './ChapterExercisePanel';
+import { useI18n } from '../../utils/i18n';
 
 interface Ch1Props {
   completedIds: string[];
@@ -31,6 +32,7 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
   onToggleDone,
   onMarkDone,
 }) => {
+  const { isEn, t } = useI18n();
   const [tensor, setTensor] = useState<StressTensor3D>(DEFAULT_TENSOR);
   const [convention, setConvention] = useState<SignConvention>('compression');
 
@@ -49,63 +51,124 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
   const update = (k: keyof StressTensor3D, v: number) =>
     setTensor((prev) => ({ ...prev, [k]: v }));
 
-  const exercises: ContinuumExercise[] = [
-    {
-      id: 'ch1-q1',
-      title: '問1：応力テンソルの独立成分が6個になる物理的理由',
-      category: '対称性・つり合い',
-      statement:
-        '3次元空間の応力テンソルは $3\\times 3$ の9成分で表されるが、独立な成分は6個に減る（$\\tau_{xy} = \\tau_{yx}$ など）。その理由として正しいものはどれか。',
-      kind: 'choice',
-      choices: [
-        { id: 'a', label: '微小要素まわりの力のモーメントのつり合いが成り立つため' },
-        { id: 'b', label: '地盤が等方弾性体でありポアソン比が 0.5 であるため' },
-        { id: 'c', label: '体積力（自重）が鉛直方向にしか働かないため' },
-        { id: 'd', label: '主応力座標系では垂直応力がすべて等しくなるため' },
-      ],
-      correctChoiceId: 'a',
-      hint: '微小立方体の中心まわりの回転（角運動量のつり合い）を考えます。体積力や慣性モーメントは辺長の高次の微小量として消えます。',
-      steps: [
-        {
-          label: '微小立方体 $(dx, dy, dz)$ の中心まわりのモーメントのつり合い式を立てる',
-          math: '\\sum M_z = (\\tau_{xy}\\,dy\\,dz)\\cdot dx - (\\tau_{yx}\\,dx\\,dz)\\cdot dy = 0',
-        },
-        {
-          label: '体積 $dx\\,dy\\,dz$ で割ると対称性が導かれる',
-          math: '\\tau_{xy} = \\tau_{yx},\\quad \\tau_{yz} = \\tau_{zy},\\quad \\tau_{zx} = \\tau_{xz}',
-        },
-      ],
-      answerSummary: '微小要素まわりのモーメントのつり合い（対称性 $\\tau_{ij} = \\tau_{ji}$）',
-    },
-    {
-      id: 'ch1-q2',
-      title: '問2：圧縮正規約と引張正規約の変換',
-      category: '符号規約',
-      statement:
-        '連続体力学（引張正）の解析で、ある土要素の応力状態が $\\sigma_z = -180$ kPa, $\\sigma_x = -90$ kPa, $\\tau_{zx} = 30$ kPa と得られた。日本の土質力学教科書（圧縮正）の規約に読み替えたときの鉛直応力 $\\sigma_z$ の値はいくらか。',
-      kind: 'numeric',
-      expectedValue: 180,
-      tolerance: 0.5,
-      unit: 'kPa',
-      inputHint: '圧縮を正（＋）として数値を入力してください。',
-      hint: '引張正で負（−）の値は圧縮状態を表します。圧縮正の規約では符号を反転します。',
-      steps: [
-        {
-          label: '符号規約の変換式を適用する',
-          math: '\\sigma^{(\\text{圧縮正})} = -\\sigma^{(\\text{引張正})}',
-        },
-        {
-          label: '$\\sigma_z = -180$ kPa を圧縮正へ変換する',
-          math: '\\sigma_z^{(\\text{圧縮正})} = -(-180) = +180\\text{ kPa}',
-        },
-      ],
-      answerSummary: '180 kPa（圧縮）',
-      onApplyPreset: () => {
-        setConvention('compression');
-        setTensor({ sxx: 90, syy: 90, szz: 180, txy: 0, tyz: 0, tzx: -30 });
+  const exercises = useMemo<ContinuumExercise[]>(
+    () => [
+      {
+        id: 'ch1-q1',
+        title: t(
+          '問1：応力テンソルの独立成分が6個になる物理的理由',
+          'Q1: Why Does the 3D Stress Tensor Have Only 6 Independent Components?'
+        ),
+        category: t('対称性・つり合い', 'Symmetry & Equilibrium'),
+        statement: t(
+          '3次元空間の応力テンソルは $3\\times 3$ の9成分で表されるが、独立な成分は6個に減る（$\\tau_{xy} = \\tau_{yx}$ など）。その理由として正しいものはどれか。',
+          'A 3D stress tensor is a $3\\times 3$ matrix (9 entries), yet reduces to 6 independent components ($\\tau_{xy} = \\tau_{yx}$, etc.). What physical principle explains this?'
+        ),
+        kind: 'choice',
+        choices: [
+          {
+            id: 'a',
+            label: t(
+              '微小要素まわりの力のモーメントのつり合いが成り立つため',
+              'Moment (angular momentum) equilibrium about the infinitesimal element center'
+            ),
+          },
+          {
+            id: 'b',
+            label: t(
+              '地盤が等方弾性体でありポアソン比が 0.5 であるため',
+              'Soil is isotropic elastic with Poisson’s ratio equal to 0.5'
+            ),
+          },
+          {
+            id: 'c',
+            label: t(
+              '体積力（自重）が鉛直方向にしか働かないため',
+              'Body force (gravity) acts strictly in the vertical direction'
+            ),
+          },
+          {
+            id: 'd',
+            label: t(
+              '主応力座標系では垂直応力がすべて等しくなるため',
+              'Normal stresses are always equal in principal coordinates'
+            ),
+          },
+        ],
+        correctChoiceId: 'a',
+        hint: t(
+          '微小立方体の中心まわりの回転（角運動量のつり合い）を考えます。体積力や慣性モーメントは辺長の高次の微小量として消えます。',
+          'Consider rotational moment equilibrium about the cube center; body forces and inertia vanish as higher-order infinitesimals.'
+        ),
+        steps: [
+          {
+            label: t(
+              '微小立方体 $(dx, dy, dz)$ の中心まわりのモーメントのつり合い式を立てる',
+              'Write moment equilibrium about the center of an element $(dx, dy, dz)$'
+            ),
+            math: '\\sum M_z = (\\tau_{xy}\\,dy\\,dz)\\cdot dx - (\\tau_{yx}\\,dx\\,dz)\\cdot dy = 0',
+          },
+          {
+            label: t(
+              '体積 $dx\\,dy\\,dz$ で割ると対称性が導かれる',
+              'Divide by volume $dx\\,dy\\,dz$ to obtain tensor symmetry'
+            ),
+            math: '\\tau_{xy} = \\tau_{yx},\\quad \\tau_{yz} = \\tau_{zy},\\quad \\tau_{zx} = \\tau_{xz}',
+          },
+        ],
+        answerSummary: t(
+          '微小要素まわりのモーメントのつり合い（対称性 $\\tau_{ij} = \\tau_{ji}$）',
+          'Moment equilibrium of the infinitesimal element (symmetry $\\tau_{ij} = \\tau_{ji}$)'
+        ),
       },
-    },
-  ];
+      {
+        id: 'ch1-q2',
+        title: t('問2：圧縮正規約と引張正規約の変換', 'Q2: Converting Tension-Positive to Compression-Positive'),
+        category: t('符号規約', 'Sign Conventions'),
+        statement: t(
+          '連続体力学（引張正）の解析で、ある土要素の応力状態が $\\sigma_z = -180$ kPa, $\\sigma_x = -90$ kPa, $\\tau_{zx} = 30$ kPa と得られた。日本の土質力学教科書（圧縮正）の規約に読み替えたときの鉛直応力 $\\sigma_z$ の値はいくらか。',
+          'In a tension-positive continuum FEM output, a soil element has $\\sigma_z = -180$ kPa, $\\sigma_x = -90$ kPa, $\\tau_{zx} = 30$ kPa. What is the vertical stress $\\sigma_z$ under compression-positive (+) geotechnical conventions?'
+        ),
+        kind: 'numeric',
+        expectedValue: 180,
+        tolerance: 0.5,
+        unit: 'kPa',
+        inputHint: t(
+          '圧縮を正（＋）として数値を入力してください。',
+          'Enter value with compression positive (+).'
+        ),
+        hint: t(
+          '引張正で負（−）の値は圧縮状態を表します。圧縮正の規約では符号を反転します。',
+          'Negative values under tension-positive represent compression; flip the sign for compression-positive.'
+        ),
+        steps: [
+          {
+            label: t('符号規約の変換式を適用する', 'Apply sign conversion rule'),
+            math: t(
+              '\\sigma^{(\\text{圧縮正})} = -\\sigma^{(\\text{引張正})}',
+              '\\sigma^{(\\text{comp.+})} = -\\sigma^{(\\text{tens.+})}'
+            ),
+          },
+          {
+            label: t(
+              '$\\sigma_z = -180$ kPa を圧縮正へ変換する',
+              'Convert $\\sigma_z = -180$ kPa to compression-positive'
+            ),
+            math: t(
+              '\\sigma_z^{(\\text{圧縮正})} = -(-180) = +180\\text{ kPa}',
+              '\\sigma_z^{(\\text{comp.+})} = -(-180) = +180\\text{ kPa}'
+            ),
+          },
+        ],
+        answerSummary: t('180 kPa（圧縮）', '180 kPa (compression)'),
+        onApplyPreset: () => {
+          setConvention('compression');
+          setTensor({ sxx: 90, syy: 90, szz: 180, txy: 0, tyz: 0, tzx: -30 });
+        },
+      },
+    ],
+    [t]
+  );
 
   // アイソメトリック座標投影 (x: 右下, y: 左下, z: 上)
   const cx = 190;
@@ -149,18 +212,30 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
       <section className="@container app-surface rounded-xl p-5 space-y-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
-            1. 理解：なぜ「応力」はベクトルではなく 3×3 テンソルなのか？
+            {t(
+              '1. 理解：なぜ「応力」はベクトルではなく 3×3 テンソルなのか？',
+              '1. Concept: Why Is Stress a 3×3 Tensor Instead of a Vector?'
+            )}
           </h2>
           <span className="rounded-md bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-300 border border-blue-500/30">
-            第1章：多次元場での応力の表現
+            {t('第1章：多次元場での応力の表現', 'Ch. 1: Multidimensional Stress Representation')}
           </span>
         </div>
 
         <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4 text-sm leading-relaxed">
           <div className="app-surface-subtle rounded-lg p-4 space-y-2 min-w-0">
-            <h3 className="font-bold text-sm">2つの方向情報（面の向き × 力の向き）</h3>
+            <h3 className="font-bold text-sm">
+              {t('2つの方向情報（面の向き × 力の向き）', 'Two Directional Indices (Plane Normal × Force Axis)')}
+            </h3>
             <p className="app-text-muted text-xs sm:text-sm">
-              地盤内の1点でも、<strong>「どの向きの面を切るか（法線 <MathFormula math="i" />）」</strong>と<strong>「その面に働く力の成分方向（軸 <MathFormula math="j" />）」</strong>の2つの添字が必要なため、応力は 9成分を持つ2階テンソル <MathFormula math="\sigma_{ij}" /> で表されます。
+              {t(
+                <>
+                  地盤内の1点でも、<strong>「どの向きの面を切るか（法線 <MathFormula math="i" />）」</strong>と<strong>「その面に働く力の成分方向（軸 <MathFormula math="j" />）」</strong>の2つの添字が必要なため、応力は 9成分を持つ2階テンソル <MathFormula math="\sigma_{ij}" /> で表されます。
+                </>,
+                <>
+                  At any point in the ground, stress requires both <strong>which plane normal <MathFormula math="i" /> is cut</strong> and <strong>which coordinate axis <MathFormula math="j" /> the force acts along</strong>, forming a 2nd-order 9-component tensor <MathFormula math="\sigma_{ij}" />.
+                </>
+              )}
             </p>
             <MathFormula
               block
@@ -169,13 +244,29 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
           </div>
 
           <div className="app-surface-subtle rounded-lg p-4 space-y-2 min-w-0">
-            <h3 className="font-bold text-sm">対称性と符号規約の使い分け</h3>
+            <h3 className="font-bold text-sm">
+              {t('対称性と符号規約の使い分け', 'Tensor Symmetry & Sign Conventions')}
+            </h3>
             <ul className="text-xs sm:text-sm app-text-muted space-y-1.5 list-disc pl-4">
               <li>
-                <strong>対称テンソル（独立成分は6個）</strong>：微小立方体の回転つり合いから <MathFormula math="\tau_{xy}=\tau_{yx},\ \tau_{yz}=\tau_{zy},\ \tau_{zx}=\tau_{xz}" /> が必ず成立します。
+                {t(
+                  <>
+                    <strong>対称テンソル（独立成分は6個）</strong>：微小立方体の回転つり合いから <MathFormula math="\tau_{xy}=\tau_{yx},\ \tau_{yz}=\tau_{zy},\ \tau_{zx}=\tau_{xz}" /> が必ず成立します。
+                  </>,
+                  <>
+                    <strong>Symmetric tensor (6 independent components)</strong>: Rotational equilibrium guarantees <MathFormula math="\tau_{xy}=\tau_{yx},\ \tau_{yz}=\tau_{zy},\ \tau_{zx}=\tau_{xz}" />.
+                  </>
+                )}
               </li>
               <li>
-                <strong>土質力学は「圧縮正」</strong>：土は引張に弱く常に自重で圧縮されているため、圧縮を正（＋）とします（構造力学・弾性論の「引張正」とは符号が逆です）。
+                {t(
+                  <>
+                    <strong>土質力学は「圧縮正」</strong>：土は引張に弱く常に自重で圧縮されているため、圧縮を正（＋）とします（構造力学・弾性論の「引張正」とは符号が逆です）。
+                  </>,
+                  <>
+                    <strong>Soil mechanics uses compression positive (+)</strong>: Because soil resists little tension and stays under overburden compression, compression is positive (opposite to tension-positive structural elasticity).
+                  </>
+                )}
               </li>
             </ul>
           </div>
@@ -186,7 +277,9 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
       <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
-            <h2 className="text-sm font-bold">2. 想像：3次元応力テンソル操作</h2>
+            <h2 className="text-sm font-bold">
+              {t('2. 想像：3次元応力テンソル操作', '2. Explore: 3D Stress Tensor Controls')}
+            </h2>
             <div className="inline-flex rounded-lg border border-[var(--border-control)] overflow-hidden text-xs">
               <button
                 type="button"
@@ -197,7 +290,7 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
                     : 'app-surface-subtle'
                 }`}
               >
-                圧縮正 (土質)
+                {t('圧縮正 (土質)', '+Comp. (Soil)')}
               </button>
               <button
                 type="button"
@@ -208,7 +301,7 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
                     : 'app-surface-subtle'
                 }`}
               >
-                引張正 (連続体)
+                {t('引張正 (連続体)', '+Tens. (Mech)')}
               </button>
             </div>
           </div>
@@ -217,18 +310,22 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
             {[
               {
                 label: '初期値 (一般3D)',
+                labelEn: 'Default (3D)',
                 v: DEFAULT_TENSOR,
               },
               {
                 label: '等方圧縮',
+                labelEn: 'Isotropic',
                 v: { sxx: 150, syy: 150, szz: 150, txy: 0, tyz: 0, tzx: 0 },
               },
               {
                 label: '静止土圧 ($K_0=0.5$)',
+                labelEn: 'At-Rest ($K_0=0.5$)',
                 v: { sxx: 100, syy: 100, szz: 200, txy: 0, tyz: 0, tzx: 0 },
               },
               {
                 label: '純粋せん断',
+                labelEn: 'Pure Shear',
                 v: { sxx: 0, syy: 0, szz: 0, txy: 60, tyz: 0, tzx: 0 },
               },
             ].map((p) => (
@@ -240,14 +337,14 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
                 }
                 className="interactive-btn app-surface-subtle rounded-md px-2.5 py-1 text-xs font-semibold cursor-pointer"
               >
-                <MathText text={p.label} />
+                <MathText text={isEn ? p.labelEn : p.label} />
               </button>
             ))}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-3">
             <SliderInput
-              label="x面垂直応力"
+              label={t('x面垂直応力', 'Normal Stress on x-plane')}
               symbol="σx"
               symbolTex="\sigma_x"
               unit="kPa"
@@ -258,7 +355,7 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
               onChange={(v) => update('sxx', v)}
             />
             <SliderInput
-              label="y面垂直応力"
+              label={t('y面垂直応力', 'Normal Stress on y-plane')}
               symbol="σy"
               symbolTex="\sigma_y"
               unit="kPa"
@@ -269,7 +366,7 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
               onChange={(v) => update('syy', v)}
             />
             <SliderInput
-              label="z面垂直応力 (鉛直)"
+              label={t('z面垂直応力 (鉛直)', 'Vertical Normal Stress (z)')}
               symbol="σz"
               symbolTex="\sigma_z"
               unit="kPa"
@@ -280,7 +377,7 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
               onChange={(v) => update('szz', v)}
             />
             <SliderInput
-              label="xy せん断応力"
+              label={t('xy せん断応力', 'xy Shear Stress')}
               symbol="τxy = τyx"
               symbolTex="\tau_{xy} = \tau_{yx}"
               unit="kPa"
@@ -291,7 +388,7 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
               onChange={(v) => update('txy', v)}
             />
             <SliderInput
-              label="yz せん断応力"
+              label={t('yz せん断応力', 'yz Shear Stress')}
               symbol="τyz = τzy"
               symbolTex="\tau_{yz} = \tau_{zy}"
               unit="kPa"
@@ -302,7 +399,7 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
               onChange={(v) => update('tyz', v)}
             />
             <SliderInput
-              label="zx せん断応力"
+              label={t('zx せん断応力', 'zx Shear Stress')}
               symbol="τzx = τxz"
               symbolTex="\tau_{zx} = \tau_{xz}"
               unit="kPa"
@@ -319,10 +416,18 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
           <div className="app-surface rounded-xl overflow-hidden shadow-sm">
             <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex items-center justify-between gap-2 flex-wrap">
               <span className="text-sm font-semibold">
-                微小土要素の3次元応力イメージ（矢印は実際の力の向き）
+                {t(
+                  '微小土要素の3次元応力イメージ（矢印は実際の力の向き）',
+                  '3D Soil Element Stress View (Arrows Show Physical Force)'
+                )}
               </span>
               <span className="text-xs app-text-muted">
-                現在: <strong>{convention === 'compression' ? '圧縮正（＋が内向き）' : '引張正（＋が外向き）'}</strong>
+                {t('現在:', 'Mode:')}{' '}
+                <strong>
+                  {convention === 'compression'
+                    ? t('圧縮正（＋が内向き）', '+Comp. (+ inward)')
+                    : t('引張正（＋が外向き）', '+Tens. (+ outward)')}
+                </strong>
               </span>
             </div>
 
@@ -331,7 +436,10 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
                 viewBox="0 0 380 280"
                 className="w-full max-w-[440px] h-auto select-none"
                 role="img"
-                aria-label="3次元微小立方体要素に作用する垂直応力とせん断応力の向き"
+                aria-label={t(
+                  '3次元微小立方体要素に作用する垂直応力とせん断応力の向き',
+                  'Normal and shear stress vectors acting on a 3D infinitesimal soil cube'
+                )}
               >
                 <defs>
                   <marker id="c1-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -469,15 +577,15 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
               <div className="flex flex-wrap items-center justify-center gap-4 text-xs app-text-muted">
                 <span className="inline-flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-full bg-[var(--diagram-blue)] inline-block" aria-hidden="true" />
-                  圧縮応力（内向き）
+                  {t('圧縮応力（内向き）', 'Compression (Inward)')}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-full bg-[var(--diagram-red)] inline-block" aria-hidden="true" />
-                  引張応力（外向き）
+                  {t('引張応力（外向き）', 'Tension (Outward)')}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-full bg-[var(--diagram-teal)] inline-block" aria-hidden="true" />
-                  せん断応力成分
+                  {t('せん断応力成分', 'Shear Stress')}
                 </span>
               </div>
             </div>
@@ -485,14 +593,24 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
 
           <div className="app-surface rounded-xl p-4 shadow-sm space-y-2">
             <h3 className="text-xs font-bold app-text-muted">
-              現在の 3×3 対称応力テンソル行列（{convention === 'compression' ? '圧縮正' : '引張正'}・kPa）
+              {t(
+                `現在の 3×3 対称応力テンソル行列（${convention === 'compression' ? '圧縮正' : '引張正'}・kPa）`,
+                `Current 3×3 Symmetric Stress Tensor (${convention === 'compression' ? 'Compression +' : 'Tension +'}, kPa)`
+              )}
             </h3>
             <MathFormula
               block
               math={`\\boldsymbol{\\sigma} = \\begin{pmatrix} ${round2(tensor.sxx)} & ${round2(tensor.txy)} & ${round2(tensor.tzx)} \\\\ ${round2(tensor.txy)} & ${round2(tensor.syy)} & ${round2(tensor.tyz)} \\\\ ${round2(tensor.tzx)} & ${round2(tensor.tyz)} & ${round2(tensor.szz)} \\end{pmatrix}`}
             />
             <p className="text-xs app-text-muted">
-              対角成分（<MathFormula math="\sigma_x, \sigma_y, \sigma_z" />）が垂直応力、非対角成分（<MathFormula math="\tau_{xy}=\tau_{yx}" /> 等）が対称なせん断応力です。
+              {t(
+                <>
+                  対角成分（<MathFormula math="\sigma_x, \sigma_y, \sigma_z" />）が垂直応力、非対角成分（<MathFormula math="\tau_{xy}=\tau_{yx}" /> 等）が対称なせん断応力です。
+                </>,
+                <>
+                  Diagonal entries (<MathFormula math="\sigma_x, \sigma_y, \sigma_z" />) are normal stresses; off-diagonal entries (<MathFormula math="\tau_{xy}=\tau_{yx}" />, etc.) are symmetric shear stresses.
+                </>
+              )}
             </p>
           </div>
         </div>
@@ -500,7 +618,7 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
 
       {/* 3. 演習パート */}
       <ChapterExercisePanel
-        chapterTitle="第1章：多次元場での応力の表現"
+        chapterTitle={t('第1章：多次元場での応力の表現', 'Ch. 1: Multidimensional Stress Representation')}
         exercises={exercises}
         completedIds={completedIds}
         onToggleDone={onToggleDone}

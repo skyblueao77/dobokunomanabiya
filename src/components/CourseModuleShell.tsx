@@ -4,6 +4,7 @@ import type { SubjectThemeKey } from '../data/subjectCatalog';
 import type { UnitId } from '../data/unitRegistry';
 import { getSearchParamFromLocation, normalizePathname } from '../utils/router';
 import type { FeedbackContext } from '../utils/feedback';
+import { useI18n } from '../utils/i18n';
 import { UnitHeaderShell } from './UnitHeaderShell';
 
 export interface CourseChapterDescriptor<TChapter extends number> {
@@ -45,6 +46,7 @@ export function CourseModuleShell<TChapter extends number>({
   onOpenFeedback,
   renderChapter,
 }: CourseModuleShellProps<TChapter>) {
+  const { isEn, t } = useI18n();
   const firstChapterId = chapters[0].id;
   const lastChapterId = chapters[chapters.length - 1].id;
   const validChapterIds = chapters.map((c) => c.id);
@@ -137,7 +139,11 @@ export function CourseModuleShell<TChapter extends number>({
         isCompleted={isCompleted}
         onToggleUnitComplete={onToggleUnitComplete}
         onBackToPortal={onBackToPortal}
-        exerciseSummary={`コース演習: ${solvedTotal} / ${totalExerciseCount} 問`}
+        exerciseSummary={
+          isEn
+            ? `Exercises: ${solvedTotal} / ${totalExerciseCount}`
+            : `コース演習: ${solvedTotal} / ${totalExerciseCount} 問`
+        }
         onOpenFeedback={(override) =>
           onOpenFeedback({
             unitId,
@@ -179,7 +185,7 @@ export function CourseModuleShell<TChapter extends number>({
                 {ch.exerciseIds.length > 0 && chSolved === ch.exerciseIds.length && (
                   <CheckCircle2
                     className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400 shrink-0"
-                    aria-label="章演習完了"
+                    aria-label={t('章演習完了', 'Chapter exercises completed')}
                   />
                 )}
               </button>
@@ -209,8 +215,11 @@ export function CourseModuleShell<TChapter extends number>({
                         aria-busy="true"
                         className="app-surface rounded-xl p-6 min-h-[60dvh] flex flex-col justify-center items-center text-center text-sm app-text-muted space-y-3"
                       >
-                        <progress aria-label="章コンテンツを読み込み中" className="w-40" />
-                        <p>章コンテンツを読み込んでいます…</p>
+                        <progress
+                          aria-label={t('章コンテンツを読み込み中', 'Loading chapter content')}
+                          className="w-40"
+                        />
+                        <p>{t('章コンテンツを読み込んでいます…', 'Loading chapter content…')}</p>
                         <div className="w-full max-w-2xl space-y-2.5 pt-2 opacity-50" aria-hidden="true">
                           <div className="h-5 w-1/2 mx-auto rounded bg-[var(--surface-subtle)]" />
                           <div className="h-44 w-full rounded-xl bg-[var(--surface-subtle)]" />
@@ -230,7 +239,11 @@ export function CourseModuleShell<TChapter extends number>({
                         className="interactive-btn app-surface-subtle inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold cursor-pointer w-full sm:w-auto"
                       >
                         <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden="true" />
-                        <span>前の章へ（{prevChapter.shortTitle}）</span>
+                        <span>
+                          {isEn
+                            ? `Previous: ${prevChapter.shortTitle}`
+                            : `前の章へ（${prevChapter.shortTitle}）`}
+                        </span>
                       </button>
                     ) : (
                       <span className="hidden sm:inline" />
@@ -242,7 +255,11 @@ export function CourseModuleShell<TChapter extends number>({
                         onClick={() => selectChapter(nextChapter.id)}
                         className="interactive-btn inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-700 text-white px-4 py-2 text-xs sm:text-sm font-semibold cursor-pointer w-full sm:w-auto"
                       >
-                        <span>次の章へ（{nextChapter.shortTitle}）</span>
+                        <span>
+                          {isEn
+                            ? `Next: ${nextChapter.shortTitle}`
+                            : `次の章へ（${nextChapter.shortTitle}）`}
+                        </span>
                         <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
                       </button>
                     ) : (
@@ -253,7 +270,11 @@ export function CourseModuleShell<TChapter extends number>({
                           className="interactive-btn inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-700 text-white px-4 py-2 text-xs sm:text-sm font-semibold cursor-pointer w-full sm:w-auto"
                         >
                           <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                          <span>{isCompleted ? '単元完了済み' : 'コース完了として記録する'}</span>
+                          <span>
+                            {isCompleted
+                              ? t('単元完了済み', 'Completed')
+                              : t('コース完了として記録する', 'Mark Course Complete')}
+                          </span>
                         </button>
                       )
                     )}

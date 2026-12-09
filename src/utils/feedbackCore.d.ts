@@ -16,12 +16,24 @@ export interface SanitizedFeedbackData {
   unitId: string | null;
 }
 
+export type FeedbackValidationErrorCode =
+  | 'INVALID_FORMAT'
+  | 'SPAM'
+  | 'INVALID_CATEGORY'
+  | 'MESSAGE_TOO_SHORT'
+  | 'MESSAGE_TOO_LONG'
+  | 'INVALID_LOCATION_HINT_TYPE'
+  | 'LOCATION_HINT_TOO_LONG'
+  | 'INVALID_TARGET_PATH'
+  | 'INVALID_UNIT_ID';
+
 export type FeedbackValidationResult =
   | { ok: true; data: SanitizedFeedbackData }
   | {
       ok: false;
       spam: boolean;
       field: 'form' | 'website' | 'category' | 'message' | 'locationHint';
+      code?: FeedbackValidationErrorCode;
       error: string;
     };
 

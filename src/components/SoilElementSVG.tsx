@@ -1,5 +1,6 @@
 import React from 'react';
 import { type MohrInputs, type MohrResult } from '../utils/mohrPhysics';
+import { useI18n } from '../utils/i18n';
 import { MathText } from './MathText';
 import { SvgMathText } from './svg/SvgMathText';
 
@@ -9,6 +10,7 @@ interface SoilElementSVGProps {
 }
 
 export const SoilElementSVG: React.FC<SoilElementSVGProps> = ({ inputs, result }) => {
+  const { t } = useI18n();
   const s1Label = inputs.useEffectiveStress
     ? `σ'_1=${result.activeSigma1}`
     : `σ_1=${result.activeSigma1}`;
@@ -20,11 +22,19 @@ export const SoilElementSVG: React.FC<SoilElementSVGProps> = ({ inputs, result }
     <div className="app-surface rounded-xl shadow-sm overflow-hidden">
       <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex items-center justify-between gap-2 flex-wrap">
         <span className="text-sm font-semibold">
-          <MathText text="実空間の微小土要素（傾き $\theta$）" />
+          <MathText
+            text={t(
+              '実空間の微小土要素（傾き $\\theta$）',
+              'Physical Soil Element (Plane Angle $\\theta$)'
+            )}
+          />
         </span>
         <span className="text-xs font-medium text-teal-800 dark:text-teal-300 bg-teal-500/15 px-2 py-0.5 rounded border border-teal-500/30 font-mono-num">
           <MathText
-            text={`$\\theta = ${inputs.theta}^\\circ$ ⇔ 円上 $2\\theta = ${2 * inputs.theta}^\\circ$`}
+            text={t(
+              `$\\theta = ${inputs.theta}^\\circ$ ⇔ 円上 $2\\theta = ${2 * inputs.theta}^\\circ$`,
+              `$\\theta = ${inputs.theta}^\\circ$ ⇔ Circle $2\\theta = ${2 * inputs.theta}^\\circ$`
+            )}
           />
         </span>
       </div>
@@ -34,7 +44,10 @@ export const SoilElementSVG: React.FC<SoilElementSVGProps> = ({ inputs, result }
           viewBox="0 0 260 220"
           className="w-full max-w-[260px] h-auto select-none"
           role="img"
-          aria-label="微小土要素とせん断面の角度θの対応図"
+          aria-label={t(
+            '微小土要素とせん断面の角度θの対応図',
+            'Infinitesimal soil element showing plane inclination angle theta'
+          )}
         >
           <defs>
             <marker
@@ -179,13 +192,13 @@ export const SoilElementSVG: React.FC<SoilElementSVGProps> = ({ inputs, result }
 
         <div className="app-surface-subtle mt-1 grid grid-cols-2 gap-2 w-full text-xs rounded-lg p-2.5">
           <div>
-            <span className="app-text-muted">垂直応力:</span>{' '}
+            <span className="app-text-muted">{t('垂直応力:', 'Normal Stress:')}</span>{' '}
             <span className="font-bold text-teal-700 dark:text-teal-300 font-mono-num">
               {result.activeSigmaTheta} kPa
             </span>
           </div>
           <div>
-            <span className="app-text-muted">せん断応力:</span>{' '}
+            <span className="app-text-muted">{t('せん断応力:', 'Shear Stress:')}</span>{' '}
             <span className="font-bold text-teal-700 dark:text-teal-300 font-mono-num">
               {result.tauTheta} kPa
             </span>

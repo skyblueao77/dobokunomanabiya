@@ -2,6 +2,9 @@
 
 > 日本の大学・高専の土木系カリキュラム（圧縮正規約の土質力学・構造力学・水理学・数理計画）に準拠した、無料・登録不要・ブラウザ完結型の図解・計算シミュレーター集です。 日本の標準教科書規約（土質力学：圧縮正、BMD：下側引張正）に準拠し、個人情報は一切収集しません（現在開発中・教育学習補助限定・実務利用禁止）。
 
+## English Edition
+- [Doboku no Manabiya (English)](https://dobokunomanabiya.skyblueao77.workers.dev/en/llms.txt)
+
 ## 収録科目
 - [構造力学（Structural Mechanics）](https://dobokunomanabiya.skyblueao77.workers.dev/subject/structural): 構造力学の基礎・応用となる単純梁および片持ち梁の支点反力、せん断力図 (SFD)、曲げモーメント図 (BMD)、断面二次モーメントと弾性曲線によるたわみ解析をリアルタイム図解と演習で学べます。
 - [水理学（Hydraulics）](https://dobokunomanabiya.skyblueao77.workers.dev/subject/hydraulics): 水理学の開水路等流（マニングの平均流速公式・径深・フルード数による常流・射流判定）および比エネルギー曲線・限界水深・ベランジェ式による跳水とエネルギー損失をリアルタイム図解と演習で学べます。

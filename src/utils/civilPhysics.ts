@@ -1,4 +1,5 @@
 import { degToRad, round2 } from './mohrPhysics';
+import type { Locale } from './i18n';
 
 // 1. ランキン土圧（砂質土・粘性土対応、水平地表面・鉛直背面壁）
 export interface RankineInputs {
@@ -208,6 +209,55 @@ export interface ChannelInputs {
   roughness: number; // マニングの粗度係数 n
 }
 
+export type FlowRegimeCode = 'subcritical' | 'critical' | 'supercritical';
+export type JumpTypeCode = 'none' | 'undular' | 'weak' | 'oscillating' | 'steady' | 'strong';
+
+export function formatFlowRegime(code: FlowRegimeCode, locale: Locale = 'ja'): string {
+  if (locale === 'en') {
+    if (code === 'critical') return 'Critical Flow';
+    if (code === 'supercritical') return 'Supercritical Flow';
+    return 'Subcritical Flow';
+  }
+  if (code === 'critical') return '限界流 (Critical)';
+  if (code === 'supercritical') return '射流 (Supercritical)';
+  return '常流 (Subcritical)';
+}
+
+export function formatJumpType(code: JumpTypeCode, locale: Locale = 'ja'): string {
+  if (locale === 'en') {
+    switch (code) {
+      case 'undular':
+        return 'Undular Jump';
+      case 'weak':
+        return 'Weak Jump';
+      case 'oscillating':
+        return 'Oscillating Jump';
+      case 'steady':
+        return 'Steady Jump';
+      case 'strong':
+        return 'Strong Jump';
+      case 'none':
+      default:
+        return 'No Jump (Subcritical / Critical)';
+    }
+  }
+  switch (code) {
+    case 'undular':
+      return '波状跳水 (Undular Jump)';
+    case 'weak':
+      return '弱跳水 (Weak Jump)';
+    case 'oscillating':
+      return '振動跳水 (Oscillating Jump)';
+    case 'steady':
+      return '定常跳水 (Steady Jump)';
+    case 'strong':
+      return '強跳水 (Strong Jump)';
+    case 'none':
+    default:
+      return '跳水なし（常流・限界流）';
+  }
+}
+
 export interface ChannelResult {
   area: number; // 通水断面積 A (m^2)
   wettedPerimeter: number; // 潤辺 P (m)
@@ -216,6 +266,7 @@ export interface ChannelResult {
   velocity: number; // 平均流速 v (m/s)
   discharge: number; // 流量 Q (m^3/s)
   froudeNumber: number; // フルード数 Fr
+  regimeCode: FlowRegimeCode;
   regime: '常流 (Subcritical)' | '限界流 (Critical)' | '射流 (Supercritical)';
 }
 
@@ -236,10 +287,13 @@ export function calculateOpenChannelFlow(inputs: ChannelInputs): ChannelResult {
   const discharge = area * velocity;
   const froudeNumber = velocity / Math.sqrt(9.80665 * hydraulicDepth);
 
+  let regimeCode: FlowRegimeCode = 'subcritical';
   let regime: ChannelResult['regime'] = '常流 (Subcritical)';
   if (Math.abs(froudeNumber - 1) < 0.03) {
+    regimeCode = 'critical';
     regime = '限界流 (Critical)';
   } else if (froudeNumber > 1) {
+    regimeCode = 'supercritical';
     regime = '射流 (Supercritical)';
   }
 
@@ -251,6 +305,7 @@ export function calculateOpenChannelFlow(inputs: ChannelInputs): ChannelResult {
     velocity: round2(velocity),
     discharge: round2(discharge),
     froudeNumber: round2(froudeNumber),
+    regimeCode,
     regime,
   };
 }
@@ -399,6 +454,7 @@ export interface SpecificEnergyResult {
   velocity1: number; // 流速 v1 = q / h1 (m/s)
   froude1: number; // フルード数 Fr1
   specificEnergy1: number; // 比エネルギー E1 = h1 + v1^2/(2g) (m)
+  regimeCode: FlowRegimeCode;
   regime1: '常流 (Subcritical)' | '限界流 (Critical)' | '射流 (Supercritical)';
   alternateDepth: number; // 同一比エネルギーの交代水深 h_alt (m)
   canJump: boolean; // 跳水が発生するか (Fr1 > 1.02)
@@ -408,6 +464,7 @@ export interface SpecificEnergyResult {
   specificEnergy2: number | null; // 跳水後比エネルギー E2 (m)
   energyLoss: number; // 跳水エネルギー損失 ΔE = E1 - E2 (m)
   energyLossRatioPercent: number; // エネルギー損失率 ΔE / E1 (%)
+  jumpTypeCode: JumpTypeCode;
   jumpType: string; // 跳水タイプ（USBR分類）
   curvePoints: { h: number; e: number }[];
 }
@@ -430,10 +487,13 @@ export function calculateSpecificEnergyAndJump(
   const fr1 = v1 / Math.sqrt(GRAVITY * h1);
   const e1 = h1 + (v1 * v1) / (2 * GRAVITY);
 
+  let regimeCode: FlowRegimeCode = 'subcritical';
   let regime1: SpecificEnergyResult['regime1'] = '常流 (Subcritical)';
   if (Math.abs(fr1 - 1) <= 0.02) {
+    regimeCode = 'critical';
     regime1 = '限界流 (Critical)';
   } else if (fr1 > 1.02) {
+    regimeCode = 'supercritical';
     regime1 = '射流 (Supercritical)';
   }
 
@@ -452,6 +512,7 @@ export function calculateSpecificEnergyAndJump(
   let e2: number | null = null;
   let deltaE = 0;
   let lossRatio = 0;
+  let jumpTypeCode: JumpTypeCode = 'none';
   let jumpType = '跳水なし（常流・限界流）';
 
   if (canJump) {
@@ -463,14 +524,19 @@ export function calculateSpecificEnergyAndJump(
     lossRatio = e1 > 1e-9 ? (deltaE / e1) * 100 : 0;
 
     if (fr1 <= 1.7) {
+      jumpTypeCode = 'undular';
       jumpType = '波状跳水 (Undular Jump)';
     } else if (fr1 <= 2.5) {
+      jumpTypeCode = 'weak';
       jumpType = '弱跳水 (Weak Jump)';
     } else if (fr1 <= 4.5) {
+      jumpTypeCode = 'oscillating';
       jumpType = '振動跳水 (Oscillating Jump)';
     } else if (fr1 <= 9.0) {
+      jumpTypeCode = 'steady';
       jumpType = '定常跳水 (Steady Jump)';
     } else {
+      jumpTypeCode = 'strong';
       jumpType = '強跳水 (Strong Jump)';
     }
   }
@@ -496,6 +562,7 @@ export function calculateSpecificEnergyAndJump(
     velocity1: round2(v1),
     froude1: round2(fr1),
     specificEnergy1: round2(e1),
+    regimeCode,
     regime1,
     alternateDepth: round2(hAlt),
     canJump,
@@ -505,6 +572,7 @@ export function calculateSpecificEnergyAndJump(
     specificEnergy2: e2 !== null ? round2(e2) : null,
     energyLoss: round2(deltaE),
     energyLossRatioPercent: round2(lossRatio),
+    jumpTypeCode,
     jumpType,
     curvePoints,
   };

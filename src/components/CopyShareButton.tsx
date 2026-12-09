@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Check, Share2, AlertCircle } from 'lucide-react';
+import { useI18n } from '../utils/i18n';
 
 interface CopyShareButtonProps {
   getTextToCopy: () => string;
@@ -22,9 +23,11 @@ function legacyCopy(text: string): boolean {
 
 export const CopyShareButton: React.FC<CopyShareButtonProps> = ({
   getTextToCopy,
-  label = '条件リンクをコピー',
+  label,
   ariaLabel,
 }) => {
+  const { t } = useI18n();
+  const resolvedLabel = label ?? t('条件リンクをコピー', 'Copy Link');
   const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
   const [liveMessage, setLiveMessage] = useState('');
   const timerRef = useRef<number | null>(null);
@@ -48,7 +51,9 @@ export const CopyShareButton: React.FC<CopyShareButtonProps> = ({
     }
 
     setStatus(ok ? 'copied' : 'failed');
-    let msg = ok ? 'URLをコピーしました' : 'コピーに失敗しました';
+    let msg = ok
+      ? t('URLをコピーしました', 'URL copied')
+      : t('コピーに失敗しました', 'Copy failed');
     if (msg === lastAnnouncementRef.current) {
       msg += '\u00A0';
     }
@@ -78,7 +83,7 @@ export const CopyShareButton: React.FC<CopyShareButtonProps> = ({
         ) : (
           <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
         )}
-        <span>{status === 'copied' ? 'コピー完了' : label}</span>
+        <span>{status === 'copied' ? t('コピー完了', 'Copied') : resolvedLabel}</span>
       </button>
       <span
         role="status"

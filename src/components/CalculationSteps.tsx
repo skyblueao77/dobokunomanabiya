@@ -1,5 +1,6 @@
 import React from 'react';
 import { type MohrInputs, type MohrResult } from '../utils/mohrPhysics';
+import { useI18n } from '../utils/i18n';
 import { MathFormula } from './MathFormula';
 import { MathText } from './MathText';
 
@@ -9,6 +10,7 @@ interface CalculationStepsProps {
 }
 
 export const CalculationSteps: React.FC<CalculationStepsProps> = ({ inputs, result }) => {
+  const { t } = useI18n();
   const isEff = inputs.useEffectiveStress;
   const cSym = isEff ? "C'" : 'C';
   const s1Sym = isEff ? "\\sigma'_1" : '\\sigma_1';
@@ -22,16 +24,18 @@ export const CalculationSteps: React.FC<CalculationStepsProps> = ({ inputs, resu
   return (
     <section className="app-surface rounded-xl shadow-sm overflow-hidden">
       <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex items-center justify-between">
-        <h2 className="text-sm font-semibold">途中式・検算パネル（リアルタイム計算）</h2>
+        <h2 className="text-sm font-semibold">
+          {t('途中式・検算パネル（リアルタイム計算）', 'Step-by-Step Calculation & Verification')}
+        </h2>
         <span className="text-xs app-text-muted">
-          {isEff ? '有効応力基準' : '全応力基準'}
+          {isEff ? t('有効応力基準', 'Effective Stress') : t('全応力基準', 'Total Stress')}
         </span>
       </div>
 
       <div className="@container p-4 grid grid-cols-1 @2xl:grid-cols-2 gap-4 text-sm">
         <div className="app-surface-subtle rounded-lg p-3.5 min-w-0">
           <h3 className="text-xs font-semibold app-text-muted mb-1.5">
-            1. モール円の中心と半径
+            {t('1. モール円の中心と半径', "1. Mohr's Circle Center and Radius")}
           </h3>
           {isEff && (
             <div className="text-xs text-indigo-700 dark:text-indigo-300 mb-1">
@@ -52,7 +56,9 @@ export const CalculationSteps: React.FC<CalculationStepsProps> = ({ inputs, resu
 
         <div className="app-surface-subtle rounded-lg p-3.5 min-w-0">
           <h3 className="text-xs font-semibold app-text-muted mb-1.5">
-            2. 任意角 <MathFormula math={`\\theta = ${inputs.theta}^\\circ`} /> の応力
+            {t('2. 任意角', '2. Stress on Plane')}{' '}
+            <MathFormula math={`\\theta = ${inputs.theta}^\\circ`} />{' '}
+            {t('の応力', '')}
           </h3>
           <MathFormula
             block
@@ -73,8 +79,9 @@ export const CalculationSteps: React.FC<CalculationStepsProps> = ({ inputs, resu
         >
           <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
             <h3 className="text-xs font-semibold">
-              3. モール・クーロンの破壊規準判定（
-              <MathFormula math={`c = ${inputs.c}\\text{ kPa},\\ \\phi = ${inputs.phi}^\\circ`} />）
+              {t('3. モール・クーロンの破壊規準判定（', '3. Mohr–Coulomb Failure Check (')}
+              <MathFormula math={`c = ${inputs.c}\\text{ kPa},\\ \\phi = ${inputs.phi}^\\circ`} />
+              {t('）', ')')}
             </h3>
             <span
               className={`text-xs font-bold px-2 py-0.5 rounded ${
@@ -85,12 +92,22 @@ export const CalculationSteps: React.FC<CalculationStepsProps> = ({ inputs, resu
             >
               {result.isTensionLoss ? (
                 <MathText
-                  text={`$${cSym}\\sin\\phi + c\\cos\\phi \\le 0$（有効応力喪失・引張破壊域）`}
+                  text={t(
+                    `$${cSym}\\sin\\phi + c\\cos\\phi \\le 0$（有効応力喪失・引張破壊域）`,
+                    `$${cSym}\\sin\\phi + c\\cos\\phi \\le 0$ (Zero Effective Stress / Tensile Failure)`
+                  )}
                 />
               ) : result.isFailure ? (
-                <MathText text={`$R \\ge R_f$（破壊条件を満たす）`} />
+                <MathText
+                  text={t(
+                    `$R \\ge R_f$（破壊条件を満たす）`,
+                    `$R \\ge R_f$ (Failure Condition Reached)`
+                  )}
+                />
               ) : (
-                <MathText text={`$R < R_f$（破壊しない）`} />
+                <MathText
+                  text={t(`$R < R_f$（破壊しない）`, `$R < R_f$ (Safe / No Failure)`)}
+                />
               )}
             </span>
           </div>

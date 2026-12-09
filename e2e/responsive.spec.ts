@@ -13,7 +13,7 @@ test.describe('Responsive layout verification across mobile, tablet, and desktop
     test(`no horizontal page overflow on all ${CORE_ROUTES.length} routes at ${vp.name} (${vp.width}x${vp.height})`, async ({
       page,
     }) => {
-      test.setTimeout(90_000);
+      test.setTimeout(150_000);
       await page.setViewportSize({ width: vp.width, height: vp.height });
 
       for (const route of CORE_ROUTES) {
@@ -36,7 +36,7 @@ test.describe('Responsive layout verification across mobile, tablet, and desktop
     });
   }
 
-  test('mobile (390px): hamburger popover menu works and data tables stack into cards', async ({
+  test('mobile (390px): hamburger popover menu works and data tables stack into cards (JA & EN)', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -80,9 +80,27 @@ test.describe('Responsive layout verification across mobile, tablet, and desktop
       .first()
       .evaluate((el) => getComputedStyle(el).display);
     expect(refTheadDisplay).toBe('none');
+
+    // English mobile menu & stacked table checks
+    await page.goto('/en', { waitUntil: 'networkidle' });
+    const enMenuBtn = page.getByRole('button', { name: 'Menu' });
+    await expect(enMenuBtn).toBeVisible();
+    await enMenuBtn.click();
+    await expect(menu).toBeVisible();
+    const enStructuralBtn = menu.getByRole('button', { name: 'Structural Mechanics' });
+    await enStructuralBtn.click();
+    await menu.getByRole('link', { name: /Simply Supported Beam/ }).click();
+    await expect(page).toHaveURL(/\/en\/unit\/beam-sfd-bmd$/);
+
+    await page.goto('/en/reference', { waitUntil: 'networkidle' });
+    const enRefTheadDisplay = await page
+      .locator('.responsive-data-table thead')
+      .first()
+      .evaluate((el) => getComputedStyle(el).display);
+    expect(enRefTheadDisplay).toBe('none');
   });
 
-  test('desktop (1280px): 3-column unit grid, inline nav, and sticky simulator controls', async ({
+  test('desktop (1280px): 3-column unit grid, inline nav, and sticky simulator controls (JA & EN)', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -105,7 +123,8 @@ test.describe('Responsive layout verification across mobile, tablet, and desktop
     expect(homeTheadDisplay).not.toBe('none');
 
     // Sticky simulator controls on unit page
-    await page.goto('/unit/mohr-circle', { waitUntil: 'networkidle' });
+    await page.goto('/en/unit/mohr-circle', { waitUntil: 'networkidle' });
+    await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden();
     const controlsPosition = await page
       .locator('.simulator-controls')
       .first()
