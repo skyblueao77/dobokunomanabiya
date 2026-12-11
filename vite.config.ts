@@ -178,27 +178,85 @@ export default defineConfig({
                       return response
                     }
                     try {
-                      const html = await response.clone().text()
-                      const stripped = html
-                        .replace(
-                          /<!--\s*Cloudflare Web Analytics\s*-->[\s\S]*?<!--\s*End Cloudflare Web Analytics\s*-->\s*/gi,
-                          ''
-                        )
-                        .replace(
-                          /<script\b[^>]*\bsrc=["']https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js["'][^>]*>\s*<\/script>\s*/gi,
-                          ''
-                        )
+                      const originalHtml = await response.clone().text()
+                      let html = originalHtml
+                      const beaconHost = 'static.cloudflareinsights.com/beacon.min.js'
+                      const startMarker = '<!-- Cloudflare Web Analytics -->'
+                      const endMarker = '<!-- End Cloudflare Web Analytics -->'
+
+                      while (true) {
+                        const markerStart = html.indexOf(startMarker)
+                        if (markerStart === -1) break
+                        const markerEnd = html.indexOf(endMarker, markerStart + startMarker.length)
+                        if (markerEnd === -1) break
+                        const segment = html.slice(markerStart, markerEnd + endMarker.length)
+                        if (!segment.toLowerCase().includes(beaconHost)) break
+                        html = html.slice(0, markerStart) + html.slice(markerEnd + endMarker.length)
+                      }
+
+                      while (true) {
+                        const lower = html.toLowerCase()
+                        let removed = false
+                        let cursor = 0
+                        while (cursor < lower.length) {
+                          const start = lower.indexOf('<script', cursor)
+                          if (start === -1) break
+                          const nextCh = lower[start + 7]
+                          if (nextCh !== undefined && nextCh !== '>' && !/\s/.test(nextCh)) {
+                            cursor = start + 7
+                            continue
+                          }
+                          const openEnd = html.indexOf('>', start + 7)
+                          if (openEnd === -1) break
+                          let closeStart = lower.indexOf('</script', openEnd + 1)
+                          while (closeStart !== -1) {
+                            const closeCh = lower[closeStart + 8]
+                            if (closeCh === '>' || (closeCh !== undefined && /\s/.test(closeCh))) {
+                              break
+                            }
+                            closeStart = lower.indexOf('</script', closeStart + 8)
+                          }
+                          if (closeStart === -1) break
+                          const closeEnd = html.indexOf('>', closeStart + 8)
+                          if (closeEnd === -1) break
+                          const openTag = lower.slice(start, openEnd + 1)
+                          if (openTag.includes(beaconHost)) {
+                            html = html.slice(0, start) + html.slice(closeEnd + 1)
+                            removed = true
+                            break
+                          }
+                          cursor = closeEnd + 1
+                        }
+                        if (!removed) break
+                      }
+
+                      if (html.toLowerCase().includes(beaconHost)) {
+                        return null
+                      }
+
                       const headers = new Headers(response.headers)
                       const csp = headers.get('Content-Security-Policy')
+                      const blockedTokens = new Set([
+                        'https://static.cloudflareinsights.com',
+                        'https://static.cloudflareinsights.com/beacon.min.js',
+                        'https://cloudflareinsights.com',
+                      ])
                       const updatedCsp = csp
                         ? csp
-                            .replace(
-                              /\s+https:\/\/static\.cloudflareinsights\.com(?:\/beacon\.min\.js)?/gi,
-                              ''
-                            )
-                            .replace(/\s+https:\/\/cloudflareinsights\.com\b/gi, '')
+                            .split(';')
+                            .map((directive) => {
+                              const trimmed = directive.trim()
+                              if (!trimmed) return ''
+                              return trimmed
+                                .split(/\s+/)
+                                .filter((tok) => !blockedTokens.has(tok.toLowerCase()))
+                                .join(' ')
+                            })
+                            .filter(Boolean)
+                            .join('; ')
                         : null
-                      if (stripped === html && updatedCsp === csp) {
+
+                      if (html === originalHtml && updatedCsp === csp) {
                         return response
                       }
                       headers.delete('Content-Length')
@@ -206,7 +264,7 @@ export default defineConfig({
                       if (updatedCsp !== null) {
                         headers.set('Content-Security-Policy', updatedCsp)
                       }
-                      return new Response(stripped, {
+                      return new Response(html, {
                         status: response.status,
                         statusText: response.statusText,
                         headers,
