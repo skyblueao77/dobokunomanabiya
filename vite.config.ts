@@ -171,6 +171,50 @@ export default defineConfig({
               },
               plugins: [
                 {
+                  cacheWillUpdate: async ({ response }) => {
+                    if (!response || response.status !== 200) return null
+                    const contentType = response.headers.get('Content-Type') || ''
+                    if (!contentType.toLowerCase().includes('text/html')) {
+                      return response
+                    }
+                    try {
+                      const html = await response.clone().text()
+                      const stripped = html
+                        .replace(
+                          /<!--\s*Cloudflare Web Analytics\s*-->[\s\S]*?<!--\s*End Cloudflare Web Analytics\s*-->\s*/gi,
+                          ''
+                        )
+                        .replace(
+                          /<script\b[^>]*\bsrc=["']https:\/\/static\.cloudflareinsights\.com\/beacon\.min\.js["'][^>]*>\s*<\/script>\s*/gi,
+                          ''
+                        )
+                      const headers = new Headers(response.headers)
+                      const csp = headers.get('Content-Security-Policy')
+                      const updatedCsp = csp
+                        ? csp
+                            .replace(
+                              /\s+https:\/\/static\.cloudflareinsights\.com(?:\/beacon\.min\.js)?/gi,
+                              ''
+                            )
+                            .replace(/\s+https:\/\/cloudflareinsights\.com\b/gi, '')
+                        : null
+                      if (stripped === html && updatedCsp === csp) {
+                        return response
+                      }
+                      headers.delete('Content-Length')
+                      headers.delete('Content-Encoding')
+                      if (updatedCsp !== null) {
+                        headers.set('Content-Security-Policy', updatedCsp)
+                      }
+                      return new Response(stripped, {
+                        status: response.status,
+                        statusText: response.statusText,
+                        headers,
+                      })
+                    } catch {
+                      return null
+                    }
+                  },
                   handlerDidError: async ({ request }) => {
                     const cacheApi = (
                       globalThis as unknown as {

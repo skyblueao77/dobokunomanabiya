@@ -865,10 +865,12 @@ function verifyGeneratedOutputs(routes) {
       !swText.includes('skipWaiting') ||
       !swText.includes('clientsClaim') ||
       !swText.includes('NetworkFirst') ||
-      !swText.includes('html-pages-cache')
+      !swText.includes('html-pages-cache') ||
+      !swText.includes('cacheWillUpdate') ||
+      !swText.includes('beacon')
     ) {
       throw new Error(
-        'dist/sw.js must configure skipWaiting, clientsClaim, and NetworkFirst html-pages-cache'
+        'dist/sw.js must configure skipWaiting, clientsClaim, NetworkFirst html-pages-cache, and cacheWillUpdate analytics stripping'
       );
     }
     if (
