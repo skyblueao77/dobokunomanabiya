@@ -120,8 +120,8 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
         </p>
         <p className="text-xs app-text-muted font-mono-num">
           {t(
-            '制定日：2026年11月16日 ／ 最終改定日：2026年11月25日',
-            'Established: Nov 16, 2026 / Last Updated: Nov 25, 2026'
+            '制定日：2026年11月16日 ／ 最終改定日：2026年12月11日',
+            'Established: Nov 16, 2026 / Last Updated: Dec 11, 2026'
           )}
         </p>
       </header>
@@ -372,11 +372,53 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
           </li>
           <li>
             <strong className="text-[var(--text-primary)]">
-              {t('Cookie・広告トラッキング：', 'No cookies or ad tracking: ')}
+              {t(
+                'アクセス解析（Cloudflare Web Analytics）：',
+                'Privacy-first analytics (Cloudflare Web Analytics): '
+              )}
+            </strong>
+            {isEn ? (
+              <>
+                To understand aggregate site usage and measure Core Web Vitals performance, this
+                site uses cookieless Cloudflare Web Analytics (script:{' '}
+                <code className="px-1 py-0.5 rounded bg-[var(--surface-subtle)] text-xs">
+                  https://static.cloudflareinsights.com/beacon.min.js
+                </code>
+                ; telemetry endpoint:{' '}
+                <code className="px-1 py-0.5 rounded bg-[var(--surface-subtle)] text-xs">
+                  https://cloudflareinsights.com
+                </code>
+                ). It does not set cookies, use{' '}
+                <code className="px-1 py-0.5 rounded bg-[var(--surface-subtle)] text-xs">
+                  localStorage
+                </code>{' '}
+                for tracking, collect personal identifiers, or track visitors across websites.
+              </>
+            ) : (
+              <>
+                サイトの利用状況の把握と表示性能（Core Web Vitals）改善のため、Cookie を使用しないプライバシー重視のアクセス解析ツール「Cloudflare Web Analytics」（スクリプト配信元：
+                <code className="px-1 py-0.5 rounded bg-[var(--surface-subtle)] text-xs">
+                  https://static.cloudflareinsights.com/beacon.min.js
+                </code>
+                、計測送信先：
+                <code className="px-1 py-0.5 rounded bg-[var(--surface-subtle)] text-xs">
+                  https://cloudflareinsights.com
+                </code>
+                ）を導入しています。Cookie の発行、
+                <code className="px-1 py-0.5 rounded bg-[var(--surface-subtle)] text-xs">
+                  localStorage
+                </code>{' '}
+                による行動追跡、個人を特定する情報の収集、およびサイト横断のトラッキングは一切行いません。
+              </>
+            )}
+          </li>
+          <li>
+            <strong className="text-[var(--text-primary)]">
+              {t('Cookie・広告トラッキングの不使用：', 'No cookies or ad tracking: ')}
             </strong>
             {t(
-              '本サイトは広告配信や行動追跡を目的としたサードパーティ Cookie やアクセス解析タグを使用していません。',
-              'This site uses no advertising cookies, behavioral tracking, or third-party analytics tags.'
+              '本サイトは広告配信や個人を横断的に追跡するサードパーティ Cookie・行動ターゲティング広告を使用していません。',
+              'This site uses no advertising cookies or cross-site behavioral ad tracking.'
             )}
           </li>
           <li>

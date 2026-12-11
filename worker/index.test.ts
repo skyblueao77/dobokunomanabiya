@@ -17,9 +17,10 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     expect(a).not.toBe(b);
   });
 
-  it('builds Strict CSP with nonce, strict-dynamic, report-sample, base-uri none, and Trusted Types', () => {
+  it('builds Strict CSP with nonce, strict-dynamic, report-sample, base-uri none, Cloudflare insights connect-src, and Trusted Types', () => {
     const csp = buildStrictCsp('TEST_NONCE_123');
     expect(csp).toContain("script-src 'nonce-TEST_NONCE_123' 'strict-dynamic' 'report-sample'");
+    expect(csp).toContain("connect-src 'self' https://cloudflareinsights.com");
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain("base-uri 'none'");
     expect(csp).toContain("frame-ancestors 'none'");
@@ -38,7 +39,20 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     expect(
       isTrustedBuildScript(makeEl({ type: 'module', src: '/assets/index-abc123.js' }))
     ).toBe(true);
+    expect(
+      isTrustedBuildScript(
+        makeEl({ type: 'module', src: 'https://static.cloudflareinsights.com/beacon.min.js' })
+      )
+    ).toBe(true);
     expect(isTrustedBuildScript(makeEl({ type: 'application/ld+json' }))).toBe(false);
+    expect(
+      isTrustedBuildScript(makeEl({ src: 'https://static.cloudflareinsights.com/beacon.min.js' }))
+    ).toBe(false);
+    expect(
+      isTrustedBuildScript(
+        makeEl({ type: 'module', src: 'https://static.cloudflareinsights.com/other.js' })
+      )
+    ).toBe(false);
     expect(isTrustedBuildScript(makeEl({ src: 'https://evil.example/x.js' }))).toBe(false);
     expect(isTrustedBuildScript(makeEl({}))).toBe(false);
   });

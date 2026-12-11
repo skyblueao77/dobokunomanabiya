@@ -58,7 +58,7 @@
    - `src/App.tsx` や `src/components/PortalHome.tsx` の初期チャンクから `seoUnitsCatalog*.json` や `FeedbackDialog.tsx` や `KaTeX`、巨大な翻訳辞書を同期 import しないこと（必ず `React.lazy` または `import()` を使用し、翻訳文言は各遅延ロードモジュール／章コンポーネント内に `useI18n()` の `t(ja, en)` として共配置する）。
 2. **日英ルーティング・静的生成・厳格な CSP / Trusted Types（`worker/index.js`, `public/_headers`, `scripts/prerender-seo.mjs`）**:
    - 日本語は `/` 配下、英語は `/en` 配下とし、`hreflang`（`ja` / `en` / `x-default`）、`sitemap.xml`、`robots.txt`、`llms.txt` / `en/llms.txt`、`404.html` / `en/404.html` を出力する。
-   - `connect-src 'self'`, `form-action 'self'`, `require-trusted-types-for 'script'` が有効。外部フォント CDN・外部アナリティクス・インライン `<script>` 追加は厳禁。
+   - `connect-src 'self' https://cloudflareinsights.com`（Cloudflare Web Analytics 用に限定許可）、`form-action 'self'`、`require-trusted-types-for 'script'` が有効。外部フォント CDN・広告トラッカー・上記以外の外部アナリティクス・無許可のインライン `<script>` 追加は厳禁。
    - ユーザー入力や外部URLを扱う場合は必ず `maskPii` / バリデーションを通し、DOM へ直接 HTML 挿入しない。
 3. **アクセシビリティ＆UI（Modern Web Guidance 準拠）**:
    - すべてのルートで `html[lang]` を表示言語（`ja` または `en`）と一致させ、`h1#main-content`（`tabIndex={-1}`）を1つ配置する。
