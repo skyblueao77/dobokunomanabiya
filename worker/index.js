@@ -23,7 +23,7 @@ export function buildStrictCsp(nonce) {
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self' data:",
     "img-src 'self' data:",
-    "connect-src 'self'",
+    "connect-src 'self' https://cloudflareinsights.com",
     "worker-src 'self'",
     "manifest-src 'self'",
     "object-src 'none'",
@@ -45,6 +45,7 @@ export function normalizeTrailingSlashUrl(url) {
 }
 
 const TRUSTED_SCRIPT_IDS = new Set(['theme-init', 'vite-plugin-pwa:register-sw']);
+const CLOUDFLARE_BEACON_SRC = 'https://static.cloudflareinsights.com/beacon.min.js';
 
 export function isTrustedBuildScript(element) {
   const type = element.getAttribute('type');
@@ -52,8 +53,10 @@ export function isTrustedBuildScript(element) {
   const id = element.getAttribute('id');
   if (id && TRUSTED_SCRIPT_IDS.has(id)) return true;
   const src = element.getAttribute('src');
-  if (type === 'module' && typeof src === 'string' && src.startsWith('/assets/')) {
-    return true;
+  if (type === 'module' && typeof src === 'string') {
+    if (src.startsWith('/assets/') || src === CLOUDFLARE_BEACON_SRC) {
+      return true;
+    }
   }
   return false;
 }

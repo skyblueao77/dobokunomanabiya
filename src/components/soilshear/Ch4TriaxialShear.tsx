@@ -501,7 +501,7 @@ export const Ch4TriaxialShear: React.FC<Ch4Props> = ({
             onChange={setSigmaCPrimeKpa}
           />
           <SliderInput
-            label={t('背圧（初期水圧）', 'Back pressure (initial u₀)')}
+            label={t('背圧（初期水圧）', 'Back pressure (initial pore pressure)')}
             symbol="u₀"
             symbolTex="u_0"
             unit="kPa"

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { CORE_ROUTES, EN_CORE_ROUTES } from './routes';
 
 test.describe('Core routes & interactive simulators E2E', () => {
@@ -30,6 +30,16 @@ test.describe('Core routes & interactive simulators E2E', () => {
       await page.goto(root, { waitUntil: 'networkidle' });
       await page.reload({ waitUntil: 'networkidle' });
       await expect(page.locator('h1#main-content')).toBeVisible();
+      const beacon = page.locator('script[data-cf-beacon]');
+      await expect(beacon).toHaveAttribute('type', 'module');
+      await expect(beacon).toHaveAttribute(
+        'src',
+        'https://static.cloudflareinsights.com/beacon.min.js'
+      );
+      await expect(beacon).toHaveAttribute(
+        'data-cf-beacon',
+        '{"token": "c448bcdcaad34f1aabdfe29f53fe7b85"}'
+      );
     }
 
     expect(errors).toEqual([]);
