@@ -2,8 +2,10 @@
   "name": "dobokunomanabiya",
   "main": "worker/index.js",
   "compatibility_date": "2026-11-13",
+  "preview_urls": false,
   "observability": {
     "enabled": true,
+    "redact_query_string": true,
     "logs": {
       "enabled": true,
       "head_sampling_rate": 1
