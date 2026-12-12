@@ -24,8 +24,6 @@ export interface UnitMetadataEntry {
   readonly estimatedMinutes: number;
   readonly tags: readonly string[];
   readonly en: UnitLocalizedMetadata;
-  readonly hasPracticeSet: boolean;
-  readonly exerciseCount: number;
   readonly exerciseIds: readonly string[];
   readonly previewKind: string;
   readonly budgetKind: UnitBudgetKind;
@@ -58,8 +56,6 @@ export const UNIT_METADATA_LIST = [
       stepLabel: 'Step 4 · Advanced Course',
       tags: ['Stress Tensor', 'Cauchy Formula', 'Invariants', 'Pole Method', 'Boussinesq'],
     },
-    hasPracticeSet: true,
-    exerciseCount: 12,
     exerciseIds: [
       'ch1-q1',
       'ch1-q2',
@@ -96,8 +92,6 @@ export const UNIT_METADATA_LIST = [
       stepLabel: 'Step 3 · Core Course',
       tags: ['Strain Definitions', 'Compression (+)', 'Dilatancy', 'Direct Shear', 'Triaxial', 'Stress Path'],
     },
-    hasPracticeSet: true,
-    exerciseCount: 8,
     exerciseIds: [
       'shear-ch1-q1',
       'shear-ch1-q2',
@@ -129,9 +123,7 @@ export const UNIT_METADATA_LIST = [
       stepLabel: 'Step 1 · Basics',
       tags: ['Compression (+)', 'Failure Criterion', 'Effective Stress'],
     },
-    hasPracticeSet: true,
-    exerciseCount: 3,
-    exerciseIds: ['1', '2', '3'],
+    exerciseIds: ['mohr-q1', 'mohr-q2', 'mohr-q3'],
     previewKind: 'mohr-circle',
     budgetKind: 'standalone',
   },
@@ -153,8 +145,6 @@ export const UNIT_METADATA_LIST = [
       stepLabel: 'Step 2 · Applied',
       tags: ['Retaining Wall', 'Ka / Kp', 'Resultant Force'],
     },
-    hasPracticeSet: true,
-    exerciseCount: 3,
     exerciseIds: ['rankine-q1', 'rankine-q2', 'rankine-q3'],
     previewKind: 'rankine-earth-pressure',
     budgetKind: 'standalone',
@@ -177,8 +167,6 @@ export const UNIT_METADATA_LIST = [
       stepLabel: 'Step 1 · Intro',
       tags: ['SFD', 'BMD', 'Support Reactions'],
     },
-    hasPracticeSet: true,
-    exerciseCount: 3,
     exerciseIds: ['beam-q1', 'beam-q2', 'beam-q3'],
     previewKind: 'beam-sfd-bmd',
     budgetKind: 'standalone',
@@ -201,8 +189,6 @@ export const UNIT_METADATA_LIST = [
       stepLabel: 'Step 2 · Applied',
       tags: ['Cantilever', 'Deflection Curve', 'Moment of Inertia'],
     },
-    hasPracticeSet: true,
-    exerciseCount: 3,
     exerciseIds: ['cantilever-q1', 'cantilever-q2', 'cantilever-q3'],
     previewKind: 'cantilever-beam',
     budgetKind: 'standalone',
@@ -225,8 +211,6 @@ export const UNIT_METADATA_LIST = [
       stepLabel: 'Step 1 · Intro',
       tags: ["Manning's Formula", 'Froude Number', 'Subcritical / Supercritical'],
     },
-    hasPracticeSet: true,
-    exerciseCount: 3,
     exerciseIds: ['channel-q1', 'channel-q2', 'channel-q3'],
     previewKind: 'open-channel-flow',
     budgetKind: 'standalone',
@@ -249,8 +233,6 @@ export const UNIT_METADATA_LIST = [
       stepLabel: 'Step 2 · Applied',
       tags: ['Specific Energy', 'Critical Depth', 'Hydraulic Jump', 'Energy Loss'],
     },
-    hasPracticeSet: true,
-    exerciseCount: 3,
     exerciseIds: ['energy-q1', 'energy-q2', 'energy-q3'],
     previewKind: 'specific-energy-jump',
     budgetKind: 'standalone',
@@ -274,8 +256,6 @@ export const UNIT_METADATA_LIST = [
       stepLabel: 'Step 1 · Core Course',
       tags: ['Graphical LP', 'Simplex Method', 'Duality', 'Sensitivity', 'Transportation'],
     },
-    hasPracticeSet: true,
-    exerciseCount: 10,
     exerciseIds: [
       'lp-ch1-q1',
       'lp-ch1-q2',
@@ -310,8 +290,6 @@ export const UNIT_METADATA_LIST = [
       stepLabel: 'Step 2 · Advanced Course',
       tags: ['Hessian', 'Strict Convexity', 'Envelope Theorem', "Newton's Method"],
     },
-    hasPracticeSet: true,
-    exerciseCount: 6,
     exerciseIds: [
       'nlp-ch1-q1',
       'nlp-ch1-q2',
@@ -387,11 +365,15 @@ export const UNIT_LOADERS: Record<UnitId, UnitModuleLoader> = {
 };
 
 export type UnitRegistryItem = (typeof UNIT_METADATA_LIST)[number] & {
+  readonly hasPracticeSet: boolean;
+  readonly exerciseCount: number;
   loadModule: UnitModuleLoader;
 };
 
 export const UNIT_REGISTRY: readonly UnitRegistryItem[] = UNIT_METADATA_LIST.map((meta) => ({
   ...meta,
+  hasPracticeSet: meta.exerciseIds.length > 0,
+  exerciseCount: meta.exerciseIds.length,
   loadModule: UNIT_LOADERS[meta.id],
 }));
 

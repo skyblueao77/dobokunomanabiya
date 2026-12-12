@@ -12,7 +12,7 @@ import {
 import { flushSync } from 'react-dom';
 import {
   LEARNING_UNITS,
-  getUnifiedCompletedExerciseIds,
+  getUnitCompletedExerciseIds,
   getUnitTitle,
   type SubjectId,
   type UnitId,
@@ -27,6 +27,7 @@ import {
   applyThemePreference,
   getThemePreference,
   loadStudyProgress,
+  resetStudyProgress,
   saveStudyProgress,
   type StudyProgress,
   type ThemePreference,
@@ -110,7 +111,7 @@ export function App({ initialLocation }: AppProps = {}) {
   const [route, setRoute] = useState<AppRoute>(initialParsed.route);
   const [selectedSubject, setSelectedSubject] = useState<SubjectId>(initialParsed.subject);
   const [locale, setLocale] = useState<Locale>(initialParsed.locale);
-  const [locationSearch, setLocationSearch] = useState('');
+  const [locationSearchOverride, setLocationSearchOverride] = useState<string | null>(null);
   const [progressOverride, setProgressOverride] = useState<StudyProgress | null>(null);
   const [themeOverride, setThemeOverride] = useState<ThemePreference | null>(null);
   const [updateAvailable, setUpdateAvailable] = useState(false);
@@ -123,10 +124,7 @@ export function App({ initialLocation }: AppProps = {}) {
 
   const progress = progressOverride ?? storedProgress;
   const themePref = themeOverride ?? storedTheme;
-  const completedAllExerciseIds = useMemo(
-    () => getUnifiedCompletedExerciseIds(progress),
-    [progress]
-  );
+  const hasRedirectedLegacyHashRef = useRef(false);
   const hasMountedSeoRef = useRef(false);
   const mainRef = useRef<HTMLElement | null>(null);
   const pendingFocusRef = useRef(false);
@@ -170,14 +168,6 @@ export function App({ initialLocation }: AppProps = {}) {
   }, [route, selectedSubject, locale]);
 
   useEffect(() => {
-    if (initialParsed.legacyHashRedirectPath) {
-      window.history.replaceState(null, '', initialParsed.legacyHashRedirectPath);
-    }
-  }, [initialParsed.legacyHashRedirectPath]);
-
-  useEffect(() => {
-    setLocationSearch(window.location.search);
-
     const syncFromLocation = () => {
       const parsed = parseLocation(
         window.location.pathname,
@@ -190,7 +180,7 @@ export function App({ initialLocation }: AppProps = {}) {
       setRoute(parsed.route);
       setSelectedSubject(parsed.subject);
       setLocale(parsed.locale);
-      setLocationSearch(window.location.search);
+      setLocationSearchOverride(window.location.search);
     };
 
     const onHashChange = () => {
@@ -204,9 +194,14 @@ export function App({ initialLocation }: AppProps = {}) {
       originalReplaceState(...args);
       const nextSearch = window.location.search;
       queueMicrotask(() => {
-        setLocationSearch((prev) => (prev === nextSearch ? prev : nextSearch));
+        setLocationSearchOverride((prev) => (prev === nextSearch ? prev : nextSearch));
       });
     };
+
+    if (initialParsed.legacyHashRedirectPath && !hasRedirectedLegacyHashRef.current) {
+      hasRedirectedLegacyHashRef.current = true;
+      window.history.replaceState(null, '', initialParsed.legacyHashRedirectPath);
+    }
 
     window.addEventListener('popstate', syncFromLocation);
     window.addEventListener('hashchange', onHashChange);
@@ -215,7 +210,7 @@ export function App({ initialLocation }: AppProps = {}) {
       window.removeEventListener('popstate', syncFromLocation);
       window.removeEventListener('hashchange', onHashChange);
     };
-  }, []);
+  }, [initialParsed.legacyHashRedirectPath]);
 
   // Dynamic title, canonical, OGP, hreflang and JSON-LD update on route/locale change (skip only when SSR head already matches)
   useEffect(() => {
@@ -302,7 +297,7 @@ export function App({ initialLocation }: AppProps = {}) {
         }
         updateProgress((prev) => ({ ...prev, lastVisitedUnit: nextRoute }));
       }
-      setLocationSearch(window.location.search);
+      setLocationSearchOverride(window.location.search);
     };
 
     const canViewTransition =
@@ -367,7 +362,7 @@ export function App({ initialLocation }: AppProps = {}) {
   };
 
   const handleResetProgress = () => {
-    saveStudyProgress(DEFAULT_PROGRESS);
+    resetStudyProgress();
     setProgressOverride(DEFAULT_PROGRESS);
   };
 
@@ -375,8 +370,14 @@ export function App({ initialLocation }: AppProps = {}) {
     route !== 'home' && route !== 'legal' && route !== 'reference' && route !== 'not-found'
       ? LEARNING_UNITS.find((u) => u.id === route)
       : undefined;
+  const activeUnitCompletedExerciseIds = useMemo(
+    () => (activeUnit ? getUnitCompletedExerciseIds(activeUnit.id, progress) : []),
+    [activeUnit, progress]
+  );
   const activeUnitTitle = activeUnit ? getUnitTitle(activeUnit, locale) : undefined;
-  const currentSearch = isHydrated ? locationSearch : '';
+  const currentSearch = isHydrated
+    ? (locationSearchOverride ?? (window.location.search || initialParsed.search))
+    : '';
 
   const openFeedback = (override?: Partial<FeedbackContext>) => {
     const defaultHome = buildRoutePath('home', 'all', '', locale);
@@ -476,7 +477,7 @@ export function App({ initialLocation }: AppProps = {}) {
                       unitId={activeUnit.id}
                       isCompleted={progress.completedUnits.includes(activeUnit.id)}
                       onToggleUnitComplete={() => toggleUnitComplete(activeUnit.id)}
-                      completedExerciseIds={completedAllExerciseIds}
+                      completedExerciseIds={activeUnitCompletedExerciseIds}
                       onToggleExerciseDone={(exId) =>
                         updateProgress((prev) =>
                           applyExerciseProgressUpdate(prev, activeUnit.id, exId, 'toggle')

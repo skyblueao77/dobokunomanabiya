@@ -9,6 +9,7 @@ import {
   getSubjectNavLabel,
   getTotalExerciseProgress,
   getUnifiedCompletedExerciseIds,
+  getUnitCompletedExerciseIds,
   getUnitExerciseProgress,
   getUnitLevelLabel,
   getUnitStepLabel,
@@ -95,10 +96,18 @@ describe('curriculum', () => {
       expect(unit.exerciseCount).toBe(UNIT_EXERCISE_IDS[unit.id].length);
     }
     const snapshot = {
-      completedProblemIds: [1, 3],
-      completedContinuumExerciseIds: ['ch1-q1', 'ch2-q2', 'shear-ch1-q1'],
-      completedMathProgExerciseIds: ['lp-ch1-q1', 'nlp-ch1-q1'],
-      completedBasicExerciseIds: ['beam-q1', 'cantilever-q1', 'channel-q1', 'energy-q1', 'rankine-q1'],
+      completedExercisesByUnit: {
+        'mohr-circle': ['1', 'mohr-q3'],
+        'geomechanics-continuum': ['ch1-q1', 'ch2-q2'],
+        'soil-strain-shear': ['shear-ch1-q1'],
+        'lp-optimization': ['lp-ch1-q1'],
+        'nlp-optimization': ['nlp-ch1-q1'],
+        'beam-sfd-bmd': ['beam-q1'],
+        'cantilever-beam': ['cantilever-q1'],
+        'open-channel-flow': ['channel-q1'],
+        'specific-energy-jump': ['energy-q1'],
+        'rankine-earth-pressure': ['rankine-q1'],
+      },
     };
     expect(getUnitExerciseProgress('beam-sfd-bmd', snapshot)).toEqual({ solved: 1, total: 3 });
     expect(getUnitExerciseProgress('cantilever-beam', snapshot)).toEqual({ solved: 1, total: 3 });
@@ -106,8 +115,19 @@ describe('curriculum', () => {
     expect(getUnitExerciseProgress('soil-strain-shear', snapshot)).toEqual({ solved: 1, total: 8 });
     expect(getUnitExerciseProgress('mohr-circle', snapshot)).toEqual({ solved: 2, total: 3 });
     expect(getTotalExerciseProgress(snapshot)).toEqual({ solved: 12, total: 54 });
+    expect(getUnitCompletedExerciseIds('mohr-circle', snapshot)).toEqual(['mohr-q1', 'mohr-q3']);
     expect(getUnifiedCompletedExerciseIds(snapshot)).toContain('mohr-q1');
     expect(getUnifiedCompletedExerciseIds(snapshot)).toContain('mohr-q3');
+
+    const misplacedSnapshot = {
+      completedExercisesByUnit: {
+        'beam-sfd-bmd': ['mohr-q1', 'beam-q2'],
+      },
+    };
+    expect(getUnitCompletedExerciseIds('beam-sfd-bmd', misplacedSnapshot)).toEqual(['beam-q2']);
+    expect(getUnitCompletedExerciseIds('mohr-circle', misplacedSnapshot)).toEqual([]);
+    expect(getUnitExerciseProgress('mohr-circle', misplacedSnapshot)).toEqual({ solved: 0, total: 3 });
+    expect(getUnifiedCompletedExerciseIds(misplacedSnapshot)).toEqual(['beam-q2']);
   });
 
   it('keeps UNIT_REGISTRY synchronized with LEARNING_UNITS and loaders', () => {

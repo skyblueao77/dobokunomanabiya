@@ -1,18 +1,10 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useId, useRef, useState } from 'react';
 import {
   ChevronDown,
   Compass,
-  Download,
   Globe,
   Menu,
-  MessageSquareWarning,
-  Monitor,
-  Moon,
-  RefreshCw,
   SlidersHorizontal,
-  Sun,
-  Trash2,
-  Upload,
 } from 'lucide-react';
 import {
   SUBJECTS,
@@ -32,11 +24,82 @@ import {
 import { getAlternateLocale, useI18n, type Locale } from '../utils/i18n';
 import { PhraseText } from './PhraseText';
 import {
-  exportProgressJson,
-  validateAndNormalizeProgress,
   type StudyProgress,
   type ThemePreference,
 } from '../utils/storage';
+import type { PortalSettingsPanelProps, ProgressNotice } from './PortalSettingsPanel';
+
+const createLazySettingsPanel = () =>
+  lazy<React.ComponentType<PortalSettingsPanelProps>>(
+    () => import('./PortalSettingsPanel')
+  );
+
+interface SettingsPanelErrorBoundaryProps {
+  children: React.ReactNode;
+  locale: Locale;
+  settingsId: string;
+  onRetry: () => void;
+  onClose: () => void;
+}
+
+class SettingsPanelErrorBoundary extends React.Component<
+  SettingsPanelErrorBoundaryProps,
+  { hasError: boolean }
+> {
+  constructor(props: SettingsPanelErrorBoundaryProps) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(): { hasError: boolean } {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      const isEn = this.props.locale === 'en';
+      return (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
+            <span className="text-sm font-bold">{isEn ? 'Display & Data' : '表示テーマ設定'}</span>
+            <button
+              type="button"
+              popoverTarget={this.props.settingsId}
+              popoverTargetAction="hide"
+              onClick={this.props.onClose}
+              className="text-xs app-text-muted hover:underline px-2 py-1 cursor-pointer"
+            >
+              {isEn ? 'Close' : '閉じる'}
+            </button>
+          </div>
+          <div role="alert" className="text-xs app-text-muted leading-relaxed">
+            {isEn
+              ? 'Failed to load settings panel. Check your connection and retry, or reload the page.'
+              : '設定パネルの読み込みに失敗しました。通信環境をご確認のうえ再試行するか、ページを再読み込みしてください。'}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={this.props.onRetry}
+              className="interactive-btn rounded-lg bg-blue-700 text-white px-3 py-1.5 text-xs font-semibold cursor-pointer"
+            >
+              {isEn ? 'Retry' : '再試行'}
+            </button>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="interactive-btn app-surface rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer"
+            >
+              {isEn ? 'Reload' : '再読み込み'}
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    return this.props.children;
+  }
+}
 
 const WIDE_HEADER_MEDIA_QUERY = '(min-width: 62rem)';
 const MAX_INLINE_HEADER_SUBJECTS = 4;
@@ -152,66 +215,12 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
   const resetDialogTitleId = `${baseId}-reset-dialog-title`;
 
   const [isWide, setIsWide] = useState<boolean>(false);
-  const [isRefreshing, setIsRefreshing] = useState(false);
-  const [refreshNotice, setRefreshNotice] = useState('');
-  const [progressNotice, setProgressNotice] = useState<{ kind: 'ok' | 'err'; text: string } | null>(
-    null
-  );
+  const [settingsMounted, setSettingsMounted] = useState(false);
+  const [SettingsPanel, setSettingsPanel] = useState(createLazySettingsPanel);
+  const [settingsRetryKey, setSettingsRetryKey] = useState(0);
+  const [progressNotice, setProgressNotice] = useState<ProgressNotice>(null);
 
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const resetDialogRef = useRef<HTMLDialogElement | null>(null);
-
-  const handleExportProgress = () => {
-    try {
-      const json = exportProgressJson(progress);
-      const blob = new Blob([json], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'dobokunomanabiya-progress.json';
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
-      setProgressNotice({
-        kind: 'ok',
-        text: t('学習進捗を JSON ファイルとして保存しました。', 'Study progress saved as JSON.'),
-      });
-    } catch {
-      setProgressNotice({
-        kind: 'err',
-        text: t('進捗の書き出しに失敗しました。', 'Failed to export progress.'),
-      });
-    }
-  };
-
-  const handleImportFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    try {
-      const text = await file.text();
-      const parsed: unknown = JSON.parse(text);
-      const normalized = validateAndNormalizeProgress(parsed);
-      if (!normalized) {
-        setProgressNotice({
-          kind: 'err',
-          text: t('進捗データの形式が正しくありません。', 'Invalid progress data format.'),
-        });
-        return;
-      }
-      onImportProgress(normalized);
-      setProgressNotice({
-        kind: 'ok',
-        text: t('学習進捗をファイルから復元しました。', 'Study progress restored from file.'),
-      });
-    } catch {
-      setProgressNotice({
-        kind: 'err',
-        text: t('JSON ファイルの読み込みに失敗しました。', 'Failed to read JSON file.'),
-      });
-    }
-  };
 
   const handleOpenResetDialog = () => {
     hidePopoverSafe(settingsPopRef.current);
@@ -233,32 +242,6 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
         kind: 'ok',
         text: t('学習進捗を初期化しました。', 'Study progress has been reset.'),
       });
-    }
-  };
-
-  const handleRefreshClick = async () => {
-    if (isRefreshing) return;
-    setIsRefreshing(true);
-    setRefreshNotice('');
-    try {
-      const res = await onRefreshApp();
-      if (res.status === 'offline') {
-        setRefreshNotice(
-          t(
-            '現在オフラインのため更新できません。通信環境を確認してください。',
-            'Cannot check updates while offline. Check your connection.'
-          )
-        );
-        setIsRefreshing(false);
-      }
-    } catch {
-      setRefreshNotice(
-        t(
-          '更新の確認に失敗しました。ページを再読み込みしてください。',
-          'Update check failed. Please reload the page.'
-        )
-      );
-      setIsRefreshing(false);
     }
   };
 
@@ -355,6 +338,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
         const toggleEvent = e as Event & { newState?: string };
         const open = toggleEvent.newState === 'open';
         if (open) {
+          setSettingsMounted(true);
           positionPopoverFallback(settingsPop, settingsBtn, true);
         } else {
           settingsPop.style.top = '';
@@ -368,6 +352,24 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
     return () => {
       for (const fn of cleanups) fn();
     };
+  }, []);
+
+  const handleRetrySettingsPanel = () => {
+    setSettingsPanel(() => createLazySettingsPanel());
+    setSettingsRetryKey((k) => k + 1);
+  };
+
+  const handleCloseSettingsPopover = () => {
+    hidePopoverSafe(settingsPopRef.current);
+    settingsBtnRef.current?.focus();
+  };
+
+  const handleSettingsPanelMounted = useCallback(() => {
+    const pop = settingsPopRef.current;
+    const btn = settingsBtnRef.current;
+    if (pop && btn && isPopoverOpen(pop)) {
+      positionPopoverFallback(pop, btn, true);
+    }
   }, []);
 
   const handleSubjectPointerEnter = (
@@ -726,6 +728,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
             popoverTargetAction="toggle"
             aria-controls={settingsId}
             aria-label={t('表示設定を開く', 'Open display settings')}
+            onClick={() => setSettingsMounted(true)}
             className="settings-button interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-2 sm:px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
           >
             <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
@@ -738,158 +741,38 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
             popover="auto"
             className="popover-panel settings-popover app-surface rounded-xl p-4 shadow-xl w-72 max-w-[calc(100dvw-2rem)]"
           >
-            <div className="space-y-3">
-              <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
-                <span className="text-sm font-bold">{t('表示テーマ設定', 'Display & Data')}</span>
-                <button
-                  type="button"
-                  popoverTarget={settingsId}
-                  popoverTargetAction="hide"
-                  className="text-xs app-text-muted hover:underline px-2 py-1 cursor-pointer"
+            {settingsMounted && (
+              <SettingsPanelErrorBoundary
+                key={settingsRetryKey}
+                locale={locale}
+                settingsId={settingsId}
+                onRetry={handleRetrySettingsPanel}
+                onClose={handleCloseSettingsPopover}
+              >
+                <Suspense
+                  fallback={
+                    <div className="py-4 text-center text-xs app-text-muted">
+                      {t('読み込み中…', 'Loading…')}
+                    </div>
+                  }
                 >
-                  {t('閉じる', 'Close')}
-                </button>
-              </div>
-              <fieldset className="space-y-2">
-                <legend className="text-xs app-text-muted mb-1">
-                  {t('配色モード（OS設定と連動 / 手動固定）', 'Color theme (OS sync or fixed)')}
-                </legend>
-                {(
-                  [
-                    {
-                      id: 'system',
-                      label: t('システム設定に合わせる', 'Match system'),
-                      Icon: Monitor,
-                    },
-                    { id: 'light', label: t('ライトモード', 'Light mode'), Icon: Sun },
-                    { id: 'dark', label: t('ダークモード', 'Dark mode'), Icon: Moon },
-                  ] as const
-                ).map(({ id, label, Icon }) => (
-                  <label
-                    key={id}
-                    className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium cursor-pointer border ${
-                      themePref === id
-                        ? 'border-blue-600 dark:border-blue-400 bg-blue-600/10'
-                        : 'border-[var(--border-control)]'
-                    }`}
-                  >
-                    <input
-                      type="radio"
-                      name="color-scheme-pref"
-                      value={id}
-                      checked={themePref === id}
-                      onChange={() => onChangeTheme(id)}
-                      className="sr-only"
-                    />
-                    <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>{label}</span>
-                  </label>
-                ))}
-              </fieldset>
-
-              <div className="border-t border-[var(--border-subtle)] pt-3 space-y-2">
-                <p className="text-xs font-bold">
-                  {t('アプリ更新・キャッシュ管理', 'App Updates & Cache')}
-                </p>
-                <button
-                  type="button"
-                  disabled={isRefreshing}
-                  onClick={() => void handleRefreshClick()}
-                  className="interactive-btn app-surface w-full inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
-                >
-                  <RefreshCw
-                    className={`h-3.5 w-3.5 shrink-0${isRefreshing ? ' animate-spin' : ''}`}
-                    aria-hidden="true"
+                  <SettingsPanel
+                    settingsId={settingsId}
+                    themePref={themePref}
+                    onChangeTheme={onChangeTheme}
+                    onRefreshApp={onRefreshApp}
+                    progress={progress}
+                    onImportProgress={onImportProgress}
+                    progressNotice={progressNotice}
+                    onProgressNoticeChange={setProgressNotice}
+                    onRequestResetDialog={handleOpenResetDialog}
+                    onCloseSettings={() => hidePopoverSafe(settingsPopRef.current)}
+                    onOpenFeedback={onOpenFeedback}
+                    onMounted={handleSettingsPanelMounted}
                   />
-                  <span>
-                    {isRefreshing
-                      ? t('確認・更新中…', 'Checking updates…')
-                      : t('最新バージョンを確認・キャッシュ更新', 'Check updates & clear cache')}
-                  </span>
-                </button>
-                <p className="text-xs app-text-muted">
-                  {t(
-                    '学習進捗やテーマ設定は消えません。',
-                    'Your study progress and theme settings stay intact.'
-                  )}
-                </p>
-                {refreshNotice && (
-                  <p role="status" aria-live="polite" className="text-xs app-notice-accent font-medium">
-                    {refreshNotice}
-                  </p>
-                )}
-              </div>
-
-              <div className="border-t border-[var(--border-subtle)] pt-3 space-y-2">
-                <p className="text-xs font-bold">
-                  {t('学習進捗データの管理（端末内保存）', 'Study Progress (Saved Locally)')}
-                </p>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={handleExportProgress}
-                    className="interactive-btn app-surface inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold cursor-pointer"
-                  >
-                    <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>{t('JSON保存', 'Export JSON')}</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="interactive-btn app-surface inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold cursor-pointer"
-                  >
-                    <Upload className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>{t('JSON復元', 'Import JSON')}</span>
-                  </button>
-                </div>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="application/json,.json"
-                  onChange={(e) => void handleImportFileChange(e)}
-                  className="visually-hidden"
-                  tabIndex={-1}
-                  aria-hidden="true"
-                />
-                <button
-                  type="button"
-                  onClick={handleOpenResetDialog}
-                  className="interactive-btn w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-red-500/45 bg-red-500/10 text-red-700 dark:text-red-300 px-3 py-2 text-xs font-semibold cursor-pointer"
-                >
-                  <Trash2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>{t('学習進捗をリセット', 'Reset study progress')}</span>
-                </button>
-                {progressNotice && (
-                  <p
-                    role="status"
-                    aria-live="polite"
-                    className={`text-xs font-medium ${
-                      progressNotice.kind === 'err'
-                        ? 'text-red-700 dark:text-red-400'
-                        : 'text-emerald-700 dark:text-emerald-400'
-                    }`}
-                  >
-                    {progressNotice.text}
-                  </p>
-                )}
-              </div>
-
-              {onOpenFeedback && (
-                <div className="border-t border-[var(--border-subtle)] pt-3">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      hidePopoverSafe(settingsPopRef.current);
-                      onOpenFeedback();
-                    }}
-                    className="interactive-btn app-surface w-full inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold cursor-pointer"
-                  >
-                    <MessageSquareWarning className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>{t('誤りの報告・改善リクエスト', 'Report Error / Feedback')}</span>
-                  </button>
-                </div>
-              )}
-            </div>
+                </Suspense>
+              </SettingsPanelErrorBoundary>
+            )}
           </div>
         </div>
       </div>

@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
+import { fileURLToPath } from 'node:url'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -10,6 +11,10 @@ import {
   MAX_FEEDBACK_BODY_BYTES,
   validateFeedbackPayload,
 } from './src/utils/feedbackCore.js'
+import {
+  projectPortalHomeUi,
+  type RawPortalHomeCatalog,
+} from './src/data/seoHomeUiProjection.ts'
 
 function feedbackApiMockPlugin(): Plugin {
   const attachMiddleware = (middlewares: {
@@ -135,9 +140,44 @@ function katexFontDisplaySwapPlugin(): Plugin {
   }
 }
 
+function pruneSeoHomeUiPlugin(): Plugin {
+  const rootDir = path.dirname(fileURLToPath(import.meta.url))
+  const jaPath = path.resolve(rootDir, 'src/data/seoHomeCatalog.json')
+  const enPath = path.resolve(rootDir, 'src/data/seoHomeCatalog.en.json')
+
+  return {
+    name: 'prune-seo-home-ui',
+    apply: 'build',
+    transform(_code, id) {
+      const cleanId = id.split('?')[0].replace(/\\/g, '/')
+      if (!cleanId.endsWith('/src/data/seoHomeUiData.ts')) {
+        return null
+      }
+      this.addWatchFile(jaPath)
+      this.addWatchFile(enPath)
+      const jaRaw = JSON.parse(fs.readFileSync(jaPath, 'utf8')) as RawPortalHomeCatalog
+      const enRaw = JSON.parse(fs.readFileSync(enPath, 'utf8')) as RawPortalHomeCatalog
+      const jaUi = projectPortalHomeUi(jaRaw)
+      const enUi = projectPortalHomeUi(enRaw)
+      return {
+        code: [
+          `const PORTAL_HOME_UI_JA = ${JSON.stringify(jaUi)};`,
+          `const PORTAL_HOME_UI_EN = ${JSON.stringify(enUi)};`,
+          'export function getPortalHomeUiCatalog(locale) {',
+          "  return locale === 'en' ? PORTAL_HOME_UI_EN : PORTAL_HOME_UI_JA;",
+          '}',
+          '',
+        ].join('\n'),
+        map: null,
+      }
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
+    pruneSeoHomeUiPlugin(),
     feedbackApiMockPlugin(),
     katexFontDisplaySwapPlugin(),
     react(),
@@ -151,8 +191,8 @@ export default defineConfig({
         skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true,
-        // Precache only lightweight core shell assets; includeAssets handles icons & lazy chunks cache on demand
-        globPatterns: ['assets/index-*.js', 'registerSW.js', 'manifest.webmanifest'],
+        // Precache core shell and settings recovery chunk; other lazy chunks cache on demand
+        globPatterns: ['assets/index-*.js', 'assets/PortalSettingsPanel-*.js', 'registerSW.js', 'manifest.webmanifest'],
         globIgnores: ['assets/index-*.css', 'og-image.png'],
         navigateFallback: null,
         runtimeCaching: [

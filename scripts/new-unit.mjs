@@ -68,7 +68,7 @@ import { useI18n } from '../../utils/i18n';
 import { UnitHeaderShell } from '../UnitHeaderShell';
 import { SliderInput } from '../SliderInput';
 import { MathText } from '../MathText';
-import { ChapterExercisePanel, type ContinuumExercise } from '../continuum/ChapterExercisePanel';
+import { ChapterExercisePanel, type Exercise } from '../continuum/ChapterExercisePanel';
 
 const DEFAULT_PARAM = 10;
 
@@ -87,7 +87,7 @@ export const ${componentName}: React.FC<StandardUnitModuleProps> = ({
   const subjectName = getSubjectName(subject, locale);
   const [paramA, setParamA] = useState(DEFAULT_PARAM);
 
-  const exercises = useMemo<ContinuumExercise[]>(
+  const exercises = useMemo<Exercise[]>(
     () => [
       {
         id: '${unitId}-q1',

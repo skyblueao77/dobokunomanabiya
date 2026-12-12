@@ -9,7 +9,7 @@ import {
   Search,
   Sparkles,
 } from 'lucide-react';
-import { getSeoHomeCatalog } from '../data/seoHomeData';
+import { getPortalHomeUiCatalog, type PortalHomeUiFormula } from '../data/seoHomeUiData';
 import {
   LEARNING_UNITS,
   SUBJECTS,
@@ -41,13 +41,7 @@ type MathFormulaComponent = React.ComponentType<{
   className?: string;
 }>;
 
-type RichHomeFormula = {
-  name: string;
-  formula: string;
-  tex?: string;
-  meaning: string;
-  meaningMath?: string;
-};
+type RichHomeFormula = PortalHomeUiFormula;
 
 type QuickFilterMode = 'all' | 'beginner' | 'incomplete';
 type SortMode = 'catalog' | 'recommended';
@@ -70,7 +64,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
   onOpenFeedback,
 }) => {
   const { locale, isEn, t } = useI18n();
-  const seoHomeCatalog = getSeoHomeCatalog(locale);
+  const seoHomeCatalog = getPortalHomeUiCatalog(locale);
 
   const [query, setQuery] = useState('');
   const [quickFilter, setQuickFilter] = useState<QuickFilterMode>('all');
@@ -238,7 +232,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                     ? isEn
                       ? `${selectedSubjectInfo.englishName} | Interactive Learning Units`
                       : `${selectedSubjectInfo.name}｜インタラクティブ学習単元`
-                    : seoHomeCatalog.routes.home.h1)
+                    : seoHomeCatalog.home.h1)
                 }
               />
             </h1>
@@ -246,7 +240,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
               {activeSubjectMeta?.lead ??
                 (selectedSubjectInfo
                   ? getSubjectDescription(selectedSubjectInfo, locale)
-                  : seoHomeCatalog.routes.home.lead)}
+                  : seoHomeCatalog.home.lead)}
             </p>
             <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs app-text-muted">
               <span className="app-surface-subtle rounded-md px-2.5 py-1 font-medium">

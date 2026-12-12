@@ -1,5 +1,7 @@
-import { degToRad, round2 } from './mohrPhysics';
+import { degToRad, round2 } from './mathUtils';
 import type { Locale } from './i18n';
+
+export const STANDARD_GRAVITY = 9.80665;
 
 // 1. ランキン土圧（砂質土・粘性土対応、水平地表面・鉛直背面壁）
 export interface RankineInputs {
@@ -285,7 +287,7 @@ export function calculateOpenChannelFlow(inputs: ChannelInputs): ChannelResult {
 
   const velocity = (1 / n) * Math.pow(hydraulicRadius, 2 / 3) * Math.sqrt(I);
   const discharge = area * velocity;
-  const froudeNumber = velocity / Math.sqrt(9.80665 * hydraulicDepth);
+  const froudeNumber = velocity / Math.sqrt(STANDARD_GRAVITY * hydraulicDepth);
 
   let regimeCode: FlowRegimeCode = 'subcritical';
   let regime: ChannelResult['regime'] = '常流 (Subcritical)';
@@ -469,8 +471,6 @@ export interface SpecificEnergyResult {
   curvePoints: { h: number; e: number }[];
 }
 
-const GRAVITY = 9.80665;
-
 export function calculateSpecificEnergyAndJump(
   inputs: SpecificEnergyInputs
 ): SpecificEnergyResult {
@@ -479,13 +479,13 @@ export function calculateSpecificEnergyAndJump(
   const h1 = Math.max(0.05, inputs.depth1);
 
   const q = Q / B;
-  const hc = Math.cbrt((q * q) / GRAVITY);
-  const vc = Math.sqrt(GRAVITY * hc);
+  const hc = Math.cbrt((q * q) / STANDARD_GRAVITY);
+  const vc = Math.sqrt(STANDARD_GRAVITY * hc);
   const eMin = 1.5 * hc;
 
   const v1 = q / h1;
-  const fr1 = v1 / Math.sqrt(GRAVITY * h1);
-  const e1 = h1 + (v1 * v1) / (2 * GRAVITY);
+  const fr1 = v1 / Math.sqrt(STANDARD_GRAVITY * h1);
+  const e1 = h1 + (v1 * v1) / (2 * STANDARD_GRAVITY);
 
   let regimeCode: FlowRegimeCode = 'subcritical';
   let regime1: SpecificEnergyResult['regime1'] = '常流 (Subcritical)';
@@ -500,8 +500,8 @@ export function calculateSpecificEnergyAndJump(
   // 交代水深 h_alt の厳密閉形式解: (h - h1)(h^2 - (v1^2/2g) h - q^2/(2 g h1)) = 0
   let hAlt = hc;
   if (Math.abs(h1 - hc) > 1e-4 * hc) {
-    const vHead = (q * q) / (2 * GRAVITY * h1 * h1);
-    const cq = (q * q) / (2 * GRAVITY * h1);
+    const vHead = (q * q) / (2 * STANDARD_GRAVITY * h1 * h1);
+    const cq = (q * q) / (2 * STANDARD_GRAVITY * h1);
     hAlt = 0.5 * (vHead + Math.sqrt(vHead * vHead + 4 * cq));
   }
 
@@ -518,8 +518,8 @@ export function calculateSpecificEnergyAndJump(
   if (canJump) {
     h2 = (h1 / 2) * (Math.sqrt(1 + 8 * fr1 * fr1) - 1);
     v2 = q / h2;
-    fr2 = v2 / Math.sqrt(GRAVITY * h2);
-    e2 = h2 + (v2 * v2) / (2 * GRAVITY);
+    fr2 = v2 / Math.sqrt(STANDARD_GRAVITY * h2);
+    e2 = h2 + (v2 * v2) / (2 * STANDARD_GRAVITY);
     deltaE = Math.max(0, e1 - e2);
     lossRatio = e1 > 1e-9 ? (deltaE / e1) * 100 : 0;
 
@@ -550,7 +550,7 @@ export function calculateSpecificEnergyAndJump(
     // 対数分布で低水深（射流側）の急勾配も滑らかにサンプリング
     const t = i / sampleCount;
     const h = hMinPlot * Math.pow(hMaxPlot / hMinPlot, t);
-    const e = h + (q * q) / (2 * GRAVITY * h * h);
+    const e = h + (q * q) / (2 * STANDARD_GRAVITY * h * h);
     curvePoints.push({ h: round2(h), e: round2(e) });
   }
 

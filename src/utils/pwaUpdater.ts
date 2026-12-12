@@ -72,8 +72,9 @@ export function initChunkErrorRecovery(): () => void {
   }
 
   const onPreloadError = (event: Event) => {
-    event.preventDefault();
-    attemptChunkRecoveryReload();
+    if (attemptChunkRecoveryReload()) {
+      event.preventDefault();
+    }
   };
 
   const onUnhandledRejection = (event: PromiseRejectionEvent) => {
