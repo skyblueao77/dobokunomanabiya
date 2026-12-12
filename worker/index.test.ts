@@ -1,14 +1,47 @@
-import { beforeEach, describe, expect, it } from 'vitest';
-import worker, {
+import { describe, expect, it } from 'vitest';
+import worker, * as workerModule from './index.js';
+import {
+  BASE_SECURITY_HEADERS,
   buildStrictCsp,
   generateNonce,
   isAllowedFeedbackOrigin,
   isTrustedBuildScript,
   normalizeTrailingSlashUrl,
-  resetFeedbackRateLimitForTests,
 } from './index.js';
 
+const PROD_ORIGIN = 'https://dobokunomanabiya.skyblueao77.workers.dev';
+const PROD_FEEDBACK_URL = `${PROD_ORIGIN}/api/feedback`;
+
+function createMockRateLimiter(limitPerKey = 5) {
+  const counts = new Map<string, number>();
+  const seenKeys: string[] = [];
+  return {
+    seenKeys,
+    binding: {
+      limit: async ({ key }: { key: string }) => {
+        seenKeys.push(key);
+        const current = counts.get(key) ?? 0;
+        if (current >= limitPerKey) {
+          return { success: false };
+        }
+        counts.set(key, current + 1);
+        return { success: true };
+      },
+    },
+  };
+}
+
+function expectBaseSecurityHeaders(res: Response) {
+  for (const [header, value] of Object.entries(BASE_SECURITY_HEADERS)) {
+    expect(res.headers.get(header)).toBe(value);
+  }
+}
+
 describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
+  it('does not expose test-only reset helpers in production worker exports', () => {
+    expect('resetFeedbackRateLimitForTests' in workerModule).toBe(false);
+  });
+
   it('generates distinct base64 nonces of 128-bit entropy', () => {
     const a = generateNonce();
     const b = generateNonce();
@@ -70,26 +103,59 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     expect(normalized?.search).toBe('?s1=200');
   });
 
-  it('returns 308 Permanent Redirect for trailing slash paths including /en/', async () => {
-    const req = new Request('https://dobokunomanabiya.skyblueao77.workers.dev/unit/mohr-circle/?s1=200');
+  it('returns 308 Permanent Redirect with security headers for trailing slash paths including /en/', async () => {
+    const req = new Request(`${PROD_ORIGIN}/unit/mohr-circle/?s1=200`);
     const res = await worker.fetch(req, {
       ASSETS: { fetch: async () => new Response('unexpected', { status: 500 }) },
     });
     expect(res.status).toBe(308);
     expect(res.headers.get('Location')).toBe('/unit/mohr-circle?s1=200');
+    expectBaseSecurityHeaders(res);
+    expect(res.headers.get('Content-Security-Policy')).toContain("default-src 'none'");
 
-    const enReq = new Request('https://dobokunomanabiya.skyblueao77.workers.dev/en/');
+    const enReq = new Request(`${PROD_ORIGIN}/en/`);
     const enRes = await worker.fetch(enReq, {
       ASSETS: { fetch: async () => new Response('unexpected', { status: 500 }) },
     });
     expect(enRes.status).toBe(308);
     expect(enRes.headers.get('Location')).toBe('/en');
+    expectBaseSecurityHeaders(enRes);
+  });
+
+  it('attaches security headers to Worker-generated GSC verification, /.well-known/*, and fallback 404 responses', async () => {
+    const dummyEnv = {
+      ASSETS: { fetch: async () => new Response('Not Found', { status: 404 }) },
+    };
+
+    const gscRes = await worker.fetch(
+      new Request(`${PROD_ORIGIN}/googlee9c930fab0503349.html`),
+      dummyEnv
+    );
+    expect(gscRes.status).toBe(200);
+    expect(await gscRes.text()).toContain('google-site-verification: googlee9c930fab0503349.html');
+    expectBaseSecurityHeaders(gscRes);
+    expect(gscRes.headers.get('Content-Security-Policy')).toContain("frame-ancestors 'none'");
+
+    const wellKnownRes = await worker.fetch(
+      new Request(`${PROD_ORIGIN}/.well-known/security.txt`),
+      dummyEnv
+    );
+    expect(wellKnownRes.status).toBe(404);
+    expectBaseSecurityHeaders(wellKnownRes);
+    expect(wellKnownRes.headers.get('Content-Security-Policy')).toContain("default-src 'none'");
+
+    const fallback404Res = await worker.fetch(
+      new Request(`${PROD_ORIGIN}/missing-fallback`),
+      dummyEnv
+    );
+    expect(fallback404Res.status).toBe(404);
+    expectBaseSecurityHeaders(fallback404Res);
+    expect(fallback404Res.headers.get('Content-Security-Policy')).toContain("default-src 'none'");
   });
 
   it('strips If-None-Match/If-Modified-Since before fetching HTML so 304 never mismatches nonces', async () => {
     let seenIfNoneMatch: string | null = 'unset';
     let seenIfModifiedSince: string | null = 'unset';
-    // Minimal HTMLRewriter polyfill for Node unit test environment
     const originalRewriter = (globalThis as { HTMLRewriter?: unknown }).HTMLRewriter;
     class MockHTMLRewriter {
       on() {
@@ -101,7 +167,7 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     }
     (globalThis as { HTMLRewriter?: unknown }).HTMLRewriter = MockHTMLRewriter;
     try {
-      const req = new Request('https://dobokunomanabiya.skyblueao77.workers.dev/', {
+      const req = new Request(`${PROD_ORIGIN}/`, {
         headers: {
           'If-None-Match': '"abc123"',
           'If-Modified-Since': 'Wed, 21 Oct 2025 07:28:00 GMT',
@@ -130,6 +196,7 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
       expect(res.headers.get('Last-Modified')).toBeNull();
       expect(res.headers.get('Cache-Control')).toBe('private, no-cache, must-revalidate');
       expect(res.headers.get('Content-Security-Policy')).toContain("'strict-dynamic' 'report-sample'");
+      expectBaseSecurityHeaders(res);
     } finally {
       (globalThis as { HTMLRewriter?: unknown }).HTMLRewriter = originalRewriter;
     }
@@ -170,17 +237,11 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
         },
       };
 
-      const jaRes = await worker.fetch(
-        new Request('https://dobokunomanabiya.skyblueao77.workers.dev/nonexistent-page'),
-        mockEnv
-      );
+      const jaRes = await worker.fetch(new Request(`${PROD_ORIGIN}/nonexistent-page`), mockEnv);
       expect(jaRes.status).toBe(404);
       expect(await jaRes.text()).toContain('lang="ja"');
 
-      const enRes = await worker.fetch(
-        new Request('https://dobokunomanabiya.skyblueao77.workers.dev/en/nonexistent-page'),
-        mockEnv
-      );
+      const enRes = await worker.fetch(new Request(`${PROD_ORIGIN}/en/nonexistent-page`), mockEnv);
       expect(enRes.status).toBe(404);
       expect(await enRes.text()).toContain('lang="en"');
       expect(fetchedPaths).toEqual([
@@ -194,7 +255,7 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     }
   });
 
-  it('handles POST /api/feedback with validation, PII masking, structured logs, and optional D1', async () => {
+  it('handles POST /api/feedback with validation, PII masking, structured logs, security headers, and optional D1', async () => {
     const logs: string[] = [];
     const origLog = console.log;
     console.log = (...args: unknown[]) => {
@@ -214,11 +275,15 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
         },
       }),
     };
+    const rateLimiter = createMockRateLimiter(5);
 
     try {
-      const req = new Request('https://dobokunomanabiya.skyblueao77.workers.dev/api/feedback', {
+      const req = new Request(PROD_FEEDBACK_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          Origin: PROD_ORIGIN,
+        },
         body: JSON.stringify({
           category: 'formula',
           message: '符号規約の確認です user@example.com まで',
@@ -232,11 +297,13 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
         req,
         {
           ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
+          FEEDBACK_RATE_LIMITER: rateLimiter.binding,
           FEEDBACK_DB: mockDb,
         },
         undefined
       );
       expect(res.status).toBe(201);
+      expectBaseSecurityHeaders(res);
       const body = (await res.json()) as { ok: boolean; reportId: string };
       expect(body.ok).toBe(true);
       expect(body.reportId).toMatch(/^[0-9a-f-]{36}$/i);
@@ -255,20 +322,46 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     }
   });
 
-  it('enforces method, size limit, validation errors, and honeypot on /api/feedback', async () => {
-    const dummyEnv = { ASSETS: { fetch: async () => new Response('unused', { status: 500 }) } };
+  it('enforces method, Content-Type, size limit, validation errors, and honeypot on /api/feedback', async () => {
+    const rateLimiter = createMockRateLimiter(20);
+    const dummyEnv = {
+      ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
+      FEEDBACK_RATE_LIMITER: rateLimiter.binding,
+    };
 
-    const getRes = await worker.fetch(
-      new Request('https://dobokunomanabiya.skyblueao77.workers.dev/api/feedback', { method: 'GET' }),
-      dummyEnv
-    );
+    const getRes = await worker.fetch(new Request(PROD_FEEDBACK_URL, { method: 'GET' }), dummyEnv);
     expect(getRes.status).toBe(405);
     expect(getRes.headers.get('Allow')).toBe('POST');
+    expectBaseSecurityHeaders(getRes);
+
+    const noContentTypeRes = await worker.fetch(
+      new Request(PROD_FEEDBACK_URL, {
+        method: 'POST',
+        headers: { Origin: PROD_ORIGIN },
+        body: JSON.stringify({ category: 'typo', message: 'Content-Type 欠如テスト', targetPath: '/' }),
+      }),
+      dummyEnv
+    );
+    expect(noContentTypeRes.status).toBe(415);
+    expectBaseSecurityHeaders(noContentTypeRes);
+
+    const plainTextRes = await worker.fetch(
+      new Request(PROD_FEEDBACK_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'text/plain; charset=utf-8',
+          Origin: PROD_ORIGIN,
+        },
+        body: JSON.stringify({ category: 'typo', message: 'text/plain 拒否テスト', targetPath: '/' }),
+      }),
+      dummyEnv
+    );
+    expect(plainTextRes.status).toBe(415);
 
     const badRes = await worker.fetch(
-      new Request('https://dobokunomanabiya.skyblueao77.workers.dev/api/feedback', {
+      new Request(PROD_FEEDBACK_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Origin: PROD_ORIGIN },
         body: JSON.stringify({ category: 'typo', message: '短い', targetPath: '/' }),
       }),
       dummyEnv
@@ -276,9 +369,9 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     expect(badRes.status).toBe(400);
 
     const spamRes = await worker.fetch(
-      new Request('https://dobokunomanabiya.skyblueao77.workers.dev/api/feedback', {
+      new Request(PROD_FEEDBACK_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Origin: PROD_ORIGIN },
         body: JSON.stringify({
           category: 'request',
           message: '正常長さのスパムテスト本文',
@@ -291,9 +384,9 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     expect(spamRes.status).toBe(202);
 
     const oversizedRes = await worker.fetch(
-      new Request('https://dobokunomanabiya.skyblueao77.workers.dev/api/feedback', {
+      new Request(PROD_FEEDBACK_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Origin: PROD_ORIGIN },
         body: JSON.stringify({
           category: 'request',
           message: 'a'.repeat(9000),
@@ -306,20 +399,23 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
   });
 
   it('rejects messages over 1,000 chars, invalid types, and strips disallowed extra fields', async () => {
-    resetFeedbackRateLimitForTests();
     const logs: string[] = [];
     const origLog = console.log;
     console.log = (...args: unknown[]) => {
       logs.push(args.map(String).join(' '));
     };
 
-    const dummyEnv = { ASSETS: { fetch: async () => new Response('unused', { status: 500 }) } };
+    const rateLimiter = createMockRateLimiter(20);
+    const dummyEnv = {
+      ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
+      FEEDBACK_RATE_LIMITER: rateLimiter.binding,
+    };
 
     try {
       const tooLongRes = await worker.fetch(
-        new Request('https://dobokunomanabiya.skyblueao77.workers.dev/api/feedback', {
+        new Request(PROD_FEEDBACK_URL, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', Origin: PROD_ORIGIN },
           body: JSON.stringify({
             category: 'request',
             message: 'あ'.repeat(1001),
@@ -331,9 +427,9 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
       expect(tooLongRes.status).toBe(400);
 
       const invalidTypeRes = await worker.fetch(
-        new Request('https://dobokunomanabiya.skyblueao77.workers.dev/api/feedback', {
+        new Request(PROD_FEEDBACK_URL, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', Origin: PROD_ORIGIN },
           body: JSON.stringify({
             category: 'request',
             message: 123456,
@@ -345,9 +441,9 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
       expect(invalidTypeRes.status).toBe(400);
 
       const okRes = await worker.fetch(
-        new Request('https://dobokunomanabiya.skyblueao77.workers.dev/api/feedback', {
+        new Request(PROD_FEEDBACK_URL, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', Origin: PROD_ORIGIN },
           body: JSON.stringify({
             category: 'typo',
             message: 'あ'.repeat(1000),
@@ -368,19 +464,30 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     }
   });
 
-  it('blocks unauthorized cross-origin requests and allows production and localhost origins', async () => {
-    resetFeedbackRateLimitForTests();
-    expect(isAllowedFeedbackOrigin('https://dobokunomanabiya.skyblueao77.workers.dev')).toBe(true);
-    expect(isAllowedFeedbackOrigin('http://localhost:5173')).toBe(true);
-    expect(isAllowedFeedbackOrigin('http://127.0.0.1:4173')).toBe(true);
-    expect(isAllowedFeedbackOrigin('https://evil.example')).toBe(false);
-    expect(isAllowedFeedbackOrigin('https://localhost.evil.example')).toBe(false);
-    expect(isAllowedFeedbackOrigin('null')).toBe(false);
+  it('rejects localhost and missing Origin/Referer in production while allowing loopback in local dev', async () => {
+    expect(isAllowedFeedbackOrigin(PROD_ORIGIN, PROD_FEEDBACK_URL)).toBe(true);
+    expect(isAllowedFeedbackOrigin('http://localhost:5173', PROD_FEEDBACK_URL)).toBe(false);
+    expect(isAllowedFeedbackOrigin('http://127.0.0.1:4173', PROD_FEEDBACK_URL)).toBe(false);
+    expect(isAllowedFeedbackOrigin('http://localhost:5173', 'http://localhost:8787/api/feedback')).toBe(
+      true
+    );
+    expect(isAllowedFeedbackOrigin('http://127.0.0.1:4173', 'http://127.0.0.1:8787/api/feedback')).toBe(
+      true
+    );
+    expect(isAllowedFeedbackOrigin('https://evil.example', PROD_FEEDBACK_URL)).toBe(false);
+    expect(isAllowedFeedbackOrigin('https://localhost.evil.example', 'http://localhost:8787/api/feedback')).toBe(
+      false
+    );
+    expect(isAllowedFeedbackOrigin('null', PROD_FEEDBACK_URL)).toBe(false);
 
-    const dummyEnv = { ASSETS: { fetch: async () => new Response('unused', { status: 500 }) } };
+    const rateLimiter = createMockRateLimiter(20);
+    const dummyEnv = {
+      ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
+      FEEDBACK_RATE_LIMITER: rateLimiter.binding,
+    };
 
     const evilOriginRes = await worker.fetch(
-      new Request('https://dobokunomanabiya.skyblueao77.workers.dev/api/feedback', {
+      new Request(PROD_FEEDBACK_URL, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -395,13 +502,48 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
       dummyEnv
     );
     expect(evilOriginRes.status).toBe(403);
+    expectBaseSecurityHeaders(evilOriginRes);
+
+    const prodLocalhostOriginRes = await worker.fetch(
+      new Request(PROD_FEEDBACK_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Origin: 'http://localhost:5173',
+        },
+        body: JSON.stringify({
+          category: 'request',
+          message: '本番エンドポイントへのlocalhost拒否テスト',
+          targetPath: '/',
+        }),
+      }),
+      dummyEnv
+    );
+    expect(prodLocalhostOriginRes.status).toBe(403);
+
+    const missingOriginRefererRes = await worker.fetch(
+      new Request(PROD_FEEDBACK_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          category: 'request',
+          message: 'OriginとRefererの両方が欠如したリクエストは拒否されるべきです',
+          targetPath: '/',
+        }),
+      }),
+      dummyEnv
+    );
+    expect(missingOriginRefererRes.status).toBe(403);
 
     const crossSiteRes = await worker.fetch(
-      new Request('https://dobokunomanabiya.skyblueao77.workers.dev/api/feedback', {
+      new Request(PROD_FEEDBACK_URL, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Sec-Fetch-Site': 'cross-site',
+          Referer: `${PROD_ORIGIN}/`,
         },
         body: JSON.stringify({
           category: 'request',
@@ -413,8 +555,25 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     );
     expect(crossSiteRes.status).toBe(403);
 
+    const refererOnlyRes = await worker.fetch(
+      new Request(PROD_FEEDBACK_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Referer: `${PROD_ORIGIN}/unit/mohr-circle`,
+        },
+        body: JSON.stringify({
+          category: 'request',
+          message: '許可されたRefererのみの正常送信テスト',
+          targetPath: '/unit/mohr-circle',
+        }),
+      }),
+      dummyEnv
+    );
+    expect(refererOnlyRes.status).toBe(201);
+
     const localOriginRes = await worker.fetch(
-      new Request('https://dobokunomanabiya.skyblueao77.workers.dev/api/feedback', {
+      new Request('http://localhost:8787/api/feedback', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -431,16 +590,20 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     expect(localOriginRes.status).toBe(201);
   });
 
-  it('rate-limits repeated submissions from the same IP and D1 burst traffic with HTTP 429', async () => {
-    resetFeedbackRateLimitForTests();
-    const dummyEnv = { ASSETS: { fetch: async () => new Response('unused', { status: 500 }) } };
+  it('rate-limits repeated submissions via Rate Limiting Binding and D1 burst traffic with HTTP 429', async () => {
+    const rateLimiter = createMockRateLimiter(5);
+    const dummyEnv = {
+      ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
+      FEEDBACK_RATE_LIMITER: rateLimiter.binding,
+    };
 
     for (let i = 0; i < 5; i += 1) {
       const res = await worker.fetch(
-        new Request('https://dobokunomanabiya.skyblueao77.workers.dev/api/feedback', {
+        new Request(PROD_FEEDBACK_URL, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
+            Origin: PROD_ORIGIN,
             'CF-Connecting-IP': '203.0.113.10',
           },
           body: JSON.stringify({
@@ -455,10 +618,11 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     }
 
     const blockedRes = await worker.fetch(
-      new Request('https://dobokunomanabiya.skyblueao77.workers.dev/api/feedback', {
+      new Request(PROD_FEEDBACK_URL, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          Origin: PROD_ORIGIN,
           'CF-Connecting-IP': '203.0.113.10',
         },
         body: JSON.stringify({
@@ -471,13 +635,19 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     );
     expect(blockedRes.status).toBe(429);
     expect(blockedRes.headers.get('Retry-After')).toBe('60');
+    expectBaseSecurityHeaders(blockedRes);
+
+    // Raw IP must never be passed directly to rate limiter key
+    expect(rateLimiter.seenKeys[0]).toMatch(/^feedback:[0-9a-f]{16}$/);
+    expect(rateLimiter.seenKeys[0]).not.toContain('203.0.113.10');
 
     // Different IP is unaffected
     const otherIpRes = await worker.fetch(
-      new Request('https://dobokunomanabiya.skyblueao77.workers.dev/api/feedback', {
+      new Request(PROD_FEEDBACK_URL, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          Origin: PROD_ORIGIN,
           'CF-Connecting-IP': '203.0.113.99',
         },
         body: JSON.stringify({
@@ -490,9 +660,37 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     );
     expect(otherIpRes.status).toBe(201);
 
+    // Rate Limiting Binding failure fails open rather than blocking legitimate submissions
+    const failingLimiterEnv = {
+      ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
+      FEEDBACK_RATE_LIMITER: {
+        limit: async () => {
+          throw new Error('binding unavailable');
+        },
+      },
+    };
+    const failOpenRes = await worker.fetch(
+      new Request(PROD_FEEDBACK_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Origin: PROD_ORIGIN,
+          'CF-Connecting-IP': '203.0.113.55',
+        },
+        body: JSON.stringify({
+          category: 'request',
+          message: 'レート制限バインディング障害時のフェイルオープンテスト',
+          targetPath: '/',
+        }),
+      }),
+      failingLimiterEnv
+    );
+    expect(failOpenRes.status).toBe(201);
+
     // D1 burst guard triggers 429 when recent DB writes exceed threshold
     const burstEnv = {
       ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
+      FEEDBACK_RATE_LIMITER: createMockRateLimiter(5).binding,
       FEEDBACK_DB: {
         prepare: () => ({
           bind: () => ({
@@ -503,10 +701,11 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
       },
     };
     const burstBlocked = await worker.fetch(
-      new Request('https://dobokunomanabiya.skyblueao77.workers.dev/api/feedback', {
+      new Request(PROD_FEEDBACK_URL, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          Origin: PROD_ORIGIN,
           'CF-Connecting-IP': '198.51.100.42',
         },
         body: JSON.stringify({
@@ -518,49 +717,5 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
       burstEnv
     );
     expect(burstBlocked.status).toBe(429);
-
-    // Concurrent requests from the same IP with FEEDBACK_DB bound must not exceed 5 admissions
-    resetFeedbackRateLimitForTests();
-    const concurrentEnv = {
-      ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
-      FEEDBACK_DB: {
-        prepare: () => ({
-          bind: () => ({
-            first: async () => {
-              await Promise.resolve();
-              return { cnt: 0 };
-            },
-            run: async () => ({ success: true }),
-          }),
-        }),
-      },
-    };
-    const concurrentResponses = await Promise.all(
-      Array.from({ length: 8 }, (_, idx) =>
-        worker.fetch(
-          new Request('https://dobokunomanabiya.skyblueao77.workers.dev/api/feedback', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'CF-Connecting-IP': '198.51.100.77',
-            },
-            body: JSON.stringify({
-              category: 'request',
-              message: `同時リクエスト競合テスト ${idx + 1} 件目です`,
-              targetPath: '/',
-            }),
-          }),
-          concurrentEnv
-        )
-      )
-    );
-    const createdCount = concurrentResponses.filter((r) => r.status === 201).length;
-    const limitedCount = concurrentResponses.filter((r) => r.status === 429).length;
-    expect(createdCount).toBe(5);
-    expect(limitedCount).toBe(3);
   });
-});
-
-beforeEach(() => {
-  resetFeedbackRateLimitForTests();
 });

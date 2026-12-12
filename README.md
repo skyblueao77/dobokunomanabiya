@@ -40,7 +40,7 @@ npm run test:e2e                 # Playwright E2E テスト（アクセシビリ
 
 - **Workers 構成**: [wrangler.jsonc](./wrangler.jsonc)（`main: "worker/index.js"`, `assets.directory: "./dist"`）
   - `/assets/*` や画像・CSS・JS・`.md`・`sw.js` 等の静的アセットは `run_worker_first` 対象外として Cloudflare Assets から無料枠（リクエスト無制限）で配信されます。
-  - `/api/feedback` は入力長・型検証（本文上限 1,000 文字、余分なフィールド除外）、許可オリジン検証、IP ハッシュ単位のスライディングウィンドウ（各 Worker isolate 内のローカル集計で 1 分間 5 件超を `429 Too Many Requests` で制限、デプロイ全体での厳密な合算ではありません）を備えています。さらに、`FEEDBACK_DB` がバインドされ D1 読み取りが成功する環境では、D1 の直近 1 分間の総書き込み件数（30 件を目安とするベストエフォート上限であり、同時書き込みのタイミングにより超過する場合があります）によるバースト保護も動作します（デフォルトの D1 未バインド構成や D1 読み取り失敗時はスキップされます）。
+  - `/api/feedback` は入力長・型検証（本文上限 1,000 文字、余分なフィールド除外）、`Content-Type: application/json` 検証、厳格な `Origin` / `Referer` 検証（本番では `localhost` やヘッダ欠如を拒否）、および Cloudflare Workers Rate Limiting Binding（`FEEDBACK_RATE_LIMITER`：IP ハッシュ単位で 60 秒あたり 5 件超を `429 Too Many Requests` で制限、各 Cloudflare ロケーション内で共有される結果整合レート制限）を備えています。さらに、`FEEDBACK_DB` がバインドされ D1 読み取りが成功する環境では、D1 の直近 1 分間の総書き込み件数（30 件を目安とするベストエフォート上限であり、同時書き込みのタイミングにより超過する場合があります）によるバースト保護も動作します（デフォルトの D1 未バインド構成や D1 読み取り失敗時はスキップされます）。
 - **Build command**: `npm run build`
 - **Node.js version**: `20` 以上（CI は `24` を使用）
 - **依存関係更新**: [.github/dependabot.yml](./.github/dependabot.yml) により週1回パッチ/マイナー更新をグループ化して PR 作成し、CI 通過後に確認・マージする運用としています。

@@ -61,15 +61,35 @@ export function isTrustedBuildScript(element) {
   return false;
 }
 
+export const BASE_SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'DENY',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains; preload',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+  'Cross-Origin-Opener-Policy': 'same-origin',
+  'Cross-Origin-Resource-Policy': 'same-origin',
+};
+
+const RESTRICTIVE_CSP =
+  "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'";
+
+function buildWorkerHeaders(extraHeaders = {}, csp = RESTRICTIVE_CSP) {
+  return {
+    ...BASE_SECURITY_HEADERS,
+    'Content-Security-Policy': csp,
+    ...extraHeaders,
+  };
+}
+
 function jsonResponse(payload, status, extraHeaders = {}) {
   return new Response(JSON.stringify(payload), {
     status,
-    headers: {
+    headers: buildWorkerHeaders({
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store',
-      'X-Content-Type-Options': 'nosniff',
       ...extraHeaders,
-    },
+    }),
   });
 }
 
@@ -112,52 +132,58 @@ async function readBoundedText(request, maxBytes) {
 
 const PRODUCTION_FEEDBACK_ORIGIN = 'https://dobokunomanabiya.skyblueao77.workers.dev';
 const FEEDBACK_RATE_LIMIT_WINDOW_MS = 60_000;
-const FEEDBACK_RATE_LIMIT_MAX_PER_IP = 5;
 const FEEDBACK_D1_BURST_LIMIT_PER_MIN = 30;
-const MAX_RATE_LIMIT_BUCKETS = 1000;
 
-/** @type {Map<string, number[]>} */
-const feedbackRateBuckets = new Map();
-
-export function resetFeedbackRateLimitForTests() {
-  feedbackRateBuckets.clear();
+function isLoopbackOriginUrl(parsedUrl) {
+  return (
+    (parsedUrl.protocol === 'http:' || parsedUrl.protocol === 'https:') &&
+    (parsedUrl.hostname === 'localhost' || parsedUrl.hostname === '127.0.0.1')
+  );
 }
 
-export function isAllowedFeedbackOrigin(origin) {
+export function isAllowedFeedbackOrigin(origin, requestUrl = PRODUCTION_FEEDBACK_ORIGIN) {
   if (typeof origin !== 'string' || !origin) return false;
   if (origin === PRODUCTION_FEEDBACK_ORIGIN) return true;
   try {
-    const parsed = new URL(origin);
-    return (
-      (parsed.protocol === 'http:' || parsed.protocol === 'https:') &&
-      (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')
-    );
+    const reqUrl = requestUrl instanceof URL ? requestUrl : new URL(String(requestUrl));
+    if (!isLoopbackOriginUrl(reqUrl)) {
+      return false;
+    }
+    const parsedOrigin = new URL(origin);
+    return isLoopbackOriginUrl(parsedOrigin);
   } catch {
     return false;
   }
 }
 
 function verifyFeedbackRequestOrigin(request) {
-  const origin = request.headers.get('Origin');
-  if (origin !== null) {
-    return isAllowedFeedbackOrigin(origin);
-  }
-
-  const referer = request.headers.get('Referer');
-  if (referer !== null) {
-    try {
-      return isAllowedFeedbackOrigin(new URL(referer).origin);
-    } catch {
-      return false;
-    }
-  }
-
   const fetchSite = request.headers.get('Sec-Fetch-Site');
   if (fetchSite === 'cross-site') {
     return false;
   }
 
-  return true;
+  const origin = request.headers.get('Origin');
+  if (origin !== null) {
+    return isAllowedFeedbackOrigin(origin, request.url);
+  }
+
+  const referer = request.headers.get('Referer');
+  if (referer !== null) {
+    try {
+      return isAllowedFeedbackOrigin(new URL(referer).origin, request.url);
+    } catch {
+      return false;
+    }
+  }
+
+  return false;
+}
+
+function isJsonContentType(request) {
+  const raw = request.headers.get('Content-Type');
+  if (!raw) return false;
+  const mediaType = raw.split(';', 1)[0].trim().toLowerCase();
+  return mediaType === 'application/json';
 }
 
 async function hashClientIp(request) {
@@ -174,32 +200,22 @@ async function hashClientIp(request) {
   return hex;
 }
 
-function pruneExpiredRateBuckets(now) {
-  if (feedbackRateBuckets.size < MAX_RATE_LIMIT_BUCKETS) return;
-  const cutoff = now - FEEDBACK_RATE_LIMIT_WINDOW_MS;
-  for (const [key, timestamps] of feedbackRateBuckets.entries()) {
-    const active = timestamps.filter((ts) => ts > cutoff);
-    if (active.length === 0) {
-      feedbackRateBuckets.delete(key);
-    } else {
-      feedbackRateBuckets.set(key, active);
-    }
-  }
-}
-
 async function checkFeedbackRateLimit(request, env, now = Date.now()) {
-  const ipHash = await hashClientIp(request);
-  const cutoff = now - FEEDBACK_RATE_LIMIT_WINDOW_MS;
-  const existing = feedbackRateBuckets.get(ipHash) ?? [];
-  const recent = existing.filter((ts) => ts > cutoff);
-
-  if (recent.length >= FEEDBACK_RATE_LIMIT_MAX_PER_IP) {
-    feedbackRateBuckets.set(ipHash, recent);
-    return { allowed: false };
+  if (env && env.FEEDBACK_RATE_LIMITER && typeof env.FEEDBACK_RATE_LIMITER.limit === 'function') {
+    try {
+      const ipHash = await hashClientIp(request);
+      const result = await env.FEEDBACK_RATE_LIMITER.limit({ key: `feedback:${ipHash}` });
+      if (!result?.success) {
+        return { allowed: false };
+      }
+    } catch {
+      // Rate Limiting Binding 参照失敗時はユーザー送信を止めない（フェイルオープン）
+    }
   }
 
   if (env && env.FEEDBACK_DB && typeof env.FEEDBACK_DB.prepare === 'function') {
     try {
+      const cutoff = now - FEEDBACK_RATE_LIMIT_WINDOW_MS;
       const windowStartIso = new Date(cutoff).toISOString();
       const stmt = env.FEEDBACK_DB.prepare(
         'SELECT COUNT(*) AS cnt FROM feedback_reports WHERE submitted_at >= ?'
@@ -216,14 +232,6 @@ async function checkFeedbackRateLimit(request, env, now = Date.now()) {
     }
   }
 
-  pruneExpiredRateBuckets(now);
-  const current = (feedbackRateBuckets.get(ipHash) ?? []).filter((ts) => ts > cutoff);
-  if (current.length >= FEEDBACK_RATE_LIMIT_MAX_PER_IP) {
-    feedbackRateBuckets.set(ipHash, current);
-    return { allowed: false };
-  }
-  current.push(now);
-  feedbackRateBuckets.set(ipHash, current);
   return { allowed: true };
 }
 
@@ -240,6 +248,13 @@ async function handleFeedbackSubmission(request, env, ctx) {
     return jsonResponse(
       { ok: false, error: '許可されていないオリジンからのリクエストです。' },
       403
+    );
+  }
+
+  if (!isJsonContentType(request)) {
+    return jsonResponse(
+      { ok: false, error: 'Content-Type は application/json を指定してください。' },
+      415
     );
   }
 
@@ -374,6 +389,11 @@ function stripConditionalRequestHeaders(request) {
 function rewriteHtmlWithNonce(response, statusOverride) {
   const nonce = generateNonce();
   const headers = new Headers(response.headers);
+  for (const [key, value] of Object.entries(BASE_SECURITY_HEADERS)) {
+    if (!headers.has(key)) {
+      headers.set(key, value);
+    }
+  }
   headers.set('Content-Type', 'text/html; charset=utf-8');
   headers.set('Content-Security-Policy', buildStrictCsp(nonce));
   // Preserve BFCache (avoid no-store) while removing validators so browsers never
@@ -408,21 +428,19 @@ export default {
     if (url.pathname === GSC_VERIFICATION_PATH) {
       return new Response(GSC_VERIFICATION_BODY, {
         status: 200,
-        headers: {
+        headers: buildWorkerHeaders({
           'Content-Type': 'text/html; charset=utf-8',
           'Cache-Control': 'no-cache',
-          'X-Content-Type-Options': 'nosniff',
-        },
+        }),
       });
     }
     if (url.pathname.startsWith('/.well-known/')) {
       return new Response('Not Found', {
         status: 404,
-        headers: {
+        headers: buildWorkerHeaders({
           'Content-Type': 'text/plain; charset=utf-8',
           'Cache-Control': 'no-store',
-          'X-Content-Type-Options': 'nosniff',
-        },
+        }),
       });
     }
 
@@ -430,10 +448,10 @@ export default {
     if (redirectUrl) {
       return new Response(null, {
         status: 308,
-        headers: {
+        headers: buildWorkerHeaders({
           Location: redirectUrl.pathname + redirectUrl.search,
           'Cache-Control': 'public, max-age=3600',
-        },
+        }),
       });
     }
 
@@ -458,11 +476,10 @@ export default {
       }
       return new Response('Not Found', {
         status: 404,
-        headers: {
+        headers: buildWorkerHeaders({
           'Content-Type': 'text/plain; charset=utf-8',
           'Cache-Control': 'no-store',
-          'X-Content-Type-Options': 'nosniff',
-        },
+        }),
       });
     }
 
