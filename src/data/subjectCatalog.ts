@@ -39,9 +39,10 @@ export const SUBJECT_CATALOG = [
     name: '構造力学',
     englishName: 'Structural Mechanics',
     enShortName: 'Structural',
-    description: '静定ばり（単純梁・片持ち梁）の反力・SFD・BMD・弾性たわみ解析',
+    description:
+      '静定ばり（単純梁・片持ち梁）の反力・SFD・BMD・弾性たわみ、仮想仕事・相反定理・影響線・カステリアーノの定理',
     descriptionEn:
-      'Support reactions, SFD, BMD, and elastic deflection analysis of statically determinate beams',
+      'Support reactions, SFD/BMD, elastic deflection, virtual work, reciprocal theorem, influence lines, and Castigliano energy methods',
     themeKey: 'structural',
     iconKey: 'beam',
   },

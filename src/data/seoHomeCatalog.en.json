@@ -9,7 +9,7 @@
     "home": {
       "path": "/en",
       "title": "Doboku no Manabiya | Interactive Civil Engineering & Optimization Portal",
-      "description": "Doboku no Manabiya is an interactive civil engineering and mathematical optimization learning portal aligned with Japanese university/KOSEN standards: Soil Mechanics (compression positive), Structural Mechanics (SFD/BMD), Hydraulics (Manning's formula), and Linear/Nonlinear Programming.",
+      "description": "Doboku no Manabiya is an interactive civil engineering and mathematical optimization learning portal aligned with Japanese university/KOSEN standards: Soil Mechanics (compression positive), Structural Mechanics (SFD/BMD, Virtual Work, Influence Lines & Castigliano), Hydraulics (Manning's formula), and Linear/Nonlinear Programming.",
       "h1": "Doboku no Manabiya",
       "lead": "Free, zero-login, browser-based interactive simulators and step-by-step calculations aligned with Japanese civil engineering textbooks (compression-positive soil mechanics, tension-side BMD, hydraulics, and optimization).",
       "keywords": [
@@ -21,6 +21,9 @@
         "Mohr's Circle",
         "Rankine Earth Pressure",
         "SFD BMD",
+        "Virtual Work",
+        "Influence Line",
+        "Castigliano's Theorem",
         "Manning's Formula",
         "Simplex Method",
         "Cantilever Beam",
@@ -30,7 +33,7 @@
         "Interactive Simulator"
       ],
       "educationalLevel": "Undergraduate & KOSEN (Intro to Advanced)",
-      "timeRequired": "PT310M",
+      "timeRequired": "PT360M",
       "keyFormulas": [
         {
           "name": "Principal Stresses & Transformation (Compression +)",
@@ -84,25 +87,26 @@
       "path": "/en/subject/structural",
       "name": "Structural Mechanics",
       "englishName": "Structural Mechanics",
-      "title": "Structural Mechanics Units (Simple & Cantilever Beams, SFD/BMD, Deflection) | Doboku no Manabiya",
-      "description": "Interactive Structural Mechanics modules covering support reactions, shear force diagrams (SFD), bending moment diagrams (BMD drawn on the tension side), second moment of area, and elastic deflection.",
+      "title": "Structural Mechanics Units (SFD/BMD, Deflection, Virtual Work, Influence Lines & Castigliano) | Doboku no Manabiya",
+      "description": "Interactive Structural Mechanics modules covering simple/cantilever beam SFD, BMD, elastic deflection, rigid & elastic virtual work (unit load method), Maxwell-Betti reciprocity, moving-load influence lines, and Castigliano's theorems.",
       "h1": "Structural Mechanics | Interactive Learning Units",
-      "lead": "Explore equilibrium reactions, SFD, BMD (tension-side positive), and elastic deflection in real time for statically determinate simple and cantilever beams under point loads P, UDL w, and end moments M0.",
+      "lead": "Explore beam reactions, SFD, BMD (tension-side positive), elastic deflection, rigid & elastic virtual work, Maxwell-Betti reciprocity, influence lines, and Castigliano energy methods in real time.",
       "keywords": [
         "Structural Mechanics",
         "Simply Supported Beam",
         "Cantilever Beam",
         "SFD",
         "BMD",
-        "Shear Force Diagram",
-        "Bending Moment Diagram",
-        "Support Reactions",
         "Beam Deflection",
-        "Second Moment of Area",
-        "Statically Determinate"
+        "Virtual Work",
+        "Unit Load Method",
+        "Reciprocal Theorem",
+        "Influence Line",
+        "Castigliano's Theorem",
+        "Least Work"
       ],
-      "educationalLevel": "Undergraduate Year 1–2 / KOSEN",
-      "timeRequired": "PT35M",
+      "educationalLevel": "Undergraduate Year 1–3 / KOSEN",
+      "timeRequired": "PT85M",
       "keyFormulas": [
         {
           "name": "Simple Beam Support Reactions",
@@ -121,11 +125,18 @@
           "formula": "I = bh³/12, EI y″(x) = −M(x)",
           "tex": "I = \\frac{bh^3}{12},\\quad EI\\,y''(x) = -M(x)",
           "meaning": "Relates rectangular flexural rigidity EI and bending moment to beam slope and deflection."
+        },
+        {
+          "name": "Unit Load Method & Castigliano's Theorem",
+          "formula": "1·δ = ∫(M̄M/EI)dx + Σ(N̄NL/EA), ∂U/∂Pᵢ = δᵢ",
+          "tex": "1\\cdot\\delta = \\int_0^L \\frac{\\bar{M}M}{EI}\\,dx + \\sum \\frac{\\bar{N}NL}{EA},\\quad \\frac{\\partial U}{\\partial P_i} = \\delta_i",
+          "meaning": "Computes deflections and solves indeterminate redundants via elastic virtual work and strain-energy derivatives."
         }
       ],
       "learningObjectives": [
         "Master SFD and tension-side positive BMD sign conventions",
-        "Track how maximum bending moment shifts with point load position a and distributed load w"
+        "Apply rigid/elastic virtual work, Maxwell-Betti reciprocity, and influence lines to moving loads",
+        "Solve statically indeterminate structures via Castigliano's theorems and Least Work"
       ]
     },
     "hydraulics": {
@@ -296,7 +307,7 @@
     },
     {
       "question": "Which subjects and units are included?",
-      "answer": "The portal covers 4 subjects and 10 units plus a formula cheat sheet & unit converter: Structural Mechanics (Simple Beam SFD/BMD, Cantilever Beam SFD/BMD & Deflection), Hydraulics (Uniform Open-Channel Flow / Manning's Formula, Specific Energy & Hydraulic Jump), Soil Mechanics (Ground Continuum Stress & Deformation, Strain Definitions & Direct/Triaxial Shear, Mohr's Circle, Rankine Earth Pressure), and Mathematical Programming (Linear Programming, Nonlinear Programming)."
+      "answer": "The portal covers 4 subjects and 11 units plus a formula cheat sheet & unit converter: Structural Mechanics (Simple Beam SFD/BMD, Cantilever Beam SFD/BMD & Deflection, Virtual Work / Energy Methods & Influence Lines), Hydraulics (Uniform Open-Channel Flow / Manning's Formula, Specific Energy & Hydraulic Jump), Soil Mechanics (Ground Continuum Stress & Deformation, Strain Definitions & Direct/Triaxial Shear, Mohr's Circle, Rankine Earth Pressure), and Mathematical Programming (Linear Programming, Nonlinear Programming)."
     },
     {
       "question": "Which sign conventions are used in Soil Mechanics and Structural Mechanics?",
@@ -312,7 +323,7 @@
     },
     {
       "question": "Can I share configured parameters or chapter positions via URL?",
-      "answer": "Yes. All 10 units support the Copy Link button and URL query-parameter synchronization so you can share exact inputs or active chapters with classmates or instructors, as well as Print / PDF export."
+      "answer": "Yes. All 11 units support the Copy Link button and URL query-parameter synchronization so you can share exact inputs or active chapters with classmates or instructors, as well as Print / PDF export."
     },
     {
       "question": "Does the site support mobile devices, dark mode, and screen readers?",

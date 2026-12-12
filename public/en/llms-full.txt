@@ -1,6 +1,6 @@
 # Doboku no Manabiya | Complete Reference (en/llms-full.txt)
 
-> Doboku no Manabiya is an interactive civil engineering and mathematical optimization learning portal aligned with Japanese university/KOSEN standards: Soil Mechanics (compression positive), Structural Mechanics (SFD/BMD), Hydraulics (Manning's formula), and Linear/Nonlinear Programming.
+> Doboku no Manabiya is an interactive civil engineering and mathematical optimization learning portal aligned with Japanese university/KOSEN standards: Soil Mechanics (compression positive), Structural Mechanics (SFD/BMD, Virtual Work, Influence Lines & Castigliano), Hydraulics (Manning's formula), and Linear/Nonlinear Programming.
 
 - URL: https://dobokunomanabiya.skyblueao77.workers.dev/en
 - Sitemap: https://dobokunomanabiya.skyblueao77.workers.dev/sitemap.xml
@@ -15,7 +15,7 @@ Doboku no Manabiya is a free, browser-based interactive learning portal aligned 
 No login, registration, or app download is required. All interactive simulators run directly in your browser. Your unit/exercise progress and theme preferences are saved locally in localStorage, and PWA caching lets you study offline.
 
 ### Which subjects and units are included?
-The portal covers 4 subjects and 10 units plus a formula cheat sheet & unit converter: Structural Mechanics (Simple Beam SFD/BMD, Cantilever Beam SFD/BMD & Deflection), Hydraulics (Uniform Open-Channel Flow / Manning's Formula, Specific Energy & Hydraulic Jump), Soil Mechanics (Ground Continuum Stress & Deformation, Strain Definitions & Direct/Triaxial Shear, Mohr's Circle, Rankine Earth Pressure), and Mathematical Programming (Linear Programming, Nonlinear Programming).
+The portal covers 4 subjects and 11 units plus a formula cheat sheet & unit converter: Structural Mechanics (Simple Beam SFD/BMD, Cantilever Beam SFD/BMD & Deflection, Virtual Work / Energy Methods & Influence Lines), Hydraulics (Uniform Open-Channel Flow / Manning's Formula, Specific Energy & Hydraulic Jump), Soil Mechanics (Ground Continuum Stress & Deformation, Strain Definitions & Direct/Triaxial Shear, Mohr's Circle, Rankine Earth Pressure), and Mathematical Programming (Linear Programming, Nonlinear Programming).
 
 ### Which sign conventions are used in Soil Mechanics and Structural Mechanics?
 Following standard Japanese civil engineering textbooks, Soil Mechanics uses compression positive (+) and tension negative (−), while Structural Mechanics draws Bending Moment Diagrams (BMD) on the tension side (positive downward). Because mechanical engineering often uses tension positive, sign conventions are explicitly noted on each unit and on the Reference page.
@@ -27,7 +27,7 @@ Linear Programming covers formulation & graphical solving, Gauss–Jordan pivoti
 No. Never use this site for structural design, construction planning, safety checks, capital budgeting, or emergency dispatch. It is a work-in-progress educational prototype that uses simplified models and may contain errors; always rely on official codes and licensed engineers.
 
 ### Can I share configured parameters or chapter positions via URL?
-Yes. All 10 units support the Copy Link button and URL query-parameter synchronization so you can share exact inputs or active chapters with classmates or instructors, as well as Print / PDF export.
+Yes. All 11 units support the Copy Link button and URL query-parameter synchronization so you can share exact inputs or active chapters with classmates or instructors, as well as Print / PDF export.
 
 ### Does the site support mobile devices, dark mode, and screen readers?
 Yes. Designed toward JIS X 8341-3:2016 and WCAG 2.2 Level AA, it provides responsive layouts, light/dark/forced-colors support, keyboard navigation, skip links, and aria-live announcements. Please report any issues via the feedback form or GitHub Issues.
@@ -284,6 +284,35 @@ Downward loads cause tension on the top fibers (negative bending moment). Follow
 
 ### Which increases stiffness more effectively: beam width b or depth h?
 For a rectangular section, I = bh³/12 scales linearly with width b but with the cube of depth h. Doubling depth h increases flexural rigidity EI eightfold and cuts deflection δ to 1/8.
+
+---
+
+# Structural Mechanics | Energy Methods & Influence Lines
+
+> Explore rigid/elastic virtual work, Maxwell-Betti reciprocity, influence lines, Castigliano's theorems, and Principle of Least Work across 4 Concept → Visualization → Practice chapters.
+
+- Site: [Doboku no Manabiya](https://dobokunomanabiya.skyblueao77.workers.dev/en)
+- Subject: [Structural Mechanics](https://dobokunomanabiya.skyblueao77.workers.dev/en/subject/structural)
+- Interactive Simulator: https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/structural-energy-influence
+- Level: Undergraduate Year 2–3 / Core Unit / Est. Time: PT50M
+- Convention & Disclaimer: Work-in-progress (WIP) educational simulator. Soil mechanics follows compression positive (+). Never use for practical engineering design, construction, or operational decisions.
+
+## Learning Objectives
+- Apply rigid-body virtual work mechanisms and elastic unit load integrals consistently
+- Verify Maxwell-Betti reciprocity and compute moving-load envelopes from RA, VC, and MC influence lines
+- Connect Castigliano's theorems, Minimum Total Potential Energy, and Least Work for indeterminate beams
+
+## Key Formulas & Definitions
+- **Elastic Virtual Work (Unit Load Method)**: `1·δ = ∫₀ᴸ (M̄(x)M(x)/EI)dx + Σ(N̄ᵢNᵢLᵢ/EA)` — Integrates virtual unit-load internal forces against real deformations to find displacements and slopes.
+- **Maxwell-Betti Reciprocity & Influence Lines**: `P₁ δ₁₂ = P₂ δ₂₁, R(x) = Σ Pₖ I(xₖ) + q ∫ I(x)dx` — Establishes flexibility symmetry δ₁₂ = δ₂₁ and superposes moving-load influence ordinates and areas.
+- **Castigliano's 1st/2nd Theorems & Least Work**: `∂U/∂uᵢ = Pᵢ, ∂U/∂Pᵢ = δᵢ, ∂U/∂X = 0` — Relates strain energy U derivatives to nodal equilibrium, displacements, and indeterminate redundants.
+
+## Frequently Asked Questions (FAQ)
+### How does a Bending Moment Diagram (BMD) differ from a bending moment Influence Line?
+A BMD shows bending moment across all sections x under a fixed load pattern, whereas an influence line I(x) tracks the response at one fixed section xC as a unit load P = 1 moves across position x. Influence lines are essential for finding peak effects under moving trucks and trains.
+
+### Why does minimizing strain energy (∂U/∂X = 0) solve indeterminate reactions?
+By Castigliano's 2nd theorem, differentiating strain energy U with respect to redundant reaction X yields the displacement at that support. For an unyielding support this displacement is zero, making ∂U/∂X = 0 the exact compatibility equation and minimizing total strain energy.
 
 ---
 

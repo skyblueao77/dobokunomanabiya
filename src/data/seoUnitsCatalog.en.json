@@ -27,9 +27,9 @@
     "reference": {
       "path": "/en/reference",
       "title": "Formula Cheat Sheet, Unit Converter & Sign Conventions | Doboku no Manabiya",
-      "description": "All-in-one civil engineering & mathematical programming formula cheat sheet across 10 units, interactive stress/force/slope/discharge unit converter, and sign convention table.",
+      "description": "All-in-one civil engineering & mathematical programming formula cheat sheet across 11 units, interactive stress/force/slope/discharge unit converter, and sign convention table.",
       "h1": "Civil Engineering & Optimization Formula Cheat Sheet & Unit Converter",
-      "lead": "Convert stress (kPa, MPa, tf/m²), force, channel slope, and discharge units instantly, compare standard sign conventions, and jump directly to all 10 interactive unit simulators.",
+      "lead": "Convert stress (kPa, MPa, tf/m²), force, channel slope, and discharge units instantly, compare standard sign conventions, and jump directly to all 11 interactive unit simulators.",
       "keywords": [
         "Civil Engineering Formulas",
         "Unit Converter",
@@ -459,6 +459,56 @@
         "Apply superposition for point loads, distributed loads, and concentrated end moments"
       ]
     },
+    "structural-energy-influence": {
+      "path": "/en/unit/structural-energy-influence",
+      "markdownPath": "/en/unit/structural-energy-influence.md",
+      "subjectId": "structural",
+      "title": "Virtual Work, Energy Methods & Influence Lines (Maxwell-Betti & Castigliano) | Structural Mechanics | Doboku no Manabiya",
+      "shortTitle": "Virtual Work, Energy Methods & Influence Lines",
+      "description": "Master rigid-body virtual work (mechanism method), elastic virtual work (unit load method), Maxwell-Betti reciprocity, moving-load influence lines, Castigliano's 1st & 2nd theorems, and Principle of Least Work across 4 chapters and 8 exercises.",
+      "h1": "Structural Mechanics | Energy Methods & Influence Lines",
+      "lead": "Explore rigid/elastic virtual work, Maxwell-Betti reciprocity, influence lines, Castigliano's theorems, and Principle of Least Work across 4 Concept → Visualization → Practice chapters.",
+      "keywords": [
+        "Structural Mechanics",
+        "Principle of Virtual Work",
+        "Unit Load Method",
+        "Reciprocal Theorem",
+        "Betti's Theorem",
+        "Influence Line",
+        "Castigliano's Theorem",
+        "Principle of Least Work",
+        "Total Potential Energy"
+      ],
+      "educationalLevel": "Undergraduate Year 2–3 / Core Unit",
+      "timeRequired": "PT50M",
+      "keyFormulas": [
+        {
+          "name": "Elastic Virtual Work (Unit Load Method)",
+          "formula": "1·δ = ∫₀ᴸ (M̄(x)M(x)/EI)dx + Σ(N̄ᵢNᵢLᵢ/EA)",
+          "tex": "1\\cdot\\delta = \\int_0^L \\frac{\\bar{M}(x)M(x)}{EI}\\,dx + \\sum_{i=1}^{m} \\frac{\\bar{N}_i N_i L_i}{EA}",
+          "meaning": "Integrates virtual unit-load internal forces against real deformations to find displacements and slopes."
+        },
+        {
+          "name": "Maxwell-Betti Reciprocity & Influence Lines",
+          "formula": "P₁ δ₁₂ = P₂ δ₂₁, R(x) = Σ Pₖ I(xₖ) + q ∫ I(x)dx",
+          "tex": "P_1\\,\\delta_{12} = P_2\\,\\delta_{21},\\quad R(x_{P1}) = \\sum_k P_k I(x_k) + q\\int I(x)\\,dx",
+          "meaning": "Establishes flexibility symmetry δ₁₂ = δ₂₁ and superposes moving-load influence ordinates and areas.",
+          "meaningMath": "Establishes flexibility symmetry $\\delta_{12} = \\delta_{21}$ and superposes moving-load influence ordinates and areas."
+        },
+        {
+          "name": "Castigliano's 1st/2nd Theorems & Least Work",
+          "formula": "∂U/∂uᵢ = Pᵢ, ∂U/∂Pᵢ = δᵢ, ∂U/∂X = 0",
+          "tex": "\\frac{\\partial U}{\\partial u_i} = P_i,\\quad \\frac{\\partial U}{\\partial P_i} = \\delta_i,\\quad \\frac{\\partial U}{\\partial X} = 0",
+          "meaning": "Relates strain energy U derivatives to nodal equilibrium, displacements, and indeterminate redundants.",
+          "meaningMath": "Relates strain energy $U$ derivatives to nodal equilibrium, displacements, and indeterminate redundants."
+        }
+      ],
+      "learningObjectives": [
+        "Apply rigid-body virtual work mechanisms and elastic unit load integrals consistently",
+        "Verify Maxwell-Betti reciprocity and compute moving-load envelopes from RA, VC, and MC influence lines",
+        "Connect Castigliano's theorems, Minimum Total Potential Energy, and Least Work for indeterminate beams"
+      ]
+    },
     "specific-energy-jump": {
       "path": "/en/unit/specific-energy-jump",
       "markdownPath": "/en/unit/specific-energy-jump.md",
@@ -564,6 +614,16 @@
         "answer": "For a rectangular section, I = bh³/12 scales linearly with width b but with the cube of depth h. Doubling depth h increases flexural rigidity EI eightfold and cuts deflection δ to 1/8."
       }
     ],
+    "structural-energy-influence": [
+      {
+        "question": "How does a Bending Moment Diagram (BMD) differ from a bending moment Influence Line?",
+        "answer": "A BMD shows bending moment across all sections x under a fixed load pattern, whereas an influence line I(x) tracks the response at one fixed section xC as a unit load P = 1 moves across position x. Influence lines are essential for finding peak effects under moving trucks and trains."
+      },
+      {
+        "question": "Why does minimizing strain energy (∂U/∂X = 0) solve indeterminate reactions?",
+        "answer": "By Castigliano's 2nd theorem, differentiating strain energy U with respect to redundant reaction X yields the displacement at that support. For an unyielding support this displacement is zero, making ∂U/∂X = 0 the exact compatibility equation and minimizing total strain energy."
+      }
+    ],
     "open-channel-flow": [
       {
         "question": "Why is the free water surface excluded from wetted perimeter P?",
@@ -645,6 +705,15 @@
       {
         "questionMath": "Which increases stiffness more effectively: beam width $b$ or depth $h$?",
         "answerMath": "For a rectangular section, $I = bh^3/12$ scales linearly with width $b$ but with the cube of depth $h$. Doubling depth $h$ increases flexural rigidity $EI$ eightfold and cuts deflection $\\delta$ to $1/8$."
+      }
+    ],
+    "structural-energy-influence": [
+      {
+        "answerMath": "A BMD shows bending moment across all sections $x$ under a fixed load pattern, whereas an influence line $I(x)$ tracks the response at one fixed section $x_C$ as a unit load $P = 1$ moves across position $x$. Influence lines are essential for finding peak effects under moving trucks and trains."
+      },
+      {
+        "questionMath": "Why does minimizing strain energy ($\\partial U/\\partial X = 0$) solve indeterminate reactions?",
+        "answerMath": "By Castigliano's 2nd theorem, differentiating strain energy $U$ with respect to redundant reaction $X$ yields the displacement at that support. For an unyielding support this displacement is zero, making $\\partial U/\\partial X = 0$ the exact compatibility equation and minimizing total strain energy."
       }
     ],
     "open-channel-flow": [
