@@ -10,13 +10,19 @@ const PROGRESS_KEY_V1 = 'dobokunomanabiya-progress-v1';
 const VALID_UNIT_IDS = new Set<string>(LEARNING_UNITS.map((u) => u.id));
 
 const EXERCISE_ID_TO_UNIT = new Map<string, UnitId>();
+const VALID_EXERCISE_IDS_BY_UNIT = new Map<UnitId, Set<string>>();
 for (const [unitId, exerciseIds] of Object.entries(UNIT_EXERCISE_IDS) as [
   UnitId,
   readonly string[],
 ][]) {
+  const normalizedIds = new Set<string>();
   for (const exId of exerciseIds) {
+    const normalizedId = normalizeExerciseIdForStorage(unitId, exId);
     EXERCISE_ID_TO_UNIT.set(exId, unitId);
+    EXERCISE_ID_TO_UNIT.set(normalizedId, unitId);
+    normalizedIds.add(normalizedId);
   }
+  VALID_EXERCISE_IDS_BY_UNIT.set(unitId, normalizedIds);
 }
 
 export interface StudyProgress {
@@ -59,7 +65,7 @@ function addExerciseToMap(
   exerciseId: string
 ): void {
   const normalized = normalizeExerciseIdForStorage(unitId, exerciseId.trim());
-  if (!normalized) return;
+  if (!normalized || !VALID_EXERCISE_IDS_BY_UNIT.get(unitId)?.has(normalized)) return;
   let set = map.get(unitId);
   if (!set) {
     set = new Set<string>();
@@ -78,7 +84,7 @@ export function applyExerciseProgressUpdate(
   mode: 'toggle' | 'mark'
 ): StudyProgress {
   const normalizedId = normalizeExerciseIdForStorage(unitId, exerciseId.trim());
-  if (!normalizedId) return current;
+  if (!normalizedId || !VALID_EXERCISE_IDS_BY_UNIT.get(unitId)?.has(normalizedId)) return current;
 
   const list = current.completedExercisesByUnit[unitId] ?? [];
   const exists = list.includes(normalizedId);
@@ -105,7 +111,19 @@ export function validateAndNormalizeProgress(raw: unknown): StudyProgress | null
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return null;
   }
-  const obj = raw as Record<string, unknown>;
+  const root = raw as Record<string, unknown>;
+  if (
+    typeof root.schema === 'string' &&
+    root.schema.startsWith('dobokunomanabiya-progress-') &&
+    root.schema !== PROGRESS_KEY_V1 &&
+    root.schema !== PROGRESS_KEY_V2
+  ) {
+    return null;
+  }
+  const obj =
+    root.progress && typeof root.progress === 'object' && !Array.isArray(root.progress)
+      ? (root.progress as Record<string, unknown>)
+      : root;
   const hasKnownKey =
     'completedUnits' in obj ||
     'completedExercisesByUnit' in obj ||
@@ -179,20 +197,22 @@ export function validateAndNormalizeProgress(raw: unknown): StudyProgress | null
   };
 }
 
+function parseStoredProgress(raw: string | null): StudyProgress | null {
+  if (!raw) return null;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return validateAndNormalizeProgress(parsed);
+  } catch {
+    return null;
+  }
+}
+
 export function loadStudyProgress(): StudyProgress {
   try {
-    const rawV2 = window.localStorage.getItem(PROGRESS_KEY_V2);
-    if (rawV2) {
-      const parsed: unknown = JSON.parse(rawV2);
-      const normalized = validateAndNormalizeProgress(parsed);
-      if (normalized) return normalized;
-    }
-    const rawV1 = window.localStorage.getItem(PROGRESS_KEY_V1);
-    if (rawV1) {
-      const parsed: unknown = JSON.parse(rawV1);
-      const migrated = validateAndNormalizeProgress(parsed);
-      if (migrated) return migrated;
-    }
+    const normalizedV2 = parseStoredProgress(window.localStorage.getItem(PROGRESS_KEY_V2));
+    if (normalizedV2) return normalizedV2;
+    const migratedV1 = parseStoredProgress(window.localStorage.getItem(PROGRESS_KEY_V1));
+    if (migratedV1) return migratedV1;
     return DEFAULT_PROGRESS;
   } catch {
     return DEFAULT_PROGRESS;
@@ -219,9 +239,9 @@ export function resetStudyProgress(): void {
 export function exportProgressJson(progress: StudyProgress): string {
   return JSON.stringify(
     {
-      schema: 'dobokunomanabiya-progress-v2',
+      schema: PROGRESS_KEY_V2,
       exportedAt: new Date().toISOString(),
-      ...progress,
+      progress,
     },
     null,
     2

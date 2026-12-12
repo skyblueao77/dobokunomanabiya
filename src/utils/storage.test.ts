@@ -59,8 +59,21 @@ describe('study progress storage validation & serialization', () => {
       ...sample,
       completedUnits: [...sample.completedUnits],
     });
-    const parsed = JSON.parse(json) as { schema?: string };
+    const parsed = JSON.parse(json) as Record<string, unknown>;
     expect(parsed.schema).toBe('dobokunomanabiya-progress-v2');
+    expect('completedUnits' in parsed).toBe(false);
+    expect('lastVisitedUnit' in parsed).toBe(false);
+    expect(parsed.progress).toEqual({
+      completedUnits: ['beam-sfd-bmd', 'mohr-circle'],
+      completedExercisesByUnit: {
+        'mohr-circle': ['1', 'mohr-q2', 'mohr-q2'],
+        'beam-sfd-bmd': ['beam-q1', 'beam-q1'],
+        'open-channel-flow': ['channel-q2'],
+        'geomechanics-continuum': ['ch1-q1'],
+        'lp-optimization': ['lp-ch1-q1'],
+      },
+      lastVisitedUnit: 'beam-sfd-bmd',
+    });
 
     const normalized = validateAndNormalizeProgress(parsed);
     expect(normalized).toEqual({
@@ -73,6 +86,20 @@ describe('study progress storage validation & serialization', () => {
         'lp-optimization': ['lp-ch1-q1'],
       },
       lastVisitedUnit: 'beam-sfd-bmd',
+    });
+
+    // Flat v2 payloads remain valid
+    expect(
+      validateAndNormalizeProgress({
+        schema: 'dobokunomanabiya-progress-v2',
+        completedUnits: ['beam-sfd-bmd'],
+        completedExercisesByUnit: { 'beam-sfd-bmd': ['beam-q1'] },
+        lastVisitedUnit: null,
+      })
+    ).toEqual({
+      completedUnits: ['beam-sfd-bmd'],
+      completedExercisesByUnit: { 'beam-sfd-bmd': ['beam-q1'] },
+      lastVisitedUnit: null,
     });
   });
 
@@ -104,16 +131,23 @@ describe('study progress storage validation & serialization', () => {
     });
   });
 
-  it('strips invalid unit IDs and rejects unrelated JSON payloads', () => {
+  it('strips invalid unit/exercise IDs and rejects unrelated or future schemas', () => {
     expect(validateAndNormalizeProgress(null)).toBeNull();
     expect(validateAndNormalizeProgress([])).toBeNull();
     expect(validateAndNormalizeProgress({ unrelated: true })).toBeNull();
+    expect(
+      validateAndNormalizeProgress({
+        schema: 'dobokunomanabiya-progress-v3',
+        progress: { completedUnits: ['beam-sfd-bmd'] },
+      })
+    ).toBeNull();
 
     const sanitized = validateAndNormalizeProgress({
       completedUnits: ['beam-sfd-bmd', 'nonexistent-unit'],
       completedExercisesByUnit: {
         'unknown-unit': ['foo'],
         'cantilever-beam': [],
+        'beam-sfd-bmd': ['mohr-q1', 'beam-q1'],
         'rankine-earth-pressure': ['rankine-q1', '', 123],
       },
       lastVisitedUnit: 'unknown-unit',
@@ -121,6 +155,7 @@ describe('study progress storage validation & serialization', () => {
     expect(sanitized).toEqual({
       completedUnits: ['beam-sfd-bmd'],
       completedExercisesByUnit: {
+        'beam-sfd-bmd': ['beam-q1'],
         'rankine-earth-pressure': ['rankine-q1'],
       },
       lastVisitedUnit: null,
@@ -136,11 +171,15 @@ describe('study progress storage validation & serialization', () => {
     state = applyExerciseProgressUpdate(state, 'mohr-circle', 'mohr-q2', 'toggle');
     expect(state.completedExercisesByUnit['mohr-circle']).toBeUndefined();
 
+    // Reject misplaced exercise ID on another unit
+    const unchanged = applyExerciseProgressUpdate(state, 'beam-sfd-bmd', 'mohr-q1', 'mark');
+    expect(unchanged).toBe(state);
+
     state = applyExerciseProgressUpdate(state, 'beam-sfd-bmd', 'beam-q1', 'toggle');
     expect(state.completedExercisesByUnit['beam-sfd-bmd']).toEqual(['beam-q1']);
   });
 
-  it('loads legacy v1 localStorage automatically and clears both v1 & v2 keys on reset', () => {
+  it('loads legacy v1 localStorage automatically, falls back when v2 JSON is malformed, and clears both keys on reset', () => {
     window.localStorage.setItem(
       'dobokunomanabiya-progress-v1',
       JSON.stringify({
@@ -153,6 +192,17 @@ describe('study progress storage validation & serialization', () => {
       })
     );
 
+    expect(loadStudyProgress()).toEqual({
+      completedUnits: ['mohr-circle'],
+      completedExercisesByUnit: {
+        'mohr-circle': ['mohr-q1'],
+        'beam-sfd-bmd': ['beam-q1'],
+      },
+      lastVisitedUnit: 'mohr-circle',
+    });
+
+    // Malformed v2 JSON falls back cleanly to valid v1 data
+    window.localStorage.setItem('dobokunomanabiya-progress-v2', '{');
     expect(loadStudyProgress()).toEqual({
       completedUnits: ['mohr-circle'],
       completedExercisesByUnit: {

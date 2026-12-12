@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   attemptChunkRecoveryReload,
+  initChunkErrorRecovery,
   isChunkLoadError,
   refreshAppAndClearCaches,
 } from './pwaUpdater';
@@ -52,6 +53,46 @@ describe('pwaUpdater', () => {
     // 31秒後は再試行できる
     expect(attemptChunkRecoveryReload(storage, 131_000, reload)).toBe(true);
     expect(reload).toHaveBeenCalledTimes(2);
+  });
+
+  it('calls preventDefault on vite:preloadError only when reload occurs so cooldown rejections propagate', () => {
+    const target = new EventTarget();
+    const sessionStorage = createMemoryStorage();
+    const reload = vi.fn();
+    const originalWindow = globalThis.window;
+
+    Object.defineProperty(globalThis, 'window', {
+      configurable: true,
+      value: {
+        addEventListener: target.addEventListener.bind(target),
+        removeEventListener: target.removeEventListener.bind(target),
+        sessionStorage,
+        location: { reload },
+      },
+    });
+
+    const cleanup = initChunkErrorRecovery();
+    try {
+      const firstEvent = new Event('vite:preloadError', { cancelable: true });
+      target.dispatchEvent(firstEvent);
+      expect(reload).toHaveBeenCalledTimes(1);
+      expect(firstEvent.defaultPrevented).toBe(true);
+
+      const secondEvent = new Event('vite:preloadError', { cancelable: true });
+      target.dispatchEvent(secondEvent);
+      expect(reload).toHaveBeenCalledTimes(1);
+      expect(secondEvent.defaultPrevented).toBe(false);
+    } finally {
+      cleanup();
+      if (originalWindow === undefined) {
+        delete (globalThis as { window?: Window }).window;
+      } else {
+        Object.defineProperty(globalThis, 'window', {
+          configurable: true,
+          value: originalWindow,
+        });
+      }
+    }
   });
 
   it('does not delete caches or reload when offline', async () => {

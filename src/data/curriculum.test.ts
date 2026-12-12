@@ -9,6 +9,7 @@ import {
   getSubjectNavLabel,
   getTotalExerciseProgress,
   getUnifiedCompletedExerciseIds,
+  getUnitCompletedExerciseIds,
   getUnitExerciseProgress,
   getUnitLevelLabel,
   getUnitStepLabel,
@@ -114,8 +115,19 @@ describe('curriculum', () => {
     expect(getUnitExerciseProgress('soil-strain-shear', snapshot)).toEqual({ solved: 1, total: 8 });
     expect(getUnitExerciseProgress('mohr-circle', snapshot)).toEqual({ solved: 2, total: 3 });
     expect(getTotalExerciseProgress(snapshot)).toEqual({ solved: 12, total: 54 });
+    expect(getUnitCompletedExerciseIds('mohr-circle', snapshot)).toEqual(['mohr-q1', 'mohr-q3']);
     expect(getUnifiedCompletedExerciseIds(snapshot)).toContain('mohr-q1');
     expect(getUnifiedCompletedExerciseIds(snapshot)).toContain('mohr-q3');
+
+    const misplacedSnapshot = {
+      completedExercisesByUnit: {
+        'beam-sfd-bmd': ['mohr-q1', 'beam-q2'],
+      },
+    };
+    expect(getUnitCompletedExerciseIds('beam-sfd-bmd', misplacedSnapshot)).toEqual(['beam-q2']);
+    expect(getUnitCompletedExerciseIds('mohr-circle', misplacedSnapshot)).toEqual([]);
+    expect(getUnitExerciseProgress('mohr-circle', misplacedSnapshot)).toEqual({ solved: 0, total: 3 });
+    expect(getUnifiedCompletedExerciseIds(misplacedSnapshot)).toEqual(['beam-q2']);
   });
 
   it('keeps UNIT_REGISTRY synchronized with LEARNING_UNITS and loaders', () => {

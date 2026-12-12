@@ -19,7 +19,7 @@ import {
 
 export type ProgressNotice = { kind: 'ok' | 'err'; text: string } | null;
 
-interface PortalSettingsPanelProps {
+export interface PortalSettingsPanelProps {
   settingsId: string;
   themePref: ThemePreference;
   onChangeTheme: (pref: ThemePreference) => void;

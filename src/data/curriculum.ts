@@ -81,14 +81,28 @@ export function normalizeExerciseIdForStorage(unitId: UnitId, exerciseId: string
 }
 
 /**
+ * 指定された単元に所属し、かつ完了記録に含まれる正規化済み演習ID一覧を返す。
+ */
+export function getUnitCompletedExerciseIds(
+  unitId: UnitId,
+  progress: ExerciseProgressSnapshot
+): string[] {
+  const expected = UNIT_EXERCISE_IDS[unitId];
+  const rawIds = progress.completedExercisesByUnit[unitId] ?? [];
+  const unitSet = new Set(rawIds.map((id) => normalizeExerciseIdForStorage(unitId, id)));
+  return expected
+    .map((rawId) => normalizeExerciseIdForStorage(unitId, rawId))
+    .filter((id) => unitSet.has(id));
+}
+
+/**
  * 単元別完了マップから正規化済みの全演習IDリストを返す。
  */
 export function getUnifiedCompletedExerciseIds(progress: ExerciseProgressSnapshot): string[] {
   const merged = new Set<string>();
-  for (const [unitId, ids] of Object.entries(progress.completedExercisesByUnit)) {
-    if (!Array.isArray(ids)) continue;
-    for (const rawId of ids) {
-      merged.add(normalizeExerciseIdForStorage(unitId as UnitId, rawId));
+  for (const unit of LEARNING_UNITS) {
+    for (const id of getUnitCompletedExerciseIds(unit.id, progress)) {
+      merged.add(id);
     }
   }
   return Array.from(merged);
@@ -99,11 +113,7 @@ export function getUnitExerciseProgress(
   progress: ExerciseProgressSnapshot
 ): { solved: number; total: number } {
   const expected = UNIT_EXERCISE_IDS[unitId];
-  const rawIds = progress.completedExercisesByUnit[unitId] ?? [];
-  const unitSet = new Set(rawIds.map((id) => normalizeExerciseIdForStorage(unitId, id)));
-  const solved = expected.filter((rawId) =>
-    unitSet.has(normalizeExerciseIdForStorage(unitId, rawId))
-  ).length;
+  const solved = getUnitCompletedExerciseIds(unitId, progress).length;
   return { solved, total: expected.length };
 }
 

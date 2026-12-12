@@ -481,4 +481,38 @@ test.describe('Core routes & interactive simulators E2E', () => {
 
     expect(leaks, `Japanese text leaked onto /en:\n${leaks.slice(0, 50).join('\n')}`).toEqual([]);
   });
+
+  test('legacy hash redirect preserves query parameters in PortalHeader locale link', async ({
+    page,
+  }) => {
+    await page.goto('/#/unit/beam-sfd-bmd?L=8&P=30&a=2&w=5');
+    await expect(page).toHaveURL(/\/unit\/beam-sfd-bmd\?L=8&P=30&a=2&w=5$/);
+    await expect(page.locator('header a[lang="en"]')).toHaveAttribute(
+      'href',
+      '/en/unit/beam-sfd-bmd?L=8&P=30&a=2&w=5'
+    );
+  });
+
+  test('PortalHeader settings error boundary contains chunk load failure without unmounting the unit', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      window.sessionStorage.setItem('dobokunomanabiya-chunk-reload-ts', String(Date.now()));
+    });
+
+    const settingsChunkPattern = '**/assets/PortalSettingsPanel-*.js';
+    await page.route(settingsChunkPattern, (route) => route.abort('failed'));
+
+    await page.goto('/unit/beam-sfd-bmd');
+    const unitHeading = page.locator('h1#main-content');
+    await expect(unitHeading).toBeVisible();
+
+    await page.getByRole('button', { name: '表示設定を開く' }).click();
+    await expect(page.getByRole('alert')).toContainText('設定パネルの読み込みに失敗しました');
+    await expect(unitHeading).toBeVisible();
+
+    await page.unroute(settingsChunkPattern);
+    await page.getByRole('button', { name: '再試行' }).click();
+    await expect(page.getByText('表示テーマ設定')).toBeVisible();
+  });
 });

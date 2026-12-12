@@ -11,6 +11,10 @@ import {
   MAX_FEEDBACK_BODY_BYTES,
   validateFeedbackPayload,
 } from './src/utils/feedbackCore.js'
+import {
+  projectPortalHomeUi,
+  type RawPortalHomeCatalog,
+} from './src/data/seoHomeUiProjection.ts'
 
 function feedbackApiMockPlugin(): Plugin {
   const attachMiddleware = (middlewares: {
@@ -141,49 +145,6 @@ function pruneSeoHomeUiPlugin(): Plugin {
   const jaPath = path.resolve(rootDir, 'src/data/seoHomeCatalog.json')
   const enPath = path.resolve(rootDir, 'src/data/seoHomeCatalog.en.json')
 
-  interface RawCatalog {
-    siteName: string
-    routes: { home: { h1: string; lead: string } }
-    subjects: Record<
-      string,
-      {
-        h1: string
-        lead: string
-        educationalLevel: string
-        keyFormulas: { name: string; formula: string; tex?: string }[]
-      }
-    >
-    portalFaqs: { question: string; answer: string }[]
-  }
-
-  const projectCatalog = (raw: RawCatalog) => {
-    const subjects: Record<string, unknown> = {}
-    for (const [key, subj] of Object.entries(raw.subjects)) {
-      subjects[key] = {
-        h1: subj.h1,
-        lead: subj.lead,
-        educationalLevel: subj.educationalLevel,
-        keyFormulas: subj.keyFormulas.map((kf) => ({
-          name: kf.name,
-          formula: kf.formula,
-          ...(typeof kf.tex === 'string' ? { tex: kf.tex } : {}),
-        })),
-      }
-    }
-    return {
-      siteName: raw.siteName,
-      home: {
-        h1: raw.routes.home.h1,
-        lead: raw.routes.home.lead,
-      },
-      subjects,
-      portalFaqs: raw.portalFaqs.map((faq) => ({
-        question: faq.question,
-        answer: faq.answer,
-      })),
-    }
-  }
-
   return {
     name: 'prune-seo-home-ui',
     apply: 'build',
@@ -194,10 +155,10 @@ function pruneSeoHomeUiPlugin(): Plugin {
       }
       this.addWatchFile(jaPath)
       this.addWatchFile(enPath)
-      const jaRaw = JSON.parse(fs.readFileSync(jaPath, 'utf8')) as RawCatalog
-      const enRaw = JSON.parse(fs.readFileSync(enPath, 'utf8')) as RawCatalog
-      const jaUi = projectCatalog(jaRaw)
-      const enUi = projectCatalog(enRaw)
+      const jaRaw = JSON.parse(fs.readFileSync(jaPath, 'utf8')) as RawPortalHomeCatalog
+      const enRaw = JSON.parse(fs.readFileSync(enPath, 'utf8')) as RawPortalHomeCatalog
+      const jaUi = projectPortalHomeUi(jaRaw)
+      const enUi = projectPortalHomeUi(enRaw)
       return {
         code: [
           `const PORTAL_HOME_UI_JA = ${JSON.stringify(jaUi)};`,
@@ -230,8 +191,8 @@ export default defineConfig({
         skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true,
-        // Precache only lightweight core shell assets; includeAssets handles icons & lazy chunks cache on demand
-        globPatterns: ['assets/index-*.js', 'registerSW.js', 'manifest.webmanifest'],
+        // Precache core shell and settings recovery chunk; other lazy chunks cache on demand
+        globPatterns: ['assets/index-*.js', 'assets/PortalSettingsPanel-*.js', 'registerSW.js', 'manifest.webmanifest'],
         globIgnores: ['assets/index-*.css', 'og-image.png'],
         navigateFallback: null,
         runtimeCaching: [

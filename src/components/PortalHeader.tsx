@@ -27,9 +27,79 @@ import {
   type StudyProgress,
   type ThemePreference,
 } from '../utils/storage';
-import type { ProgressNotice } from './PortalSettingsPanel';
+import type { PortalSettingsPanelProps, ProgressNotice } from './PortalSettingsPanel';
 
-const PortalSettingsPanel = lazy(() => import('./PortalSettingsPanel'));
+const createLazySettingsPanel = () =>
+  lazy<React.ComponentType<PortalSettingsPanelProps>>(
+    () => import('./PortalSettingsPanel')
+  );
+
+interface SettingsPanelErrorBoundaryProps {
+  children: React.ReactNode;
+  locale: Locale;
+  settingsId: string;
+  onRetry: () => void;
+  onClose: () => void;
+}
+
+class SettingsPanelErrorBoundary extends React.Component<
+  SettingsPanelErrorBoundaryProps,
+  { hasError: boolean }
+> {
+  constructor(props: SettingsPanelErrorBoundaryProps) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(): { hasError: boolean } {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      const isEn = this.props.locale === 'en';
+      return (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
+            <span className="text-sm font-bold">{isEn ? 'Display & Data' : '表示テーマ設定'}</span>
+            <button
+              type="button"
+              popoverTarget={this.props.settingsId}
+              popoverTargetAction="hide"
+              onClick={this.props.onClose}
+              className="text-xs app-text-muted hover:underline px-2 py-1 cursor-pointer"
+            >
+              {isEn ? 'Close' : '閉じる'}
+            </button>
+          </div>
+          <div role="alert" className="text-xs app-text-muted leading-relaxed">
+            {isEn
+              ? 'Failed to load settings panel. Check your connection and retry, or reload the page.'
+              : '設定パネルの読み込みに失敗しました。通信環境をご確認のうえ再試行するか、ページを再読み込みしてください。'}
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={this.props.onRetry}
+              className="interactive-btn rounded-lg bg-blue-700 text-white px-3 py-1.5 text-xs font-semibold cursor-pointer"
+            >
+              {isEn ? 'Retry' : '再試行'}
+            </button>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="interactive-btn app-surface rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer"
+            >
+              {isEn ? 'Reload' : '再読み込み'}
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    return this.props.children;
+  }
+}
 
 const WIDE_HEADER_MEDIA_QUERY = '(min-width: 62rem)';
 const MAX_INLINE_HEADER_SUBJECTS = 4;
@@ -146,6 +216,8 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
 
   const [isWide, setIsWide] = useState<boolean>(false);
   const [settingsMounted, setSettingsMounted] = useState(false);
+  const [SettingsPanel, setSettingsPanel] = useState(createLazySettingsPanel);
+  const [settingsRetryKey, setSettingsRetryKey] = useState(0);
   const [progressNotice, setProgressNotice] = useState<ProgressNotice>(null);
 
   const resetDialogRef = useRef<HTMLDialogElement | null>(null);
@@ -282,8 +354,14 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
     };
   }, []);
 
-  const preloadSettingsPanel = () => {
-    setSettingsMounted(true);
+  const handleRetrySettingsPanel = () => {
+    setSettingsPanel(() => createLazySettingsPanel());
+    setSettingsRetryKey((k) => k + 1);
+  };
+
+  const handleCloseSettingsPopover = () => {
+    hidePopoverSafe(settingsPopRef.current);
+    settingsBtnRef.current?.focus();
   };
 
   const handleSettingsPanelMounted = useCallback(() => {
@@ -650,9 +728,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
             popoverTargetAction="toggle"
             aria-controls={settingsId}
             aria-label={t('表示設定を開く', 'Open display settings')}
-            onPointerEnter={preloadSettingsPanel}
-            onFocus={preloadSettingsPanel}
-            onClick={preloadSettingsPanel}
+            onClick={() => setSettingsMounted(true)}
             className="settings-button interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-2 sm:px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
           >
             <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
@@ -666,28 +742,36 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
             className="popover-panel settings-popover app-surface rounded-xl p-4 shadow-xl w-72 max-w-[calc(100dvw-2rem)]"
           >
             {settingsMounted && (
-              <Suspense
-                fallback={
-                  <div className="py-4 text-center text-xs app-text-muted">
-                    {t('読み込み中…', 'Loading…')}
-                  </div>
-                }
+              <SettingsPanelErrorBoundary
+                key={settingsRetryKey}
+                locale={locale}
+                settingsId={settingsId}
+                onRetry={handleRetrySettingsPanel}
+                onClose={handleCloseSettingsPopover}
               >
-                <PortalSettingsPanel
-                  settingsId={settingsId}
-                  themePref={themePref}
-                  onChangeTheme={onChangeTheme}
-                  onRefreshApp={onRefreshApp}
-                  progress={progress}
-                  onImportProgress={onImportProgress}
-                  progressNotice={progressNotice}
-                  onProgressNoticeChange={setProgressNotice}
-                  onRequestResetDialog={handleOpenResetDialog}
-                  onCloseSettings={() => hidePopoverSafe(settingsPopRef.current)}
-                  onOpenFeedback={onOpenFeedback}
-                  onMounted={handleSettingsPanelMounted}
-                />
-              </Suspense>
+                <Suspense
+                  fallback={
+                    <div className="py-4 text-center text-xs app-text-muted">
+                      {t('読み込み中…', 'Loading…')}
+                    </div>
+                  }
+                >
+                  <SettingsPanel
+                    settingsId={settingsId}
+                    themePref={themePref}
+                    onChangeTheme={onChangeTheme}
+                    onRefreshApp={onRefreshApp}
+                    progress={progress}
+                    onImportProgress={onImportProgress}
+                    progressNotice={progressNotice}
+                    onProgressNoticeChange={setProgressNotice}
+                    onRequestResetDialog={handleOpenResetDialog}
+                    onCloseSettings={() => hidePopoverSafe(settingsPopRef.current)}
+                    onOpenFeedback={onOpenFeedback}
+                    onMounted={handleSettingsPanelMounted}
+                  />
+                </Suspense>
+              </SettingsPanelErrorBoundary>
             )}
           </div>
         </div>
