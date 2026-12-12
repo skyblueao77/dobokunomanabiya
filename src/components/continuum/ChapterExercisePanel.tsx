@@ -13,7 +13,7 @@ import { MathText } from '../MathText';
 import { mathMarkupToPlain } from '../../utils/mathMarkup';
 import { useI18n } from '../../utils/i18n';
 
-export interface ContinuumExercise {
+export interface Exercise {
   id: string;
   title: string;
   category: string;
@@ -35,11 +35,13 @@ export interface ContinuumExercise {
   onApplyPreset?: () => void;
 }
 
+export type ContinuumExercise = Exercise;
+
 interface ChapterExercisePanelProps {
   chapterTitle: string;
   heading?: string;
   progressLabel?: string;
-  exercises: ContinuumExercise[];
+  exercises: Exercise[];
   completedIds: string[];
   onToggleDone: (id: string) => void;
   onMarkDone: (id: string) => void;

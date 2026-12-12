@@ -266,6 +266,51 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await expect(page.locator('#err-shear-ch4-q1')).toContainText('0.75');
   });
 
+  test('GeomechanicsCourseModule supports chapter navigation and auto-graded exercises', async ({
+    page,
+  }) => {
+    await page.goto('/unit/geomechanics-continuum');
+    await expect(page.locator('h1#main-content')).toContainText('地盤の応力と変形');
+
+    const ch1Q2 = page.locator('#ans-ch1-q2');
+    await ch1Q2.fill('180');
+    await ch1Q2.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await expect(page.locator('#err-ch1-q2')).toContainText('正解です！');
+
+    await page.getByRole('tab', { name: /2\. コーシーの公式・変換/ }).click();
+    await expect(page).toHaveURL(/ch=2/);
+  });
+
+  test('LinearProgrammingCourseModule supports chapter navigation and auto-graded exercises', async ({
+    page,
+  }) => {
+    await page.goto('/unit/lp-optimization');
+    await expect(page.locator('h1#main-content')).toContainText('線形計画法');
+
+    const ch1Q1 = page.locator('#ans-lp-ch1-q1');
+    await ch1Q1.fill('54');
+    await ch1Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await expect(page.locator('#err-lp-ch1-q1')).toContainText('正解です！');
+
+    await page.getByRole('tab', { name: /2\. シンプレックス法/ }).click();
+    await expect(page).toHaveURL(/ch=2/);
+  });
+
+  test('NonlinearProgrammingCourseModule supports chapter navigation and auto-graded exercises', async ({
+    page,
+  }) => {
+    await page.goto('/unit/nlp-optimization');
+    await expect(page.locator('h1#main-content')).toContainText('非線形計画法');
+
+    const ch1Q1 = page.locator('#ans-nlp-ch1-q1');
+    await ch1Q1.fill('5');
+    await ch1Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await expect(page.locator('#err-nlp-ch1-q1')).toContainText('正解です！');
+
+    await page.getByRole('tab', { name: /2\. 狭義凸性と感度分析/ }).click();
+    await expect(page).toHaveURL(/ch=2/);
+  });
+
   test('Feedback dialog submits unit requests from home and parameter-aware error reports from simulator pages', async ({
     page,
   }) => {
@@ -313,7 +358,7 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await expect(dialog).toBeHidden();
   });
 
-  test(`zero Japanese text leaks across all ${EN_CORE_ROUTES.length} English routes, all 18 chapter tabs, hints, steps, and dialogs`, async ({
+  test(`zero Japanese text leaks across all ${EN_CORE_ROUTES.length} English routes, all chapter tabs, hints, steps, and dialogs`, async ({
     page,
   }) => {
     test.setTimeout(240_000);
@@ -426,6 +471,7 @@ test.describe('Core routes & interactive simulators E2E', () => {
     // Also inspect Display Settings popover & FeedbackDialog on /en
     await page.goto('/en', { waitUntil: 'networkidle' });
     await page.getByRole('button', { name: 'Open display settings' }).click();
+    await expect(page.getByText('Display & Data')).toBeVisible();
     await scanPageForJapaneseLeaks('/en [settings popover]');
     await page.getByRole('button', { name: 'Open display settings' }).click();
 

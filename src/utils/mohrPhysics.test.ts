@@ -82,4 +82,23 @@ describe('calculateMohrCircle', () => {
     expect(res.maxAllowableRadius).toBe(0);
     expect(res.safetyFactor).toBe(0);
   });
+
+  it('enforces compression-positive principal plane bounds across theta = 0..90 deg', () => {
+    for (const theta of [0, 15, 30, 45, 60, 75, 90]) {
+      const res = calculateMohrCircle({
+        ...baseInputs,
+        theta,
+      });
+      expect(res.sigmaThetaTotal).toBeGreaterThanOrEqual(baseInputs.sigma3);
+      expect(res.sigmaThetaTotal).toBeLessThanOrEqual(baseInputs.sigma1);
+    }
+
+    const atMajor = calculateMohrCircle({ ...baseInputs, theta: 0 });
+    expect(atMajor.sigmaThetaTotal).toBe(baseInputs.sigma1);
+    expect(atMajor.tauTheta).toBe(0);
+
+    const atMinor = calculateMohrCircle({ ...baseInputs, theta: 90 });
+    expect(atMinor.sigmaThetaTotal).toBe(baseInputs.sigma3);
+    expect(atMinor.tauTheta).toBe(0);
+  });
 });

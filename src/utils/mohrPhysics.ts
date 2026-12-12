@@ -1,3 +1,7 @@
+import { degToRad, round2 } from './mathUtils';
+
+export { degToRad, round2 };
+
 export interface MohrInputs {
   sigma1: number; // 最大主応力 σ1 (kPa)
   sigma3: number; // 最小主応力 σ3 (kPa)
@@ -31,20 +35,6 @@ export interface MohrResult {
   isTensionLoss: boolean; // C sinφ + c cosφ <= 0（有効応力喪失・引張破壊域）
   thetaF: number; // 理論上のせん断面角度 θ_f = 45 + φ/2 (deg)
   safetyFactor: number | null; // R_f / R (R > 0 の場合、下限 0)
-}
-
-/**
- * 小数点第2位で丸める（浮動小数点誤差対策）
- */
-export function round2(value: number): number {
-  return Math.round((value + Number.EPSILON) * 100) / 100;
-}
-
-/**
- * 角度（度）をラジアンに変換
- */
-export function degToRad(deg: number): number {
-  return (deg * Math.PI) / 180;
 }
 
 /**

@@ -1,3 +1,7 @@
+import { round2, round3, round4 } from './mathUtils';
+
+export { round2, round3, round4 };
+
 export type StrainSignConvention = 'compression' | 'tension';
 
 export interface StrainInput {
@@ -25,21 +29,6 @@ export interface StrainResult {
   mohrStrainRadiusPct: number; // R_ε (%)
   epsPrincipal1Pct: number; // ε_1 in active sign convention (%)
   epsPrincipal3Pct: number; // ε_3 in active sign convention (%)
-}
-
-export function round2(v: number): number {
-  const r = Math.round(v * 100) / 100;
-  return r === 0 ? 0 : r;
-}
-
-export function round3(v: number): number {
-  const r = Math.round(v * 1000) / 1000;
-  return r === 0 ? 0 : r;
-}
-
-export function round4(v: number): number {
-  const r = Math.round(v * 10000) / 10000;
-  return r === 0 ? 0 : r;
 }
 
 /**

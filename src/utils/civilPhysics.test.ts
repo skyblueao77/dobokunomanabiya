@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  STANDARD_GRAVITY,
   calculateCantileverBeam,
   calculateOpenChannelFlow,
   calculateRankineEarthPressure,
@@ -97,6 +98,53 @@ describe('civilPhysics', () => {
     expect(atLoad[0].m).toBe(25);
   });
 
+  it('enforces BMD tension-side positive sign convention, downward deflection, and dM/dx = V(x)', () => {
+    const simply = calculateSimplySupportedBeam({
+      span: 6,
+      pointLoad: 24,
+      loadPos: 2,
+      udl: 4,
+    });
+    expect(simply.samples[0].m).toBe(0);
+    expect(simply.samples[simply.samples.length - 1].m).toBe(0);
+    for (const pt of simply.samples) {
+      if (pt.x > 0 && pt.x < 6) {
+        expect(pt.m).toBeGreaterThan(0);
+      }
+    }
+
+    const cant = calculateCantileverBeam({
+      span: 4,
+      pointLoad: 15,
+      loadPos: 3,
+      udl: 6,
+      endMoment: 10,
+      elasticModulusGPa: 25,
+      sectionWidth: 0.3,
+      sectionHeight: 0.5,
+    });
+    expect(cant.reactionMoment).toBeLessThan(0);
+    for (let i = 0; i < cant.samples.length; i++) {
+      expect(cant.samples[i].m).toBeLessThanOrEqual(0);
+      expect(cant.samples[i].deflectionMm).toBeGreaterThanOrEqual(0);
+      if (i > 0) {
+        expect(cant.samples[i].deflectionMm).toBeGreaterThanOrEqual(
+          cant.samples[i - 1].deflectionMm
+        );
+      }
+    }
+
+    // Away from point load x = 3, finite-difference dM/dx matches midpoint shear V
+    const interior = cant.samples.filter((s) => s.x < 2.8);
+    for (let i = 1; i < interior.length; i++) {
+      const dx = interior[i].x - interior[i - 1].x;
+      if (dx <= 0) continue;
+      const dMdx = (interior[i].m - interior[i - 1].m) / dx;
+      const midV = (interior[i].v + interior[i - 1].v) / 2;
+      expect(dMdx).toBeCloseTo(midV, 0);
+    }
+  });
+
   it('computes rectangular open-channel flow via Manning formula', () => {
     const res = calculateOpenChannelFlow({
       bottomWidth: 2,
@@ -186,6 +234,32 @@ describe('civilPhysics', () => {
     expect(res.alternateDepth).toBe(1.59);
     expect(res.energyLoss).toBeGreaterThan(0.2);
     expect(res.froude2).toBeLessThan(1);
+  });
+
+  it('enforces STANDARD_GRAVITY = 9.80665, critical flow Fr1 ≈ 1, and jump specific-force conservation', () => {
+    expect(STANDARD_GRAVITY).toBe(9.80665);
+
+    const q = 2;
+    const hcExact = Math.cbrt((q * q) / STANDARD_GRAVITY);
+    const critical = calculateSpecificEnergyAndJump({
+      discharge: 6,
+      width: 3,
+      depth1: hcExact,
+    });
+    expect(critical.froude1).toBeCloseTo(1, 2);
+    expect(critical.specificEnergy1).toBeCloseTo(critical.minSpecificEnergy, 2);
+
+    const h1 = 0.4;
+    const jump = calculateSpecificEnergyAndJump({
+      discharge: 6,
+      width: 3,
+      depth1: h1,
+    });
+    expect(jump.sequentDepth).not.toBeNull();
+    const h2 = jump.sequentDepth!;
+    const f1 = (q * q) / (STANDARD_GRAVITY * h1) + (h1 * h1) / 2;
+    const f2 = (q * q) / (STANDARD_GRAVITY * h2) + (h2 * h2) / 2;
+    expect(Math.abs(f1 - f2)).toBeLessThan(0.02);
   });
 
   it('reports no hydraulic jump when upstream flow is subcritical (Fr1 < 1)', () => {

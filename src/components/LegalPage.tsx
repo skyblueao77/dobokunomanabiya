@@ -327,6 +327,10 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
               <>
                 To persist completed units and exercises (under{' '}
                 <code className="px-1 py-0.5 rounded bg-[var(--surface-subtle)] text-xs">
+                  dobokunomanabiya-progress-v2
+                </code>
+                , plus legacy{' '}
+                <code className="px-1 py-0.5 rounded bg-[var(--surface-subtle)] text-xs">
                   dobokunomanabiya-progress-v1
                 </code>
                 ) and display theme preferences (
@@ -344,9 +348,13 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
               <>
                 本サイトでは、学習の進捗状況（完了した単元・演習問題：キー{' '}
                 <code className="px-1 py-0.5 rounded bg-[var(--surface-subtle)] text-xs">
-                  dobokunomanabiya-progress-v1
+                  dobokunomanabiya-progress-v2
                 </code>{' '}
-                等）および画面表示テーマ設定（ライト／ダークモード：キー{' '}
+                および旧{' '}
+                <code className="px-1 py-0.5 rounded bg-[var(--surface-subtle)] text-xs">
+                  dobokunomanabiya-progress-v1
+                </code>
+                ）および画面表示テーマ設定（ライト／ダークモード：キー{' '}
                 <code className="px-1 py-0.5 rounded bg-[var(--surface-subtle)] text-xs">
                   color-scheme
                 </code>

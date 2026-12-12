@@ -1,23 +1,33 @@
-import { LEARNING_UNITS, type UnitId } from '../data/curriculum';
+import {
+  LEARNING_UNITS,
+  UNIT_EXERCISE_IDS,
+  normalizeExerciseIdForStorage,
+  type UnitId,
+} from '../data/curriculum';
 
-const PROGRESS_KEY = 'dobokunomanabiya-progress-v1';
+const PROGRESS_KEY_V2 = 'dobokunomanabiya-progress-v2';
+const PROGRESS_KEY_V1 = 'dobokunomanabiya-progress-v1';
 const VALID_UNIT_IDS = new Set<string>(LEARNING_UNITS.map((u) => u.id));
+
+const EXERCISE_ID_TO_UNIT = new Map<string, UnitId>();
+for (const [unitId, exerciseIds] of Object.entries(UNIT_EXERCISE_IDS) as [
+  UnitId,
+  readonly string[],
+][]) {
+  for (const exId of exerciseIds) {
+    EXERCISE_ID_TO_UNIT.set(exId, unitId);
+  }
+}
 
 export interface StudyProgress {
   completedUnits: UnitId[];
-  completedProblemIds: number[];
-  completedContinuumExerciseIds: string[];
-  completedMathProgExerciseIds: string[];
-  completedBasicExerciseIds: string[];
+  completedExercisesByUnit: Partial<Record<UnitId, string[]>>;
   lastVisitedUnit: UnitId | null;
 }
 
 export const DEFAULT_PROGRESS: StudyProgress = {
   completedUnits: [],
-  completedProblemIds: [],
-  completedContinuumExerciseIds: [],
-  completedMathProgExerciseIds: [],
-  completedBasicExerciseIds: [],
+  completedExercisesByUnit: {},
   lastVisitedUnit: null,
 };
 
@@ -26,7 +36,7 @@ function sanitizeStringArray(val: unknown): string[] {
   const unique = new Set<string>();
   for (const item of val) {
     if (typeof item === 'string' && item.trim().length > 0 && item.length <= 64) {
-      unique.add(item);
+      unique.add(item.trim());
     }
   }
   return Array.from(unique);
@@ -43,22 +53,23 @@ function sanitizeNumberArray(val: unknown): number[] {
   return Array.from(unique);
 }
 
-function getStorageBucketForUnit(
-  unitId: UnitId
-): 'completedProblemIds' | 'completedContinuumExerciseIds' | 'completedMathProgExerciseIds' | 'completedBasicExerciseIds' {
-  if (unitId === 'mohr-circle') return 'completedProblemIds';
-  if (unitId === 'geomechanics-continuum' || unitId === 'soil-strain-shear') {
-    return 'completedContinuumExerciseIds';
+function addExerciseToMap(
+  map: Map<UnitId, Set<string>>,
+  unitId: UnitId,
+  exerciseId: string
+): void {
+  const normalized = normalizeExerciseIdForStorage(unitId, exerciseId.trim());
+  if (!normalized) return;
+  let set = map.get(unitId);
+  if (!set) {
+    set = new Set<string>();
+    map.set(unitId, set);
   }
-  if (unitId === 'lp-optimization' || unitId === 'nlp-optimization') {
-    return 'completedMathProgExerciseIds';
-  }
-  return 'completedBasicExerciseIds';
+  set.add(normalized);
 }
 
 /**
- * 既存の4配列スキーマを維持したまま、単一インターフェースで演習完了状態を切り替える。
- * 新設された単元は自動的に `completedBasicExerciseIds` に格納される。
+ * 単元単位で演習完了状態を切り替える（v2 宣言型スキーマ）。
  */
 export function applyExerciseProgressUpdate(
   current: StudyProgress,
@@ -66,24 +77,28 @@ export function applyExerciseProgressUpdate(
   exerciseId: string,
   mode: 'toggle' | 'mark'
 ): StudyProgress {
-  const bucket = getStorageBucketForUnit(unitId);
+  const normalizedId = normalizeExerciseIdForStorage(unitId, exerciseId.trim());
+  if (!normalizedId) return current;
 
-  if (bucket === 'completedProblemIds') {
-    const numericId = Number(exerciseId.replace(/^mohr-q/, ''));
-    if (!Number.isInteger(numericId) || numericId < 0) return current;
-    const exists = current.completedProblemIds.includes(numericId);
-    if (mode === 'mark' && exists) return current;
-    const completedProblemIds = exists
-      ? current.completedProblemIds.filter((id) => id !== numericId)
-      : [...current.completedProblemIds, numericId];
-    return { ...current, completedProblemIds };
+  const list = current.completedExercisesByUnit[unitId] ?? [];
+  const exists = list.includes(normalizedId);
+  if (mode === 'mark' && exists) return current;
+
+  const nextList = exists
+    ? list.filter((id) => id !== normalizedId)
+    : [...list, normalizedId];
+
+  const nextByUnit = { ...current.completedExercisesByUnit };
+  if (nextList.length === 0) {
+    delete nextByUnit[unitId];
+  } else {
+    nextByUnit[unitId] = nextList;
   }
 
-  const list = current[bucket];
-  const exists = list.includes(exerciseId);
-  if (mode === 'mark' && exists) return current;
-  const nextList = exists ? list.filter((id) => id !== exerciseId) : [...list, exerciseId];
-  return { ...current, [bucket]: nextList };
+  return {
+    ...current,
+    completedExercisesByUnit: nextByUnit,
+  };
 }
 
 export function validateAndNormalizeProgress(raw: unknown): StudyProgress | null {
@@ -93,6 +108,7 @@ export function validateAndNormalizeProgress(raw: unknown): StudyProgress | null
   const obj = raw as Record<string, unknown>;
   const hasKnownKey =
     'completedUnits' in obj ||
+    'completedExercisesByUnit' in obj ||
     'completedProblemIds' in obj ||
     'completedContinuumExerciseIds' in obj ||
     'completedMathProgExerciseIds' in obj ||
@@ -110,22 +126,74 @@ export function validateAndNormalizeProgress(raw: unknown): StudyProgress | null
       ? (obj.lastVisitedUnit as UnitId)
       : null;
 
+  const byUnitMap = new Map<UnitId, Set<string>>();
+
+  // v2 schema: completedExercisesByUnit
+  if (
+    obj.completedExercisesByUnit &&
+    typeof obj.completedExercisesByUnit === 'object' &&
+    !Array.isArray(obj.completedExercisesByUnit)
+  ) {
+    for (const [unitKey, rawList] of Object.entries(
+      obj.completedExercisesByUnit as Record<string, unknown>
+    )) {
+      if (!VALID_UNIT_IDS.has(unitKey)) continue;
+      const unitId = unitKey as UnitId;
+      for (const exId of sanitizeStringArray(rawList)) {
+        addExerciseToMap(byUnitMap, unitId, exId);
+      }
+    }
+  }
+
+  // Legacy v1 schema migration
+  for (const numId of sanitizeNumberArray(obj.completedProblemIds)) {
+    addExerciseToMap(byUnitMap, 'mohr-circle', `mohr-q${numId}`);
+  }
+  const legacyBuckets = [
+    obj.completedContinuumExerciseIds,
+    obj.completedMathProgExerciseIds,
+    obj.completedBasicExerciseIds,
+  ];
+  for (const bucket of legacyBuckets) {
+    for (const rawId of sanitizeStringArray(bucket)) {
+      const resolvedUnit =
+        EXERCISE_ID_TO_UNIT.get(rawId) ??
+        (/^\d+$/.test(rawId) ? ('mohr-circle' as UnitId) : undefined);
+      if (resolvedUnit) {
+        addExerciseToMap(byUnitMap, resolvedUnit, rawId);
+      }
+    }
+  }
+
+  const completedExercisesByUnit: Partial<Record<UnitId, string[]>> = {};
+  for (const [unitId, set] of byUnitMap.entries()) {
+    if (set.size > 0) {
+      completedExercisesByUnit[unitId] = Array.from(set);
+    }
+  }
+
   return {
     completedUnits,
-    completedProblemIds: sanitizeNumberArray(obj.completedProblemIds),
-    completedContinuumExerciseIds: sanitizeStringArray(obj.completedContinuumExerciseIds),
-    completedMathProgExerciseIds: sanitizeStringArray(obj.completedMathProgExerciseIds),
-    completedBasicExerciseIds: sanitizeStringArray(obj.completedBasicExerciseIds),
+    completedExercisesByUnit,
     lastVisitedUnit,
   };
 }
 
 export function loadStudyProgress(): StudyProgress {
   try {
-    const raw = window.localStorage.getItem(PROGRESS_KEY);
-    if (!raw) return DEFAULT_PROGRESS;
-    const parsed: unknown = JSON.parse(raw);
-    return validateAndNormalizeProgress(parsed) ?? DEFAULT_PROGRESS;
+    const rawV2 = window.localStorage.getItem(PROGRESS_KEY_V2);
+    if (rawV2) {
+      const parsed: unknown = JSON.parse(rawV2);
+      const normalized = validateAndNormalizeProgress(parsed);
+      if (normalized) return normalized;
+    }
+    const rawV1 = window.localStorage.getItem(PROGRESS_KEY_V1);
+    if (rawV1) {
+      const parsed: unknown = JSON.parse(rawV1);
+      const migrated = validateAndNormalizeProgress(parsed);
+      if (migrated) return migrated;
+    }
+    return DEFAULT_PROGRESS;
   } catch {
     return DEFAULT_PROGRESS;
   }
@@ -133,7 +201,7 @@ export function loadStudyProgress(): StudyProgress {
 
 export function saveStudyProgress(progress: StudyProgress): void {
   try {
-    window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+    window.localStorage.setItem(PROGRESS_KEY_V2, JSON.stringify(progress));
   } catch {
     // Graceful no-op when storage is unavailable
   }
@@ -141,7 +209,8 @@ export function saveStudyProgress(progress: StudyProgress): void {
 
 export function resetStudyProgress(): void {
   try {
-    window.localStorage.removeItem(PROGRESS_KEY);
+    window.localStorage.removeItem(PROGRESS_KEY_V2);
+    window.localStorage.removeItem(PROGRESS_KEY_V1);
   } catch {
     // Graceful no-op when storage is unavailable
   }
@@ -150,7 +219,7 @@ export function resetStudyProgress(): void {
 export function exportProgressJson(progress: StudyProgress): string {
   return JSON.stringify(
     {
-      schema: 'dobokunomanabiya-progress-v1',
+      schema: 'dobokunomanabiya-progress-v2',
       exportedAt: new Date().toISOString(),
       ...progress,
     },

@@ -27,6 +27,7 @@ import {
   applyThemePreference,
   getThemePreference,
   loadStudyProgress,
+  resetStudyProgress,
   saveStudyProgress,
   type StudyProgress,
   type ThemePreference,
@@ -110,7 +111,7 @@ export function App({ initialLocation }: AppProps = {}) {
   const [route, setRoute] = useState<AppRoute>(initialParsed.route);
   const [selectedSubject, setSelectedSubject] = useState<SubjectId>(initialParsed.subject);
   const [locale, setLocale] = useState<Locale>(initialParsed.locale);
-  const [locationSearch, setLocationSearch] = useState('');
+  const [locationSearchOverride, setLocationSearchOverride] = useState<string | null>(null);
   const [progressOverride, setProgressOverride] = useState<StudyProgress | null>(null);
   const [themeOverride, setThemeOverride] = useState<ThemePreference | null>(null);
   const [updateAvailable, setUpdateAvailable] = useState(false);
@@ -176,8 +177,6 @@ export function App({ initialLocation }: AppProps = {}) {
   }, [initialParsed.legacyHashRedirectPath]);
 
   useEffect(() => {
-    setLocationSearch(window.location.search);
-
     const syncFromLocation = () => {
       const parsed = parseLocation(
         window.location.pathname,
@@ -190,7 +189,7 @@ export function App({ initialLocation }: AppProps = {}) {
       setRoute(parsed.route);
       setSelectedSubject(parsed.subject);
       setLocale(parsed.locale);
-      setLocationSearch(window.location.search);
+      setLocationSearchOverride(window.location.search);
     };
 
     const onHashChange = () => {
@@ -204,7 +203,7 @@ export function App({ initialLocation }: AppProps = {}) {
       originalReplaceState(...args);
       const nextSearch = window.location.search;
       queueMicrotask(() => {
-        setLocationSearch((prev) => (prev === nextSearch ? prev : nextSearch));
+        setLocationSearchOverride((prev) => (prev === nextSearch ? prev : nextSearch));
       });
     };
 
@@ -302,7 +301,7 @@ export function App({ initialLocation }: AppProps = {}) {
         }
         updateProgress((prev) => ({ ...prev, lastVisitedUnit: nextRoute }));
       }
-      setLocationSearch(window.location.search);
+      setLocationSearchOverride(window.location.search);
     };
 
     const canViewTransition =
@@ -367,7 +366,7 @@ export function App({ initialLocation }: AppProps = {}) {
   };
 
   const handleResetProgress = () => {
-    saveStudyProgress(DEFAULT_PROGRESS);
+    resetStudyProgress();
     setProgressOverride(DEFAULT_PROGRESS);
   };
 
@@ -376,7 +375,7 @@ export function App({ initialLocation }: AppProps = {}) {
       ? LEARNING_UNITS.find((u) => u.id === route)
       : undefined;
   const activeUnitTitle = activeUnit ? getUnitTitle(activeUnit, locale) : undefined;
-  const currentSearch = isHydrated ? locationSearch : '';
+  const currentSearch = isHydrated ? (locationSearchOverride ?? window.location.search) : '';
 
   const openFeedback = (override?: Partial<FeedbackContext>) => {
     const defaultHome = buildRoutePath('home', 'all', '', locale);

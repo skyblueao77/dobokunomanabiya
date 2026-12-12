@@ -13,6 +13,7 @@ import {
   calculateStripLoad,
   calculateStripSuperposition,
   calculateTransform2D,
+  flipTensorSign,
   rotateTensor3D,
   type StressTensor3D,
 } from './continuumPhysics';
@@ -171,5 +172,44 @@ describe('continuumPhysics', () => {
     // 帯荷重地表直下 (z 十分小) で Δσz ≈ q
     const shallowStrip = calculateStripLoad(100, 4, 0, 0.05);
     expect(shallowStrip.deltaSigmaZ).toBeCloseTo(100, 0);
+  });
+
+  it('符号反転・静水圧不変量・コーシー法線正規化の恒等式を満たす', () => {
+    const t: StressTensor3D = {
+      sxx: 150,
+      syy: 90,
+      szz: 60,
+      txy: 25,
+      tyz: -10,
+      tzx: 15,
+    };
+    expect(flipTensorSign(t)).toEqual({
+      sxx: -150,
+      syy: -90,
+      szz: -60,
+      txy: -25,
+      tyz: 10,
+      tzx: -15,
+    });
+
+    const hydrostatic: StressTensor3D = {
+      sxx: 150,
+      syy: 150,
+      szz: 150,
+      txy: 0,
+      tyz: 0,
+      tzx: 0,
+    };
+    const inv = calculatePrincipalAndInvariants(hydrostatic);
+    expect(inv.principalStresses).toEqual([150, 150, 150]);
+    expect(inv.j2).toBeCloseTo(0, 9);
+
+    const nonUnit = calculateCauchy3D(t, [3, 4, 0]);
+    const unit = calculateCauchy3D(t, [0.6, 0.8, 0]);
+    expect(nonUnit.traction[0]).toBeCloseTo(unit.traction[0], 6);
+    expect(nonUnit.traction[1]).toBeCloseTo(unit.traction[1], 6);
+    expect(nonUnit.traction[2]).toBeCloseTo(unit.traction[2], 6);
+    expect(nonUnit.sigmaN).toBeCloseTo(unit.sigmaN, 6);
+    expect(nonUnit.tauN).toBeCloseTo(unit.tauN, 6);
   });
 });

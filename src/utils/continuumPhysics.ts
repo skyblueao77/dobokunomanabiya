@@ -1,3 +1,7 @@
+import { degToRad, radToDeg, round2, round4 } from './mathUtils';
+
+export { degToRad, radToDeg, round2, round4 };
+
 export type SignConvention = 'compression' | 'tension';
 
 export interface StressTensor3D {
@@ -161,22 +165,6 @@ export interface LayerSettlementResult {
     deltaHmm: number;
   }[];
   surfaceFormulaSettlementMm: number;
-}
-
-export function round2(value: number): number {
-  return Math.round((value + Number.EPSILON) * 100) / 100;
-}
-
-export function round4(value: number): number {
-  return Math.round((value + Number.EPSILON) * 10000) / 10000;
-}
-
-export function degToRad(deg: number): number {
-  return (deg * Math.PI) / 180;
-}
-
-export function radToDeg(rad: number): number {
-  return (rad * 180) / Math.PI;
 }
 
 export function buildMatrix3(t: StressTensor3D): Matrix3 {

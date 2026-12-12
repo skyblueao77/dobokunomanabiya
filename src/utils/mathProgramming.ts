@@ -1,22 +1,10 @@
 import type { Locale } from './i18n';
+import { round2, round3, round4 } from './mathUtils';
+
+export { round2, round3, round4 };
 
 export type LpSense = 'max' | 'min';
 export type ConstraintOp = '<=' | '>=' | '=';
-
-export function round2(v: number): number {
-  const r = Math.round(v * 100) / 100;
-  return Math.abs(r) < 1e-12 ? 0 : r;
-}
-
-export function round3(v: number): number {
-  const r = Math.round(v * 1000) / 1000;
-  return Math.abs(r) < 1e-12 ? 0 : r;
-}
-
-export function round4(v: number): number {
-  const r = Math.round(v * 10000) / 10000;
-  return Math.abs(r) < 1e-12 ? 0 : r;
-}
 
 /**
  * 数値を分母24以下の既約分数（整数・有理数の場合は分数表記、それ以外は小数3桁）に整形

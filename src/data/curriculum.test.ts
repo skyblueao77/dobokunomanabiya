@@ -95,10 +95,18 @@ describe('curriculum', () => {
       expect(unit.exerciseCount).toBe(UNIT_EXERCISE_IDS[unit.id].length);
     }
     const snapshot = {
-      completedProblemIds: [1, 3],
-      completedContinuumExerciseIds: ['ch1-q1', 'ch2-q2', 'shear-ch1-q1'],
-      completedMathProgExerciseIds: ['lp-ch1-q1', 'nlp-ch1-q1'],
-      completedBasicExerciseIds: ['beam-q1', 'cantilever-q1', 'channel-q1', 'energy-q1', 'rankine-q1'],
+      completedExercisesByUnit: {
+        'mohr-circle': ['1', 'mohr-q3'],
+        'geomechanics-continuum': ['ch1-q1', 'ch2-q2'],
+        'soil-strain-shear': ['shear-ch1-q1'],
+        'lp-optimization': ['lp-ch1-q1'],
+        'nlp-optimization': ['nlp-ch1-q1'],
+        'beam-sfd-bmd': ['beam-q1'],
+        'cantilever-beam': ['cantilever-q1'],
+        'open-channel-flow': ['channel-q1'],
+        'specific-energy-jump': ['energy-q1'],
+        'rankine-earth-pressure': ['rankine-q1'],
+      },
     };
     expect(getUnitExerciseProgress('beam-sfd-bmd', snapshot)).toEqual({ solved: 1, total: 3 });
     expect(getUnitExerciseProgress('cantilever-beam', snapshot)).toEqual({ solved: 1, total: 3 });

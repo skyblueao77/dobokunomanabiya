@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { randomUUID } from 'node:crypto'
+import { fileURLToPath } from 'node:url'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -135,9 +136,87 @@ function katexFontDisplaySwapPlugin(): Plugin {
   }
 }
 
+function pruneSeoHomeUiPlugin(): Plugin {
+  const rootDir = path.dirname(fileURLToPath(import.meta.url))
+  const jaPath = path.resolve(rootDir, 'src/data/seoHomeCatalog.json')
+  const enPath = path.resolve(rootDir, 'src/data/seoHomeCatalog.en.json')
+
+  interface RawCatalog {
+    siteName: string
+    routes: { home: { h1: string; lead: string } }
+    subjects: Record<
+      string,
+      {
+        h1: string
+        lead: string
+        educationalLevel: string
+        keyFormulas: { name: string; formula: string; tex?: string }[]
+      }
+    >
+    portalFaqs: { question: string; answer: string }[]
+  }
+
+  const projectCatalog = (raw: RawCatalog) => {
+    const subjects: Record<string, unknown> = {}
+    for (const [key, subj] of Object.entries(raw.subjects)) {
+      subjects[key] = {
+        h1: subj.h1,
+        lead: subj.lead,
+        educationalLevel: subj.educationalLevel,
+        keyFormulas: subj.keyFormulas.map((kf) => ({
+          name: kf.name,
+          formula: kf.formula,
+          ...(typeof kf.tex === 'string' ? { tex: kf.tex } : {}),
+        })),
+      }
+    }
+    return {
+      siteName: raw.siteName,
+      home: {
+        h1: raw.routes.home.h1,
+        lead: raw.routes.home.lead,
+      },
+      subjects,
+      portalFaqs: raw.portalFaqs.map((faq) => ({
+        question: faq.question,
+        answer: faq.answer,
+      })),
+    }
+  }
+
+  return {
+    name: 'prune-seo-home-ui',
+    apply: 'build',
+    transform(_code, id) {
+      const cleanId = id.split('?')[0].replace(/\\/g, '/')
+      if (!cleanId.endsWith('/src/data/seoHomeUiData.ts')) {
+        return null
+      }
+      this.addWatchFile(jaPath)
+      this.addWatchFile(enPath)
+      const jaRaw = JSON.parse(fs.readFileSync(jaPath, 'utf8')) as RawCatalog
+      const enRaw = JSON.parse(fs.readFileSync(enPath, 'utf8')) as RawCatalog
+      const jaUi = projectCatalog(jaRaw)
+      const enUi = projectCatalog(enRaw)
+      return {
+        code: [
+          `const PORTAL_HOME_UI_JA = ${JSON.stringify(jaUi)};`,
+          `const PORTAL_HOME_UI_EN = ${JSON.stringify(enUi)};`,
+          'export function getPortalHomeUiCatalog(locale) {',
+          "  return locale === 'en' ? PORTAL_HOME_UI_EN : PORTAL_HOME_UI_JA;",
+          '}',
+          '',
+        ].join('\n'),
+        map: null,
+      }
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
+    pruneSeoHomeUiPlugin(),
     feedbackApiMockPlugin(),
     katexFontDisplaySwapPlugin(),
     react(),
