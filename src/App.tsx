@@ -23,6 +23,7 @@ import {
 } from './data/unitRegistry';
 import {
   DEFAULT_PROGRESS,
+  PROGRESS_KEY_V1,
   PROGRESS_KEY_V2,
   applyExerciseProgressUpdate,
   applyThemePreference,
@@ -260,7 +261,7 @@ export function App({ initialLocation }: AppProps = {}) {
         setThemeOverride(nextTheme);
         applyThemePreference(nextTheme);
       }
-      if (e.key === PROGRESS_KEY_V2 || e.key === null) {
+      if (e.key === PROGRESS_KEY_V2 || e.key === PROGRESS_KEY_V1 || e.key === null) {
         setProgressState({ value: loadStudyProgress(), source: 'sync' });
       }
     };
