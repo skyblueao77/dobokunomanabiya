@@ -1,6 +1,6 @@
 # Doboku no Manabiya | Complete Reference (en/llms-full.txt)
 
-> Doboku no Manabiya is an interactive civil engineering and mathematical optimization learning portal aligned with Japanese university/KOSEN standards: Soil Mechanics (compression positive), Structural Mechanics (SFD/BMD, Virtual Work, Influence Lines & Castigliano), Hydraulics (Manning's formula), and Linear/Nonlinear Programming.
+> Doboku no Manabiya is an interactive civil engineering and mathematical optimization learning portal aligned with Japanese university/KOSEN standards: Soil Mechanics (compression positive), Structural Mechanics (SFD/BMD, Virtual Work, Influence Lines, Castigliano, Matrix Structural Analysis & FEM), Hydraulics (Manning's formula), and Linear/Nonlinear Programming.
 
 - URL: https://dobokunomanabiya.skyblueao77.workers.dev/en
 - Sitemap: https://dobokunomanabiya.skyblueao77.workers.dev/sitemap.xml
@@ -15,7 +15,7 @@ Doboku no Manabiya is a free, browser-based interactive learning portal aligned 
 No login, registration, or app download is required. All interactive simulators run directly in your browser. Your unit/exercise progress and theme preferences are saved locally in localStorage, and PWA caching lets you study offline.
 
 ### Which subjects and units are included?
-The portal covers 4 subjects and 11 units plus a formula cheat sheet & unit converter: Structural Mechanics (Simple Beam SFD/BMD, Cantilever Beam SFD/BMD & Deflection, Virtual Work / Energy Methods & Influence Lines), Hydraulics (Uniform Open-Channel Flow / Manning's Formula, Specific Energy & Hydraulic Jump), Soil Mechanics (Ground Continuum Stress & Deformation, Strain Definitions & Direct/Triaxial Shear, Mohr's Circle, Rankine Earth Pressure), and Mathematical Programming (Linear Programming, Nonlinear Programming).
+The portal covers 4 subjects and 13 units plus a formula cheat sheet & unit converter: Structural Mechanics (Simple Beam SFD/BMD, Cantilever Beam SFD/BMD & Deflection, Virtual Work / Energy Methods & Influence Lines, Matrix Structural Analysis, Finite Element Method), Hydraulics (Uniform Open-Channel Flow / Manning's Formula, Specific Energy & Hydraulic Jump), Soil Mechanics (Ground Continuum Stress & Deformation, Strain Definitions & Direct/Triaxial Shear, Mohr's Circle, Rankine Earth Pressure), and Mathematical Programming (Linear Programming, Nonlinear Programming).
 
 ### Which sign conventions are used in Soil Mechanics and Structural Mechanics?
 Following standard Japanese civil engineering textbooks, Soil Mechanics uses compression positive (+) and tension negative (−), while Structural Mechanics draws Bending Moment Diagrams (BMD) on the tension side (positive downward). Because mechanical engineering often uses tension positive, sign conventions are explicitly noted on each unit and on the Reference page.
@@ -27,7 +27,7 @@ Linear Programming covers formulation & graphical solving, Gauss–Jordan pivoti
 No. Never use this site for structural design, construction planning, safety checks, capital budgeting, or emergency dispatch. It is a work-in-progress educational prototype that uses simplified models and may contain errors; always rely on official codes and licensed engineers.
 
 ### Can I share configured parameters or chapter positions via URL?
-Yes. All 11 units support the Copy Link button and URL query-parameter synchronization so you can share exact inputs or active chapters with classmates or instructors, as well as Print / PDF export.
+Yes. All 13 units support the Copy Link button and URL query-parameter synchronization so you can share exact inputs or active chapters with classmates or instructors, as well as Print / PDF export.
 
 ### Does the site support mobile devices, dark mode, and screen readers?
 Yes. Designed toward JIS X 8341-3:2016 and WCAG 2.2 Level AA, it provides responsive layouts, light/dark/forced-colors support, keyboard navigation, skip links, and aria-live announcements. Please report any issues via the feedback form or GitHub Issues.
@@ -313,6 +313,63 @@ A BMD shows bending moment across all sections x under a fixed load pattern, whe
 
 ### Why does minimizing strain energy (∂U/∂X = 0) solve indeterminate reactions?
 By Castigliano's 2nd theorem, differentiating strain energy U with respect to redundant reaction X yields the displacement at that support. For an unyielding support this displacement is zero, making ∂U/∂X = 0 the exact compatibility equation and minimizing total strain energy.
+
+---
+
+# Structural Mechanics | Matrix Structural Analysis (Direct Stiffness Method)
+
+> Visualize element stiffness matrix overlap inside global K, coordinate transformations, boundary-condition elimination of rigid-body singularities, and force recovery across springs, trusses, and beams.
+
+- Site: [Doboku no Manabiya](https://dobokunomanabiya.skyblueao77.workers.dev/en)
+- Subject: [Structural Mechanics](https://dobokunomanabiya.skyblueao77.workers.dev/en/subject/structural)
+- Interactive Simulator: https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/matrix-structural-analysis
+- Level: Undergraduate Year 2–4 / Applied / Est. Time: PT35M
+- Convention & Disclaimer: Work-in-progress (WIP) educational simulator. Soil mechanics follows compression positive (+). Never use for practical engineering design, construction, or operational decisions.
+
+## Learning Objectives
+- Interpret overlapping stiffness additions at shared DOFs as nodal force equilibrium
+- Remove rigid-body modes via support conditions to compute unknown displacements, reactions, and member forces
+- Connect 2D truss direction-cosine transformations and beam Hermite stiffness to closed-form structural mechanics
+
+## Key Formulas & Definitions
+- **Direct Stiffness Assembly, Reduction & Reaction Recovery**: `K = Σ Aₑᵀ kₑ⁽ᵍ⁾ Aₑ, Kff uf = ff, Rs = Ksf uf` — Assembles element stiffness matrices into global K, removes restrained support DOFs to invert Kff, and recovers support reactions.
+- **Transformed 2D Truss Global Element Matrix**: `ke⁽ᵍ⁾ = Tᵀ ke⁽ˡ⁾ T (c = cosθ, s = sinθ)` — Projects local axial stiffness EA/L onto global DOFs (u, v) via direction cosines c = cosθ and s = sinθ.
+- **Euler–Bernoulli Beam Element Hermite Stiffness**: `ke = (EI/Le³) [12, 6Le, -12, 6Le; ...]` — Cubic Hermite interpolation of nodal deflection and rotation yields exact midspan displacements under nodal loads.
+
+## Frequently Asked Questions (FAQ)
+### Why do we eliminate fixed support rows and columns from the global stiffness matrix K before solving?
+Without support constraints, the global stiffness matrix K permits rigid-body translation and rotation modes, making det K = 0 (singular) with no inverse. Removing fixed-DOF rows and columns forms the positive-definite reduced matrix Kff so displacements and support reactions can be solved uniquely.
+
+### Why does a 2D truss element require coordinate transformation before global assembly?
+A truss bar carries stiffness purely along its local longitudinal axis. When inclined by angle θ relative to global coordinates (x, y), its stiffness matrix must be projected via direction cosines (c = cosθ, s = sinθ) onto shared horizontal and vertical DOFs (u, v) before assembling global K.
+
+---
+
+# Structural Mechanics | Finite Element Method (FEM) Course
+
+> Go step by step from weak-form Galerkin discretization and live Excel MINVERSE/MMULT spreadsheets to numerical convergence checks and 2D CST plane stress/strain stress contours across 4 chapters.
+
+- Site: [Doboku no Manabiya](https://dobokunomanabiya.skyblueao77.workers.dev/en)
+- Subject: [Structural Mechanics](https://dobokunomanabiya.skyblueao77.workers.dev/en/subject/structural)
+- Interactive Simulator: https://dobokunomanabiya.skyblueao77.workers.dev/en/unit/finite-element-method
+- Level: Undergraduate Year 3–4 / Graduate Intro / Est. Time: PT60M
+- Convention & Disclaimer: Work-in-progress (WIP) educational simulator. Soil mechanics follows compression positive (+). Never use for practical engineering design, construction, or operational decisions.
+
+## Learning Objectives
+- Derive linear element matrices B, element stiffness, and consistent nodal loads from the Galerkin weak form
+- Build and trace a transparent Excel MINVERSE/MMULT solver and export CSV/TSV templates
+- Diagnose h-refinement stiff-side convergence, shear locking, minimal 3-DOF restraints, and 2D CST stresses
+
+## Key Formulas & Definitions
+- **Galerkin Weak Form, Element Stiffness & Equivalent Nodal Loads**: `∫ w' EA u' dx = ∫ w b dx + w(L)P, ke = ∫ Bᵀ D B dV` — Integration by parts forms the weak virtual-work equation, yielding element stiffness and consistent nodal force vectors from shape functions N and strain matrix B.
+- **2D CST Plane Stress & Plane Strain Constitutive Matrix D**: `ke = t A Bᵀ D B, σ = [σx, σy, τxy]ᵀ = D B ue` — Selects plane stress (thin plates with zero out-of-plane stress) or plane strain (long dams/retaining walls with zero out-of-plane strain).
+
+## Frequently Asked Questions (FAQ)
+### Why does recovered element stress jump discontinuously across nodes even when displacements are continuous?
+Linear 2-node bars and 3-node Constant Strain Triangles (CST) interpolate displacements piecewise linearly (C0 continuous), making displacement gradients and strains uniform inside each element. Refining the mesh makes the stepped stress approximation converge toward smooth exact stresses.
+
+### When should civil engineers choose Plane Stress versus Plane Strain in 2D FEM?
+Use Plane Stress (zero out-of-plane stress σz = 0) for thin structural members such as steel girder webs or gusset plates, and Plane Strain (zero out-of-plane strain εz = 0) for thick cross-sections like concrete gravity dams, retaining walls, or tunnels.
 
 ---
 

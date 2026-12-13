@@ -226,6 +226,61 @@ export const UNIT_METADATA_LIST = [
     budgetKind: 'course-shell',
   },
   {
+    id: 'matrix-structural-analysis',
+    subjectId: 'structural',
+    title: 'マトリックス構造力学（直接剛性法：ばね・2Dトラス・連続梁）',
+    subtitle:
+      '要素剛性行列の組み立て・座標変換・境界条件適用（Kff uf = ff）から支点反力と部材力・曲げモーメントの回収まで対話学習',
+    level: '応用',
+    stepLabel: 'Step 4・解析基礎',
+    recommendedOrder: 12,
+    chapterCount: 1,
+    estimatedMinutes: 35,
+    tags: ['直接剛性法', '全体剛性行列', '座標変換', '2Dトラス', 'Hermite梁要素'],
+    en: {
+      title: 'Matrix Structural Analysis (Direct Stiffness Method)',
+      subtitle:
+        'Element stiffness assembly, 2D truss coordinate transformation, boundary-condition reduction, and 2-element Euler-Bernoulli beams',
+      stepLabel: 'Step 4 · Matrix Analysis',
+      tags: ['Direct Stiffness', 'Global K', 'Transformation', '2D Truss', 'Beam Element'],
+    },
+    exerciseIds: ['matrix-q1', 'matrix-q2', 'matrix-q3'],
+    previewKind: 'matrix-structural-analysis',
+    budgetKind: 'standalone',
+  },
+  {
+    id: 'finite-element-method',
+    subjectId: 'structural',
+    title: '有限要素法 (FEM) コース（定式化・Excel実践・計算技巧・平面弾性）',
+    subtitle:
+      '弱形式とガラーキン法、Excel（MINVERSE/MMULT + CSV出力）による実装、収束性・ロッキング対策・境界条件、定ひずみ三角形 CST 平面弾性解析（全4章）',
+    level: '重要単元',
+    stepLabel: 'Step 5・発展コース',
+    recommendedOrder: 13,
+    chapterCount: 4,
+    estimatedMinutes: 60,
+    tags: ['有限要素法', 'ガラーキン法', 'Excel FEM', 'せん断ロッキング', 'CST要素', '平面弾性'],
+    en: {
+      title: 'Finite Element Method (Formulation, Excel FEM, Tips & 2D Plane Elasticity)',
+      subtitle:
+        'Weak form & Galerkin method, interactive Excel MINVERSE/MMULT workbook with CSV/TSV export, convergence/BC tips, and 2D CST plane stress/strain (4 chapters)',
+      stepLabel: 'Step 5 · Advanced Course',
+      tags: ['FEM', 'Galerkin Method', 'Excel FEM', 'Convergence', 'CST Element', 'Plane Elasticity'],
+    },
+    exerciseIds: [
+      'fem-ch1-q1',
+      'fem-ch1-q2',
+      'fem-ch2-q1',
+      'fem-ch2-q2',
+      'fem-ch3-q1',
+      'fem-ch3-q2',
+      'fem-ch4-q1',
+      'fem-ch4-q2',
+    ],
+    previewKind: 'finite-element-method',
+    budgetKind: 'course-shell',
+  },
+  {
     id: 'open-channel-flow',
     subjectId: 'hydraulics',
     title: '開水路等流・マニングの公式',
@@ -380,6 +435,14 @@ export const UNIT_LOADERS: Record<UnitId, UnitModuleLoader> = {
     }>,
   'structural-energy-influence': () =>
     import('../components/modules/StructuralEnergyCourseModule') as Promise<{
+      default: React.ComponentType<StandardUnitModuleProps>;
+    }>,
+  'matrix-structural-analysis': () =>
+    import('../components/modules/MatrixStructuralModule') as Promise<{
+      default: React.ComponentType<StandardUnitModuleProps>;
+    }>,
+  'finite-element-method': () =>
+    import('../components/modules/FiniteElementCourseModule') as Promise<{
       default: React.ComponentType<StandardUnitModuleProps>;
     }>,
   'open-channel-flow': () =>

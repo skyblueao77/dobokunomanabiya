@@ -7,6 +7,7 @@ import { buildMohrExercises } from '../components/modules/mohrCircleExercises';
 import { buildOpenChannelExercises } from '../components/modules/openChannelExercises';
 import { buildRankineExercises } from '../components/modules/rankineEarthExercises';
 import { buildEnergyExercises } from '../components/modules/specificEnergyExercises';
+import { buildMatrixStructuralExercises } from '../components/modules/matrixStructuralExercises';
 import {
   STANDARD_GRAVITY,
   calculateCantileverBeam,
@@ -16,6 +17,7 @@ import {
   calculateSpecificEnergyAndJump,
 } from './civilPhysics';
 import type { TranslateFn } from './i18n';
+import { solveSpringSystem } from './matrixFemPhysics';
 import { calculateMohrCircle } from './mohrPhysics';
 
 const HAS_JAPANESE_RE = /[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF]/;
@@ -35,6 +37,10 @@ describe('standalone unit exercises integrity & physics cross-verification', () 
     {
       unitId: 'cantilever-beam' as const,
       build: (t: TranslateFn) => buildCantileverExercises(noop, t),
+    },
+    {
+      unitId: 'matrix-structural-analysis' as const,
+      build: (t: TranslateFn) => buildMatrixStructuralExercises(noop, t),
     },
     {
       unitId: 'open-channel-flow' as const,
@@ -300,5 +306,25 @@ describe('standalone unit exercises integrity & physics cross-verification', () 
       useEffectiveStress: false,
     });
     expect(Math.abs(m3Res.radius - m3Res.maxAllowableRadius)).toBeLessThan(0.05);
+  });
+
+  it('verifies matrix structural analysis exercises against direct stiffness solvers', () => {
+    const matrixExercises = buildMatrixStructuralExercises(noop, jaT);
+    const mq1 = getById(matrixExercises, 'matrix-q1');
+    const springRes = solveSpringSystem({
+      topology: 'series-2',
+      k1: 200,
+      k2: 100,
+      k3: 100,
+      f2: 0,
+      f3: 40,
+    });
+    expect(Math.abs(springRes.displacements[2] - mq1.expectedValue!)).toBeLessThanOrEqual(
+      mq1.tolerance!
+    );
+
+    const mq2 = getById(matrixExercises, 'matrix-q2');
+    const k11 = 1000 * Math.cos(Math.PI / 6) ** 2;
+    expect(Math.abs(k11 - mq2.expectedValue!)).toBeLessThanOrEqual(mq2.tolerance!);
   });
 });

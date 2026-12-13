@@ -348,6 +348,55 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await expect(page.locator('#err-energy-ch4-q1')).toContainText('正解です！');
   });
 
+  test('Matrix Structural Analysis standalone unit solves stiffness exercise and toggles models', async ({
+    page,
+  }) => {
+    await page.goto('/unit/matrix-structural-analysis', { waitUntil: 'networkidle' });
+    await expect(page.locator('h1#main-content')).toContainText('マトリックス構造力学');
+
+    const mq1 = page.locator('#ans-matrix-q1');
+    await mq1.fill('0.6');
+    await mq1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await expect(page.locator('#err-matrix-q1')).toContainText('正解です！');
+
+    await page.getByRole('button', { name: '2次元2部材トラス (6×6)' }).click();
+    await expect(page.locator('svg[role="img"]')).toBeVisible();
+    await page.getByRole('button', { name: '2要素 梁 (Hermite 6×6)' }).click();
+    await expect(page.locator('svg[role="img"]')).toBeVisible();
+  });
+
+  test('Finite Element Method course handles all 4 chapters, Excel formula toggle, and exercises', async ({
+    page,
+  }) => {
+    await page.goto('/unit/finite-element-method', { waitUntil: 'networkidle' });
+    await expect(page.locator('h1#main-content')).toContainText('有限要素法');
+
+    const ch1Q1 = page.locator('#ans-fem-ch1-q1');
+    await ch1Q1.fill('0.75');
+    await ch1Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await expect(page.locator('#err-fem-ch1-q1')).toContainText('正解です！');
+
+    await page.getByRole('tab', { name: /2\. エクセル有限要素法/ }).click();
+    await expect(page).toHaveURL(/ch=2/);
+    await page.getByRole('button', { name: '数式表示 (=fx)' }).click();
+    await expect(page.locator('table code').first()).toContainText('=');
+    const ch2Q1 = page.locator('#ans-fem-ch2-q1');
+    await ch2Q1.fill('0.35');
+    await ch2Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await expect(page.locator('#err-fem-ch2-q1')).toContainText('正解です！');
+
+    await page.getByRole('tab', { name: /3\. FEM計算のポイント/ }).click();
+    await expect(page).toHaveURL(/ch=3/);
+    await expect(page.locator('table.responsive-data-table')).toBeVisible();
+
+    await page.getByRole('tab', { name: /4\. 平面弾性問題/ }).click();
+    await expect(page).toHaveURL(/ch=4/);
+    const ch4Q1 = page.locator('#ans-fem-ch4-q1');
+    await ch4Q1.fill('25');
+    await ch4Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await expect(page.locator('#err-fem-ch4-q1')).toContainText('正解です！');
+  });
+
   test('Feedback dialog submits unit requests from home and parameter-aware error reports from simulator pages', async ({
     page,
   }) => {
@@ -378,7 +427,7 @@ test.describe('Core routes & interactive simulators E2E', () => {
 
   test('English PortalHome search, tabs, and FeedbackDialog submission work', async ({ page }) => {
     await page.goto('/en', { waitUntil: 'networkidle' });
-    await page.getByRole('tab', { name: /All \(11\)/ }).click();
+    await page.getByRole('tab', { name: /All \(13\)/ }).click();
     const search = page.getByLabel('Search units and keywords');
     await search.fill('Rankine');
     await expect(page.getByText(/Showing\s+1\s+unit/)).toBeVisible();

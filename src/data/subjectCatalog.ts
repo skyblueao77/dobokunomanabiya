@@ -40,9 +40,9 @@ export const SUBJECT_CATALOG = [
     englishName: 'Structural Mechanics',
     enShortName: 'Structural',
     description:
-      '静定ばり（単純梁・片持ち梁）の反力・SFD・BMD・弾性たわみ、仮想仕事・相反定理・影響線・カステリアーノの定理',
+      '静定ばりの反力・SFD・BMD・たわみ、仮想仕事・相反定理・影響線・カステリアーノの定理、マトリックス構造力学（直接剛性法）・有限要素法（Excel実践・平面弾性CST）',
     descriptionEn:
-      'Support reactions, SFD/BMD, elastic deflection, virtual work, reciprocal theorem, influence lines, and Castigliano energy methods',
+      'Support reactions, SFD/BMD, elastic deflection, virtual work, reciprocal theorem, influence lines, Castigliano energy methods, matrix structural analysis, and finite element method (Excel FEM & 2D CST)',
     themeKey: 'structural',
     iconKey: 'beam',
   },
