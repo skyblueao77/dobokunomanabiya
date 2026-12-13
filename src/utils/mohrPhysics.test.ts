@@ -101,4 +101,47 @@ describe('calculateMohrCircle', () => {
     expect(atMinor.sigmaThetaTotal).toBe(baseInputs.sigma3);
     expect(atMinor.tauTheta).toBe(0);
   });
+
+  it('clamps sigma3 > sigma1 and keeps isTensionLoss false for phi=0, c=0 isotropic compression', () => {
+    const clamped = calculateMohrCircle({
+      sigma1: 100,
+      sigma3: 180,
+      theta: 30,
+      c: 20,
+      phi: 30,
+      u: 20,
+      useEffectiveStress: true,
+    });
+    expect(clamped.radius).toBe(0);
+    expect(clamped.centerTotal).toBe(100);
+    expect(clamped.activeSigma3).toBe(80);
+    expect(clamped.sigma3Eff).toBe(80);
+
+    const isoComp = calculateMohrCircle({
+      sigma1: 100,
+      sigma3: 100,
+      theta: 45,
+      c: 0,
+      phi: 0,
+      u: 0,
+      useEffectiveStress: false,
+    });
+    expect(isoComp.activeCenter).toBe(100);
+    expect(isoComp.radius).toBe(0);
+    expect(isoComp.maxAllowableRadius).toBe(0);
+    expect(isoComp.isTensionLoss).toBe(false);
+    expect(isoComp.safetyFactor).toBeNull();
+
+    const zeroStress = calculateMohrCircle({
+      sigma1: 0,
+      sigma3: 0,
+      theta: 45,
+      c: 0,
+      phi: 0,
+      u: 0,
+      useEffectiveStress: false,
+    });
+    expect(zeroStress.isTensionLoss).toBe(true);
+    expect(zeroStress.safetyFactor).toBe(0);
+  });
 });

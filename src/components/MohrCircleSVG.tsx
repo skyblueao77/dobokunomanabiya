@@ -21,8 +21,9 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
   const plotW = width - padLeft - padRight;
   const plotH = height - padTop - padBottom;
 
+  const clampedTotalSigma3 = result.centerTotal - result.radius;
   const maxSigma = Math.max(inputs.sigma1, result.activeSigma1, 200) * 1.15;
-  const minSigma = Math.min(0, inputs.sigma3, result.activeSigma3) - 20;
+  const minSigma = Math.min(0, clampedTotalSigma3, result.sigma3Eff, result.activeSigma3) - 20;
   const sigmaSpan = Math.max(maxSigma - minSigma, 100);
 
   const maxTauNeeded = Math.max(

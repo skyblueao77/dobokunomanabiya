@@ -69,7 +69,9 @@ export function calculateMohrCircle(inputs: MohrInputs): MohrResult {
   // (C + c cotφ) sinφ = C sinφ + c cosφ （φ=0° でもゼロ除算を回避）
   const phiRad = degToRad(phi);
   const rawAllowableRadius = activeCenter * Math.sin(phiRad) + c * Math.cos(phiRad);
-  const isTensionLoss = rawAllowableRadius <= 1e-6;
+  const isTensionLoss =
+    rawAllowableRadius < -1e-6 ||
+    (rawAllowableRadius <= 1e-6 && (phi > 1e-6 || activeCenter <= 1e-6));
   const maxAllowableRadius = Math.max(0, rawAllowableRadius);
 
   // 浮動小数点誤差を考慮して判定（有効応力喪失・引張破壊域では無条件で破壊状態）
