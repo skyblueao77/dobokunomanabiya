@@ -1707,6 +1707,7 @@ export function runGradientDescent(
     // Armijo風の簡易バックトラックで発散を防ぐ
     let alpha = stepSize;
     const curF = model.evaluate(x1, x2, theta);
+    let accepted = false;
     while (alpha > 1e-5) {
       const nx1 = x1 - alpha * g[0];
       const nx2 = x2 - alpha * g[1];
@@ -1716,10 +1717,12 @@ export function runGradientDescent(
       ) {
         x1 = nx1;
         x2 = nx2;
+        accepted = true;
         break;
       }
       alpha *= 0.5;
     }
+    if (!accepted) break;
     pts.push([x1, x2]);
   }
   return pts;
