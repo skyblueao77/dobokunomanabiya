@@ -9,6 +9,7 @@ import {
   buildRoutePath,
   getSearchParamFromLocation,
   normalizePathname,
+  replaceHistoryUrl,
 } from '../../utils/router';
 import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
@@ -110,7 +111,7 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
       inputs.q === DEFAULT_RANKINE.q;
     if (isDefault) {
       if (window.location.pathname + window.location.search !== unitPath) {
-        window.history.replaceState(null, '', unitPath);
+        replaceHistoryUrl(unitPath);
       }
       return;
     }
@@ -124,7 +125,7 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
     });
     const nextUrl = `${unitPath}?${params.toString()}`;
     if (window.location.pathname + window.location.search !== nextUrl) {
-      window.history.replaceState(null, '', nextUrl);
+      replaceHistoryUrl(nextUrl);
     }
   }, [inputs, mode, unitPath]);
 

@@ -5,8 +5,8 @@ import {
   type UnitId,
 } from '../data/curriculum';
 
-const PROGRESS_KEY_V2 = 'dobokunomanabiya-progress-v2';
-const PROGRESS_KEY_V1 = 'dobokunomanabiya-progress-v1';
+export const PROGRESS_KEY_V2 = 'dobokunomanabiya-progress-v2';
+export const PROGRESS_KEY_V1 = 'dobokunomanabiya-progress-v1';
 const VALID_UNIT_IDS = new Set<string>(LEARNING_UNITS.map((u) => u.id));
 
 const EXERCISE_ID_TO_UNIT = new Map<string, UnitId>();

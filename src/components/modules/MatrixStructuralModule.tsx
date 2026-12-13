@@ -15,6 +15,7 @@ import {
   buildRoutePath,
   getSearchParamFromLocation,
   normalizePathname,
+  replaceHistoryUrl,
 } from '../../utils/router';
 import { useI18n } from '../../utils/i18n';
 import { UnitHeaderShell } from '../UnitHeaderShell';
@@ -114,7 +115,7 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
       state.f3 === DEFAULT_STATE.f3;
     if (isDefault) {
       if (window.location.pathname + window.location.search !== unitPath) {
-        window.history.replaceState(null, '', unitPath);
+        replaceHistoryUrl(unitPath);
       }
       return;
     }
@@ -136,7 +137,7 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
     }
     const nextUrl = `${unitPath}?${params.toString()}`;
     if (window.location.pathname + window.location.search !== nextUrl) {
-      window.history.replaceState(null, '', nextUrl);
+      replaceHistoryUrl(nextUrl);
     }
   }, [state, unitPath]);
 

@@ -17,6 +17,7 @@ import {
   buildRoutePath,
   getSearchParamFromLocation,
   normalizePathname,
+  replaceHistoryUrl,
 } from '../../utils/router';
 import { mathMarkupToPlain } from '../../utils/mathMarkup';
 import { useI18n } from '../../utils/i18n';
@@ -70,7 +71,7 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
         inputs.depth1 === DEFAULT_ENERGY.depth1;
       if (isDefault) {
         if (window.location.pathname + window.location.search !== unitPath) {
-          window.history.replaceState(null, '', unitPath);
+          replaceHistoryUrl(unitPath);
         }
         return;
       }
@@ -80,7 +81,7 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
       params.set('h1', String(inputs.depth1));
       const nextUrl = `${unitPath}?${params.toString()}`;
       if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
-        window.history.replaceState(null, '', nextUrl);
+        replaceHistoryUrl(nextUrl);
       }
     } catch {
       // ignore history errors
