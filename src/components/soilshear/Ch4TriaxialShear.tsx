@@ -195,7 +195,7 @@ export const Ch4TriaxialShear: React.FC<Ch4Props> = ({
   );
 
   // Mohr circle plot (total vs effective stress circles)
-  const maxSig = Math.max(380, res.sigma1Total * 1.15);
+  const maxSig = Math.max(380, res.sigma1Total * 1.15, res.sigma1Prime * 1.15);
   const mOriginX = 32;
   const mOriginY = 152;
   const scaleSig = 205 / maxSig;
@@ -616,7 +616,7 @@ export const Ch4TriaxialShear: React.FC<Ch4Props> = ({
               <div className="text-emerald-700 dark:text-emerald-300 font-semibold">
                 <MathText
                   text={
-                    skemptonB >= 0.99
+                    Math.abs(skemptonB - 1) < 1e-9
                       ? t(
                           `UU 非排水せん断強さ $c_u = q_f / 2 = ${round2(res.qFailure / 2)}$ kPa（飽和 $B=1.0$ のため $\\phi_u = 0^\\circ$・全側圧 $\\sigma_3$ に非依存）`,
                           `UU undrained strength $c_u = q_f / 2 = ${round2(res.qFailure / 2)}$ kPa ($\\phi_u = 0^\\circ$ at $B=1.0$, independent of $\\sigma_3$)`
