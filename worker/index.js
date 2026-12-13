@@ -186,12 +186,17 @@ function isJsonContentType(request) {
   return mediaType === 'application/json';
 }
 
-async function hashClientIp(request) {
+export async function hashClientIp(request, env) {
   const rawIp =
     request.headers.get('CF-Connecting-IP') ||
     request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() ||
     'anonymous';
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(rawIp));
+  const salt =
+    env && typeof env.IP_HASH_SALT === 'string' && env.IP_HASH_SALT.length > 0
+      ? env.IP_HASH_SALT
+      : '';
+  const saltedInput = salt ? `${salt}:${rawIp}` : rawIp;
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(saltedInput));
   const bytes = new Uint8Array(digest);
   let hex = '';
   for (let i = 0; i < 8; i += 1) {
@@ -200,10 +205,10 @@ async function hashClientIp(request) {
   return hex;
 }
 
-async function checkFeedbackRateLimit(request, env, now = Date.now()) {
+async function checkIpRateLimit(request, env) {
   if (env && env.FEEDBACK_RATE_LIMITER && typeof env.FEEDBACK_RATE_LIMITER.limit === 'function') {
     try {
-      const ipHash = await hashClientIp(request);
+      const ipHash = await hashClientIp(request, env);
       const result = await env.FEEDBACK_RATE_LIMITER.limit({ key: `feedback:${ipHash}` });
       if (!result?.success) {
         return { allowed: false };
@@ -212,7 +217,10 @@ async function checkFeedbackRateLimit(request, env, now = Date.now()) {
       // Rate Limiting Binding 参照失敗時はユーザー送信を止めない（フェイルオープン）
     }
   }
+  return { allowed: true };
+}
 
+async function checkD1BurstRateLimit(env, now = Date.now()) {
   if (env && env.FEEDBACK_DB && typeof env.FEEDBACK_DB.prepare === 'function') {
     try {
       const cutoff = now - FEEDBACK_RATE_LIMIT_WINDOW_MS;
@@ -258,8 +266,9 @@ async function handleFeedbackSubmission(request, env, ctx) {
     );
   }
 
-  const rate = await checkFeedbackRateLimit(request, env);
-  if (!rate.allowed) {
+  // エッジ側 IP レート制限を先に評価し、巨大ボディ読み取りや DoS を抑止
+  const ipRate = await checkIpRateLimit(request, env);
+  if (!ipRate.allowed) {
     return jsonResponse(
       {
         ok: false,
@@ -288,6 +297,7 @@ async function handleFeedbackSubmission(request, env, ctx) {
     );
   }
 
+  // ハニーポット・バリデーションを D1 COUNT(*) クエリより先に評価し、スパムで不要な D1 読み取りを走らせない
   const validation = validateFeedbackPayload(parsedBody);
   if (!validation.ok) {
     if (validation.spam) {
@@ -296,6 +306,18 @@ async function handleFeedbackSubmission(request, env, ctx) {
     return jsonResponse(
       { ok: false, field: validation.field, error: validation.error },
       400
+    );
+  }
+
+  const d1Rate = await checkD1BurstRateLimit(env);
+  if (!d1Rate.allowed) {
+    return jsonResponse(
+      {
+        ok: false,
+        error: '送信回数が上限に達しました。しばらく時間をおいてから再度お試しください。',
+      },
+      429,
+      { 'Retry-After': '60' }
     );
   }
 
@@ -348,15 +370,30 @@ async function handleFeedbackSubmission(request, env, ctx) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(record),
-    }).catch((err) => {
-      console.error(
-        JSON.stringify({
-          event: 'feedback_webhook_error',
-          reportId,
-          error: err instanceof Error ? err.message : String(err),
-        })
-      );
-    });
+      signal: AbortSignal.timeout(5000),
+    })
+      .then(async (res) => {
+        await res.body?.cancel?.().catch(() => {});
+        if (!res.ok) {
+          console.error(
+            JSON.stringify({
+              event: 'feedback_webhook_error',
+              reportId,
+              status: res.status,
+              error: `Webhook responded with HTTP ${res.status}`,
+            })
+          );
+        }
+      })
+      .catch((err) => {
+        console.error(
+          JSON.stringify({
+            event: 'feedback_webhook_error',
+            reportId,
+            error: err instanceof Error ? err.message : String(err),
+          })
+        );
+      });
     backgroundTasks.push(webhookTask);
   }
 
