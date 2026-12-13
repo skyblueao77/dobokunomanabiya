@@ -37,6 +37,15 @@ export const UnitPreviewGraphic: React.FC<UnitPreviewGraphicProps> = ({
             <path d="M 26,10 L 174,22 L 26,22 Z" fill="var(--subj-accent)" fillOpacity="0.18" />
           </>
         );
+      case 'structural-energy-influence':
+        return (
+          <>
+            <line x1="20" y1="36" x2="180" y2="36" stroke="currentColor" strokeWidth="1.4" opacity="0.6" />
+            <polygon points="20,36 78,12 180,36" fill="var(--subj-accent)" fillOpacity="0.22" stroke="var(--subj-accent)" strokeWidth="2" />
+            <line x1="78" y1="6" x2="78" y2="36" stroke="var(--diagram-red)" strokeWidth="1.6" strokeDasharray="3 2" />
+            <circle cx="78" cy="12" r="3.2" fill="var(--subj-text)" />
+          </>
+        );
       case 'open-channel-flow':
         return (
           <>

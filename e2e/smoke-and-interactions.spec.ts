@@ -311,6 +311,43 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await expect(page).toHaveURL(/ch=2/);
   });
 
+  test('StructuralEnergyCourseModule supports chapter navigation, modes, and auto-graded exercises', async ({
+    page,
+  }) => {
+    await page.goto('/unit/structural-energy-influence');
+    await expect(page.locator('h1#main-content')).toContainText('エネルギー法と影響線');
+
+    // Ch1 Q1: RA = 30 kN
+    const ch1Q1 = page.locator('#ans-energy-ch1-q1');
+    await ch1Q1.fill('30');
+    await ch1Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await expect(page.locator('#err-energy-ch1-q1')).toContainText('正解です！');
+
+    // Ch2 tab + Q1: 80 mm
+    await page.getByRole('tab', { name: /2\. 弾性体の仮想仕事/ }).click();
+    await expect(page).toHaveURL(/ch=2/);
+    const ch2Q1 = page.locator('#ans-energy-ch2-q1');
+    await ch2Q1.fill('80');
+    await ch2Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await expect(page.locator('#err-energy-ch2-q1')).toContainText('正解です！');
+
+    // Ch3 tab + Q2: 120 kN·m
+    await page.getByRole('tab', { name: /3\. 相反定理と影響線/ }).click();
+    await expect(page).toHaveURL(/ch=3/);
+    const ch3Q2 = page.locator('#ans-energy-ch3-q2');
+    await ch3Q2.fill('120');
+    await ch3Q2.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await expect(page.locator('#err-energy-ch3-q2')).toContainText('正解です！');
+
+    // Ch4 tab + Q1: 36 kN
+    await page.getByRole('tab', { name: /4\. カステリアーノの定理など/ }).click();
+    await expect(page).toHaveURL(/ch=4/);
+    const ch4Q1 = page.locator('#ans-energy-ch4-q1');
+    await ch4Q1.fill('36');
+    await ch4Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await expect(page.locator('#err-energy-ch4-q1')).toContainText('正解です！');
+  });
+
   test('Feedback dialog submits unit requests from home and parameter-aware error reports from simulator pages', async ({
     page,
   }) => {
@@ -341,7 +378,7 @@ test.describe('Core routes & interactive simulators E2E', () => {
 
   test('English PortalHome search, tabs, and FeedbackDialog submission work', async ({ page }) => {
     await page.goto('/en', { waitUntil: 'networkidle' });
-    await page.getByRole('tab', { name: /All \(10\)/ }).click();
+    await page.getByRole('tab', { name: /All \(11\)/ }).click();
     const search = page.getByLabel('Search units and keywords');
     await search.fill('Rankine');
     await expect(page.getByText(/Showing\s+1\s+unit/)).toBeVisible();

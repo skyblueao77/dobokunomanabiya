@@ -194,6 +194,38 @@ export const UNIT_METADATA_LIST = [
     budgetKind: 'standalone',
   },
   {
+    id: 'structural-energy-influence',
+    subjectId: 'structural',
+    title: '仮想仕事・エネルギー法と影響線（剛体・弾性体・相反定理・カステリアーノ）',
+    subtitle:
+      '剛体の仮想仕事（機構法）・弾性体の単位荷重法・マクスウェル/ベッティの相反定理と影響線・カステリアーノの第1/第2定理と最小仕事の原理（全4章）',
+    level: '重要単元',
+    stepLabel: 'Step 3・体系コース',
+    recommendedOrder: 11,
+    chapterCount: 4,
+    estimatedMinutes: 50,
+    tags: ['仮想仕事', '単位荷重法', '相反定理', '影響線', 'カステリアーノの定理', '最小仕事'],
+    en: {
+      title: "Virtual Work, Energy Methods & Influence Lines (Maxwell-Betti & Castigliano)",
+      subtitle:
+        "Rigid-body & elastic virtual work (unit load method), Maxwell-Betti reciprocity, moving-load influence lines, and Castigliano's theorems & Least Work (4 chapters)",
+      stepLabel: 'Step 3 · Core Course',
+      tags: ['Virtual Work', 'Unit Load Method', 'Reciprocal Theorem', 'Influence Line', 'Castigliano', 'Least Work'],
+    },
+    exerciseIds: [
+      'energy-ch1-q1',
+      'energy-ch1-q2',
+      'energy-ch2-q1',
+      'energy-ch2-q2',
+      'energy-ch3-q1',
+      'energy-ch3-q2',
+      'energy-ch4-q1',
+      'energy-ch4-q2',
+    ],
+    previewKind: 'structural-energy-influence',
+    budgetKind: 'course-shell',
+  },
+  {
     id: 'open-channel-flow',
     subjectId: 'hydraulics',
     title: '開水路等流・マニングの公式',
@@ -344,6 +376,10 @@ export const UNIT_LOADERS: Record<UnitId, UnitModuleLoader> = {
     }>,
   'cantilever-beam': () =>
     import('../components/modules/CantileverBeamModule') as Promise<{
+      default: React.ComponentType<StandardUnitModuleProps>;
+    }>,
+  'structural-energy-influence': () =>
+    import('../components/modules/StructuralEnergyCourseModule') as Promise<{
       default: React.ComponentType<StandardUnitModuleProps>;
     }>,
   'open-channel-flow': () =>

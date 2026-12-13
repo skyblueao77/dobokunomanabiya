@@ -43,6 +43,7 @@ describe('curriculum', () => {
     expect(getUnitsBySubject('structural').map((u) => u.id)).toEqual([
       'beam-sfd-bmd',
       'cantilever-beam',
+      'structural-energy-influence',
     ]);
     expect(getUnitsBySubject('hydraulics').map((u) => u.id)).toEqual([
       'open-channel-flow',
@@ -89,8 +90,8 @@ describe('curriculum', () => {
     }
   });
 
-  it('enables practice sets on all 10 units and aggregates 54 total exercises accurately', () => {
-    expect(LEARNING_UNITS).toHaveLength(10);
+  it('enables practice sets on all 11 units and aggregates 62 total exercises accurately', () => {
+    expect(LEARNING_UNITS).toHaveLength(11);
     for (const unit of LEARNING_UNITS) {
       expect(unit.hasPracticeSet).toBe(true);
       expect(unit.exerciseCount).toBe(UNIT_EXERCISE_IDS[unit.id].length);
@@ -104,6 +105,7 @@ describe('curriculum', () => {
         'nlp-optimization': ['nlp-ch1-q1'],
         'beam-sfd-bmd': ['beam-q1'],
         'cantilever-beam': ['cantilever-q1'],
+        'structural-energy-influence': ['energy-ch1-q1'],
         'open-channel-flow': ['channel-q1'],
         'specific-energy-jump': ['energy-q1'],
         'rankine-earth-pressure': ['rankine-q1'],
@@ -111,10 +113,14 @@ describe('curriculum', () => {
     };
     expect(getUnitExerciseProgress('beam-sfd-bmd', snapshot)).toEqual({ solved: 1, total: 3 });
     expect(getUnitExerciseProgress('cantilever-beam', snapshot)).toEqual({ solved: 1, total: 3 });
+    expect(getUnitExerciseProgress('structural-energy-influence', snapshot)).toEqual({
+      solved: 1,
+      total: 8,
+    });
     expect(getUnitExerciseProgress('specific-energy-jump', snapshot)).toEqual({ solved: 1, total: 3 });
     expect(getUnitExerciseProgress('soil-strain-shear', snapshot)).toEqual({ solved: 1, total: 8 });
     expect(getUnitExerciseProgress('mohr-circle', snapshot)).toEqual({ solved: 2, total: 3 });
-    expect(getTotalExerciseProgress(snapshot)).toEqual({ solved: 12, total: 54 });
+    expect(getTotalExerciseProgress(snapshot)).toEqual({ solved: 13, total: 62 });
     expect(getUnitCompletedExerciseIds('mohr-circle', snapshot)).toEqual(['mohr-q1', 'mohr-q3']);
     expect(getUnifiedCompletedExerciseIds(snapshot)).toContain('mohr-q1');
     expect(getUnifiedCompletedExerciseIds(snapshot)).toContain('mohr-q3');
