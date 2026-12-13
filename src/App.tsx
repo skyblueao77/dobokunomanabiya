@@ -23,6 +23,8 @@ import {
 } from './data/unitRegistry';
 import {
   DEFAULT_PROGRESS,
+  PROGRESS_KEY_V1,
+  PROGRESS_KEY_V2,
   applyExerciseProgressUpdate,
   applyThemePreference,
   getThemePreference,
@@ -33,9 +35,11 @@ import {
   type ThemePreference,
 } from './utils/storage';
 import {
+  HISTORY_REPLACE_EVENT,
   buildRoutePath,
   isPlainLeftClick,
   parseLocation,
+  replaceHistoryUrl,
   type AppRoute,
 } from './utils/router';
 import { LocaleProvider, type Locale } from './utils/i18n';
@@ -77,6 +81,11 @@ export interface AppProps {
   };
 }
 
+type ProgressOverrideState = {
+  value: StudyProgress;
+  source: 'local' | 'sync' | 'reset';
+} | null;
+
 export function App({ initialLocation }: AppProps = {}) {
   const [initialParsed] = useState(() => {
     if (initialLocation) {
@@ -112,7 +121,7 @@ export function App({ initialLocation }: AppProps = {}) {
   const [selectedSubject, setSelectedSubject] = useState<SubjectId>(initialParsed.subject);
   const [locale, setLocale] = useState<Locale>(initialParsed.locale);
   const [locationSearchOverride, setLocationSearchOverride] = useState<string | null>(null);
-  const [progressOverride, setProgressOverride] = useState<StudyProgress | null>(null);
+  const [progressState, setProgressState] = useState<ProgressOverrideState>(null);
   const [themeOverride, setThemeOverride] = useState<ThemePreference | null>(null);
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [feedbackSessionKey, setFeedbackSessionKey] = useState(0);
@@ -122,7 +131,7 @@ export function App({ initialLocation }: AppProps = {}) {
     category: 'formula',
   });
 
-  const progress = progressOverride ?? storedProgress;
+  const progress = progressState?.value ?? storedProgress;
   const themePref = themeOverride ?? storedTheme;
   const hasRedirectedLegacyHashRef = useRef(false);
   const hasMountedSeoRef = useRef(false);
@@ -142,6 +151,12 @@ export function App({ initialLocation }: AppProps = {}) {
       document.documentElement.lang = locale;
     }
   }, [locale]);
+
+  useEffect(() => {
+    if (progressState?.source === 'local') {
+      saveStudyProgress(progressState.value);
+    }
+  }, [progressState]);
 
   // Ensure #main-content receives focus even when target route resolves asynchronously via Suspense
   useEffect(() => {
@@ -175,7 +190,7 @@ export function App({ initialLocation }: AppProps = {}) {
         window.location.hash
       );
       if (parsed.legacyHashRedirectPath) {
-        window.history.replaceState(null, '', parsed.legacyHashRedirectPath);
+        replaceHistoryUrl(parsed.legacyHashRedirectPath);
       }
       setRoute(parsed.route);
       setSelectedSubject(parsed.subject);
@@ -189,24 +204,24 @@ export function App({ initialLocation }: AppProps = {}) {
       }
     };
 
-    const originalReplaceState = window.history.replaceState.bind(window.history);
-    window.history.replaceState = (...args: Parameters<History['replaceState']>) => {
-      originalReplaceState(...args);
+    const onHistoryReplace = () => {
       const nextSearch = window.location.search;
       queueMicrotask(() => {
         setLocationSearchOverride((prev) => (prev === nextSearch ? prev : nextSearch));
       });
     };
 
-    if (initialParsed.legacyHashRedirectPath && !hasRedirectedLegacyHashRef.current) {
-      hasRedirectedLegacyHashRef.current = true;
-      window.history.replaceState(null, '', initialParsed.legacyHashRedirectPath);
-    }
-
+    window.addEventListener(HISTORY_REPLACE_EVENT, onHistoryReplace);
     window.addEventListener('popstate', syncFromLocation);
     window.addEventListener('hashchange', onHashChange);
+
+    if (initialParsed.legacyHashRedirectPath && !hasRedirectedLegacyHashRef.current) {
+      hasRedirectedLegacyHashRef.current = true;
+      replaceHistoryUrl(initialParsed.legacyHashRedirectPath);
+    }
+
     return () => {
-      window.history.replaceState = originalReplaceState;
+      window.removeEventListener(HISTORY_REPLACE_EVENT, onHistoryReplace);
       window.removeEventListener('popstate', syncFromLocation);
       window.removeEventListener('hashchange', onHashChange);
     };
@@ -238,13 +253,16 @@ export function App({ initialLocation }: AppProps = {}) {
     );
   }, [route, selectedSubject, locale, initialParsed.legacyHashRedirectPath]);
 
-  // Cross-tab sync for color-scheme override
+  // Cross-tab sync for color-scheme override and study progress
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
-      if (e.key === 'color-scheme') {
-        const next = getThemePreference();
-        setThemeOverride(next);
-        applyThemePreference(next);
+      if (e.key === 'color-scheme' || e.key === null) {
+        const nextTheme = getThemePreference();
+        setThemeOverride(nextTheme);
+        applyThemePreference(nextTheme);
+      }
+      if (e.key === PROGRESS_KEY_V2 || e.key === PROGRESS_KEY_V1 || e.key === null) {
+        setProgressState({ value: loadStudyProgress(), source: 'sync' });
       }
     };
     window.addEventListener('storage', onStorage);
@@ -252,13 +270,13 @@ export function App({ initialLocation }: AppProps = {}) {
   }, []);
 
   const updateProgress = (updater: (current: StudyProgress) => StudyProgress) => {
-    setProgressOverride((prev) => {
-      const current = prev ?? storedProgress;
+    setProgressState((prev) => {
+      const current = prev?.value ?? storedProgress;
       const updated = updater(current);
-      if (updated !== current) {
-        saveStudyProgress(updated);
+      if (updated === current) {
+        return prev;
       }
-      return updated;
+      return { value: updated, source: 'local' };
     });
   };
 
@@ -273,8 +291,10 @@ export function App({ initialLocation }: AppProps = {}) {
       pendingFocusRef.current = true;
       setRoute(nextRoute);
       setLocale(nextLocale);
-      if (nextRoute === 'home' || nextRoute === 'not-found') {
-        const nextSubject = nextRoute === 'home' ? (subjectOverride ?? 'all') : 'all';
+      if (nextRoute === 'not-found') {
+        setSelectedSubject('all');
+      } else if (nextRoute === 'home') {
+        const nextSubject = subjectOverride ?? 'all';
         setSelectedSubject(nextSubject);
         const nextPath = buildRoutePath('home', nextSubject, '', nextLocale);
         if (window.location.pathname + window.location.search !== nextPath) {
@@ -323,7 +343,7 @@ export function App({ initialLocation }: AppProps = {}) {
     setSelectedSubject(subject);
     const nextPath = buildRoutePath('home', subject, '', locale);
     if (window.location.pathname + window.location.search !== nextPath) {
-      window.history.replaceState(null, '', nextPath);
+      replaceHistoryUrl(nextPath);
     }
   };
 
@@ -358,12 +378,12 @@ export function App({ initialLocation }: AppProps = {}) {
 
   const handleImportProgress = (next: StudyProgress) => {
     saveStudyProgress(next);
-    setProgressOverride(next);
+    setProgressState({ value: next, source: 'sync' });
   };
 
   const handleResetProgress = () => {
     resetStudyProgress();
-    setProgressOverride(DEFAULT_PROGRESS);
+    setProgressState({ value: DEFAULT_PROGRESS, source: 'reset' });
   };
 
   const activeUnit =

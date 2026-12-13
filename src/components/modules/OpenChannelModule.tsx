@@ -10,6 +10,7 @@ import {
   buildRoutePath,
   getSearchParamFromLocation,
   normalizePathname,
+  replaceHistoryUrl,
 } from '../../utils/router';
 import { useI18n } from '../../utils/i18n';
 import { SliderInput } from '../SliderInput';
@@ -93,7 +94,7 @@ export const OpenChannelModule: React.FC<StandardUnitModuleProps> = ({
       inputs.roughness === DEFAULT_CHANNEL.roughness;
     if (isDefault) {
       if (window.location.pathname + window.location.search !== unitPath) {
-        window.history.replaceState(null, '', unitPath);
+        replaceHistoryUrl(unitPath);
       }
       return;
     }
@@ -106,7 +107,7 @@ export const OpenChannelModule: React.FC<StandardUnitModuleProps> = ({
     });
     const nextUrl = `${unitPath}?${params.toString()}`;
     if (window.location.pathname + window.location.search !== nextUrl) {
-      window.history.replaceState(null, '', nextUrl);
+      replaceHistoryUrl(nextUrl);
     }
   }, [inputs, unitPath]);
 

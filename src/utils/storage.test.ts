@@ -1,10 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   DEFAULT_PROGRESS,
+  PROGRESS_KEY_V2,
   applyExerciseProgressUpdate,
   exportProgressJson,
   loadStudyProgress,
   resetStudyProgress,
+  saveStudyProgress,
   validateAndNormalizeProgress,
 } from './storage';
 
@@ -225,6 +227,29 @@ describe('study progress storage validation & serialization', () => {
     resetStudyProgress();
     expect(window.localStorage.getItem('dobokunomanabiya-progress-v1')).toBeNull();
     expect(window.localStorage.getItem('dobokunomanabiya-progress-v2')).toBeNull();
+    expect(loadStudyProgress()).toEqual(DEFAULT_PROGRESS);
+  });
+
+  it('exposes PROGRESS_KEY_V2 and reloads cross-tab progress updates cleanly', () => {
+    expect(PROGRESS_KEY_V2).toBe('dobokunomanabiya-progress-v2');
+    const updated = {
+      ...DEFAULT_PROGRESS,
+      completedUnits: ['mohr-circle'] as const,
+      completedExercisesByUnit: { 'mohr-circle': ['mohr-q1'] },
+      lastVisitedUnit: 'mohr-circle' as const,
+    };
+    saveStudyProgress({
+      ...updated,
+      completedUnits: [...updated.completedUnits],
+    });
+    expect(window.localStorage.getItem(PROGRESS_KEY_V2)).not.toBeNull();
+    expect(loadStudyProgress()).toEqual({
+      completedUnits: ['mohr-circle'],
+      completedExercisesByUnit: { 'mohr-circle': ['mohr-q1'] },
+      lastVisitedUnit: 'mohr-circle',
+    });
+
+    window.localStorage.removeItem(PROGRESS_KEY_V2);
     expect(loadStudyProgress()).toEqual(DEFAULT_PROGRESS);
   });
 });

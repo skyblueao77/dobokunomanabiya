@@ -5,9 +5,11 @@ import seoUnitsCatalog from '../data/seoUnitsCatalog.json';
 import seoUnitsCatalogEn from '../data/seoUnitsCatalog.en.json';
 import { LEARNING_UNITS, SUBJECTS, type SubjectId } from '../data/curriculum';
 import {
+  HISTORY_REPLACE_EVENT,
   buildRoutePath,
   normalizePathname,
   parseLocation,
+  replaceHistoryUrl,
   switchLocalePath,
   type AppRoute,
 } from './router';
@@ -249,6 +251,58 @@ describe('HTML5 History API router & legacy hash compatibility', () => {
     expect(seo404En.title).toContain('404');
     expect(seo404En.locale).toBe('en');
     expect(seo404En.alternateUrls).toBeNull();
+  });
+
+  it('replaceHistoryUrl updates history via replaceState and dispatches CustomEvent without monkey-patching replaceState', () => {
+    const prevWindow = (globalThis as { window?: unknown }).window;
+    const target = new EventTarget();
+    const locationState = { pathname: '/unit/mohr-circle', search: '' };
+    const replaceCalls: Array<{ data: unknown; unused: string; url?: string | URL | null }> = [];
+    const replaceStateSpy = (data: unknown, unused: string, url?: string | URL | null) => {
+      replaceCalls.push({ data, unused, url });
+      if (typeof url === 'string') {
+        const parsed = new URL(url, 'https://example.com');
+        locationState.pathname = parsed.pathname;
+        locationState.search = parsed.search;
+      }
+    };
+    const mockWindow = Object.assign(target, {
+      location: locationState,
+      history: { replaceState: replaceStateSpy },
+    });
+    Object.defineProperty(globalThis, 'window', {
+      value: mockWindow,
+      configurable: true,
+      writable: true,
+    });
+
+    try {
+      const events: Array<{ url: string; search: string }> = [];
+      mockWindow.addEventListener(HISTORY_REPLACE_EVENT, (ev: Event) => {
+        const customEv = ev as CustomEvent<{ url: string; search: string }>;
+        events.push(customEv.detail);
+      });
+
+      replaceHistoryUrl('/unit/mohr-circle?s1=260&eff=1');
+
+      expect(mockWindow.history.replaceState).toBe(replaceStateSpy);
+      expect(replaceCalls).toEqual([
+        { data: null, unused: '', url: '/unit/mohr-circle?s1=260&eff=1' },
+      ]);
+      expect(events).toEqual([
+        { url: '/unit/mohr-circle?s1=260&eff=1', search: '?s1=260&eff=1' },
+      ]);
+    } finally {
+      if (prevWindow === undefined) {
+        delete (globalThis as { window?: unknown }).window;
+      } else {
+        Object.defineProperty(globalThis, 'window', {
+          value: prevWindow,
+          configurable: true,
+          writable: true,
+        });
+      }
+    }
   });
 });
 

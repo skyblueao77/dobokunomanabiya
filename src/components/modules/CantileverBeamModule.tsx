@@ -15,6 +15,7 @@ import {
   buildRoutePath,
   getSearchParamFromLocation,
   normalizePathname,
+  replaceHistoryUrl,
 } from '../../utils/router';
 import { useI18n } from '../../utils/i18n';
 import {
@@ -84,7 +85,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
         inputs.sectionHeight === DEFAULT_CANTILEVER.sectionHeight;
       if (isDefault) {
         if (window.location.pathname + window.location.search !== unitPath) {
-          window.history.replaceState(null, '', unitPath);
+          replaceHistoryUrl(unitPath);
         }
         return;
       }
@@ -99,7 +100,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
       params.set('h', String(inputs.sectionHeight));
       const nextUrl = `${unitPath}?${params.toString()}`;
       if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
-        window.history.replaceState(null, '', nextUrl);
+        replaceHistoryUrl(nextUrl);
       }
     } catch {
       // ignore history errors

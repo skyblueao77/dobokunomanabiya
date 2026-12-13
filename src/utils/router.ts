@@ -180,3 +180,15 @@ export function getSearchParamFromLocation(key: string): string | null {
     return null;
   }
 }
+
+export const HISTORY_REPLACE_EVENT = 'doboku:history-replace';
+
+export function replaceHistoryUrl(url: string): void {
+  if (typeof window === 'undefined') return;
+  window.history.replaceState(null, '', url);
+  window.dispatchEvent(
+    new CustomEvent(HISTORY_REPLACE_EVENT, {
+      detail: { url, search: window.location.search },
+    })
+  );
+}

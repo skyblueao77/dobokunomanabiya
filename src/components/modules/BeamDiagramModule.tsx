@@ -6,6 +6,7 @@ import {
   buildRoutePath,
   getSearchParamFromLocation,
   normalizePathname,
+  replaceHistoryUrl,
 } from '../../utils/router';
 import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
@@ -91,7 +92,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
       inputs.udl === DEFAULT_BEAM.udl;
     if (isDefault) {
       if (window.location.pathname + window.location.search !== unitPath) {
-        window.history.replaceState(null, '', unitPath);
+        replaceHistoryUrl(unitPath);
       }
       return;
     }
@@ -103,7 +104,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
     });
     const nextUrl = `${unitPath}?${params.toString()}`;
     if (window.location.pathname + window.location.search !== nextUrl) {
-      window.history.replaceState(null, '', nextUrl);
+      replaceHistoryUrl(nextUrl);
     }
   }, [inputs, unitPath]);
 

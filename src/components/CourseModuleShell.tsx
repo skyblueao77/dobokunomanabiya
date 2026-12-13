@@ -2,7 +2,7 @@ import React, { Suspense, useEffect, useId, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
 import type { SubjectThemeKey } from '../data/subjectCatalog';
 import type { UnitId } from '../data/unitRegistry';
-import { getSearchParamFromLocation, normalizePathname } from '../utils/router';
+import { getSearchParamFromLocation, normalizePathname, replaceHistoryUrl } from '../utils/router';
 import type { FeedbackContext } from '../utils/feedback';
 import { useI18n } from '../utils/i18n';
 import { UnitHeaderShell } from './UnitHeaderShell';
@@ -88,7 +88,7 @@ export function CourseModuleShell<TChapter extends number>({
     const nextUrl =
       activeChapter === firstChapterId ? unitPath : `${unitPath}?ch=${activeChapter}`;
     if (window.location.pathname + window.location.search !== nextUrl) {
-      window.history.replaceState(null, '', nextUrl);
+      replaceHistoryUrl(nextUrl);
     }
   }, [activeChapter, firstChapterId, unitPath]);
 

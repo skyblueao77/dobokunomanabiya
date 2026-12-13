@@ -4,6 +4,7 @@ import {
   BASE_SECURITY_HEADERS,
   buildStrictCsp,
   generateNonce,
+  hashClientIp,
   isAllowedFeedbackOrigin,
   isTrustedBuildScript,
   normalizeTrailingSlashUrl,
@@ -717,5 +718,109 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
       burstEnv
     );
     expect(burstBlocked.status).toBe(429);
+  });
+
+  it('logs feedback_webhook_error on HTTP 500 or network failure, attaches timeout signal, salts IP hashes, and skips D1 on honeypot spam', async () => {
+    const errors: string[] = [];
+    const origError = console.error;
+    const origFetch = globalThis.fetch;
+    console.error = (...args: unknown[]) => {
+      errors.push(args.map(String).join(' '));
+    };
+
+    try {
+      // 1. IP_HASH_SALT alters hash deterministically while preserving unsalted backward compatibility
+      const ipReq = new Request(PROD_FEEDBACK_URL, {
+        headers: { 'CF-Connecting-IP': '203.0.113.77' },
+      });
+      const unsaltedA = await hashClientIp(ipReq);
+      const unsaltedB = await hashClientIp(ipReq, {});
+      const saltedA = await hashClientIp(ipReq, { IP_HASH_SALT: 'secret-salt-1' });
+      const saltedB = await hashClientIp(ipReq, { IP_HASH_SALT: 'secret-salt-1' });
+      const saltedOther = await hashClientIp(ipReq, { IP_HASH_SALT: 'secret-salt-2' });
+      expect(unsaltedA).toBe(unsaltedB);
+      expect(saltedA).toBe(saltedB);
+      expect(saltedA).not.toBe(unsaltedA);
+      expect(saltedA).not.toBe(saltedOther);
+
+      // 2. Honeypot spam returns 202 without invoking D1 COUNT(*) or INSERT
+      let d1CountCalls = 0;
+      let d1InsertCalls = 0;
+      const trackingDb = {
+        prepare: (sql: string) => ({
+          bind: () => ({
+            first: async () => {
+              if (sql.includes('COUNT(*)')) d1CountCalls += 1;
+              return { cnt: 0 };
+            },
+            run: async () => {
+              if (sql.trimStart().toUpperCase().startsWith('INSERT')) d1InsertCalls += 1;
+              return { success: true };
+            },
+          }),
+        }),
+      };
+
+      const spamRes = await worker.fetch(
+        new Request(PROD_FEEDBACK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Origin: PROD_ORIGIN },
+          body: JSON.stringify({
+            category: 'request',
+            message: 'スパムボットによる自動送信テストです',
+            targetPath: '/',
+            website: 'https://spam.example',
+          }),
+        }),
+        {
+          ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
+          FEEDBACK_RATE_LIMITER: createMockRateLimiter(10).binding,
+          FEEDBACK_DB: trackingDb,
+        }
+      );
+      expect(spamRes.status).toBe(202);
+      expect(d1CountCalls).toBe(0);
+      expect(d1InsertCalls).toBe(0);
+
+      // 3. Webhook HTTP 500 is captured and logged as feedback_webhook_error with AbortSignal
+      let seenSignal: AbortSignal | undefined;
+      globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
+        seenSignal = init?.signal ?? undefined;
+        return new Response('Internal Server Error', { status: 500 });
+      }) as typeof fetch;
+
+      const origLog = console.log;
+      console.log = () => {};
+      try {
+        const res = await worker.fetch(
+          new Request(PROD_FEEDBACK_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Origin: PROD_ORIGIN },
+            body: JSON.stringify({
+              category: 'formula',
+              message: 'Webhook 500 エラー検知テストです',
+              targetPath: '/unit/mohr-circle',
+            }),
+          }),
+          {
+            ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
+            FEEDBACK_RATE_LIMITER: createMockRateLimiter(10).binding,
+            FEEDBACK_WEBHOOK_URL: 'https://hooks.example.test/feedback',
+          }
+        );
+        expect(res.status).toBe(201);
+      } finally {
+        console.log = origLog;
+      }
+
+      expect(seenSignal).toBeDefined();
+      expect(errors.length).toBe(1);
+      const parsedError = JSON.parse(errors[0]) as { event: string; status?: number; error: string };
+      expect(parsedError.event).toBe('feedback_webhook_error');
+      expect(parsedError.status).toBe(500);
+    } finally {
+      console.error = origError;
+      globalThis.fetch = origFetch;
+    }
   });
 });
