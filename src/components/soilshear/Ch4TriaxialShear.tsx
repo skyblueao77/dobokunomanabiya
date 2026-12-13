@@ -622,8 +622,8 @@ export const Ch4TriaxialShear: React.FC<Ch4Props> = ({
                           `UU undrained strength $c_u = q_f / 2 = ${round2(res.qFailure / 2)}$ kPa ($\\phi_u = 0^\\circ$ at $B=1.0$, independent of $\\sigma_3$)`
                         )
                       : t(
-                          `UU 見かけの非排水せん断強さ $q_f / 2 = ${round2(res.qFailure / 2)}$ kPa（不飽和 $B=${skemptonB}$ のため $(1-B)\\sigma_3$ 分だけ増加）`,
-                          `UU apparent $q_f / 2 = ${round2(res.qFailure / 2)}$ kPa (increases via $(1-B)\\sigma_3$ for $B=${skemptonB}$)`
+                          `UU 見かけの非排水せん断強さ $q_f / 2 = ${round2(res.qFailure / 2)}$ kPa（不飽和 $B=${skemptonB}$ では有効拘束圧に $(1-B)\\sigma_3$ が寄与し側圧依存）`,
+                          `UU apparent $q_f / 2 = ${round2(res.qFailure / 2)}$ kPa ($B=${skemptonB}$ adds $(1-B)\\sigma_3$ to effective confinement, making strength $\\sigma_3$-dependent)`
                         )
                   }
                 />
