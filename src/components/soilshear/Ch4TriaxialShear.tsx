@@ -39,20 +39,21 @@ export const Ch4TriaxialShear: React.FC<Ch4Props> = ({
     setSkemptonAf(next === 'nc-loose' ? 0.75 : -0.25);
   };
 
+  const isUU = testType === 'UU';
   const res = useMemo(
     () =>
       calculateTriaxialResponse({
         testType,
         soilHistory,
         sigmaCPrimeKpa,
-        backPressureKpa,
+        backPressureKpa: isUU ? 0 : backPressureKpa,
         skemptonB,
         skemptonAf,
         phiPrimeDeg,
         cPrimeKpa: 0,
         loadRatio: loadPct / 100,
       }),
-    [testType, soilHistory, sigmaCPrimeKpa, backPressureKpa, skemptonB, skemptonAf, phiPrimeDeg, loadPct]
+    [testType, isUU, soilHistory, sigmaCPrimeKpa, backPressureKpa, skemptonB, skemptonAf, phiPrimeDeg, loadPct]
   );
 
   const exercises = useMemo<ContinuumExercise[]>(
@@ -285,11 +286,11 @@ export const Ch4TriaxialShear: React.FC<Ch4Props> = ({
             <p className="text-xs app-text-muted">
               {isEn ? (
                 <>
-                  In <strong>CD tests</strong>, <MathFormula math="\Delta u = 0" /> so total and effective increments coincide (with slope <MathFormula math="\Delta q / \Delta p' = 3" /> under constant cell pressure). In <strong>CŪ tests</strong>, holding volume constant generates excess pore pressure <MathFormula math="\Delta u" />:
+                  In <strong>CD tests</strong>, <MathFormula math="\Delta u = 0" /> so total and effective increments coincide (with slope <MathFormula math="\Delta q / \Delta p' = 3" /> under constant cell pressure). In <strong>CŪ tests</strong>, holding volume constant generates excess pore pressure <MathFormula math="\Delta u" />. In <strong>UU tests</strong>, no consolidation occurs, so for saturated clay (<MathFormula math="B = 1.0" />) cell pressure increments transfer into <MathFormula math="\Delta u = B\Delta\sigma_3" />, keeping the effective circle invariant (<MathFormula math="\phi_u = 0, q_f = 2c_u" />):
                 </>
               ) : (
                 <>
-                  <strong>CD 試験</strong>では <MathFormula math="\Delta u = 0" /> のため全応力と有効応力の増分が一致し（側圧一定なら <MathFormula math="\Delta q / \Delta p' = 3" />）、一方 <strong>CŪ 試験</strong>では体積一定の代償として過剰間隙水圧 <MathFormula math="\Delta u" /> が生じます。
+                  <strong>CD 試験</strong>では <MathFormula math="\Delta u = 0" /> のため全応力と有効応力の増分が一致し（側圧一定なら <MathFormula math="\Delta q / \Delta p' = 3" />）、<strong>CŪ 試験</strong>では体積一定の代償として過剰間隙水圧 <MathFormula math="\Delta u" /> が生じます。さらに <strong>UU 試験</strong>では非圧密のため、飽和粘土（<MathFormula math="B = 1.0" />）では側圧増分が <MathFormula math="\Delta u = B\Delta\sigma_3" /> に転嫁されて有効応力円が 1 つに重なり、全応力上は <MathFormula math="\phi_u = 0, q_f = 2c_u" />（側圧非依存）となります：
                 </>
               )}
             </p>
@@ -490,9 +491,13 @@ export const Ch4TriaxialShear: React.FC<Ch4Props> = ({
           </div>
 
           <SliderInput
-            label={t('圧密有効側圧', 'Eff. consolidation pressure')}
-            symbol="σ′c"
-            symbolTex="\\sigma'_c"
+            label={
+              isUU
+                ? t('拘束全側圧（非圧密）', 'Total cell pressure (unconsolidated)')
+                : t('圧密有効側圧', 'Eff. consolidation pressure')
+            }
+            symbol={isUU ? 'σ₃' : 'σ′c'}
+            symbolTex={isUU ? '\\sigma_3' : "\\sigma'_c"}
             unit="kPa"
             value={sigmaCPrimeKpa}
             min={40}
@@ -500,17 +505,19 @@ export const Ch4TriaxialShear: React.FC<Ch4Props> = ({
             step={10}
             onChange={setSigmaCPrimeKpa}
           />
-          <SliderInput
-            label={t('背圧（初期水圧）', 'Back pressure (initial pore pressure)')}
-            symbol="u₀"
-            symbolTex="u_0"
-            unit="kPa"
-            value={backPressureKpa}
-            min={0}
-            max={100}
-            step={10}
-            onChange={setBackPressureKpa}
-          />
+          {!isUU && (
+            <SliderInput
+              label={t('背圧（初期水圧）', 'Back pressure (initial pore pressure)')}
+              symbol="u₀"
+              symbolTex="u_0"
+              unit="kPa"
+              value={backPressureKpa}
+              min={0}
+              max={100}
+              step={10}
+              onChange={setBackPressureKpa}
+            />
+          )}
           <SliderInput
             label={t('有効内部摩擦角', 'Effective friction angle')}
             symbol="φ′"
@@ -605,6 +612,23 @@ export const Ch4TriaxialShear: React.FC<Ch4Props> = ({
                 )}
               />
             </div>
+            {isUU && !res.isFailureUnbounded && (
+              <div className="text-emerald-700 dark:text-emerald-300 font-semibold">
+                <MathText
+                  text={
+                    skemptonB >= 0.99
+                      ? t(
+                          `UU 非排水せん断強さ $c_u = q_f / 2 = ${round2(res.qFailure / 2)}$ kPa（飽和 $B=1.0$ のため $\\phi_u = 0^\\circ$・全側圧 $\\sigma_3$ に非依存）`,
+                          `UU undrained strength $c_u = q_f / 2 = ${round2(res.qFailure / 2)}$ kPa ($\\phi_u = 0^\\circ$ at $B=1.0$, independent of $\\sigma_3$)`
+                        )
+                      : t(
+                          `UU 見かけの非排水せん断強さ $q_f / 2 = ${round2(res.qFailure / 2)}$ kPa（不飽和 $B=${skemptonB}$ のため $(1-B)\\sigma_3$ 分だけ増加）`,
+                          `UU apparent $q_f / 2 = ${round2(res.qFailure / 2)}$ kPa (increases via $(1-B)\\sigma_3$ for $B=${skemptonB}$)`
+                        )
+                  }
+                />
+              </div>
+            )}
             {res.isFailureUnbounded && (
               <div className="font-sans text-amber-700 dark:text-amber-300 font-semibold">
                 {t(
