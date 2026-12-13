@@ -38,6 +38,60 @@ describe('matrixFemPhysics', () => {
     );
     expect(singular.ok).toBe(false);
     expect(invertMatrix([[200, -200], [-200, 200]]).ok).toBe(false);
+
+    // Scale-relative singularity detection for large and small matrices
+    const largeReg = solveLinearSystem(
+      [
+        [4e10, -2e10],
+        [-2e10, 2e10],
+      ],
+      [6e10, -2e10]
+    );
+    expect(largeReg.ok).toBe(true);
+    expect(largeReg.x[0]).toBeCloseTo(2, 6);
+    expect(largeReg.x[1]).toBeCloseTo(1, 6);
+
+    const largeSingular = solveLinearSystem(
+      [
+        [1e10, 2e10],
+        [1e10, 2e10 + 1e-4],
+      ],
+      [3e10, 3e10]
+    );
+    expect(largeSingular.ok).toBe(false);
+    expect(invertMatrix([[1e10, 2e10], [1e10, 2e10 + 1e-4]]).ok).toBe(false);
+
+    const smallReg = solveLinearSystem(
+      [
+        [4e-14, -2e-14],
+        [-2e-14, 2e-14],
+      ],
+      [6e-14, -2e-14]
+    );
+    expect(smallReg.ok).toBe(true);
+    expect(smallReg.x[0]).toBeCloseTo(2, 6);
+    expect(smallReg.x[1]).toBeCloseTo(1, 6);
+
+    const smallSingular = solveLinearSystem(
+      [
+        [1e-14, 2e-14],
+        [1e-14, 2e-14],
+      ],
+      [3e-14, 3e-14]
+    );
+    expect(smallSingular.ok).toBe(false);
+
+    // Plane-strain constitutive matrix guards nu >= 0.5 against division by zero
+    const Dnu05 = buildConstitutiveMatrixD(24e6, 0.5, 'plane-strain');
+    const DnuOver = buildConstitutiveMatrixD(24e6, 0.75, 'plane-strain');
+    for (const mat of [Dnu05, DnuOver]) {
+      for (const row of mat) {
+        for (const val of row) {
+          expect(Number.isFinite(val)).toBe(true);
+        }
+      }
+      expect(mat[0][0]).toBeGreaterThan(0);
+    }
   });
 
   it('verifies direct stiffness spring, 2D truss, and 2-element Euler-Bernoulli beam solvers', () => {

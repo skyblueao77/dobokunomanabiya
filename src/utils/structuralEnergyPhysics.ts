@@ -531,19 +531,23 @@ export function calculateInfluenceLine(
   const udlResponse = liveUdl * influenceArea;
   const totalResponse = truckResponse + udlResponse;
 
-  // Scan critical points (including just-left and just-right of shear jump) plus fine grid
+  // Scan critical points across frontX in [0, span + axleDist] (including exact one-sided limits for shear jumps)
+  const maxFrontX = span + axleDist;
   const eps = 1e-5;
   const candidates: { x: number; hint: 'left' | 'right' }[] = [
     { x: 0, hint: 'right' },
     { x: span, hint: 'left' },
-    { x: clampNum(axleDist, 0, span), hint: 'right' },
-    { x: clampNum(sectionXc - eps, 0, span), hint: 'left' },
-    { x: clampNum(sectionXc + eps, 0, span), hint: 'right' },
-    { x: clampNum(sectionXc + axleDist - eps, 0, span), hint: 'left' },
-    { x: clampNum(sectionXc + axleDist + eps, 0, span), hint: 'right' },
+    { x: span, hint: 'right' },
+    { x: maxFrontX, hint: 'left' },
+    { x: clampNum(axleDist - eps, 0, maxFrontX), hint: 'left' },
+    { x: clampNum(axleDist, 0, maxFrontX), hint: 'right' },
+    { x: clampNum(sectionXc, 0, maxFrontX), hint: 'left' },
+    { x: clampNum(sectionXc, 0, maxFrontX), hint: 'right' },
+    { x: clampNum(sectionXc + axleDist, 0, maxFrontX), hint: 'left' },
+    { x: clampNum(sectionXc + axleDist, 0, maxFrontX), hint: 'right' },
   ];
   for (let i = 0; i <= 100; i++) {
-    const x = (span * i) / 100;
+    const x = (maxFrontX * i) / 100;
     candidates.push({ x, hint: x < sectionXc ? 'left' : 'right' });
   }
 

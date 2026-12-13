@@ -337,6 +337,12 @@ describe('mathProgramming', () => {
     expect(NLP_MODELS['infra-cost'].evaluate(lastGd[0], lastGd[1], 2)).toBeLessThan(
       NLP_MODELS['infra-cost'].evaluate(1, 1, 2)
     );
+
+    // バックトラック失敗時（急勾配オーバーシュートや最小ステップ以下）に重複座標を積まず早期終了する
+    const steepRejected = runGradientDescent('double-well', [500, 1], 0.08, 10);
+    expect(steepRejected).toEqual([[500, 1]]);
+    const tinyStepRejected = runGradientDescent('quad-convex', [0, 0], 1e-6, 10);
+    expect(tinyStepRejected).toEqual([[0, 0]]);
   });
 
   it('produces English step descriptions, status labels, and NLP model metadata when locale is en', () => {

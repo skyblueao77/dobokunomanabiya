@@ -370,9 +370,14 @@ export interface TriaxialResult {
   espPoints: TriaxialPathPoint[];
 }
 
+const UU_INTRINSIC_SIGMA_PRIME_KPA = 100;
+
 /**
  * 三軸圧縮試験（CD / CU-bar / UU）の応力・間隙水圧・有効応力経路計算
  * 側圧一定圧縮載荷 (Δσ_3 = 0, Δσ_1 = q) を標準とする
+ * - CD / CU-bar: 圧密有効側圧 σ'_c に圧密してからせん断（UU では圧密なし）
+ * - UU: 圧密を行わず非排水のまま全側圧を載荷するため、初期残留有効応力 σ'_0 = 100 kPa に対し
+ *       Δu_conf = B * σ_3 が生じ、飽和（B = 1.0）では q_f = 2c_u が全側圧非依存（φ_u = 0）となる
  */
 export function calculateTriaxialResponse(input: TriaxialInput): TriaxialResult {
   const sigmaC = Math.max(30, input.sigmaCPrimeKpa);
@@ -384,20 +389,27 @@ export function calculateTriaxialResponse(input: TriaxialInput): TriaxialResult 
   const criticalSlopeM = (6 * sinPhi) / (3 - sinPhi);
   const cPrime = Math.max(0, input.cPrimeKpa);
 
-  // Direct closed-form Mohr-Coulomb failure load with Δu = B * A_f * q:
-  // q_f [1 + (2 B A_f - 1) sinφ'] = 2 c' cosφ' + 2 σ'_c sinφ'
+  const isUU = input.testType === 'UU';
+  const sigma3Total = sigmaC + u0;
+  const sigma3EffectiveStart = isUU
+    ? UU_INTRINSIC_SIGMA_PRIME_KPA + (1 - B) * sigma3Total
+    : sigmaC;
+
+  // Direct closed-form Mohr-Coulomb failure load with Δu_shear = B * A_f * q:
+  // q_f [1 + (2 B A_f - 1) sinφ'] = 2 c' cosφ' + 2 σ'_{3,0} sinφ'
   const effectiveBA = input.testType === 'CD' ? 0 : B * input.skemptonAf;
-  const numerator = 2 * cPrime * cosPhi + 2 * sigmaC * sinPhi;
+  const numerator = 2 * cPrime * cosPhi + 2 * sigma3EffectiveStart * sinPhi;
   const denom = 1 + (2 * effectiveBA - 1) * sinPhi;
   const isFailureUnbounded = denom <= 0.05;
   const qFailure = isFailureUnbounded
-    ? Math.max(10, Math.min(sigmaC * 6, numerator / 0.05))
+    ? Math.max(10, Math.min(sigma3EffectiveStart * 6, numerator / 0.05))
     : Math.max(10, numerator / denom);
 
-  const calcDeltaU = (qVal: number): number => {
+  const calcDeltaUShear = (qVal: number): number => {
     if (input.testType === 'CD') return 0;
     return B * input.skemptonAf * qVal;
   };
+  const duConf = isUU ? B * sigma3Total : 0;
 
   const ratio = Math.max(0, Math.min(1, input.loadRatio));
   const espPoints: TriaxialPathPoint[] = [];
@@ -406,9 +418,10 @@ export function calculateTriaxialResponse(input: TriaxialInput): TriaxialResult 
   for (let i = 0; i <= steps; i++) {
     const r = (i / steps) * ratio;
     const qi = qFailure * r;
-    const pTot = sigmaC + u0 + qi / 3;
-    const du = calcDeltaU(qi);
-    const pEff = sigmaC + qi / 3 - du;
+    const pTot = sigma3Total + qi / 3;
+    const duShear = calcDeltaUShear(qi);
+    const du = duConf + duShear;
+    const pEff = sigma3EffectiveStart + qi / 3 - duShear;
     const epsV =
       input.testType === 'CD'
         ? input.soilHistory === 'nc-loose'
@@ -425,19 +438,20 @@ export function calculateTriaxialResponse(input: TriaxialInput): TriaxialResult 
   }
 
   const last = espPoints[espPoints.length - 1];
-  const sigma3Total = sigmaC + u0;
   const sigma1Total = sigma3Total + last.q;
-  const uTotal = u0 + last.deltaU;
+  const uBaseline = isUU ? -UU_INTRINSIC_SIGMA_PRIME_KPA : u0;
+  const uTotal = uBaseline + last.deltaU;
   const sigma3Prime = sigma3Total - uTotal;
   const sigma1Prime = sigma1Total - uTotal;
-  const skemptonAInstant = last.q > 1e-6 && B > 1e-6 ? last.deltaU / (B * last.q) : input.skemptonAf;
+  const lastDuShear = last.deltaU - duConf;
+  const skemptonAInstant = last.q > 1e-6 && B > 1e-6 ? lastDuShear / (B * last.q) : input.skemptonAf;
 
   return {
     sigma3Total: round2(sigma3Total),
     sigma1Total: round2(sigma1Total),
     sigma3Prime: round2(sigma3Prime),
     sigma1Prime: round2(sigma1Prime),
-    u0: round2(u0),
+    u0: round2(uBaseline),
     deltaU: round2(last.deltaU),
     uTotal: round2(uTotal),
     q: round2(last.q),

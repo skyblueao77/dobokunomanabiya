@@ -174,4 +174,88 @@ describe('soilShearPhysics', () => {
     expect(unbounded.isFailureUnbounded).toBe(true);
     expect(unbounded.isAtFailure).toBe(false);
   });
+
+  it('models saturated UU tests as confining-pressure-independent (φ_u = 0) and distinct from CU-bar/CD', () => {
+    const uuLow = calculateTriaxialResponse({
+      testType: 'UU',
+      soilHistory: 'nc-loose',
+      sigmaCPrimeKpa: 60,
+      backPressureKpa: 0,
+      skemptonB: 1.0,
+      skemptonAf: 0.75,
+      phiPrimeDeg: 30,
+      cPrimeKpa: 0,
+      loadRatio: 1.0,
+    });
+    const uuHigh = calculateTriaxialResponse({
+      testType: 'UU',
+      soilHistory: 'nc-loose',
+      sigmaCPrimeKpa: 200,
+      backPressureKpa: 0,
+      skemptonB: 1.0,
+      skemptonAf: 0.75,
+      phiPrimeDeg: 30,
+      cPrimeKpa: 0,
+      loadRatio: 1.0,
+    });
+
+    // At B = 1.0, cell pressure increment transfers completely to Δu so q_f and effective circles coincide
+    expect(uuLow.qFailure).toBeCloseTo(80, 6);
+    expect(uuHigh.qFailure).toBeCloseTo(uuLow.qFailure, 6);
+    expect(uuHigh.sigma3Prime).toBeCloseTo(uuLow.sigma3Prime, 6);
+    expect(uuHigh.sigma1Prime).toBeCloseTo(uuLow.sigma1Prime, 6);
+    expect(uuHigh.deltaU - uuLow.deltaU).toBeCloseTo(140, 4);
+    expect(uuHigh.skemptonAInstant).toBeCloseTo(0.75, 2);
+
+    // Partially saturated UU (B < 1.0) shows slight strength increase with cell pressure
+    const uuUnsatLow = calculateTriaxialResponse({
+      testType: 'UU',
+      soilHistory: 'nc-loose',
+      sigmaCPrimeKpa: 60,
+      backPressureKpa: 0,
+      skemptonB: 0.6,
+      skemptonAf: 0.75,
+      phiPrimeDeg: 30,
+      cPrimeKpa: 0,
+      loadRatio: 1.0,
+    });
+    const uuUnsatHigh = calculateTriaxialResponse({
+      testType: 'UU',
+      soilHistory: 'nc-loose',
+      sigmaCPrimeKpa: 200,
+      backPressureKpa: 0,
+      skemptonB: 0.6,
+      skemptonAf: 0.75,
+      phiPrimeDeg: 30,
+      cPrimeKpa: 0,
+      loadRatio: 1.0,
+    });
+    expect(uuUnsatHigh.qFailure).toBeGreaterThan(uuUnsatLow.qFailure);
+
+    // Contrast with CU-bar and CD at sigmaC = 200 kPa: consolidated strength scales directly with sigmaC
+    const cuHigh = calculateTriaxialResponse({
+      testType: 'CU-bar',
+      soilHistory: 'nc-loose',
+      sigmaCPrimeKpa: 200,
+      backPressureKpa: 0,
+      skemptonB: 1.0,
+      skemptonAf: 0.75,
+      phiPrimeDeg: 30,
+      cPrimeKpa: 0,
+      loadRatio: 1.0,
+    });
+    const cdHigh = calculateTriaxialResponse({
+      testType: 'CD',
+      soilHistory: 'nc-loose',
+      sigmaCPrimeKpa: 200,
+      backPressureKpa: 0,
+      skemptonB: 1.0,
+      skemptonAf: 0.75,
+      phiPrimeDeg: 30,
+      cPrimeKpa: 0,
+      loadRatio: 1.0,
+    });
+    expect(cuHigh.qFailure).toBeGreaterThan(uuHigh.qFailure);
+    expect(cdHigh.qFailure).toBeGreaterThan(cuHigh.qFailure);
+  });
 });
