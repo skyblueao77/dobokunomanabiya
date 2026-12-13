@@ -161,6 +161,37 @@ describe('structuralEnergyPhysics', () => {
     });
     expect(infV.maxTruckResponse).toBeCloseTo(30, 3);
     expect(infV.minTruckResponse).toBeCloseTo(-20, 3);
+
+    // Rear-axle-only overhang case: loadP2 > loadP1 and sectionXc + axleDist > span
+    // Span=10, xC=8, d=4, P1=20, P2=100 -> true max MC occurs at frontX = 12 (front axle off bridge, rear axle at xC=8): 100 * (8*2/10) = 160
+    const overhangMc = calculateInfluenceLine({
+      span: 10,
+      target: 'MC',
+      sectionXc: 8,
+      loadPosX: 8,
+      loadP1: 20,
+      loadP2: 100,
+      axleDist: 4,
+      liveUdl: 0,
+    });
+    expect(overhangMc.maxTruckFrontX).toBeCloseTo(12, 4);
+    expect(overhangMc.maxTruckResponse).toBeCloseTo(160, 4);
+
+    // Same overhang for VC: rear axle just left/right of xC=8 at frontX=12 gives min=-80 and max=+20
+    const overhangVc = calculateInfluenceLine({
+      span: 10,
+      target: 'VC',
+      sectionXc: 8,
+      loadPosX: 8,
+      loadP1: 20,
+      loadP2: 100,
+      axleDist: 4,
+      liveUdl: 0,
+    });
+    expect(overhangVc.maxTruckFrontX).toBeCloseTo(12, 4);
+    expect(overhangVc.maxTruckResponse).toBeCloseTo(20, 4);
+    expect(overhangVc.minTruckFrontX).toBeCloseTo(12, 4);
+    expect(overhangVc.minTruckResponse).toBeCloseTo(-80, 4);
   });
 
   it("verifies Castigliano's 2nd theorem, Principle of Least Work & numerical strain energy integration", () => {
