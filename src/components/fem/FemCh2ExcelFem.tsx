@@ -310,7 +310,7 @@ export const FemCh2ExcelFem: React.FC<FemCh2Props> = ({
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
                   mode === '1d-bar-2el'
-                    ? 'bg-blue-600 text-white'
+                    ? 'bg-blue-700 text-white'
                     : 'app-surface-subtle hover:opacity-80'
                 }`}
               >
@@ -325,7 +325,7 @@ export const FemCh2ExcelFem: React.FC<FemCh2Props> = ({
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
                   mode === '2d-truss-2bar'
-                    ? 'bg-blue-600 text-white'
+                    ? 'bg-blue-700 text-white'
                     : 'app-surface-subtle hover:opacity-80'
                 }`}
               >
@@ -457,7 +457,7 @@ export const FemCh2ExcelFem: React.FC<FemCh2Props> = ({
                     'text/csv;charset=utf-8'
                   )
                 }
-                className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition"
+                className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-700 text-white hover:bg-emerald-800 transition"
               >
                 {t('CSV出力 (UTF-8 BOM)', 'Download CSV (BOM)')}
               </button>
@@ -487,7 +487,7 @@ export const FemCh2ExcelFem: React.FC<FemCh2Props> = ({
             {/* Formula Bar */}
             <div className="app-surface-subtle rounded-lg px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2 min-w-0 flex-1">
-                <span className="font-mono font-bold px-2 py-0.5 rounded bg-blue-600 text-white shrink-0">
+                <span className="font-mono font-bold px-2 py-0.5 rounded bg-blue-700 text-white shrink-0">
                   {activeCell?.ref ?? selectedRef}
                 </span>
                 <span className="px-1.5 py-0.5 rounded border border-[var(--border-subtle)] text-[11px] app-text-muted shrink-0">

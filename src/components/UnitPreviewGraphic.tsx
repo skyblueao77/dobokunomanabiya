@@ -46,6 +46,26 @@ export const UnitPreviewGraphic: React.FC<UnitPreviewGraphicProps> = ({
             <circle cx="78" cy="12" r="3.2" fill="var(--subj-text)" />
           </>
         );
+      case 'matrix-structural-analysis':
+        return (
+          <>
+            <polygon points="36,42 100,14 164,42" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.55" />
+            <polygon points="36,42 114,20 164,42" fill="none" stroke="var(--subj-accent)" strokeWidth="2.2" strokeDasharray="4 2" />
+            <circle cx="36" cy="42" r="3.2" fill="currentColor" />
+            <circle cx="164" cy="42" r="3.2" fill="currentColor" />
+            <circle cx="100" cy="14" r="3" fill="var(--subj-text)" />
+            <circle cx="114" cy="20" r="3.5" fill="var(--diagram-red)" />
+          </>
+        );
+      case 'finite-element-method':
+        return (
+          <>
+            <polygon points="28,12 100,12 28,44" fill="var(--diagram-red)" fillOpacity="0.28" stroke="currentColor" strokeWidth="1.3" />
+            <polygon points="100,12 100,44 28,44" fill="var(--subj-accent)" fillOpacity="0.25" stroke="currentColor" strokeWidth="1.3" />
+            <polygon points="100,12 172,12 100,44" fill="var(--subj-accent)" fillOpacity="0.18" stroke="currentColor" strokeWidth="1.3" />
+            <polygon points="172,12 172,44 100,44" fill="var(--diagram-blue)" fillOpacity="0.18" stroke="currentColor" strokeWidth="1.3" />
+          </>
+        );
       case 'open-channel-flow':
         return (
           <>

@@ -285,19 +285,19 @@ export const FemCh3ComputationTips: React.FC<FemCh3Props> = ({
                 </div>
                 <div className="app-surface rounded-md p-2.5">
                   <div className="app-text-muted">{t('2×1 粗メッシュ変位比', 'Coarse 2×1 Ratio')}</div>
-                  <div className="font-mono font-bold text-sm text-rose-600 dark:text-rose-400">
+                  <div className="font-mono font-bold text-sm text-rose-700 dark:text-rose-300">
                     {round3(coarseRes.beamTheoryRatio)} × Exact
                   </div>
                 </div>
                 <div className="app-surface rounded-md p-2.5">
                   <div className="app-text-muted">{t('8×4 メッシュ変位比', 'Fine 8×4 Ratio')}</div>
-                  <div className="font-mono font-bold text-sm text-emerald-600 dark:text-emerald-400">
+                  <div className="font-mono font-bold text-sm text-emerald-700 dark:text-emerald-300">
                     {round3(convPoints[convPoints.length - 1]?.ratioToBeamTheory ?? 0)} × Exact
                   </div>
                 </div>
                 <div className="app-surface rounded-md p-2.5">
                   <div className="app-text-muted">{t('2×1 要素アスペクト比', '2×1 Max Aspect')}</div>
-                  <div className="font-mono font-bold text-sm text-amber-600 dark:text-amber-400">
+                  <div className="font-mono font-bold text-sm text-amber-800 dark:text-amber-300">
                     {round2(coarseRes.maxAspectRatio)}
                   </div>
                 </div>
@@ -324,7 +324,7 @@ export const FemCh3ComputationTips: React.FC<FemCh3Props> = ({
                     onClick={() => setBcDemo(item.id)}
                     className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ${
                       bcDemo === item.id
-                        ? 'bg-blue-600 text-white'
+                        ? 'bg-blue-700 text-white'
                         : 'app-surface hover:opacity-80'
                     }`}
                   >

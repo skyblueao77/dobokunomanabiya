@@ -27,9 +27,9 @@
     "reference": {
       "path": "/en/reference",
       "title": "Formula Cheat Sheet, Unit Converter & Sign Conventions | Doboku no Manabiya",
-      "description": "All-in-one civil engineering & mathematical programming formula cheat sheet across 11 units, interactive stress/force/slope/discharge unit converter, and sign convention table.",
+      "description": "All-in-one civil engineering & mathematical programming formula cheat sheet across 13 units, interactive stress/force/slope/discharge unit converter, and sign convention table.",
       "h1": "Civil Engineering & Optimization Formula Cheat Sheet & Unit Converter",
-      "lead": "Convert stress (kPa, MPa, tf/m²), force, channel slope, and discharge units instantly, compare standard sign conventions, and jump directly to all 11 interactive unit simulators.",
+      "lead": "Convert stress (kPa, MPa, tf/m²), force, channel slope, and discharge units instantly, compare standard sign conventions, and jump directly to all 13 interactive unit simulators.",
       "keywords": [
         "Civil Engineering Formulas",
         "Unit Converter",
@@ -509,6 +509,102 @@
         "Connect Castigliano's theorems, Minimum Total Potential Energy, and Least Work for indeterminate beams"
       ]
     },
+    "matrix-structural-analysis": {
+      "path": "/en/unit/matrix-structural-analysis",
+      "markdownPath": "/en/unit/matrix-structural-analysis.md",
+      "subjectId": "structural",
+      "title": "Matrix Structural Analysis (Direct Stiffness Method: Springs, 2D Truss & Beams) | Structural Mechanics | Doboku no Manabiya",
+      "shortTitle": "Matrix Structural Analysis (Direct Stiffness Method)",
+      "description": "Master global stiffness matrix assembly, coordinate transformation for 2D trusses (6×6), Hermite shape-function 2-element Euler–Bernoulli beams, boundary-condition partitioning Kff uf = ff, and recovery of support reactions and internal axial/moment forces.",
+      "h1": "Structural Mechanics | Matrix Structural Analysis (Direct Stiffness Method)",
+      "lead": "Visualize element stiffness matrix overlap inside global K, coordinate transformations, boundary-condition elimination of rigid-body singularities, and force recovery across springs, trusses, and beams.",
+      "keywords": [
+        "Structural Mechanics",
+        "Matrix Structural Analysis",
+        "Direct Stiffness Method",
+        "Global Stiffness Matrix",
+        "Coordinate Transformation",
+        "2D Truss FEM",
+        "Euler-Bernoulli Beam Element",
+        "Hermite Shape Functions",
+        "Boundary Conditions"
+      ],
+      "educationalLevel": "Undergraduate Year 2–4 / Applied",
+      "timeRequired": "PT35M",
+      "keyFormulas": [
+        {
+          "name": "Direct Stiffness Assembly, Reduction & Reaction Recovery",
+          "formula": "K = Σ Aₑᵀ kₑ⁽ᵍ⁾ Aₑ, Kff uf = ff, Rs = Ksf uf",
+          "tex": "\\mathbf{K} = \\sum_{e=1}^m \\mathbf{A}_e^\\top \\mathbf{k}_e^{(g)}\\mathbf{A}_e,\\quad \\mathbf{K}_{ff}\\mathbf{u}_f = \\mathbf{f}_f,\\quad \\mathbf{R}_s = \\mathbf{K}_{sf}\\mathbf{u}_f",
+          "meaning": "Assembles element stiffness matrices into global K, removes restrained support DOFs to invert Kff, and recovers support reactions."
+        },
+        {
+          "name": "Transformed 2D Truss Global Element Matrix",
+          "formula": "ke⁽ᵍ⁾ = Tᵀ ke⁽ˡ⁾ T (c = cosθ, s = sinθ)",
+          "tex": "\\mathbf{k}_e^{(g)} = \\frac{EA}{L}\\begin{pmatrix}c^2 & cs & -c^2 & -cs \\\\ cs & s^2 & -cs & -s^2 \\\\ -c^2 & -cs & c^2 & cs \\\\ -cs & -s^2 & cs & s^2\\end{pmatrix}",
+          "meaning": "Projects local axial stiffness EA/L onto global DOFs (u, v) via direction cosines c = cosθ and s = sinθ.",
+          "meaningMath": "Projects local axial stiffness $EA/L$ onto global DOFs $(u, v)$ via direction cosines $c = \\cos\\theta$ and $s = \\sin\\theta$."
+        },
+        {
+          "name": "Euler–Bernoulli Beam Element Hermite Stiffness",
+          "formula": "ke = (EI/Le³) [12, 6Le, -12, 6Le; ...]",
+          "tex": "\\mathbf{k}_e = \\frac{EI}{L_e^3}\\begin{pmatrix}12 & 6L_e & -12 & 6L_e \\\\ 6L_e & 4L_e^2 & -6L_e & 2L_e^2 \\\\ -12 & -6L_e & 12 & -6L_e \\\\ 6L_e & 2L_e^2 & -6L_e & 4L_e^2\\end{pmatrix}",
+          "meaning": "Cubic Hermite interpolation of nodal deflection and rotation yields exact midspan displacements under nodal loads."
+        }
+      ],
+      "learningObjectives": [
+        "Interpret overlapping stiffness additions at shared DOFs as nodal force equilibrium",
+        "Remove rigid-body modes via support conditions to compute unknown displacements, reactions, and member forces",
+        "Connect 2D truss direction-cosine transformations and beam Hermite stiffness to closed-form structural mechanics"
+      ]
+    },
+    "finite-element-method": {
+      "path": "/en/unit/finite-element-method",
+      "markdownPath": "/en/unit/finite-element-method.md",
+      "subjectId": "structural",
+      "title": "Finite Element Method (Formulation, Excel FEM, Computation Tips & 2D CST Plane Elasticity) | Structural Mechanics | Doboku no Manabiya",
+      "shortTitle": "Finite Element Method (Formulation, Excel FEM & 2D CST)",
+      "description": "Learn weak-form Galerkin FEM formulation, interactive spreadsheet implementation in Excel (MINVERSE/MMULT + downloadable UTF-8 BOM CSV & TSV templates), mesh convergence, shear locking and 3-DOF rigid-body restraints, and 2D Constant Strain Triangle (CST) plane stress/strain elasticity across 4 chapters and 8 exercises.",
+      "h1": "Structural Mechanics | Finite Element Method (FEM) Course",
+      "lead": "Go step by step from weak-form Galerkin discretization and live Excel MINVERSE/MMULT spreadsheets to numerical convergence checks and 2D CST plane stress/strain stress contours across 4 chapters.",
+      "keywords": [
+        "Finite Element Method",
+        "FEM",
+        "Galerkin Method",
+        "Weak Form",
+        "Shape Functions",
+        "Excel FEM",
+        "MINVERSE MMULT",
+        "Shear Locking",
+        "Mesh Convergence",
+        "Constant Strain Triangle",
+        "CST Element",
+        "Plane Stress",
+        "Plane Strain"
+      ],
+      "educationalLevel": "Undergraduate Year 3–4 / Graduate Intro",
+      "timeRequired": "PT60M",
+      "keyFormulas": [
+        {
+          "name": "Galerkin Weak Form, Element Stiffness & Equivalent Nodal Loads",
+          "formula": "∫ w' EA u' dx = ∫ w b dx + w(L)P, ke = ∫ Bᵀ D B dV",
+          "tex": "\\mathbf{k}_e = \\int_{\\Omega_e} \\mathbf{B}^\\top \\mathbf{D} \\mathbf{B}\\,dV,\\qquad \\mathbf{f}_e = \\int_{\\Omega_e} \\mathbf{N}^\\top \\mathbf{b}\\,dV",
+          "meaning": "Integration by parts forms the weak virtual-work equation, yielding element stiffness and consistent nodal force vectors from shape functions N and strain matrix B.",
+          "meaningMath": "Integration by parts forms the weak virtual-work equation, yielding element stiffness and consistent nodal force vectors from shape functions $\\mathbf{N}$ and strain matrix $\\mathbf{B}$."
+        },
+        {
+          "name": "2D CST Plane Stress & Plane Strain Constitutive Matrix D",
+          "formula": "ke = t A Bᵀ D B, σ = [σx, σy, τxy]ᵀ = D B ue",
+          "tex": "\\mathbf{k}_e = tA\\,\\mathbf{B}^\\top \\mathbf{D}\\mathbf{B},\\quad \\mathbf{D}_{\\text{stress}} = \\frac{E}{1-\\nu^2}\\begin{pmatrix}1 & \\nu & 0 \\\\ \\nu & 1 & 0 \\\\ 0 & 0 & \\frac{1-\\nu}{2}\\end{pmatrix}",
+          "meaning": "Selects plane stress (thin plates with zero out-of-plane stress) or plane strain (long dams/retaining walls with zero out-of-plane strain)."
+        }
+      ],
+      "learningObjectives": [
+        "Derive linear element matrices B, element stiffness, and consistent nodal loads from the Galerkin weak form",
+        "Build and trace a transparent Excel MINVERSE/MMULT solver and export CSV/TSV templates",
+        "Diagnose h-refinement stiff-side convergence, shear locking, minimal 3-DOF restraints, and 2D CST stresses"
+      ]
+    },
     "specific-energy-jump": {
       "path": "/en/unit/specific-energy-jump",
       "markdownPath": "/en/unit/specific-energy-jump.md",
@@ -624,6 +720,26 @@
         "answer": "By Castigliano's 2nd theorem, differentiating strain energy U with respect to redundant reaction X yields the displacement at that support. For an unyielding support this displacement is zero, making ∂U/∂X = 0 the exact compatibility equation and minimizing total strain energy."
       }
     ],
+    "matrix-structural-analysis": [
+      {
+        "question": "Why do we eliminate fixed support rows and columns from the global stiffness matrix K before solving?",
+        "answer": "Without support constraints, the global stiffness matrix K permits rigid-body translation and rotation modes, making det K = 0 (singular) with no inverse. Removing fixed-DOF rows and columns forms the positive-definite reduced matrix Kff so displacements and support reactions can be solved uniquely."
+      },
+      {
+        "question": "Why does a 2D truss element require coordinate transformation before global assembly?",
+        "answer": "A truss bar carries stiffness purely along its local longitudinal axis. When inclined by angle θ relative to global coordinates (x, y), its stiffness matrix must be projected via direction cosines (c = cosθ, s = sinθ) onto shared horizontal and vertical DOFs (u, v) before assembling global K."
+      }
+    ],
+    "finite-element-method": [
+      {
+        "question": "Why does recovered element stress jump discontinuously across nodes even when displacements are continuous?",
+        "answer": "Linear 2-node bars and 3-node Constant Strain Triangles (CST) interpolate displacements piecewise linearly (C0 continuous), making displacement gradients and strains uniform inside each element. Refining the mesh makes the stepped stress approximation converge toward smooth exact stresses."
+      },
+      {
+        "question": "When should civil engineers choose Plane Stress versus Plane Strain in 2D FEM?",
+        "answer": "Use Plane Stress (zero out-of-plane stress σz = 0) for thin structural members such as steel girder webs or gusset plates, and Plane Strain (zero out-of-plane strain εz = 0) for thick cross-sections like concrete gravity dams, retaining walls, or tunnels."
+      }
+    ],
     "open-channel-flow": [
       {
         "question": "Why is the free water surface excluded from wetted perimeter P?",
@@ -714,6 +830,23 @@
       {
         "questionMath": "Why does minimizing strain energy ($\\partial U/\\partial X = 0$) solve indeterminate reactions?",
         "answerMath": "By Castigliano's 2nd theorem, differentiating strain energy $U$ with respect to redundant reaction $X$ yields the displacement at that support. For an unyielding support this displacement is zero, making $\\partial U/\\partial X = 0$ the exact compatibility equation and minimizing total strain energy."
+      }
+    ],
+    "matrix-structural-analysis": [
+      {
+        "questionMath": "Why do we eliminate fixed support rows and columns from the global stiffness matrix $\\mathbf{K}$ before solving?",
+        "answerMath": "Without support constraints, the global stiffness matrix $\\mathbf{K}$ permits rigid-body translation and rotation modes, making $\\det\\mathbf{K} = 0$ (singular) with no inverse. Removing fixed-DOF rows and columns forms the positive-definite reduced matrix $\\mathbf{K}_{ff}$ so displacements and support reactions can be solved uniquely."
+      },
+      {
+        "answerMath": "A truss bar carries stiffness purely along its local longitudinal axis. When inclined by angle $\\theta$ relative to global coordinates $(x, y)$, its stiffness matrix must be projected via direction cosines ($c = \\cos\\theta,\\; s = \\sin\\theta$) onto shared horizontal and vertical DOFs $(u, v)$ before assembling global $\\mathbf{K}$."
+      }
+    ],
+    "finite-element-method": [
+      {
+        "answerMath": "Linear 2-node bars and 3-node Constant Strain Triangles (CST) interpolate displacements piecewise linearly ($C^0$ continuous), making displacement gradients and strains uniform inside each element. Refining the mesh makes the stepped stress approximation converge toward smooth exact stresses."
+      },
+      {
+        "answerMath": "Use Plane Stress (zero out-of-plane stress $\\sigma_z = 0$) for thin structural members such as steel girder webs or gusset plates, and Plane Strain (zero out-of-plane strain $\\varepsilon_z = 0$) for thick cross-sections like concrete gravity dams, retaining walls, or tunnels."
       }
     ],
     "open-channel-flow": [

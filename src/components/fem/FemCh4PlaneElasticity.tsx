@@ -330,7 +330,7 @@ export const FemCh4PlaneElasticity: React.FC<FemCh4Props> = ({
                   aria-pressed={mode === m.id}
                   onClick={() => setMode(m.id)}
                   className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ${
-                    mode === m.id ? 'bg-blue-600 text-white' : 'app-surface-subtle hover:opacity-80'
+                    mode === m.id ? 'bg-blue-700 text-white' : 'app-surface-subtle hover:opacity-80'
                   }`}
                 >
                   {m.label}
@@ -350,7 +350,7 @@ export const FemCh4PlaneElasticity: React.FC<FemCh4Props> = ({
                   aria-pressed={loadCase === lc.id}
                   onClick={() => setLoadCase(lc.id)}
                   className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ${
-                    loadCase === lc.id ? 'bg-emerald-600 text-white' : 'app-surface-subtle hover:opacity-80'
+                    loadCase === lc.id ? 'bg-emerald-700 text-white' : 'app-surface-subtle hover:opacity-80'
                   }`}
                 >
                   {lc.label}
@@ -377,7 +377,7 @@ export const FemCh4PlaneElasticity: React.FC<FemCh4Props> = ({
                   onClick={() => setField(fItem.id)}
                   className={`px-2.5 py-1 rounded-md text-xs font-semibold transition ${
                     field === fItem.id
-                      ? 'bg-amber-600 text-white'
+                      ? 'bg-amber-800 text-white'
                       : 'app-surface border border-[var(--border-control)]'
                   }`}
                 >
@@ -401,19 +401,19 @@ export const FemCh4PlaneElasticity: React.FC<FemCh4Props> = ({
               </div>
               <div className="app-surface rounded-md p-2">
                 <div className="app-text-muted">{t('最大 von Mises', 'Max von Mises')}</div>
-                <div className="font-mono font-bold text-rose-600 dark:text-rose-400">
+                <div className="font-mono font-bold text-rose-700 dark:text-rose-300">
                   {round2(res.maxVonMisesMPa)} MPa
                 </div>
               </div>
               <div className="app-surface rounded-md p-2">
                 <div className="app-text-muted">{t('右端平均 ux', 'Mean Right ux')}</div>
-                <div className="font-mono font-bold text-blue-600 dark:text-blue-400">
+                <div className="font-mono font-bold text-blue-700 dark:text-blue-300">
                   {round3(res.rightEdgeMeanUxMm)} mm
                 </div>
               </div>
               <div className="app-surface rounded-md p-2">
                 <div className="app-text-muted">{t('つり合い ΣR+ΣF', 'Residual Σ(R+F)')}</div>
-                <div className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                <div className="font-mono font-bold text-emerald-700 dark:text-emerald-300">
                   {round2(res.reactionSumX_kN + res.appliedSumX_kN)}, {round2(res.reactionSumY_kN + res.appliedSumY_kN)}
                 </div>
               </div>

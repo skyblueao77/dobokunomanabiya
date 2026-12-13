@@ -191,11 +191,11 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
   const cellHighlightClass = (tags: ('e1' | 'e2' | 'e3')[]) => {
     if (tags.length === 0) return 'app-text-muted';
     if (tags.length > 1) {
-      return 'bg-purple-500/15 text-purple-800 dark:text-purple-200 font-bold';
+      return 'bg-purple-500/15 text-purple-900 dark:text-purple-200 font-bold';
     }
-    if (tags[0] === 'e1') return 'bg-blue-500/15 text-blue-800 dark:text-blue-200 font-semibold';
-    if (tags[0] === 'e2') return 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 font-semibold';
-    return 'bg-amber-500/15 text-amber-800 dark:text-amber-200 font-semibold';
+    if (tags[0] === 'e1') return 'bg-blue-500/15 text-blue-900 dark:text-blue-200 font-semibold';
+    if (tags[0] === 'e2') return 'bg-emerald-500/15 text-emerald-900 dark:text-emerald-200 font-semibold';
+    return 'bg-amber-500/15 text-amber-900 dark:text-amber-200 font-semibold';
   };
 
   // Truss SVG mapping (viewBox 0 0 640 280)
@@ -866,13 +866,13 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
                     <MathText text={t('全体剛性行列 $\\mathbf{K}$ の色分け重ね合わせと縮小解法', 'Color-Coded Global Stiffness Assembly $\\mathbf{K}$ & Reduction')} />
                   </h3>
                   <div className="flex flex-wrap gap-2 text-xs">
-                    <span className="rounded px-2 py-0.5 bg-blue-500/15 text-blue-800 dark:text-blue-200 font-semibold">
-                      <MathText text="要素1 ($k_1$)" />
+                    <span className="rounded px-2 py-0.5 bg-blue-500/15 text-blue-900 dark:text-blue-200 font-semibold">
+                      <MathText text={t('要素1 ($k_1$)', 'Elem 1 ($k_1$)')} />
                     </span>
-                    <span className="rounded px-2 py-0.5 bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 font-semibold">
-                      <MathText text="要素2 ($k_2$)" />
+                    <span className="rounded px-2 py-0.5 bg-emerald-500/15 text-emerald-900 dark:text-emerald-200 font-semibold">
+                      <MathText text={t('要素2 ($k_2$)', 'Elem 2 ($k_2$)')} />
                     </span>
-                    <span className="rounded px-2 py-0.5 bg-purple-500/15 text-purple-800 dark:text-purple-200 font-semibold">
+                    <span className="rounded px-2 py-0.5 bg-purple-500/15 text-purple-900 dark:text-purple-200 font-semibold">
                       {t('重なり合算', 'Overlapping Sum')}
                     </span>
                   </div>
@@ -896,7 +896,7 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
                     </thead>
                     <tbody className="divide-y divide-[var(--border-subtle)]">
                       {springRes.globalK.map((row, r) => (
-                        <tr key={r} className={r === 0 ? 'opacity-70' : ''}>
+                        <tr key={r} className={r === 0 ? 'app-surface-subtle' : ''}>
                           <th scope="row" className="px-3 py-2 text-left font-semibold">
                             <MathFormula math={r === 0 ? '1\\;(u_1=0)' : String(r + 1)} />
                           </th>

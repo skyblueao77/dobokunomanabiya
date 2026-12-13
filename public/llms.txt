@@ -6,7 +6,7 @@
 - [Doboku no Manabiya (English)](https://dobokunomanabiya.skyblueao77.workers.dev/en/llms.txt)
 
 ## 収録科目
-- [構造力学（Structural Mechanics）](https://dobokunomanabiya.skyblueao77.workers.dev/subject/structural): 構造力学の単純梁・片持ち梁の SFD/BMD・たわみ解析に加え、剛体と弾性体の仮想仕事（単位荷重法）、相反定理、影響線、カステリアーノの定理・最小仕事の原理を図解と演習で学べます。
+- [構造力学（Structural Mechanics）](https://dobokunomanabiya.skyblueao77.workers.dev/subject/structural): 構造力学の単純梁・片持ち梁の SFD/BMD・たわみ解析、仮想仕事・相反定理・影響線・カステリアーノの定理に加え、直接剛性法によるマトリックス構造力学および Excel 実践・平面弾性 (CST) を含む有限要素法を図解と演習で学べます。
 - [水理学（Hydraulics）](https://dobokunomanabiya.skyblueao77.workers.dev/subject/hydraulics): 水理学の開水路等流（マニングの平均流速公式・径深・フルード数による常流・射流判定）および比エネルギー曲線・限界水深・ベランジェ式による跳水とエネルギー損失をリアルタイム図解と演習で学べます。
 - [土質力学（Soil Mechanics）](https://dobokunomanabiya.skyblueao77.workers.dev/subject/soil): 日本の教科書標準の圧縮正・引張負規約に基づき、地盤連続体の応力テンソル・コーシーの公式・用極法、ひずみの定義と土のせん断特性（一面せん断・三軸試験）、モールの応力円・破壊規準・有効応力・ランキン土圧を図解と演習で学べます。
 - [数理計画（Mathematical Programming）](https://dobokunomanabiya.skyblueao77.workers.dev/subject/math-programming): 社会基盤・土木計画で活用される線形計画法（図解法・シンプレックス法・双対理論・感度分析・輸送/割当問題）と非線形計画法（最適性条件・ヘッセ行列・包絡線定理・ニュートン法）を図解と演習で学べます。
@@ -22,6 +22,8 @@
 - [非線形計画法（最適性条件・狭義凸性・ニュートン法）](https://dobokunomanabiya.skyblueao77.workers.dev/unit/nlp-optimization): 制約なし非線形最適化の理論と数値計算を全3章（1階・2階最適性条件とヘッセ行列、狭義凸性と陰関数定理・包絡線定理、多変数ニュートン法と最急降下法の比較）と演習6問で学べます。
 - [片持ち梁の SFD・BMD とたわみ解析](https://dobokunomanabiya.skyblueao77.workers.dev/unit/cantilever-beam): 集中荷重・等分布荷重・自由端集中モーメントを受ける片持ち梁の固定端反力・SFD・BMD（下側引張正）と、断面二次モーメント I=bh³/12・弾性曲線 EI y″=−M(x) による自由端たわみ・たわみ角をリアルタイムに図解・演習できます。
 - [仮想仕事・エネルギー法と影響線](https://dobokunomanabiya.skyblueao77.workers.dev/unit/structural-energy-influence): 剛体の仮想仕事（機構法）、弾性体の仮想仕事（単位荷重法）、マクスウェル・ベッティの相反定理と影響線による移動荷重解析、カステリアーノの第1・第2定理および最小仕事の原理を全4章・演習8問で学べます。
+- [マトリックス構造力学（直接剛性法）](https://dobokunomanabiya.skyblueao77.workers.dev/unit/matrix-structural-analysis): 1次元ばね系（3×3）、2次元トラス（6×6座標変換）、2要素Euler-Bernoulli連続梁（Hermite形状関数）を例に、要素剛性行列の重ね合わせ、境界条件適用による縮小剛性行列 Kff、未知変位と支点反力・断面力の回収までを対話的に学べます。
+- [有限要素法 (FEM) コース（定式化・Excel・平面弾性）](https://dobokunomanabiya.skyblueao77.workers.dev/unit/finite-element-method): 弱形式・ガラーキン法による1D/2D定式化、Excel（MINVERSE/MMULT・UTF-8 BOM CSV/TSV出力対応）による直接数値実装、h細分化収束性・せん断ロッキング・最小3自由度拘束などの計算ポイント、定ひずみ三角形（CST）要素による平面応力・平面ひずみ解析を全4章・演習8問で習得できます。
 - [比エネルギー曲線・限界水深・跳水（Hydraulic Jump）](https://dobokunomanabiya.skyblueao77.workers.dev/unit/specific-energy-jump): 長方形断面開水路の比エネルギー E=h+q²/(2gh²)、限界水深 hc・最小比エネルギー E_min・交代水深を E-h 曲線で可視化し、射流からの跳水（ベランジェ式）による共役水深 h2 とエネルギー損失 ΔE をリアルタイム計算・演習できます。
 
 ## 単元別 Markdown リファレンス
@@ -35,13 +37,15 @@
 - [非線形計画法（最適性条件・狭義凸性・ニュートン法） (Markdown)](https://dobokunomanabiya.skyblueao77.workers.dev/unit/nlp-optimization.md): 主要公式・学習目標・FAQの要約
 - [片持ち梁の SFD・BMD とたわみ解析 (Markdown)](https://dobokunomanabiya.skyblueao77.workers.dev/unit/cantilever-beam.md): 主要公式・学習目標・FAQの要約
 - [仮想仕事・エネルギー法と影響線 (Markdown)](https://dobokunomanabiya.skyblueao77.workers.dev/unit/structural-energy-influence.md): 主要公式・学習目標・FAQの要約
+- [マトリックス構造力学（直接剛性法） (Markdown)](https://dobokunomanabiya.skyblueao77.workers.dev/unit/matrix-structural-analysis.md): 主要公式・学習目標・FAQの要約
+- [有限要素法 (FEM) コース（定式化・Excel・平面弾性） (Markdown)](https://dobokunomanabiya.skyblueao77.workers.dev/unit/finite-element-method.md): 主要公式・学習目標・FAQの要約
 - [比エネルギー曲線・限界水深・跳水（Hydraulic Jump） (Markdown)](https://dobokunomanabiya.skyblueao77.workers.dev/unit/specific-energy-jump.md): 主要公式・学習目標・FAQの要約
 
 ## 全単元統合ガイド
-- [llms-full.txt](https://dobokunomanabiya.skyblueao77.workers.dev/llms-full.txt): 全4科目・全11単元の主要公式、符号規約、学習目標、FAQ の統合ドキュメント
+- [llms-full.txt](https://dobokunomanabiya.skyblueao77.workers.dev/llms-full.txt): 全4科目・全13単元の主要公式、符号規約、学習目標、FAQ の統合ドキュメント
 
 ## リファレンス・単位換算
-- [公式チートシート・単位換算ツール](https://dobokunomanabiya.skyblueao77.workers.dev/reference): 土木工学・数理計画の全11単元の代表公式チートシート、応力・荷重・勾配・流量のインタラクティブ単位換算ツール、および日本の大学・高専標準の符号規約比較表を1ページで確認できます。
+- [公式チートシート・単位換算ツール](https://dobokunomanabiya.skyblueao77.workers.dev/reference): 土木工学・数理計画の全13単元の代表公式チートシート、応力・荷重・勾配・流量のインタラクティブ単位換算ツール、および日本の大学・高専標準の符号規約比較表を1ページで確認できます。
 
 ## Optional
 - [利用規約・免責事項・プライバシーポリシー・技術者倫理・アクセシビリティ方針](https://dobokunomanabiya.skyblueao77.workers.dev/legal): 開発中注記、実務利用禁止、localStorage利用、WCAG 2.2 AA方針、OSSライセンス

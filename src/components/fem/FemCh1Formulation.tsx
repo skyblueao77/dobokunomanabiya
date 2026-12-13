@@ -355,25 +355,25 @@ export const FemCh1Formulation: React.FC<FemCh1Props> = ({
             <div className="grid grid-cols-2 gap-2 pt-2 text-xs">
               <div className="app-surface rounded-md p-2.5">
                 <div className="app-text-muted">{t('FEM 先端変位', 'FEM Tip u(L)')}</div>
-                <div className="font-mono font-bold text-sm text-blue-600 dark:text-blue-400">
+                <div className="font-mono font-bold text-sm text-blue-700 dark:text-blue-300">
                   {round3(res.nodalDisplacementsMm[res.nodalDisplacementsMm.length - 1])} mm
                 </div>
               </div>
               <div className="app-surface rounded-md p-2.5">
                 <div className="app-text-muted">{t('厳密先端変位', 'Exact Tip u(L)')}</div>
-                <div className="font-mono font-bold text-sm text-emerald-600 dark:text-emerald-400">
+                <div className="font-mono font-bold text-sm text-emerald-700 dark:text-emerald-300">
                   {round3(res.exactNodalDisplacementsMm[res.exactNodalDisplacementsMm.length - 1])} mm
                 </div>
               </div>
               <div className="app-surface rounded-md p-2.5">
                 <div className="app-text-muted">{t('第1要素応力', 'Elem 1 Stress')}</div>
-                <div className="font-mono font-bold text-sm text-rose-600 dark:text-rose-400">
+                <div className="font-mono font-bold text-sm text-rose-700 dark:text-rose-300">
                   {round2(res.elementStressesMPa[0] ?? 0)} MPa
                 </div>
               </div>
               <div className="app-surface rounded-md p-2.5">
                 <div className="app-text-muted">{t('最終要素応力', 'Tip Elem Stress')}</div>
-                <div className="font-mono font-bold text-sm text-amber-600 dark:text-amber-400">
+                <div className="font-mono font-bold text-sm text-amber-800 dark:text-amber-300">
                   {round2(res.elementStressesMPa[res.elementStressesMPa.length - 1] ?? 0)} MPa
                 </div>
               </div>
