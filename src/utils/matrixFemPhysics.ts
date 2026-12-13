@@ -6,11 +6,29 @@ export type LinearSolveResult =
   | { ok: true; x: number[]; det: number }
   | { ok: false; reason: 'singular' | 'dimension-mismatch'; det: number; x: number[] };
 
+function maxMatrixEntryAbs(A: number[][]): number {
+  let maxEntry = 0;
+  for (const row of A) {
+    for (const val of row) {
+      if (!Number.isFinite(val)) return Infinity;
+      const absVal = Math.abs(val);
+      if (absVal > maxEntry) maxEntry = absVal;
+    }
+  }
+  return maxEntry;
+}
+
 export function solveLinearSystem(A: number[][], b: number[]): LinearSolveResult {
   const n = A.length;
   if (n === 0 || b.length !== n || A.some((row) => row.length !== n)) {
     return { ok: false, reason: 'dimension-mismatch', det: 0, x: [] };
   }
+
+  const maxEntry = maxMatrixEntryAbs(A);
+  if (!Number.isFinite(maxEntry) || maxEntry === 0) {
+    return { ok: false, reason: 'singular', det: 0, x: [] };
+  }
+  const singularTol = 1e-12 * maxEntry;
 
   const mat = A.map((row) => [...row]);
   const rhs = [...b];
@@ -28,7 +46,7 @@ export function solveLinearSystem(A: number[][], b: number[]): LinearSolveResult
       }
     }
 
-    if (maxAbs < 1e-12) {
+    if (!Number.isFinite(maxAbs) || maxAbs <= singularTol) {
       return { ok: false, reason: 'singular', det: 0, x: [] };
     }
 
@@ -71,6 +89,12 @@ export function invertMatrix(
   if (n === 0 || A.some((row) => row.length !== n)) {
     return { ok: false, inv: [] };
   }
+  const maxEntry = maxMatrixEntryAbs(A);
+  if (!Number.isFinite(maxEntry) || maxEntry === 0) {
+    return { ok: false, inv: [] };
+  }
+  const singularTol = 1e-12 * maxEntry;
+
   const aug = A.map((row, i) => [
     ...row,
     ...Array.from({ length: n }, (_, j) => (i === j ? 1 : 0)),
@@ -86,7 +110,7 @@ export function invertMatrix(
         pivotRow = r;
       }
     }
-    if (maxAbs < 1e-12) {
+    if (!Number.isFinite(maxAbs) || maxAbs <= singularTol) {
       return { ok: false, inv: [] };
     }
     if (pivotRow !== k) {
@@ -903,18 +927,20 @@ export function buildConstitutiveMatrixD(
   mode: PlaneElasticityMode
 ): number[][] {
   if (mode === 'plane-stress') {
-    const c = E_kPa / (1 - nu * nu);
+    const safeNu = clampNum(nu, 0, 0.5);
+    const c = E_kPa / (1 - safeNu * safeNu);
     return [
-      [c, c * nu, 0],
-      [c * nu, c, 0],
-      [0, 0, c * ((1 - nu) / 2)],
+      [c, c * safeNu, 0],
+      [c * safeNu, c, 0],
+      [0, 0, c * ((1 - safeNu) / 2)],
     ];
   }
-  const c = E_kPa / ((1 + nu) * (1 - 2 * nu));
+  const safeNu = clampNum(nu, 0, 0.499);
+  const c = E_kPa / ((1 + safeNu) * (1 - 2 * safeNu));
   return [
-    [c * (1 - nu), c * nu, 0],
-    [c * nu, c * (1 - nu), 0],
-    [0, 0, c * ((1 - 2 * nu) / 2)],
+    [c * (1 - safeNu), c * safeNu, 0],
+    [c * safeNu, c * (1 - safeNu), 0],
+    [0, 0, c * ((1 - 2 * safeNu) / 2)],
   ];
 }
 
