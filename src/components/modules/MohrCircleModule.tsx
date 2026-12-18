@@ -14,7 +14,7 @@ import { MohrCircleSVG } from '../MohrCircleSVG';
 import { SoilElementSVG } from '../SoilElementSVG';
 import { CalculationSteps } from '../CalculationSteps';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
-import { buildMohrExercises } from './mohrCircleExercises';
+import { buildMohrExercises, buildMohrParametricTemplates } from './mohrCircleExercises';
 import { UnitHeaderShell } from '../UnitHeaderShell';
 import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
@@ -122,6 +122,10 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
 
   const exercises = useMemo(
     () => buildMohrExercises(handleLoadPreset, t),
+    [handleLoadPreset, t]
+  );
+  const parametricTemplates = useMemo(
+    () => buildMohrParametricTemplates(handleLoadPreset, t),
     [handleLoadPreset, t]
   );
 
@@ -343,6 +347,7 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
         )}
         progressLabel={t('演習達成', 'Exercises')}
         exercises={exercises}
+        parametricTemplates={parametricTemplates}
         completedIds={completedExerciseIds}
         onToggleDone={onToggleExerciseDone}
         onMarkDone={onMarkExerciseDone}

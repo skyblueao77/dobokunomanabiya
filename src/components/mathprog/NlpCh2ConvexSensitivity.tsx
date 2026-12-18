@@ -13,7 +13,11 @@ import { MathText } from '../MathText';
 import { SvgMathText } from '../svg/SvgMathText';
 import { NlpContourPlot } from './NlpContourPlot';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
-import { buildNlpCh2Exercises, type NlpCh2Preset } from './nlpCh2Exercises';
+import {
+  buildNlpCh2Exercises,
+  buildNlpCh2ParametricTemplates,
+  type NlpCh2Preset,
+} from './nlpCh2Exercises';
 
 interface NlpCh2Props {
   completedIds: string[];
@@ -62,6 +66,14 @@ export const NlpCh2ConvexSensitivity: React.FC<NlpCh2Props> = ({
   const exercises = useMemo(
     () =>
       buildNlpCh2Exercises((preset: NlpCh2Preset) => {
+        setModelId(preset.modelId);
+        setTheta(preset.theta);
+      }, t),
+    [t]
+  );
+  const parametricTemplates = useMemo(
+    () =>
+      buildNlpCh2ParametricTemplates((preset: NlpCh2Preset) => {
         setModelId(preset.modelId);
         setTheta(preset.theta);
       }, t),
@@ -364,6 +376,7 @@ export const NlpCh2ConvexSensitivity: React.FC<NlpCh2Props> = ({
           'Chapter 2: Strict Convexity, Sensitivity Analysis & Envelope Theorem'
         )}
         exercises={exercises}
+        parametricTemplates={parametricTemplates}
         completedIds={completedIds}
         onToggleDone={onToggleDone}
         onMarkDone={onMarkDone}

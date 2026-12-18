@@ -1,6 +1,17 @@
-import type { PlaneElasticityLoadCase, PlaneElasticityMode } from '../../utils/matrixFemPhysics';
+import {
+  solvePlaneElasticityMesh,
+  type PlaneElasticityLoadCase,
+  type PlaneElasticityMode,
+} from '../../utils/matrixFemPhysics';
 import type { Exercise } from '../../utils/exerciseUtils';
 import type { TranslateFn } from '../../utils/i18n';
+import {
+  createRng,
+  pickOne,
+  randInt,
+  roundTo,
+  type ParametricExerciseTemplate,
+} from '../../utils/parametricEngine';
 
 export interface FemCh4Preset {
   mode: PlaneElasticityMode;
@@ -99,3 +110,85 @@ export function buildFemCh4Exercises(
     },
   ];
 }
+
+export function buildFemCh4ParametricTemplates(
+  applyPreset: (preset: FemCh4Preset) => void,
+  t: TranslateFn
+): ParametricExerciseTemplate[] {
+  return [
+    {
+      id: 'fem-ch4-var-patch',
+      label: t('平面ひずみ伸び変位類題', 'Plane-Strain Elongation Variant'),
+      difficulty: 'standard',
+      build: (seed) => {
+        const rng = createRng(seed);
+        const height = pickOne(rng, [0.4, 0.5, 0.6, 0.8]);
+        const poisson = pickOne(rng, [0.2, 0.25, 0.3, 0.35, 0.4]);
+        const sigmaXMPa = randInt(rng, 1, 8) * 50;
+        const length = 2.0;
+        const thickness = 0.05;
+        const youngsGPa = 200;
+        const res = solvePlaneElasticityMesh({
+          length,
+          height,
+          thickness,
+          youngsGPa,
+          poisson,
+          nx: 4,
+          ny: 2,
+          mode: 'plane-strain',
+          loadCase: 'uniaxial-tension',
+          loadMagnitude: sigmaXMPa,
+        });
+        const ans = roundTo(res.rightEdgeMeanUxMm, 3);
+
+        return {
+          id: 'fem-ch4-var-patch',
+          isGenerated: true,
+          category: t('類題（平面ひずみ弾性 FEM）', 'Variant (Plane-Strain FEM)'),
+          difficulty: 'standard',
+          intentTag: 'calculation',
+          title: t(
+            `類題：平面ひずみ一軸引張（σx=${sigmaXMPa} MPa, ν=${poisson}）の右端軸変位 ux`,
+            `Variant: Plane-Strain Uniaxial Elongation ux (sigma=${sigmaXMPa} MPa, nu=${poisson})`
+          ),
+          statement: t(
+            `奥行き方向変位を拘束した平面ひずみ状態（$\\varepsilon_z = 0$、長さ $L = 2.0$ m、高さ $H = ${height}$ m、ヤング率 $E = 200$ GPa、ポアソン比 $\\nu = ${poisson}$）の弾性板右端に、一様引張応力 $\\sigma_x = ${sigmaXMPa}$ MPa（$\\sigma_y = 0$）を作用させた。平面ひずみフックの法則および CST 要素 FEM による右端平均軸変位 $u_x(L)$ (mm) を求めよ。`,
+            `A plane-strain elastic plate ($\\varepsilon_z = 0$, length $L = 2.0$ m, height $H = ${height}$ m, $E = 200$ GPa, $\\nu = ${poisson}$) is subjected to a uniform axial tensile stress $\\sigma_x = ${sigmaXMPa}$ MPa ($\\sigma_y = 0$). Compute the right-edge mean axial displacement $u_x(L)$ (mm).`
+          ),
+          mathContext: `\\varepsilon_x = \\frac{1 - \\nu^2}{E}\\sigma_x,\\qquad u_x(L) = \\varepsilon_x L \\times 1000\\;(\\text{mm})`,
+          kind: 'numeric',
+          expectedValue: ans,
+          tolerance: 0.02,
+          unit: 'mm',
+          inputHint: t(`例: ${ans.toFixed(3)}`, `e.g. ${ans.toFixed(3)}`),
+          hint: t(
+            `平面ひずみ（$\\varepsilon_z = 0$）では剛性が見かけ上増し、$\\varepsilon_x = (1 - \\nu^2)\\sigma_x / E$ となります。$E = 200{,}000$ MPa、$L = 2000$ mm で計算してください。`,
+            `Under plane strain ($\\varepsilon_z = 0$), effective stiffness increases via $\\varepsilon_x = (1 - \\nu^2)\\sigma_x / E$. Use $E = 200{,}000$ MPa and $L = 2000$ mm.`
+          ),
+          steps: [
+            {
+              label: t('平面ひずみ構成則から軸ひずみ $\\varepsilon_x$ を求める', 'Compute axial strain $\\varepsilon_x$ from plane-strain Hooke law'),
+              math: `\\varepsilon_x = \\frac{(1 - ${poisson}^2) \\times ${sigmaXMPa}}{200{,}000} = ${roundTo(((1 - poisson * poisson) * sigmaXMPa) / 200000, 6)}`,
+            },
+            {
+              label: t('板長 $L = 2000$ mm を掛けて右端変位 $u_x(L)$ を得る', 'Multiply by $L = 2000$ mm for tip displacement $u_x(L)$'),
+              math: `u_x(L) = \\varepsilon_x \\times 2000 = ${ans}\\text{ mm}`,
+            },
+          ],
+          answerSummary: `$u_x(L) = ${ans}$ mm`,
+          onApplyPreset: () =>
+            applyPreset({
+              mode: 'plane-strain',
+              loadCase: 'uniaxial-tension',
+              height,
+              poisson,
+              loadMagnitude: sigmaXMPa,
+              field: 'sigmaX',
+            }),
+        };
+      },
+    },
+  ];
+}
+

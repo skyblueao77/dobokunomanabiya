@@ -1,6 +1,16 @@
-import type { ChannelInputs } from '../../utils/civilPhysics';
+import {
+  calculateOpenChannelFlow,
+  type ChannelInputs,
+} from '../../utils/civilPhysics';
 import type { Exercise } from '../../utils/exerciseUtils';
 import type { TranslateFn } from '../../utils/i18n';
+import {
+  createRng,
+  pickOne,
+  randStep,
+  roundTo,
+  type ParametricExerciseTemplate,
+} from '../../utils/parametricEngine';
 
 export function buildOpenChannelExercises(
   applyPreset: (next: ChannelInputs) => void,
@@ -160,6 +170,132 @@ export function buildOpenChannelExercises(
           slopeRatio: 0.015,
           roughness: 0.013,
         }),
+    },
+  ];
+}
+
+export function buildOpenChannelParametricTemplates(
+  applyPreset: (next: ChannelInputs) => void,
+  t: TranslateFn
+): ParametricExerciseTemplate[] {
+  return [
+    {
+      id: 'channel-var-radius',
+      label: t('径深 R 類題', 'Hydraulic Radius Variant'),
+      difficulty: 'basic',
+      build: (seed) => {
+        const rng = createRng(seed);
+        const bottomWidth = randStep(rng, 1.0, 5.0, 0.5);
+        const depth = randStep(rng, 0.5, 2.5, 0.25);
+        const sideSlope = pickOne(rng, [0, 0.5, 1.0, 1.5, 2.0]);
+        const inputs: ChannelInputs = {
+          bottomWidth,
+          depth,
+          sideSlope,
+          slopeRatio: 0.001,
+          roughness: 0.015,
+        };
+        const res = calculateOpenChannelFlow(inputs);
+        const ans = roundTo(res.hydraulicRadius, 3);
+
+        return {
+          id: 'channel-var-radius',
+          isGenerated: true,
+          category: t('類題（開水路 径深）', 'Variant (Hydraulic Radius)'),
+          difficulty: 'basic',
+          intentTag: 'calculation',
+          title: t(
+            `類題：台形・長方形断面（B = ${bottomWidth} m, h = ${depth} m, m = ${sideSlope}）の径深 R`,
+            `Variant: Hydraulic Radius R (B = ${bottomWidth} m, h = ${depth} m, m = ${sideSlope})`
+          ),
+          statement: t(
+            `底幅 $B = ${bottomWidth}$ m、水深 $h = ${depth}$ m、法勾配 $m = ${sideSlope}$（1:$m$、ただし $m = 0$ は長方形）の開水路において、径深 $R = A / P$ (m) を求めよ。`,
+            `An open channel has bottom width $B = ${bottomWidth}$ m, depth $h = ${depth}$ m, and side slope $m = ${sideSlope}$ ($1\\text{V}:m\\text{H}$; rectangular when $m = 0$). Compute the hydraulic radius $R = A / P$ (m).`
+          ),
+          mathContext: `A = (B + mh)h,\\quad P = B + 2h\\sqrt{1 + m^2},\\quad R = \\frac{A}{P}`,
+          kind: 'numeric',
+          expectedValue: ans,
+          tolerance: 0.02,
+          unit: 'm',
+          inputHint: t(`例: ${ans.toFixed(2)}`, `e.g. ${ans.toFixed(2)}`),
+          hint: t(
+            `通水断面積 $A = ${roundTo(res.area, 3)}$ m²、潤辺 $P = ${roundTo(res.wettedPerimeter, 3)}$ m をそれぞれ求めて割ります。`,
+            `Compute flow area $A = ${roundTo(res.area, 3)}$ m² and wetted perimeter $P = ${roundTo(res.wettedPerimeter, 3)}$ m, then divide.`
+          ),
+          steps: [
+            {
+              label: t('通水断面積 $A$ と潤辺 $P$ を計算する', 'Calculate flow area $A$ and wetted perimeter $P$'),
+              math: `A = ${roundTo(res.area, 3)}\\text{ m}^2,\\quad P = ${roundTo(res.wettedPerimeter, 3)}\\text{ m}`,
+            },
+            {
+              label: t('径深 $R = A / P$ を求める', 'Compute hydraulic radius $R = A / P$'),
+              math: `R = \\frac{${roundTo(res.area, 3)}}{${roundTo(res.wettedPerimeter, 3)}} = ${ans}\\text{ m}`,
+            },
+          ],
+          answerSummary: `$R = ${ans}$ m`,
+          onApplyPreset: () => applyPreset(inputs),
+        };
+      },
+    },
+    {
+      id: 'channel-var-discharge',
+      label: t('マニング流量 Q 類題', "Manning's Q Variant"),
+      difficulty: 'standard',
+      build: (seed) => {
+        const rng = createRng(seed + 41);
+        const bottomWidth = randStep(rng, 1.5, 6.0, 0.5);
+        const depth = randStep(rng, 0.6, 2.4, 0.2);
+        const sideSlope = pickOne(rng, [0, 1.0, 1.5]);
+        const slopeRatio = pickOne(rng, [0.0005, 0.001, 0.002, 0.004, 0.005]);
+        const roughness = pickOne(rng, [0.012, 0.013, 0.015, 0.02, 0.025]);
+        const inputs: ChannelInputs = {
+          bottomWidth,
+          depth,
+          sideSlope,
+          slopeRatio,
+          roughness,
+        };
+        const res = calculateOpenChannelFlow(inputs);
+        const ans = roundTo(res.discharge, 2);
+
+        return {
+          id: 'channel-var-discharge',
+          isGenerated: true,
+          category: t('類題（マニング公式）', "Variant (Manning's Formula)"),
+          difficulty: 'standard',
+          intentTag: 'calculation',
+          title: t(
+            `類題：マニングの公式による等流流量 Q の算定（n = ${roughness}）`,
+            `Variant: Uniform-Flow Discharge Q via Manning's Formula (n = ${roughness})`
+          ),
+          statement: t(
+            `底幅 $B = ${bottomWidth}$ m、水深 $h = ${depth}$ m、法勾配 $m = ${sideSlope}$、水路勾配 $I = ${slopeRatio}$、粗度係数 $n = ${roughness}$ の開水路等流において、マニングの公式より流量 $Q$ (m³/s) を求めよ（$g = 9.80665\\text{ m/s}^2$ 規約・下り勾配 $I > 0$）。`,
+            `For uniform open-channel flow with $B = ${bottomWidth}$ m, $h = ${depth}$ m, side slope $m = ${sideSlope}$, slope $I = ${slopeRatio}$, and Manning's $n = ${roughness}$, find discharge $Q$ (m³/s).`
+          ),
+          mathContext: `v = \\frac{1}{n} R^{2/3} I^{1/2},\\quad Q = A v`,
+          kind: 'numeric',
+          expectedValue: ans,
+          tolerance: Math.max(0.06, roundTo(ans * 0.02, 2)),
+          unit: 'm³/s',
+          inputHint: t(`例: ${ans.toFixed(2)}`, `e.g. ${ans.toFixed(2)}`),
+          hint: t(
+            `断面積 $A = ${roundTo(res.area, 3)}$ m²、径深 $R = ${roundTo(res.hydraulicRadius, 3)}$ m、平均流速 $v = ${roundTo(res.velocity, 3)}$ m/s を順に算出します。`,
+            `Find area $A = ${roundTo(res.area, 3)}$ m², hydraulic radius $R = ${roundTo(res.hydraulicRadius, 3)}$ m, and velocity $v = ${roundTo(res.velocity, 3)}$ m/s.`
+          ),
+          steps: [
+            {
+              label: t('径深 $R$ と平均流速 $v$ を求める', 'Compute hydraulic radius $R$ and mean velocity $v$'),
+              math: `R = ${roundTo(res.hydraulicRadius, 3)}\\text{ m},\\quad v = \\frac{1}{${roughness}} (${roundTo(res.hydraulicRadius, 3)})^{2/3} (${slopeRatio})^{1/2} = ${roundTo(res.velocity, 3)}\\text{ m/s}`,
+            },
+            {
+              label: t('流量 $Q = A v$ を算出する', 'Compute discharge $Q = A v$'),
+              math: `Q = ${roundTo(res.area, 3)} \\times ${roundTo(res.velocity, 3)} = ${ans}\\text{ m}^3/\\text{s}`,
+            },
+          ],
+          answerSummary: `$Q = ${ans}$ m³/s`,
+          onApplyPreset: () => applyPreset(inputs),
+        };
+      },
     },
   ];
 }

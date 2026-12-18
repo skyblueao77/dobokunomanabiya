@@ -12,6 +12,7 @@ import { SvgMathText } from '../svg/SvgMathText';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
 import {
   buildSoilShearCh3Exercises,
+  buildSoilShearCh3ParametricTemplates,
   type SoilShearCh3Preset,
 } from './ch3DirectShearExercises';
 import { useI18n } from '../../utils/i18n';
@@ -66,6 +67,18 @@ export const Ch3DirectShear: React.FC<Ch3Props> = ({
   const exercises = useMemo(
     () =>
       buildSoilShearCh3Exercises((preset: SoilShearCh3Preset) => {
+        setBoundary(preset.boundary);
+        setDensity(preset.density);
+        if (preset.sigma0Kpa !== undefined) setSigma0Kpa(preset.sigma0Kpa);
+        if (preset.phiCvDeg !== undefined) setPhiCvDeg(preset.phiCvDeg);
+        setCKpa(preset.cKpa);
+        setDeltaMm(preset.deltaMm);
+      }, t),
+    [t]
+  );
+  const parametricTemplates = useMemo(
+    () =>
+      buildSoilShearCh3ParametricTemplates((preset: SoilShearCh3Preset) => {
         setBoundary(preset.boundary);
         setDensity(preset.density);
         if (preset.sigma0Kpa !== undefined) setSigma0Kpa(preset.sigma0Kpa);
@@ -693,6 +706,7 @@ export const Ch3DirectShear: React.FC<Ch3Props> = ({
       <ChapterExercisePanel
         chapterTitle={t('第3章：一面せん断（直接せん断）', 'Ch. 3: Direct Shear Test')}
         exercises={exercises}
+        parametricTemplates={parametricTemplates}
         completedIds={completedIds}
         onToggleDone={onToggleDone}
         onMarkDone={onMarkDone}

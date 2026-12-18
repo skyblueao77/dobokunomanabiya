@@ -23,7 +23,9 @@ import {
 } from '../../utils/exerciseUtils';
 import { mathMarkupToPlain } from '../../utils/mathMarkup';
 import { getSearchParamFromLocation } from '../../utils/router';
+import { type ParametricExerciseTemplate } from '../../utils/parametricEngine';
 import { useI18n } from '../../utils/i18n';
+import { ParametricExerciseSection } from './ParametricExerciseSection';
 
 export type {
   Exercise,
@@ -38,6 +40,7 @@ interface ChapterExercisePanelProps {
   heading?: string;
   progressLabel?: string;
   exercises: Exercise[];
+  parametricTemplates?: readonly ParametricExerciseTemplate[];
   completedIds: string[];
   onToggleDone: (id: string) => void;
   onMarkDone: (id: string) => void;
@@ -68,6 +71,7 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
   heading,
   progressLabel,
   exercises,
+  parametricTemplates,
   completedIds,
   onToggleDone,
   onMarkDone,
@@ -838,6 +842,9 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
             );
           })}
         </div>
+      )}
+      {parametricTemplates && parametricTemplates.length > 0 && (
+        <ParametricExerciseSection templates={parametricTemplates} />
       )}
     </section>
   );

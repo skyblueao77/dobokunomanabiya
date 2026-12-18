@@ -12,7 +12,11 @@ import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { SvgMathText } from '../svg/SvgMathText';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
-import { buildFemCh4Exercises, type FemCh4Preset } from './femCh4Exercises';
+import {
+  buildFemCh4Exercises,
+  buildFemCh4ParametricTemplates,
+  type FemCh4Preset,
+} from './femCh4Exercises';
 
 interface FemCh4Props {
   completedIds: string[];
@@ -115,6 +119,18 @@ export const FemCh4PlaneElasticity: React.FC<FemCh4Props> = ({
   const exercises = useMemo(
     () =>
       buildFemCh4Exercises((preset: FemCh4Preset) => {
+        setMode(preset.mode);
+        setLoadCase(preset.loadCase);
+        setHeight(preset.height);
+        setPoisson(preset.poisson);
+        setLoadMagnitude(preset.loadMagnitude);
+        if (preset.field !== undefined) setField(preset.field);
+      }, t),
+    [t]
+  );
+  const parametricTemplates = useMemo(
+    () =>
+      buildFemCh4ParametricTemplates((preset: FemCh4Preset) => {
         setMode(preset.mode);
         setLoadCase(preset.loadCase);
         setHeight(preset.height);
@@ -476,6 +492,7 @@ export const FemCh4PlaneElasticity: React.FC<FemCh4Props> = ({
       <ChapterExercisePanel
         chapterTitle={t('第4章の確認演習', 'Chapter 4 Practice Exercises')}
         exercises={exercises}
+        parametricTemplates={parametricTemplates}
         completedIds={completedIds}
         onToggleDone={onToggleDone}
         onMarkDone={onMarkDone}

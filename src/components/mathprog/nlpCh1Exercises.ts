@@ -1,6 +1,12 @@
-import type { NlpModelId } from '../../utils/mathProgramming';
+import { evaluateNlpPoint, type NlpModelId } from '../../utils/mathProgramming';
 import type { Exercise } from '../../utils/exerciseUtils';
 import type { TranslateFn } from '../../utils/i18n';
+import {
+  createRng,
+  randStep,
+  roundTo,
+  type ParametricExerciseTemplate,
+} from '../../utils/parametricEngine';
 
 export interface NlpCh1Preset {
   modelId: NlpModelId;
@@ -139,3 +145,62 @@ export function buildNlpCh1Exercises(
     },
   ];
 }
+
+export function buildNlpCh1ParametricTemplates(
+  applyPreset: (preset: NlpCh1Preset) => void,
+  t: TranslateFn
+): ParametricExerciseTemplate[] {
+  return [
+    {
+      id: 'nlp-ch1-var-quad',
+      label: t('2次目的関数評価類題', 'Quadratic Function Evaluation Variant'),
+      difficulty: 'basic',
+      build: (seed) => {
+        const rng = createRng(seed);
+        const x1 = randStep(rng, -1.0, 4.0, 0.5);
+        const x2 = randStep(rng, -1.0, 3.0, 0.5);
+        const ev = evaluateNlpPoint('quad-convex', x1, x2);
+        const ans = roundTo(ev.value, 2);
+
+        return {
+          id: 'nlp-ch1-var-quad',
+          isGenerated: true,
+          category: t('類題（2次非線形計画）', 'Variant (Quadratic NLP)'),
+          difficulty: 'basic',
+          intentTag: 'calculation',
+          title: t(
+            `類題：点 (${x1}, ${x2}) における2次目的関数値 f(x1, x2)`,
+            `Variant: Objective Value f(${x1}, ${x2}) for Quadratic Model`
+          ),
+          statement: t(
+            `2次関数 $f(x_1, x_2) = 2x_1^2 - 2x_1 x_2 + x_2^2 - 6x_1 + 2x_2 + 10$ に対し、探索点 $\\mathbf{x} = (${x1}, ${x2})$ における目的関数値 $f(${x1}, ${x2})$ を求めよ（最小値は $\\mathbf{x}^* = (2, 1)$ での $5$）。`,
+            `For the quadratic function $f(x_1, x_2) = 2x_1^2 - 2x_1 x_2 + x_2^2 - 6x_1 + 2x_2 + 10$, evaluate $f(${x1}, ${x2})$ at probe point $\\mathbf{x} = (${x1}, ${x2})$ (global min is $5$ at $(2, 1)$).`
+          ),
+          mathContext: `f(x_1, x_2) = 2x_1^2 - 2x_1 x_2 + x_2^2 - 6x_1 + 2x_2 + 10`,
+          kind: 'numeric',
+          expectedValue: ans,
+          tolerance: 0.05,
+          unit: '',
+          inputHint: t(`例: ${ans.toFixed(1)}`, `e.g. ${ans.toFixed(1)}`),
+          hint: t(
+            '各項に $x_1, x_2$ を代入するか、完全平方 $f = (x_1 - 2)^2 + (x_1 - x_2 - 1)^2 + 5$ を用いると暗算でも検算できます。',
+            'Substitute $(x_1, x_2)$ directly or use the sum-of-squares form $f = (x_1 - 2)^2 + (x_1 - x_2 - 1)^2 + 5$.'
+          ),
+          steps: [
+            {
+              label: t('平方完成表現または多項式へ代入して値を計算する', 'Substitute point coordinates into objective function'),
+              math: `f(${x1}, ${x2}) = (${x1} - 2)^2 + (${x1} - (${x2}) - 1)^2 + 5 = ${ans}`,
+            },
+          ],
+          answerSummary: `$f(${x1}, ${x2}) = ${ans}$`,
+          onApplyPreset: () =>
+            applyPreset({
+              modelId: 'quad-convex',
+              point: [x1, x2],
+            }),
+        };
+      },
+    },
+  ];
+}
+

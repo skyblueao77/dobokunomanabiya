@@ -1,6 +1,16 @@
-import type { StrainSignConvention } from '../../utils/soilShearPhysics';
+import {
+  calculateStrainDefinitions,
+  type StrainSignConvention,
+} from '../../utils/soilShearPhysics';
 import type { Exercise } from '../../utils/exerciseUtils';
 import type { TranslateFn } from '../../utils/i18n';
+import {
+  createRng,
+  pickOne,
+  randStep,
+  roundTo,
+  type ParametricExerciseTemplate,
+} from '../../utils/parametricEngine';
 
 export interface SoilShearCh1Preset {
   convention: StrainSignConvention;
@@ -134,3 +144,73 @@ export function buildSoilShearCh1Exercises(
     },
   ];
 }
+
+export function buildSoilShearCh1ParametricTemplates(
+  applyPreset: (preset: SoilShearCh1Preset) => void,
+  t: TranslateFn
+): ParametricExerciseTemplate[] {
+  return [
+    {
+      id: 'shear-ch1-var-axial',
+      label: t('軸ひずみ定義類題', 'Axial Strain Variant'),
+      difficulty: 'basic',
+      build: (seed) => {
+        const rng = createRng(seed);
+        const h0Mm = pickOne(rng, [80, 100, 120, 150]);
+        const deltaMag = randStep(rng, 1.2, 6.0, 0.4);
+        const deltaHMm = roundTo(-deltaMag, 2);
+        const finalH = roundTo(h0Mm + deltaHMm, 2);
+        const res = calculateStrainDefinitions({
+          convention: 'compression',
+          h0Mm,
+          deltaHMm,
+          d0Mm: 50,
+          deltaDMm: 0.5,
+          gammaXYPct: 2.0,
+          e0: 0.8,
+        });
+        const ans = roundTo(res.epsAxialPct, 2);
+
+        return {
+          id: 'shear-ch1-var-axial',
+          isGenerated: true,
+          category: t('類題（圧縮正の軸ひずみ）', 'Variant (Compression-Positive Strain)'),
+          difficulty: 'basic',
+          intentTag: 'sign-boundary',
+          title: t(
+            `類題：供試体高さ $H_0 = ${h0Mm}$ mm 圧縮時の軸ひずみ $\\varepsilon_a$`,
+            `Variant: Axial Strain $\\varepsilon_a$ for $H_0 = ${h0Mm}$ mm Specimen`
+          ),
+          statement: t(
+            `初期高さ $H_0 = ${h0Mm}$ mm の円柱土供試体を軸方向に圧縮し、変形後の高さが $H = ${finalH}$ mm（$\\Delta H = ${deltaHMm}$ mm）となった。日本の土質力学標準規約（圧縮正）に基づく軸ひずみ $\\varepsilon_a$ (%) を求めよ。`,
+            `A cylindrical soil specimen of initial height $H_0 = ${h0Mm}$ mm compresses to $H = ${finalH}$ mm ($\\Delta H = ${deltaHMm}$ mm). Under the Japanese soil mechanics convention (compression positive), compute the axial strain $\\varepsilon_a$ (%).`
+          ),
+          mathContext: `\\varepsilon_a = -\\frac{H - H_0}{H_0} \\times 100\\;(\\%)`,
+          kind: 'numeric',
+          expectedValue: ans,
+          tolerance: 0.05,
+          unit: '%',
+          inputHint: t(`例: ${ans.toFixed(2)}`, `e.g. ${ans.toFixed(2)}`),
+          hint: t(
+            '土質力学では縮みを正とするため、高さ変化 $\\Delta H = H - H_0 < 0$ にマイナスを掛けて正値（%）にします。',
+            'Soil mechanics takes shortening as positive, so negate $\\Delta H = H - H_0 < 0$ and convert to percent.'
+          ),
+          steps: [
+            {
+              label: t('圧縮正の定義式に代入して百分率で求める', 'Substitute into compression-positive axial strain definition'),
+              math: `\\varepsilon_a = -\\frac{${finalH} - ${h0Mm}}{${h0Mm}} \\times 100 = ${ans}\\text{ \\%}`,
+            },
+          ],
+          answerSummary: `$\\varepsilon_a = ${ans}$ %`,
+          onApplyPreset: () =>
+            applyPreset({
+              convention: 'compression',
+              h0Mm,
+              deltaHMm,
+            }),
+        };
+      },
+    },
+  ];
+}
+

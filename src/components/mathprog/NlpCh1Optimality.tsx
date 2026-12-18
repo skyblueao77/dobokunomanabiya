@@ -12,7 +12,11 @@ import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { NlpContourPlot } from './NlpContourPlot';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
-import { buildNlpCh1Exercises, type NlpCh1Preset } from './nlpCh1Exercises';
+import {
+  buildNlpCh1Exercises,
+  buildNlpCh1ParametricTemplates,
+  type NlpCh1Preset,
+} from './nlpCh1Exercises';
 
 interface NlpCh1Props {
   completedIds: string[];
@@ -57,6 +61,15 @@ export const NlpCh1Optimality: React.FC<NlpCh1Props> = ({
   const exercises = useMemo(
     () =>
       buildNlpCh1Exercises((preset: NlpCh1Preset) => {
+        setModelId(preset.modelId);
+        setX1(preset.point[0]);
+        setX2(preset.point[1]);
+      }, t),
+    [t]
+  );
+  const parametricTemplates = useMemo(
+    () =>
+      buildNlpCh1ParametricTemplates((preset: NlpCh1Preset) => {
         setModelId(preset.modelId);
         setX1(preset.point[0]);
         setX2(preset.point[1]);
@@ -303,6 +316,7 @@ export const NlpCh1Optimality: React.FC<NlpCh1Props> = ({
           'Chapter 1: Unconstrained Optimality Conditions & Hessian Matrix'
         )}
         exercises={exercises}
+        parametricTemplates={parametricTemplates}
         completedIds={completedIds}
         onToggleDone={onToggleDone}
         onMarkDone={onMarkDone}

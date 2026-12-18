@@ -1,6 +1,17 @@
-import type { DirectShearBoundary, SoilDensityState } from '../../utils/soilShearPhysics';
+import {
+  calculateDirectShearResponse,
+  type DirectShearBoundary,
+  type SoilDensityState,
+} from '../../utils/soilShearPhysics';
 import type { Exercise } from '../../utils/exerciseUtils';
 import type { TranslateFn } from '../../utils/i18n';
+import {
+  createRng,
+  pickOne,
+  randInt,
+  roundTo,
+  type ParametricExerciseTemplate,
+} from '../../utils/parametricEngine';
 
 export interface SoilShearCh3Preset {
   boundary: DirectShearBoundary;
@@ -141,3 +152,76 @@ export function buildSoilShearCh3Exercises(
     },
   ];
 }
+
+export function buildSoilShearCh3ParametricTemplates(
+  applyPreset: (preset: SoilShearCh3Preset) => void,
+  t: TranslateFn
+): ParametricExerciseTemplate[] {
+  return [
+    {
+      id: 'shear-ch3-var-coulomb',
+      label: t('クーロン破壊規準類題', 'Coulomb Shear Strength Variant'),
+      difficulty: 'basic',
+      build: (seed) => {
+        const rng = createRng(seed);
+        const sigma0Kpa = randInt(rng, 4, 13) * 20;
+        const phiCvDeg = pickOne(rng, [28, 30, 32, 34, 36]);
+        const cKpa = pickOne(rng, [0, 5, 10, 15, 20]);
+        const res = calculateDirectShearResponse({
+          boundary: 'constant-pressure',
+          density: 'loose',
+          sigma0Kpa,
+          phiCvDeg,
+          cKpa,
+          deltaMm: 8.0,
+        });
+        const coulombTau = cKpa + sigma0Kpa * Math.tan((phiCvDeg * Math.PI) / 180);
+        const ans = roundTo(coulombTau, 1);
+        const tol = Math.max(0.8, roundTo(Math.abs(ans - res.tauPeakKpa) + 0.5, 1));
+
+        return {
+          id: 'shear-ch3-var-coulomb',
+          isGenerated: true,
+          category: t('類題（定圧一面せん断・クーロン式）', 'Variant (Coulomb Failure Criterion)'),
+          difficulty: 'basic',
+          intentTag: 'calculation',
+          title: t(
+            `類題：定圧一面せん断（σ = ${sigma0Kpa} kPa, φ = ${phiCvDeg}°）の破壊せん断強度`,
+            `Variant: Direct Shear Failure Strength (sigma = ${sigma0Kpa} kPa, phi = ${phiCvDeg} deg)`
+          ),
+          statement: t(
+            `粘着力 $c = ${cKpa}$ kPa、限界状態内部摩擦角 $\\phi_{cv} = ${phiCvDeg}^\\circ$ の緩い土供試体を、定圧一面せん断試験において垂直応力 $\\sigma = ${sigma0Kpa}$ kPa（全応力・圧縮正）のもとでせん断したときの破壊せん断応力 $\\tau_f$ (kPa) を求めよ。`,
+            `A loose soil with cohesion $c = ${cKpa}$ kPa and critical-state friction angle $\\phi_{cv} = ${phiCvDeg}^\\circ$ undergoes constant-pressure direct shear under normal stress $\\sigma = ${sigma0Kpa}$ kPa (compression positive). Compute the shear strength $\\tau_f$ (kPa).`
+          ),
+          mathContext: `\\tau_f = c + \\sigma \\tan\\phi_{cv}`,
+          kind: 'numeric',
+          expectedValue: ans,
+          tolerance: tol,
+          unit: 'kPa',
+          inputHint: t(`例: ${ans.toFixed(1)}`, `e.g. ${ans.toFixed(1)}`),
+          hint: t(
+            '緩い砂の定圧試験ではピーク膨張項がないため、モールのクーロン破壊規準 $\\tau_f = c + \\sigma \\tan\\phi_{cv}$ をそのまま適用します。',
+            'In loose soil under constant pressure without dilation peak, apply the Coulomb failure law $\\tau_f = c + \\sigma \\tan\\phi_{cv}$ directly.'
+          ),
+          steps: [
+            {
+              label: t('クーロンの破壊規準へ数値を代入する', 'Substitute $c$, $\\sigma$, and $\\phi_{cv}$ into Coulomb criterion'),
+              math: `\\tau_f = ${cKpa} + ${sigma0Kpa} \\tan(${phiCvDeg}^\\circ) = ${ans}\\text{ kPa}`,
+            },
+          ],
+          answerSummary: `$\\tau_f = ${ans}$ kPa`,
+          onApplyPreset: () =>
+            applyPreset({
+              boundary: 'constant-pressure',
+              density: 'loose',
+              sigma0Kpa,
+              phiCvDeg,
+              cKpa,
+              deltaMm: 8.0,
+            }),
+        };
+      },
+    },
+  ];
+}
+
