@@ -120,5 +120,132 @@ export function buildCh5ElasticGroundStressExercises(
           divisions: 20,
         }),
     },
+    {
+      id: 'ch5-q3',
+      title: t(
+        '問3：水平距離 $r = z$ におけるオフアクシス Boussinesq 鉛直応力増分 $\\Delta\\sigma_z$',
+        'Q3: Off-Axis Boussinesq Vertical Stress $\\Delta\\sigma_z$ at Radial Distance $r = z$'
+      ),
+      category: t('Boussinesq 影響係数の減衰', 'Boussinesq Radial Attenuation'),
+      difficulty: 'standard',
+      intentTag: 'calculation',
+      statement: t(
+        '半無限弾性地盤の表面に集中荷重 $P = 800$ kN が作用している。水平離隔距離 $r = 2.0$ m、深さ $z = 2.0$ m（$r/z = 1.0$）における鉛直応力増分 $\\Delta\\sigma_z$（kPa）を求めよ。',
+        'A point load $P = 800$ kN acts on a semi-infinite elastic half-space. Compute the vertical stress increment $\\Delta\\sigma_z$ (kPa) at radial offset $r = 2.0$ m and depth $z = 2.0$ m ($r/z = 1.0$).'
+      ),
+      kind: 'numeric',
+      expectedValue: 16.88,
+      tolerance: 0.4,
+      unit: 'kPa',
+      inputHint: t('例: 16.88', 'e.g. 16.88'),
+      hint: t(
+        '$r/z = 1$ のとき $[1 + (r/z)^2]^{-5/2} = 2^{-2.5} = 1/(4\\sqrt{2}) \\approx 0.17678$ となります。',
+        'At $r/z = 1$, $[1 + (r/z)^2]^{-5/2} = 2^{-2.5} = 1/(4\\sqrt{2}) \\approx 0.17678$.'
+      ),
+      steps: [
+        {
+          label: t('$r = z = 2.0$ m を Boussinesq の式に代入する', 'Substitute $r = z = 2.0$ m into the Boussinesq formula'),
+          math: '\\Delta\\sigma_z = \\frac{3 \\times 800}{2\\pi \\times 2.0^2}\\left(1 + 1^2\\right)^{-5/2} = \\frac{300}{\\pi}\\cdot\\frac{1}{4\\sqrt{2}} \\approx 16.88\\text{ kPa}',
+        },
+      ],
+      answerSummary: '$\\Delta\\sigma_z \\approx 16.88$ kPa',
+      onApplyPreset: () =>
+        applyPreset({
+          subMode: 'boussinesq',
+          loadP: 800,
+          evalR: 2.0,
+          evalZB: 2.0,
+        }),
+    },
+    {
+      id: 'ch5-q4',
+      title: t(
+        '問4：地下構造物直上の許容応力増分から求める最大基礎集中荷重 $P_{\\max}$',
+        'Q4: Inverse Design of Maximum Surface Point Load $P_{\\max}$ Above Buried Pipe'
+      ),
+      category: t('応力伝播の逆算設計', 'Inverse Design'),
+      difficulty: 'exam',
+      intentTag: 'inverse-design',
+      statement: t(
+        '深さ $z = 4.0$ m に埋設された地下管路の直上（$r = 0$ m）における Boussinesq 鉛直応力増分 $\\Delta\\sigma_z$ を $30$ kPa 以下に抑えたい。地表面に許される最大集中荷重 $P_{\\max}$（kN）を求めよ。',
+        'To limit the Boussinesq vertical stress increment above a buried utility at depth $z = 4.0$ m ($r = 0$ m) to $\\Delta\\sigma_z \\le 30$ kPa, compute the maximum allowable surface point load $P_{\\max}$ (kN).'
+      ),
+      kind: 'numeric',
+      expectedValue: 1005.31,
+      tolerance: 3.0,
+      unit: 'kN',
+      inputHint: t('例: 1005.3', 'e.g. 1005.3'),
+      hint: t(
+        '$r = 0$ より $\\Delta\\sigma_z = \\frac{3P}{2\\pi z^2} \\le 30$ を $P$ について解き、$P_{\\max} = \\frac{2\\pi z^2 \\Delta\\sigma_z}{3}$ を計算します。',
+        'Since $r = 0$, solve $\\Delta\\sigma_z = \\frac{3P}{2\\pi z^2} \\le 30$ to obtain $P_{\\max} = \\frac{2\\pi z^2 \\Delta\\sigma_z}{3}$.'
+      ),
+      steps: [
+        {
+          label: t('Boussinesq 直下公式を $P$ について逆算する', 'Invert the centerline Boussinesq equation for $P$'),
+          math: 'P_{\\max} = \\frac{2\\pi \\times 4.0^2 \\times 30}{3} = 320\\pi \\approx 1005.31\\text{ kN}',
+        },
+      ],
+      answerSummary: '$P_{\\max} = 320\\pi \\approx 1005.31$ kN',
+      onApplyPreset: () =>
+        applyPreset({
+          subMode: 'boussinesq',
+          loadP: 1005,
+          evalR: 0,
+          evalZB: 4.0,
+        }),
+    },
+    {
+      id: 'ch5-q5',
+      title: t(
+        '問5：Boussinesq 集中荷重解・Flamant 線荷重解・帯荷重の減衰比較',
+        'Q5: Stress Bulb Attenuation & Superposition for Point vs. Strip Loads'
+      ),
+      category: t('弾性地盤内応力の性質', 'Elastic Ground Stress Properties'),
+      difficulty: 'basic',
+      intentTag: 'concept',
+      statement: t(
+        '半無限線形弾性地盤における Boussinesq 集中荷重解と帯状荷重（線形重ね合わせ）の特徴として正しいものはどれか。',
+        'Which statement correctly describes Boussinesq point-load stresses and linear superposition for strip loads on a homogeneous half-space?'
+      ),
+      kind: 'choice',
+      choices: [
+        {
+          id: 'linear-superposition-bulb',
+          label: t(
+            '線形弾性の重ね合わせの原理が成り立つため、帯状等分布荷重は微小線荷重 (Flamant 解) の積分に一致し、直下の応力増分 $\\Delta\\sigma_z$ は集中荷重（$\\propto 1/z^2$）より帯荷重（遠方で $\\propto 1/z$）のほうが深部まで伝わりやすい',
+            'By linearity, strip loads equal the integral of Flamant line loads; $\\Delta\\sigma_z$ beneath a strip attenuates slower with depth ($\\propto 1/z$ far field) than beneath a point load ($\\propto 1/z^2$)'
+          ),
+        },
+        {
+          id: 'point-independent-nu',
+          label: t(
+            'Boussinesq の鉛直応力 $\\Delta\\sigma_z$ だけでなく、水平応力 $\\Delta\\sigma_r$ や接線応力 $\\Delta\\sigma_\\theta$ もポアソン比 $\\nu$ に一切依存しない',
+            'Not only $\\Delta\\sigma_z$, but also radial stress $\\Delta\\sigma_r$ and hoop stress $\\Delta\\sigma_\\theta$ are completely independent of Poisson’s ratio $\\nu$'
+          ),
+        },
+        {
+          id: 'strip-faster-decay',
+          label: t(
+            '帯状等分布荷重の幅 $B$ が大きくなるほど、同じ深さ $z$ における中心軸直下の応力比 $\\Delta\\sigma_z / q$ は小さくなる',
+            'Widening strip width $B$ at fixed depth $z$ reduces the centerline stress ratio $\\Delta\\sigma_z / q$'
+          ),
+        },
+      ],
+      correctChoiceId: 'linear-superposition-bulb',
+      hint: t(
+        '$\\Delta\\sigma_z$ は $\\nu$ に非依存ですが $\\Delta\\sigma_r$ には $(1-2\\nu)$ 項が含まれ、載荷幅 $B$ が大きいほど応力球根（stress bulb）は深くまで届きます。',
+        'Note $\\Delta\\sigma_r$ contains $(1 - 2\\nu)$, and wider footings propagate the $0.1q$ stress bulb deeper ($z \\approx 2B$–$4B$).'
+      ),
+      steps: [
+        {
+          label: t('重ね合わせと深さ方向減衰の次数を確認する', 'Confirm linear superposition and depth-decay orders'),
+          math: '\\Delta\\sigma_{z,\\text{point}} \\propto \\frac{P}{z^2},\\qquad \\Delta\\sigma_{z,\\text{strip}} = \\int_{-B/2}^{B/2} d\\sigma_{z,\\text{line}} \\propto \\frac{qB}{z}\\;(z \\gg B)',
+        },
+      ],
+      answerSummary: t(
+        '線形弾性の重ね合わせが厳密に成り立ち、幅を持つ帯荷重は集中荷重より深部まで応力が伝わる',
+        'Linear superposition holds strictly, and wider strip loads propagate stress deeper than single point loads'
+      ),
+    },
   ];
 }

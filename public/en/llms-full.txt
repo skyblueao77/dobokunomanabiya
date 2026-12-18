@@ -21,7 +21,7 @@ The portal covers 4 subjects and 13 units plus a formula cheat sheet & unit conv
 Following standard Japanese civil engineering textbooks, Soil Mechanics uses compression positive (+) and tension negative (−), while Structural Mechanics draws Bending Moment Diagrams (BMD) on the tension side (positive downward). Because mechanical engineering often uses tension positive, sign conventions are explicitly noted on each unit and on the Reference page.
 
 ### What optimization methods are covered in Mathematical Programming?
-Linear Programming covers formulation & graphical solving, Gauss–Jordan pivoting, simplex tableaus (including two-phase), duality & complementarity, sensitivity analysis, and transportation/assignment problems (10 exercises). Nonlinear Programming covers 1st/2nd-order optimality & Hessian tests, strict convexity & Envelope Theorem sensitivity, and multivariate Newton's method (6 exercises).
+Linear Programming covers formulation & graphical solving, Gauss–Jordan pivoting, simplex tableaus (including two-phase), duality & complementarity, sensitivity analysis, and transportation/assignment problems (25 exercises). Nonlinear Programming covers 1st/2nd-order optimality & Hessian tests, strict convexity & Envelope Theorem sensitivity, and multivariate Newton's method (15 exercises).
 
 ### Can I use simulation results for real engineering design or construction decisions?
 No. Never use this site for structural design, construction planning, safety checks, capital budgeting, or emergency dispatch. It is a work-in-progress educational prototype that uses simplified models and may contain errors; always rely on official codes and licensed engineers.

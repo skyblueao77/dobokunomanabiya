@@ -120,6 +120,136 @@ export function buildLpCh3Exercises(
           deltaB: 0.5,
         }),
     },
+    {
+      id: 'lp-ch3-q3',
+      title: t(
+        '問3：2制約生産最適化における第2資源のシャドー・プライス $y_2^*$',
+        'Q3: Second Resource Shadow Price $y_2^*$ from Dual Equations'
+      ),
+      category: t('双対変数の算出', 'Dual Variable Calculation'),
+      difficulty: 'standard',
+      intentTag: 'calculation',
+      statement: t(
+        '主問題 $\\max 40x_1 + 30x_2,\\; \\text{s.t. } 2x_1 + x_2 \\le 16,\\; x_1 + x_2 \\le 10,\\; x_1, x_2 \\ge 0$ の最適解は $(x_1^*, x_2^*) = (6, 4)$ である。第2制約（$x_1 + x_2 \\le 10$）に対応する双対変数（シャドー・プライス）$y_2^*$ を求めよ。',
+        'For $\\max 40x_1 + 30x_2$ s.t. $2x_1 + x_2 \\le 16$, $x_1 + x_2 \\le 10$, and $x_1, x_2 \\ge 0$, the primal optimum is $(x_1^*, x_2^*) = (6, 4)$. Compute the dual variable (shadow price) $y_2^*$ of the second constraint.'
+      ),
+      mathContext: '2y_1^* + y_2^* = 40,\\quad y_1^* + y_2^* = 30\\quad (x_1^* > 0,\\; x_2^* > 0)',
+      kind: 'numeric',
+      expectedValue: 20,
+      tolerance: 0.1,
+      unit: '',
+      inputHint: t('例: 20', 'e.g. 20'),
+      hint: t(
+        '$x_1^* = 6 > 0,\\; x_2^* = 4 > 0$ より相補性条件から両方の双対制約が等号で成り立ちます：$2y_1^* + y_2^* = 40,\\; y_1^* + y_2^* = 30$。',
+        'Since both $x_1^*, x_2^* > 0$, complementary slackness enforces equality in both dual constraints.'
+      ),
+      steps: [
+        {
+          label: t('双対連立方程式を解いて $y_1^*, y_2^*$ を求める', 'Solve dual equations for $y_1^*$ and $y_2^*$'),
+          math: t(
+            'y_1^* = 40 - 30 = 10,\\quad y_2^* = 30 - 10 = 20\\quad (\\text{検算: } 16\\times 10 + 10\\times 20 = 360 = z^*)',
+            'y_1^* = 40 - 30 = 10,\\quad y_2^* = 30 - 10 = 20\\quad (\\text{Check: } 16\\times 10 + 10\\times 20 = 360 = z^*)'
+          ),
+        },
+      ],
+      answerSummary: '$y_2^* = 20$ ($y_1^* = 10$, $z^* = w^* = 360$)',
+      onApplyPreset: () =>
+        applyPreset({
+          presetId: 'concrete-mix',
+          selectedConstraint: 1,
+          deltaB: 1,
+        }),
+    },
+    {
+      id: 'lp-ch3-q4',
+      title: t(
+        '問4：余裕制約（$s_2 > 0$）と相補性条件を活用した第3双対変数 $y_3^*$',
+        'Q4: Third Dual Variable $y_3^*$ via Complementary Slackness ($s_2 > 0$)'
+      ),
+      category: t('相補性条件（CS定理）', 'Complementary Slackness'),
+      difficulty: 'exam',
+      intentTag: 'sign-boundary',
+      statement: t(
+        '主問題 $\\max 12x_1 + 10x_2,\\; \\text{s.t. } 3x_1 + 2x_2 \\le 22,\\; x_1 + 2x_2 \\le 18,\\; x_2 \\le 5,\\; x_1, x_2 \\ge 0$ の最適解は $(x_1^*, x_2^*) = (4, 5)$ である。第2制約には余裕（$s_2^* = 4 > 0$）が生じることに注目し、第3制約 ($x_2 \\le 5$) に対応する双対変数 $y_3^*$ を求めよ。',
+        'For $\\max 12x_1 + 10x_2$ s.t. $3x_1 + 2x_2 \\le 22$, $x_1 + 2x_2 \\le 18$, $x_2 \\le 5$, $x_1, x_2 \\ge 0$, the optimum is $(4, 5)$. Noting slack in constraint 2 ($s_2^* = 4 > 0$), compute the dual variable $y_3^*$ associated with $x_2 \\le 5$.'
+      ),
+      mathContext: 's_2^* > 0 \\implies y_2^* = 0,\\quad 3y_1^* + y_2^* = 12,\\quad 2y_1^* + 2y_2^* + y_3^* = 10',
+      kind: 'numeric',
+      expectedValue: 2,
+      tolerance: 0.05,
+      unit: '',
+      inputHint: t('例: 2', 'e.g. 2'),
+      hint: t(
+        '$s_2^* = 4 > 0$ より $y_2^* = 0$。また $x_1^*, x_2^* > 0$ より $3y_1^* = 12 \\implies y_1^* = 4$、続いて $2(4) + y_3^* = 10$ を解きます。',
+        '$s_2^* > 0 \\implies y_2^* = 0$. Since $x_1^*, x_2^* > 0$, $3y_1^* = 12 \\implies y_1^* = 4$, leaving $2(4) + y_3^* = 10$.'
+      ),
+      steps: [
+        {
+          label: t('相補性定理から $y_2^* = 0$ を確定し、双対等式を解く', 'Apply $s_2^* y_2^* = 0$ and solve dual equations'),
+          math: 'y_2^* = 0,\\; 3y_1^* = 12 \\implies y_1^* = 4,\\quad 2(4) + 0 + y_3^* = 10 \\implies y_3^* = 2',
+        },
+      ],
+      answerSummary: '$y_3^* = 2$ ($y_1^* = 4, y_2^* = 0$, $22(4)+18(0)+5(2) = 98 = z^*$)',
+      onApplyPreset: () =>
+        applyPreset({
+          presetId: 'standard-3var',
+          selectedConstraint: 2,
+          deltaB: 1,
+        }),
+    },
+    {
+      id: 'lp-ch3-q5',
+      title: t(
+        '問5：弱双対定理・強双対定理と資源シャドー・プライスの経済解釈',
+        'Q5: Weak/Strong Duality & Complementary Slackness Interpretation'
+      ),
+      category: t('双対定理の理論', 'Duality Theory'),
+      difficulty: 'basic',
+      intentTag: 'concept',
+      statement: t(
+        '最大化主問題 $\\max \\mathbf{c}^T\\mathbf{x}$ とその最小化双対問題 $\\min \\mathbf{b}^T\\mathbf{y}$ の間に成り立つ弱双対定理・強双対定理・相補性条件について正しい記述はどれか。',
+        'Which statement accurately characterizes Weak Duality, Strong Duality, and Complementary Slackness between a primal max LP and its dual min LP?'
+      ),
+      kind: 'choice',
+      choices: [
+        {
+          id: 'weak-strong-cs',
+          label: t(
+            '任意の実行可能解対では常に $\\mathbf{c}^T\\mathbf{x} \\le \\mathbf{b}^T\\mathbf{y}$（弱双対）、最適解対では $\\mathbf{c}^T\\mathbf{x}^* = \\mathbf{b}^T\\mathbf{y}^*$（強双対）が成り立ち、スラックが残る（$s_i^* > 0$）資源のシャドー・プライス $y_i^*$ は必ず $0$ になる',
+            'Any feasible pair satisfies $\\mathbf{c}^T\\mathbf{x} \\le \\mathbf{b}^T\\mathbf{y}$ (weak duality), optimal pairs achieve $\\mathbf{c}^T\\mathbf{x}^* = \\mathbf{b}^T\\mathbf{y}^*$ (strong duality), and any slack constraint ($s_i^* > 0$) has zero shadow price ($y_i^* = 0$)'
+          ),
+        },
+        {
+          id: 'primal-exceeds-dual',
+          label: t(
+            '主問題の最適値は常に双対問題の最小値より厳密に大きくなる（$\\mathbf{c}^T\\mathbf{x}^* > \\mathbf{b}^T\\mathbf{y}^*$）',
+            'For bounded LPs, primal optimal profit strictly exceeds the dual optimal value ($\\mathbf{c}^T\\mathbf{x}^* > \\mathbf{b}^T\\mathbf{y}^*$)'
+          ),
+        },
+        {
+          id: 'slack-positive-shadow',
+          label: t(
+            '使い残しのある資源（$s_i^* > 0$）のほうが不足資源よりも高いシャドー・プライス $y_i^* > 0$ を持つ',
+            'Abundant constraints with positive slack ($s_i^* > 0$) carry strictly higher shadow prices than bottleneck constraints'
+          ),
+        },
+      ],
+      correctChoiceId: 'weak-strong-cs',
+      hint: t(
+        '余っている資源を1単位買い足しても最適利益は増えないため、限界価値 $y_i^*$ はゼロになります。',
+        'Extra units of an unexhausted resource cannot increase optimal profit, so its shadow price must vanish.'
+      ),
+      steps: [
+        {
+          label: t('弱・強双対関係と相補性条件を確認する', 'Verify weak/strong duality and complementary slackness'),
+          math: '\\mathbf{c}^T\\mathbf{x} \\le \\mathbf{c}^T\\mathbf{x}^* = \\mathbf{b}^T\\mathbf{y}^* \\le \\mathbf{b}^T\\mathbf{y},\\qquad s_i^* y_i^* = 0',
+        },
+      ],
+      answerSummary: t(
+        '強双対性で $\\mathbf{c}^T\\mathbf{x}^* = \\mathbf{b}^T\\mathbf{y}^*$ が成り立ち、余剰スラック $s_i^* > 0$ の資源は $y_i^* = 0$ となる',
+        'Strong duality gives $\\mathbf{c}^T\\mathbf{x}^* = \\mathbf{b}^T\\mathbf{y}^*$ and slack constraints ($s_i^* > 0$) enforce $y_i^* = 0$'
+      ),
+    },
   ];
 }
 

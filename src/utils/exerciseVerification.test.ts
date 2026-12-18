@@ -49,6 +49,8 @@ import {
 } from './civilPhysics';
 import {
   calculateBoussinesqPoint,
+  calculateBoussinesqSurfaceSettlement,
+  calculateCauchy3D,
   calculateHookeDeformation,
   calculateMohrPole2D,
   calculatePrincipalAndInvariants,
@@ -78,6 +80,7 @@ import {
 } from './matrixFemPhysics';
 import { calculateMohrCircle } from './mohrPhysics';
 import {
+  calculateConsolidationVsShear,
   calculateDirectShearResponse,
   calculateStrainDefinitions,
   calculateTriaxialResponse,
@@ -1286,6 +1289,377 @@ describe('all 13 units exercise integrity, i18n hygiene & solver verification', 
     verifyNumeric(nlp, 'nlp-ch2-q2', nlp2Res.dxDtheta[0]);
     const nlp3Steps = runNewtonMethod('infra-cost', [1, 1], 3);
     verifyNumeric(nlp, 'nlp-ch3-q1', nlp3Steps[1].x[0]);
+
+    // PR 4 expanded Soil Mechanics & MathProg numeric solver verifications
+    const pr4Mohr = unitExercises['mohr-circle'];
+    verifyNumeric(
+      pr4Mohr,
+      'mohr-q4',
+      calculateMohrCircle({
+        sigma1: 240,
+        sigma3: 80,
+        theta: 15,
+        c: 20,
+        phi: 30,
+        u: 0,
+        useEffectiveStress: false,
+      }).tauTheta
+    );
+    const m5Check = calculateMohrCircle({
+      sigma1: 300,
+      sigma3: 180,
+      theta: 45,
+      c: 0,
+      phi: 30,
+      u: 120,
+      useEffectiveStress: true,
+    });
+    expect(Math.abs(m5Check.radius - m5Check.maxAllowableRadius)).toBeLessThan(0.05);
+    verifyNumeric(pr4Mohr, 'mohr-q5', 120);
+    verifyNumeric(
+      pr4Mohr,
+      'mohr-q6',
+      calculateMohrCircle({
+        sigma1: 80,
+        sigma3: -40,
+        theta: 60,
+        c: 20,
+        phi: 30,
+        u: 0,
+        useEffectiveStress: false,
+      }).sigmaThetaTotal
+    );
+    verifyNumeric(
+      pr4Mohr,
+      'mohr-q7',
+      calculateMohrCircle({
+        sigma1: 280,
+        sigma3: 120,
+        theta: 45,
+        c: 0,
+        phi: 30,
+        u: 0,
+        useEffectiveStress: true,
+      }).safetyFactor!
+    );
+
+    const pr4Rankine = unitExercises['rankine-earth-pressure'];
+    verifyNumeric(
+      pr4Rankine,
+      'rankine-q4',
+      calculateRankineEarthPressure({ height: 3, gamma: 18, phi: 30, c: 0, q: 0 }).totalPassiveForce
+    );
+    verifyNumeric(
+      pr4Rankine,
+      'rankine-q5',
+      calculateRankineEarthPressure({ height: 5, gamma: 18, phi: 30, c: 0, q: 15 }).totalActiveForce
+    );
+    verifyNumeric(
+      pr4Rankine,
+      'rankine-q6',
+      calculateRankineEarthPressure({ height: 6, gamma: 18, phi: 0, c: 18, q: 0 }).totalActiveForce
+    );
+    expect(
+      calculateRankineEarthPressure({ height: 5, gamma: 18, phi: 0, c: 15, q: 30 }).paTop
+    ).toBeCloseTo(0, 4);
+    verifyNumeric(pr4Rankine, 'rankine-q7', 30);
+
+    const pr4Cont = unitExercises['geomechanics-continuum'];
+    verifyNumeric(
+      pr4Cont,
+      'ch1-q3',
+      calculateCauchy3D(
+        { sxx: 100, syy: 100, szz: 200, txy: 0, tyz: 0, tzx: 40 },
+        [0.6, 0, 0.8]
+      ).sigmaN
+    );
+    verifyNumeric(
+      pr4Cont,
+      'ch1-q4',
+      flipTensorSign({ sxx: 150, syy: 120, szz: 220, txy: 0, tyz: 0, tzx: -45 }).tzx
+    );
+    verifyNumeric(pr4Cont, 'ch2-q3', calculateTransform2D(0, 0, 50, 45).sigmaXp);
+    expect(Math.abs(calculateTransform2D(180, 100, 40, 22.5).tauXpYp)).toBeLessThan(1e-6);
+    verifyNumeric(pr4Cont, 'ch2-q4', 22.5);
+    verifyNumeric(
+      pr4Cont,
+      'ch3-q3',
+      calculatePrincipalAndInvariants({ sxx: 210, syy: 150, szz: 90, txy: 0, tyz: 0, tzx: 0 }).j2
+    );
+    verifyNumeric(
+      pr4Cont,
+      'ch3-q4',
+      calculatePrincipalAndInvariants({ sxx: 160, syy: 100, szz: 100, txy: 40, tyz: 0, tzx: 0 })
+        .tauMax
+    );
+    verifyNumeric(
+      pr4Cont,
+      'ch4-q3',
+      calculateMohrPole2D({ sigmaX: 90, sigmaZ: 170, tauH: 30, theta: 45 }).sigma3
+    );
+    verifyNumeric(
+      pr4Cont,
+      'ch4-q4',
+      calculateMohrPole2D({ sigmaX: 140, sigmaZ: 220, tauH: 30, theta: 90 }).tauTheta
+    );
+    verifyNumeric(pr4Cont, 'ch5-q3', calculateBoussinesqPoint(800, 2.0, 2.0, 0.3).deltaSigmaZ);
+    const pMaxCh5 = (2 * Math.PI * 16 * 30) / 3;
+    expect(calculateBoussinesqPoint(pMaxCh5, 0, 4.0, 0.3).deltaSigmaZ).toBeCloseTo(30, 4);
+    verifyNumeric(pr4Cont, 'ch5-q4', pMaxCh5);
+    verifyNumeric(
+      pr4Cont,
+      'ch6-q3',
+      calculateHookeDeformation({
+        mode: 'k0-1d',
+        eMpa: 30,
+        nu: 0.2,
+        dSigmaX: 0,
+        dSigmaY: 0,
+        dSigmaZ: 90,
+        dTauXZ: 0,
+      }).epsZ * 100
+    );
+    verifyNumeric(pr4Cont, 'ch6-q4', calculateBoussinesqSurfaceSettlement(600, 2.0, 25, 0.25));
+
+    const pr4Shear = unitExercises['soil-strain-shear'];
+    verifyNumeric(
+      pr4Shear,
+      'shear-ch1-q3',
+      calculateStrainDefinitions({
+        convention: 'compression',
+        h0Mm: 100,
+        deltaHMm: -4,
+        d0Mm: 50,
+        deltaDMm: 0.5,
+        gammaXYPct: 0,
+        e0: 0.8,
+      }).epsVolPct
+    );
+    verifyNumeric(
+      pr4Shear,
+      'shear-ch1-q4',
+      calculateStrainDefinitions({
+        convention: 'compression',
+        h0Mm: 100,
+        deltaHMm: -6,
+        d0Mm: 50,
+        deltaDMm: 1.5,
+        gammaXYPct: 0,
+        e0: 0.8,
+      }).gammaMaxCompPct
+    );
+    verifyNumeric(
+      pr4Shear,
+      'shear-ch2-q3',
+      calculateConsolidationVsShear({
+        process: 'shear',
+        density: 'dense',
+        p0Kpa: 100,
+        k0: 0.5,
+        phiDeg: 30,
+        progress: 1,
+      }).criticalSlopeM
+    );
+    verifyNumeric(
+      pr4Shear,
+      'shear-ch2-q4',
+      calculateConsolidationVsShear({
+        process: 'consolidation',
+        density: 'dense',
+        p0Kpa: 100,
+        k0: 0.5,
+        phiDeg: 30,
+        progress: 0.8,
+      }).stressRatioEta
+    );
+    verifyNumeric(
+      pr4Shear,
+      'shear-ch3-q3',
+      calculateDirectShearResponse({
+        boundary: 'constant-pressure',
+        density: 'loose',
+        sigma0Kpa: 120,
+        phiCvDeg: 30,
+        cKpa: 0,
+        deltaMm: 6.0,
+      }).areaRatioPct
+    );
+    verifyNumeric(
+      pr4Shear,
+      'shear-ch3-q4',
+      calculateDirectShearResponse({
+        boundary: 'constant-pressure',
+        density: 'dense',
+        sigma0Kpa: 100,
+        phiCvDeg: 30,
+        cKpa: 0,
+        deltaMm: 1.6,
+      }).cApparentKpa
+    );
+    verifyNumeric(
+      pr4Shear,
+      'shear-ch4-q3',
+      calculateTriaxialResponse({
+        testType: 'CD',
+        soilHistory: 'nc-loose',
+        sigmaCPrimeKpa: 120,
+        backPressureKpa: 0,
+        skemptonB: 1.0,
+        skemptonAf: 0.75,
+        phiPrimeDeg: 30,
+        cPrimeKpa: 0,
+        loadRatio: 1.0,
+      }).qFailure
+    );
+    verifyNumeric(
+      pr4Shear,
+      'shear-ch4-q4',
+      calculateTriaxialResponse({
+        testType: 'CU-bar',
+        soilHistory: 'nc-loose',
+        sigmaCPrimeKpa: 100,
+        backPressureKpa: 0,
+        skemptonB: 1.0,
+        skemptonAf: 0.5,
+        phiPrimeDeg: 30,
+        cPrimeKpa: 0,
+        loadRatio: 1.0,
+      }).qFailure
+    );
+
+    const pr4Lp = unitExercises['lp-optimization'];
+    verifyNumeric(
+      pr4Lp,
+      'lp-ch1-q3',
+      solveLP2D({
+        sense: 'max',
+        c1: 6,
+        c2: 4,
+        constraints: [
+          { a1: 1, a2: 1, op: '<=', b: 10 },
+          { a1: 2, a2: 1, op: '<=', b: 14 },
+        ],
+      }).optimalValue!
+    );
+    expect(
+      solveLP2D({
+        sense: 'max',
+        c1: 10,
+        c2: 5,
+        constraints: [
+          { a1: 2, a2: 1, op: '<=', b: 12 },
+          { a1: 1, a2: 2, op: '<=', b: 12 },
+        ],
+      }).optimalValue
+    ).toBe(60);
+    verifyNumeric(pr4Lp, 'lp-ch1-q4', 10);
+    verifyNumeric(
+      pr4Lp,
+      'lp-ch2-q3',
+      runSimplexSteps({
+        sense: 'min',
+        c: [5, 6],
+        constraints: [
+          { a: [1, 2], op: '>=', b: 8 },
+          { a: [3, 2], op: '>=', b: 12 },
+        ],
+      }).optimalObjective!
+    );
+    verifyNumeric(
+      pr4Lp,
+      'lp-ch2-q4',
+      runSimplexSteps({
+        sense: 'max',
+        c: [6, 3, 2],
+        constraints: [
+          { a: [1, 1, 1], op: '<=', b: 12 },
+          { a: [2, 1, 0], op: '<=', b: 16 },
+        ],
+      }).optimalObjective!
+    );
+    verifyNumeric(
+      pr4Lp,
+      'lp-ch3-q3',
+      runSimplexSteps({
+        sense: 'max',
+        c: [40, 30],
+        constraints: [
+          { a: [2, 1], op: '<=', b: 16 },
+          { a: [1, 1], op: '<=', b: 10 },
+        ],
+      }).dualSolution[1]
+    );
+    verifyNumeric(
+      pr4Lp,
+      'lp-ch3-q4',
+      runSimplexSteps({
+        sense: 'max',
+        c: [12, 10],
+        constraints: [
+          { a: [3, 2], op: '<=', b: 22 },
+          { a: [1, 2], op: '<=', b: 18 },
+          { a: [0, 1], op: '<=', b: 5 },
+        ],
+      }).dualSolution[2]
+    );
+    const pr4StdSim = runSimplexSteps({
+      sense: 'max',
+      c: [5, 3, 7],
+      constraints: [
+        { a: [2, 1, 2], op: '<=', b: 24 },
+        { a: [1, 2, 3], op: '<=', b: 30 },
+      ],
+    });
+    const pr4StdOptStep = pr4StdSim.steps[pr4StdSim.steps.length - 1];
+    verifyNumeric(
+      pr4Lp,
+      'lp-ch4-q3',
+      analyzeRhsSensitivity(pr4StdOptStep, pr4StdSim.constraintVarCols[0], 0, -4).minDelta
+    );
+    verifyNumeric(pr4Lp, 'lp-ch4-q4', analyzeObjSensitivity(pr4StdOptStep, 2, 2).updatedZValue);
+    verifyNumeric(
+      pr4Lp,
+      'lp-ch5-q3',
+      solveTransportation(
+        [
+          [4, 7],
+          [6, 5],
+        ],
+        [20, 30],
+        [25, 25]
+      ).totalCost
+    );
+    verifyNumeric(
+      pr4Lp,
+      'lp-ch5-q4',
+      solveAssignmentManhattan(
+        [
+          { id: 'v1', label: 'V1', x: 0, y: 0 },
+          { id: 'v2', label: 'V2', x: 3, y: 0 },
+          { id: 'v3', label: 'V3', x: 5, y: 3 },
+        ],
+        [
+          { id: 't1', label: 'T1', x: 2, y: 0 },
+          { id: 't2', label: 'T2', x: 4, y: 1 },
+          { id: 't3', label: 'T3', x: 9, y: 3 },
+        ]
+      ).gap
+    );
+
+    const pr4Nlp = unitExercises['nlp-optimization'];
+    verifyNumeric(pr4Nlp, 'nlp-ch1-q3', evaluateNlpPoint('cubic-saddle', 1, 1).d2);
+    verifyNumeric(pr4Nlp, 'nlp-ch1-q4', evaluateNlpPoint('double-well', 0, 1).d2);
+    verifyNumeric(pr4Nlp, 'nlp-ch2-q3', solveParametricOptimum('log-quad', 1).dFDtheta);
+    verifyNumeric(pr4Nlp, 'nlp-ch2-q4', solveParametricOptimum('infra-cost', 2).fStar);
+    verifyNumeric(pr4Nlp, 'nlp-ch3-q3', runNewtonMethod('quad-convex', [0, 0], 2)[1].x[0]);
+    verifyNumeric(pr4Nlp, 'nlp-ch3-q4', runNewtonMethod('infra-cost', [2, 2], 2, 5)[1].x[1]);
+
+    const totalFixedExercises = UNIT_METADATA_LIST.reduce(
+      (sum, unit) => sum + unit.exerciseIds.length,
+      0
+    );
+    expect(totalFixedExercises).toBe(186);
+    expect(totalFixedExercises).toBeGreaterThanOrEqual(180);
 
     // Exhaustiveness guarantee: every numeric exercise across all 13 units was checked
     expect([...verifiedNumericIds].sort()).toEqual([...allNumericIds].sort());

@@ -89,7 +89,7 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await page.getByRole('link', { name: '日本語版へ切り替える' }).click();
     await expect(page).toHaveURL(/\/unit\/mohr-circle\?.*s1=220/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
-    await expect(page.getByText('演習達成: 1 / 3')).toBeVisible();
+    await expect(page.getByText('演習達成: 1 / 8')).toBeVisible();
   });
 
   test('BeamDiagramModule supports free numeric typing, presets, URL sync, and auto-graded exercise', async ({
@@ -228,7 +228,7 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await expect(dialog).toBeVisible();
     await dialog.getByRole('button', { name: '進捗をリセットする' }).click();
     await expect(dialog).toBeHidden();
-    await expect(page.getByText('演習達成: 0 / 3')).toBeVisible();
+    await expect(page.getByText('演習達成: 0 / 8')).toBeVisible();
   });
 
   test('SoilStrainShearCourseModule supports chapter navigation, interactive toggles, and auto-graded exercises', async ({

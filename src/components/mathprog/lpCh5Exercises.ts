@@ -133,5 +133,123 @@ export function buildLpCh5Exercises(
       ),
       onApplyPreset: () => applyPreset({ kind: 'assign' }),
     },
+    {
+      id: 'lp-ch5-q3',
+      title: t(
+        '問3：2供給源×2需要地 輸送問題の最小総輸送コスト算出',
+        'Q3: Minimum Total Cost of a 2×2 Construction Material Transportation Problem'
+      ),
+      category: t('輸送問題の最適配分', 'Transportation Optimization'),
+      difficulty: 'basic',
+      intentTag: 'calculation',
+      statement: t(
+        '生コン工場1（供給 20 m³）・工場2（供給 30 m³）から、現場1（需要 25 m³）・現場2（需要 25 m³）へ出荷する。輸送単価（千円/m³）が $c_{11}=4, c_{12}=7, c_{21}=6, c_{22}=5$ のとき、需要を満たす最小総輸送コスト（千円）を求めよ。',
+        'Plants 1 and 2 (supplies 20 and 30 m³) deliver concrete to Sites 1 and 2 (demands 25 and 25 m³) with unit costs $c_{11}=4, c_{12}=7, c_{21}=6, c_{22}=5$ (kJPY/m³). Find the minimum total transportation cost (kJPY).'
+      ),
+      mathContext: 'c = \\begin{pmatrix} 4 & 7 \\\\ 6 & 5 \\end{pmatrix},\\quad S = [20, 30],\\quad D = [25, 25]',
+      kind: 'numeric',
+      expectedValue: 235,
+      tolerance: 0.5,
+      unit: t('千円', 'kJPY'),
+      inputHint: t('例: 235', 'e.g. 235'),
+      hint: t(
+        '最安ルート $c_{11}=4$ に $x_{11}=20$ を満載し、現場1の不足分 $5$ を $x_{21}=5$、現場2の $25$ を $x_{22}=25$ に割り当てます。',
+        'Maximize shipment on cheapest edge $c_{11}=4$ ($x_{11}=20$), then assign $x_{21}=5$ and $x_{22}=25$.'
+      ),
+      steps: [
+        {
+          label: t('最適輸送量と最小総コストを計算する', 'Evaluate optimal shipments and total cost'),
+          math: 'C_{\\min} = 20(4) + 0(7) + 5(6) + 25(5) = 80 + 30 + 125 = 235',
+        },
+      ],
+      answerSummary: t('235 千円（$x_{11}=20, x_{21}=5, x_{22}=25$）', '235 kJPY ($x_{11}=20, x_{21}=5, x_{22}=25$)'),
+      onApplyPreset: () =>
+        applyPreset({ kind: 'transport', supply: [40, 28, 22], expandC: 0 }),
+    },
+    {
+      id: 'lp-ch5-q4',
+      title: t(
+        '問4：貪欲法（最短ペア順確定）と全体最適割当の合計距離差（ギャップ）',
+        'Q4: Optimality Gap Saved Over Greedy Heuristic in 3×3 Patrol Assignment'
+      ),
+      category: t('貪欲法 vs 全体最適化', 'Greedy Heuristic vs. Global Optimum'),
+      difficulty: 'standard',
+      intentTag: 'combined-application',
+      statement: t(
+        'パトロール車 $V_1(0,0), V_2(3,0), V_3(5,3)$ を橋梁 $T_1(2,0), T_2(4,1), T_3(9,3)$ へマンハッタン距離基準で1対1割当する（距離表：$V_1:[2,5,12],\\; V_2:[1,2,9],\\; V_3:[6,3,4]$ km）。近い組から順に確定する貪欲法（$V_2\\to T_1$, $V_3\\to T_2$, $V_1\\to T_3$）と比べ、全体最適化で合計距離を何 km 短縮できるか。',
+        'Assign patrol vehicles $V_1(0,0), V_2(3,0), V_3(5,3)$ 1-to-1 to bridges $T_1(2,0), T_2(4,1), T_3(9,3)$ with Manhattan distances $V_1:[2,5,12],\\; V_2:[1,2,9],\\; V_3:[6,3,4]$ km. How many km does global optimization save compared with greedy assignment ($V_2\\to T_1$, $V_3\\to T_2$, $V_1\\to T_3$)?'
+      ),
+      mathContext: 'D = \\begin{pmatrix} 2 & 5 & 12 \\\\ 1 & 2 & 9 \\\\ 6 & 3 & 4 \\end{pmatrix}',
+      kind: 'numeric',
+      expectedValue: 8,
+      tolerance: 0.1,
+      unit: 'km',
+      inputHint: t('例: 8', 'e.g. 8'),
+      hint: t(
+        '貪欲法合計は $1 + 3 + 12 = 16$ km ですが、全体最適解 $V_1\\to T_1\\,(2) + V_2\\to T_2\\,(2) + V_3\\to T_3\\,(4)$ は合計 $8$ km になります。',
+        'Greedy assignment sums to $1 + 3 + 12 = 16$ km, whereas global optimum $V_1\\to T_1(2) + V_2\\to T_2(2) + V_3\\to T_3(4) = 8$ km.'
+      ),
+      steps: [
+        {
+          label: t('貪欲法と全体最適の差（短縮距離ギャップ）を計算する', 'Subtract optimal total distance from greedy total distance'),
+          math: '\\text{Gap} = D_{\\text{greedy}} - D_{\\text{opt}} = (1 + 3 + 12) - (2 + 2 + 4) = 16 - 8 = 8\\text{ km}',
+        },
+      ],
+      answerSummary: t('8 km 短縮（貪欲 16 km → 全体最適 8 km）', '8 km saved (greedy 16 km → optimal 8 km)'),
+      onApplyPreset: () => applyPreset({ kind: 'assign' }),
+    },
+    {
+      id: 'lp-ch5-q5',
+      title: t(
+        '問5：輸送・割当問題の整数性（完全ユニモジュラ性）',
+        'Q5: Integrality Property (Total Unimodularity) in Network Assignment LPs'
+      ),
+      category: t('ネットワーク LP の構造', 'Total Unimodularity'),
+      difficulty: 'exam',
+      intentTag: 'concept',
+      statement: t(
+        '供給量・需要量が整数（割当問題ではすべて 1）である輸送問題・割当問題を連続変数の線形計画問題として解いたとき、得られる端点最適解について成り立つ性質はどれか。',
+        'When a transportation or assignment problem with integer supplies/demands is solved as a continuous LP ($x_{ij} \\ge 0$), what holds for its corner optimal solutions?'
+      ),
+      kind: 'choice',
+      choices: [
+        {
+          id: 'totally-unimodular',
+          label: t(
+            '係数行列が完全ユニモジュラ性（部分正方行列式が $0, \\pm 1$）を持つため、整数制約を明示せず LP として解いても端点解が自動的にすべて整数（割当問題なら $0$ か $1$）になる',
+            'Because its constraint matrix is totally unimodular (determinants in $\\{0, \\pm 1\\}$), basic optimal LP solutions are automatically integer-valued ($0$ or $1$ for assignment) without branch-and-bound'
+          ),
+        },
+        {
+          id: 'needs-rounding',
+          label: t(
+            'LP 連続緩和の最適解には常に $0.5$ などの分数割当が含まれるため、実務では必ず分枝限定法または四捨五入が必須である',
+            'Continuous LP solutions generally contain fractional $0.5$ assignments, requiring branch-and-bound rounding'
+          ),
+        },
+        {
+          id: 'only-greedy-integer',
+          label: t(
+            '輸送台数や割当数が整数値になるのは貪欲法を用いた場合だけであり、シンプレックス法では非整数になる',
+            'Only greedy heuristics produce integer shipments, whereas simplex outputs non-integer flows'
+          ),
+        },
+      ],
+      correctChoiceId: 'totally-unimodular',
+      hint: t(
+        'ネットワークのノード・アーク接続行列の任意の小行列式が $0, +1, -1$ しかとらないという著しい性質（Total Unimodularity）に着目します。',
+        'Recall that network node-arc incidence matrices are totally unimodular, guaranteeing integer vertices.'
+      ),
+      steps: [
+        {
+          label: t('完全ユニモジュラ性と基底行列逆行列の整数性を確認する', 'Confirm $B^{-1}$ integrality under total unimodularity'),
+          math: '\\det(B) = \\pm 1,\\; \\mathbf{b}\\in\\mathbb{Z}^m \\implies \\mathbf{x}_B = B^{-1}\\mathbf{b} \\in \\mathbb{Z}^m',
+        },
+      ],
+      answerSummary: t(
+        '完全ユニモジュラ性により、整数供給・需要の LP 最適端点解は自動的に整数（割当なら $0/1$）となる',
+        'Total unimodularity guarantees integer LP vertices ($0/1$ for assignment) automatically when supplies/demands are integers'
+      ),
+    },
   ];
 }

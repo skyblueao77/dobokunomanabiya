@@ -115,6 +115,123 @@ export function buildNlpCh2Exercises(
       ),
       onApplyPreset: () => applyPreset({ modelId: 'log-quad', theta: 1 }),
     },
+    {
+      id: 'nlp-ch2-q3',
+      title: t(
+        '問3：対数障壁モデルの最適値に対する包絡線定理（$\\left.\\frac{df^*}{d\\theta}\\right|_{\\theta=1}$）',
+        'Q3: Envelope Theorem Sensitivity $df^*/d\\theta$ at $\\theta = 1$ for Log-Barrier Quadratic Model'
+      ),
+      category: t('包絡線定理の適用', 'Envelope Theorem Application'),
+      difficulty: 'standard',
+      intentTag: 'calculation',
+      statement: t(
+        'パラメータ付き狭義凸問題 $\\min f(x_1, x_2; \\theta) = \\theta x_1^2 + 2x_2^2 - 6\\ln x_1 - 2\\ln x_2 - x_1 x_2$ について、$\\theta = 1$ のときの最適解は $(x_1^*, x_2^*) = (2, 1)$ である。包絡線定理を用いて最適目的値の変化率 $\\left.\\frac{df^*}{d\\theta}\\right|_{\\theta=1}$ を求めよ。',
+        'For parametric strictly convex model $f(x_1, x_2; \\theta) = \\theta x_1^2 + 2x_2^2 - 6\\ln x_1 - 2\\ln x_2 - x_1 x_2$, the optimum at $\\theta = 1$ is $(x_1^*, x_2^*) = (2, 1)$. Use the Envelope Theorem to compute $df^*/d\\theta$ at $\\theta = 1$.'
+      ),
+      mathContext: '\\frac{df^*}{d\\theta} = \\left.\\frac{\\partial f}{\\partial\\theta}\\right|_{\\mathbf{x}=\\mathbf{x}^*} = (x_1^*)^2',
+      kind: 'numeric',
+      expectedValue: 4,
+      tolerance: 0.05,
+      unit: '',
+      inputHint: t('例: 4', 'e.g. 4'),
+      hint: t(
+        '最適点では $\\nabla_\\mathbf{x} f = \\mathbf{0}$ となるため、間接項 $\\nabla_\\mathbf{x} f \\cdot (d\\mathbf{x}^*/d\\theta)$ が消え、偏微分 $\\partial f / \\partial\\theta = x_1^2$ に $x_1^* = 2$ を代入するだけで求まります。',
+        'At optimality $\\nabla_\\mathbf{x} f = \\mathbf{0}$ cancels indirect derivative terms, leaving $\\partial f / \\partial\\theta = (x_1^*)^2$ evaluated at $x_1^* = 2$.'
+      ),
+      steps: [
+        {
+          label: t('最適点の1階条件と包絡線定理から $df^*/d\\theta$ を算出する', 'Apply the Envelope Theorem at $(x_1^*, x_2^*) = (2, 1)$'),
+          math: '\\left.\\frac{df^*}{d\\theta}\\right|_{\\theta=1} = \\frac{\\partial f}{\\partial\\theta}(2, 1; 1) = 2^2 = 4.0',
+        },
+      ],
+      answerSummary: '$\\left.\\frac{df^*}{d\\theta}\\right|_{\\theta=1} = 4.0$',
+      onApplyPreset: () => applyPreset({ modelId: 'log-quad', theta: 1 }),
+    },
+    {
+      id: 'nlp-ch2-q4',
+      title: t(
+        '問4：インフラ維持配分モデル（$\\theta = 2$）における最適総コスト $f^*(2)$',
+        'Q4: Optimal Total Cost $f^*(2)$ of the Strictly Convex Infrastructure Model'
+      ),
+      category: t('最適値の直接計算', 'Parametric Optimum Value'),
+      difficulty: 'basic',
+      intentTag: 'combined-application',
+      statement: t(
+        '狭義凸問題 $f(x_1, x_2; \\theta) = \\theta x_1 + 2x_2 + \\frac{8}{x_1} + \\frac{8}{x_2} + (x_1 - x_2)^2$ において $\\theta = 2$ のとき、勾配 $\\nabla f = \\mathbf{0}$ を満たす大域最適解は対称性より $(x_1^*, x_2^*) = (2, 2)$ となる。最小目的値 $f^*(2)$ を求めよ。',
+        'For $f(x_1, x_2; \\theta) = \\theta x_1 + 2x_2 + \\frac{8}{x_1} + \\frac{8}{x_2} + (x_1 - x_2)^2$ with $\\theta = 2$, symmetry yields unique global minimizer $(x_1^*, x_2^*) = (2, 2)$. Compute the minimum objective $f^*(2)$.'
+      ),
+      mathContext: 'f^*(2) = 2(2) + 2(2) + \\frac{8}{2} + \\frac{8}{2} + (2 - 2)^2',
+      kind: 'numeric',
+      expectedValue: 16,
+      tolerance: 0.1,
+      unit: '',
+      inputHint: t('例: 16', 'e.g. 16'),
+      hint: t(
+        '$x_1^* = x_2^* = 2$ では相互作用項 $(x_1 - x_2)^2 = 0$ になり、各単価項と逆数ペナルティ項がいずれも $4$ ずつ足されます。',
+        'With $x_1^* = x_2^* = 2$, coupling term $(x_1 - x_2)^2 = 0$ and the four remaining terms each equal $4$.'
+      ),
+      steps: [
+        {
+          label: t('最適解 $(2, 2)$ を目的関数へ代入する', 'Substitute $(2, 2)$ into $f(x_1, x_2; 2)$'),
+          math: 'f^*(2) = 4 + 4 + 4 + 4 + 0 = 16',
+        },
+      ],
+      answerSummary: '$f^*(2) = 16$ ($x_1^* = x_2^* = 2$)',
+      onApplyPreset: () => applyPreset({ modelId: 'infra-cost', theta: 2 }),
+    },
+    {
+      id: 'nlp-ch2-q5',
+      title: t(
+        '問5：狭義凸性の大域最適保証と陰関数・包絡線定理の意味',
+        'Q5: Uniqueness under Strict Convexity & Why Envelope Theorem Ignores $dx^*/d\\theta$'
+      ),
+      category: t('狭義凸性と感度理論', 'Convexity & Sensitivity Theory'),
+      difficulty: 'exam',
+      intentTag: 'concept',
+      statement: t(
+        '凸開領域上でヘッセ行列が常に正定値（狭義凸）となるパラメータ付き最小化問題 $\\min f(\\mathbf{x}; \\theta)$ の性質として正しいものはどれか。',
+        'For a smooth parametric minimization problem $\\min f(\\mathbf{x}; \\theta)$ whose Hessian is strictly positive definite everywhere on a convex domain, which statement holds?'
+      ),
+      kind: 'choice',
+      choices: [
+        {
+          id: 'unique-global-envelope',
+          label: t(
+            '停留点 $\\nabla f = \\mathbf{0}$ は存在すれば唯一の大域的最小点になり、その最適値のパラメータ感度 $df^*/d\\theta$ は最適解移動 $d\\mathbf{x}^*/d\\theta$ を解かなくても直接 $\\partial f / \\partial\\theta$ で求まる（包絡線定理）',
+            'Any stationary point $\\nabla f = \\mathbf{0}$ is the unique global minimum, and parameter sensitivity $df^*/d\\theta$ equals $\\partial f/\\partial\\theta$ directly without solving for $d\\mathbf{x}^*/d\\theta$ (Envelope Theorem)'
+          ),
+        },
+        {
+          id: 'multiple-local-minima',
+          label: t(
+            '狭義凸関数であっても、離れた場所に別の局所最小点や鞍点が無数に存在し得る',
+            'Even strictly convex functions frequently possess multiple distinct local minima and saddle points'
+          ),
+        },
+        {
+          id: 'envelope-requires-dx',
+          label: t(
+            '包絡線定理を使うには、常に逆ヘッセ行列を用いて設計変数感度 $d\\mathbf{x}^*/d\\theta$ を先に計算しなければならない',
+            'Applying the Envelope Theorem strictly requires solving $-H^{-1}(\\partial\\nabla f/\\partial\\theta)$ for $d\\mathbf{x}^*/d\\theta$ first'
+          ),
+        },
+      ],
+      correctChoiceId: 'unique-global-envelope',
+      hint: t(
+        '連鎖律 $df^*/d\\theta = \\nabla_{\\mathbf{x}} f \\cdot (d\\mathbf{x}^*/d\\theta) + \\partial f/\\partial\\theta$ において最適条件 $\\nabla_{\\mathbf{x}} f(\\mathbf{x}^*) = \\mathbf{0}$ が第1項を消去します。',
+        'By the chain rule, $\\nabla_{\\mathbf{x}} f(\\mathbf{x}^*) = \\mathbf{0}$ eliminates the $\\nabla f \\cdot (d\\mathbf{x}^*/d\\theta)$ term.'
+      ),
+      steps: [
+        {
+          label: t('狭義凸性と連鎖律の1階消去を確認する', 'Verify strict convexity uniqueness and envelope identity'),
+          math: '\\frac{df^*}{d\\theta} = \\underbrace{\\nabla_{\\mathbf{x}} f(\\mathbf{x}^*)^T}_{=\\mathbf{0}}\\frac{d\\mathbf{x}^*}{d\\theta} + \\frac{\\partial f}{\\partial\\theta}(\\mathbf{x}^*;\\theta) = \\frac{\\partial f}{\\partial\\theta}(\\mathbf{x}^*;\\theta)',
+        },
+      ],
+      answerSummary: t(
+        '狭義凸なら停留点は唯一の大域最小点となり、包絡線定理により $df^*/d\\theta = \\partial f/\\partial\\theta$ と直接計算できる',
+        'Strict convexity ensures a unique global minimum, and the Envelope Theorem gives $df^*/d\\theta = \\partial f/\\partial\\theta$ directly'
+      ),
+    },
   ];
 }
 
