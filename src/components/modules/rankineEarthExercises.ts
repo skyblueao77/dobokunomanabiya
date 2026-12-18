@@ -1,6 +1,6 @@
 import type { RankineInputs } from '../../utils/civilPhysics';
+import type { Exercise } from '../../utils/exerciseUtils';
 import type { TranslateFn } from '../../utils/i18n';
-import type { Exercise } from '../continuum/ChapterExercisePanel';
 
 export function buildRankineExercises(
   applyPreset: (next: RankineInputs, nextMode?: 'active' | 'passive') => void,
@@ -10,6 +10,8 @@ export function buildRankineExercises(
     {
       id: 'rankine-q1',
       category: t('砂質土の主働土圧合力', 'Sandy Soil Active Thrust'),
+      difficulty: 'basic',
+      intentTag: 'calculation',
       title: t(
         '問1：砂質土（$c = 0,\\ q = 0$）における主働土圧合力 $P_a$',
         'Q1: Active Earth Pressure Resultant $P_a$ in Cohesionless Soil'
@@ -50,6 +52,8 @@ export function buildRankineExercises(
     {
       id: 'rankine-q2',
       category: t('上載荷重と合力作用位置', 'Surcharge & Line of Action'),
+      difficulty: 'standard',
+      intentTag: 'calculation',
       title: t(
         '問2：上載荷重があるときの主働土圧合力の作用高さ $y_a$',
         'Q2: Height of Active Resultant $y_a$ Under Uniform Surcharge'
@@ -90,6 +94,8 @@ export function buildRankineExercises(
     {
       id: 'rankine-q3',
       category: t('粘性土の引張亀裂深さ', 'Tension Crack Depth in Clay'),
+      difficulty: 'exam',
+      intentTag: 'sign-boundary',
       title: t(
         '問3：非排水粘土（$\\phi = 0^\\circ$）の引張亀裂深さ $z_0$',
         'Q3: Tension Crack Depth $z_0$ in Undrained Clay ($\\phi = 0^\\circ$)'

@@ -1,6 +1,6 @@
 import type { ChannelInputs } from '../../utils/civilPhysics';
+import type { Exercise } from '../../utils/exerciseUtils';
 import type { TranslateFn } from '../../utils/i18n';
-import type { Exercise } from '../continuum/ChapterExercisePanel';
 
 export function buildOpenChannelExercises(
   applyPreset: (next: ChannelInputs) => void,
@@ -10,6 +10,8 @@ export function buildOpenChannelExercises(
     {
       id: 'channel-q1',
       category: t('長方形断面の径深', 'Hydraulic Radius (Rectangular)'),
+      difficulty: 'basic',
+      intentTag: 'calculation',
       title: t(
         '問1：長方形開水路の径深 $R$ を求める',
         'Q1: Hydraulic Radius $R$ of a Rectangular Channel'
@@ -53,6 +55,8 @@ export function buildOpenChannelExercises(
     {
       id: 'channel-q2',
       category: t('台形断面の通水断面積', 'Trapezoidal Flow Area'),
+      difficulty: 'basic',
+      intentTag: 'calculation',
       title: t(
         '問2：台形開水路の通水断面積 $A$ を求める',
         'Q2: Flow Area $A$ of a Trapezoidal Channel'
@@ -92,6 +96,8 @@ export function buildOpenChannelExercises(
     {
       id: 'channel-q3',
       category: t('フルード数と流況判定', 'Froude Number & Flow Regime'),
+      difficulty: 'standard',
+      intentTag: 'concept',
       title: t(
         '問3：急勾配水路における流況（常流／限界流／射流）の判定',
         'Q3: Flow Regime Classification in a Steep Channel'

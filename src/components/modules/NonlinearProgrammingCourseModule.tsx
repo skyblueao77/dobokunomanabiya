@@ -1,5 +1,5 @@
 import React, { lazy, useMemo } from 'react';
-import { getSubjectMeta, getSubjectName } from '../../data/curriculum';
+import { getSubjectMeta, getSubjectName, UNIT_EXERCISE_IDS } from '../../data/curriculum';
 import type { StandardUnitModuleProps } from '../../data/unitRegistry';
 import { useI18n } from '../../utils/i18n';
 import { buildRoutePath } from '../../utils/router';
@@ -33,26 +33,27 @@ export const NonlinearProgrammingCourseModule: React.FC<StandardUnitModuleProps>
   onOpenFeedback,
 }) => {
   const { locale, t } = useI18n();
+  const unitExIds = UNIT_EXERCISE_IDS['nlp-optimization'];
 
   const chapters = useMemo<readonly CourseChapterDescriptor<NlpChapterIndex>[]>(
     () => [
       {
         id: 1,
         shortTitle: t('1. 最適性条件とヘッセ行列', '1. Optimality Conditions & Hessian'),
-        exerciseIds: ['nlp-ch1-q1', 'nlp-ch1-q2'],
+        exerciseIds: unitExIds.filter((id) => id.startsWith('nlp-ch1-')),
       },
       {
         id: 2,
         shortTitle: t('2. 狭義凸性と感度分析', '2. Strict Convexity & Sensitivity'),
-        exerciseIds: ['nlp-ch2-q1', 'nlp-ch2-q2'],
+        exerciseIds: unitExIds.filter((id) => id.startsWith('nlp-ch2-')),
       },
       {
         id: 3,
         shortTitle: t('3. ニュートン法と収束', "3. Newton's Method & Convergence"),
-        exerciseIds: ['nlp-ch3-q1', 'nlp-ch3-q2'],
+        exerciseIds: unitExIds.filter((id) => id.startsWith('nlp-ch3-')),
       },
     ],
-    [t]
+    [unitExIds, t]
   );
 
   const unitPath = buildRoutePath('nlp-optimization', 'all', '', locale);

@@ -1,5 +1,5 @@
 import React, { lazy, useMemo } from 'react';
-import { getSubjectMeta, getSubjectName } from '../../data/curriculum';
+import { getSubjectMeta, getSubjectName, UNIT_EXERCISE_IDS } from '../../data/curriculum';
 import type { StandardUnitModuleProps } from '../../data/unitRegistry';
 import { useI18n } from '../../utils/i18n';
 import { buildRoutePath } from '../../utils/router';
@@ -42,30 +42,31 @@ export const FiniteElementCourseModule: React.FC<StandardUnitModuleProps> = ({
   onOpenFeedback,
 }) => {
   const { locale, t } = useI18n();
+  const unitExIds = UNIT_EXERCISE_IDS['finite-element-method'];
   const chapters = useMemo<readonly CourseChapterDescriptor<FiniteElementChapterIndex>[]>(
     () => [
       {
         id: 1,
         shortTitle: t('1. 有限要素法 定式化', '1. FEM Formulation'),
-        exerciseIds: ['fem-ch1-q1', 'fem-ch1-q2'],
+        exerciseIds: unitExIds.filter((id) => id.startsWith('fem-ch1-')),
       },
       {
         id: 2,
         shortTitle: t('2. エクセル有限要素法', '2. Excel FEM Sheet'),
-        exerciseIds: ['fem-ch2-q1', 'fem-ch2-q2'],
+        exerciseIds: unitExIds.filter((id) => id.startsWith('fem-ch2-')),
       },
       {
         id: 3,
         shortTitle: t('3. FEM計算のポイント', '3. Computation Tips'),
-        exerciseIds: ['fem-ch3-q1', 'fem-ch3-q2'],
+        exerciseIds: unitExIds.filter((id) => id.startsWith('fem-ch3-')),
       },
       {
         id: 4,
         shortTitle: t('4. 平面弾性問題 (CST)', '4. 2D Plane Elasticity'),
-        exerciseIds: ['fem-ch4-q1', 'fem-ch4-q2'],
+        exerciseIds: unitExIds.filter((id) => id.startsWith('fem-ch4-')),
       },
     ],
-    [t]
+    [unitExIds, t]
   );
 
   return (

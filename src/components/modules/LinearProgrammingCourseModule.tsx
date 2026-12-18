@@ -1,5 +1,5 @@
 import React, { lazy, useMemo } from 'react';
-import { getSubjectMeta, getSubjectName } from '../../data/curriculum';
+import { getSubjectMeta, getSubjectName, UNIT_EXERCISE_IDS } from '../../data/curriculum';
 import type { StandardUnitModuleProps } from '../../data/unitRegistry';
 import { useI18n } from '../../utils/i18n';
 import { buildRoutePath } from '../../utils/router';
@@ -39,15 +39,16 @@ export const LinearProgrammingCourseModule: React.FC<StandardUnitModuleProps> = 
   onOpenFeedback,
 }) => {
   const { locale, t } = useI18n();
+  const unitExIds = UNIT_EXERCISE_IDS['lp-optimization'];
   const chapters = useMemo<readonly CourseChapterDescriptor<LpChapterIndex>[]>(
     () => [
-      { id: 1, shortTitle: t('1. 定式化と図解法', '1. Formulation & Graphical'), exerciseIds: ['lp-ch1-q1', 'lp-ch1-q2'] },
-      { id: 2, shortTitle: t('2. シンプレックス法', '2. Simplex Method'), exerciseIds: ['lp-ch2-q1', 'lp-ch2-q2'] },
-      { id: 3, shortTitle: t('3. 双対理論と相補性', '3. Duality & Complementarity'), exerciseIds: ['lp-ch3-q1', 'lp-ch3-q2'] },
-      { id: 4, shortTitle: t('4. 感度分析', '4. Sensitivity Analysis'), exerciseIds: ['lp-ch4-q1', 'lp-ch4-q2'] },
-      { id: 5, shortTitle: t('5. 輸送問題と割当問題', '5. Transport & Assignment'), exerciseIds: ['lp-ch5-q1', 'lp-ch5-q2'] },
+      { id: 1, shortTitle: t('1. 定式化と図解法', '1. Formulation & Graphical'), exerciseIds: unitExIds.filter((id) => id.startsWith('lp-ch1-')) },
+      { id: 2, shortTitle: t('2. シンプレックス法', '2. Simplex Method'), exerciseIds: unitExIds.filter((id) => id.startsWith('lp-ch2-')) },
+      { id: 3, shortTitle: t('3. 双対理論と相補性', '3. Duality & Complementarity'), exerciseIds: unitExIds.filter((id) => id.startsWith('lp-ch3-')) },
+      { id: 4, shortTitle: t('4. 感度分析', '4. Sensitivity Analysis'), exerciseIds: unitExIds.filter((id) => id.startsWith('lp-ch4-')) },
+      { id: 5, shortTitle: t('5. 輸送問題と割当問題', '5. Transport & Assignment'), exerciseIds: unitExIds.filter((id) => id.startsWith('lp-ch5-')) },
     ],
-    [t]
+    [unitExIds, t]
   );
 
   return (

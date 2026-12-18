@@ -1,5 +1,5 @@
 import React, { lazy, useMemo } from 'react';
-import { getSubjectMeta, getSubjectName } from '../../data/curriculum';
+import { getSubjectMeta, getSubjectName, UNIT_EXERCISE_IDS } from '../../data/curriculum';
 import type { StandardUnitModuleProps } from '../../data/unitRegistry';
 import { useI18n } from '../../utils/i18n';
 import { buildRoutePath } from '../../utils/router';
@@ -42,30 +42,31 @@ export const StructuralEnergyCourseModule: React.FC<StandardUnitModuleProps> = (
   onOpenFeedback,
 }) => {
   const { locale, t } = useI18n();
+  const unitExIds = UNIT_EXERCISE_IDS['structural-energy-influence'];
   const chapters = useMemo<readonly CourseChapterDescriptor<StructuralEnergyChapterIndex>[]>(
     () => [
       {
         id: 1,
         shortTitle: t('1. 剛体の仮想仕事', '1. Rigid-Body Virtual Work'),
-        exerciseIds: ['energy-ch1-q1', 'energy-ch1-q2'],
+        exerciseIds: unitExIds.filter((id) => id.startsWith('energy-ch1-')),
       },
       {
         id: 2,
         shortTitle: t('2. 弾性体の仮想仕事', '2. Elastic Virtual Work'),
-        exerciseIds: ['energy-ch2-q1', 'energy-ch2-q2'],
+        exerciseIds: unitExIds.filter((id) => id.startsWith('energy-ch2-')),
       },
       {
         id: 3,
         shortTitle: t('3. 相反定理と影響線', '3. Reciprocal & Influence Lines'),
-        exerciseIds: ['energy-ch3-q1', 'energy-ch3-q2'],
+        exerciseIds: unitExIds.filter((id) => id.startsWith('energy-ch3-')),
       },
       {
         id: 4,
         shortTitle: t('4. カステリアーノの定理など', "4. Castigliano's Theorems"),
-        exerciseIds: ['energy-ch4-q1', 'energy-ch4-q2'],
+        exerciseIds: unitExIds.filter((id) => id.startsWith('energy-ch4-')),
       },
     ],
-    [t]
+    [unitExIds, t]
   );
 
   return (

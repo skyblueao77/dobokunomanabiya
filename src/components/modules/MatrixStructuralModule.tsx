@@ -17,6 +17,7 @@ import {
   normalizePathname,
   replaceHistoryUrl,
 } from '../../utils/router';
+import { buildUrlWithPreservedParams } from '../../utils/exerciseUtils';
 import { useI18n } from '../../utils/i18n';
 import { UnitHeaderShell } from '../UnitHeaderShell';
 import { SliderInput } from '../SliderInput';
@@ -113,29 +114,26 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
       state.k2 === DEFAULT_STATE.k2 &&
       state.f2 === DEFAULT_STATE.f2 &&
       state.f3 === DEFAULT_STATE.f3;
-    if (isDefault) {
-      if (window.location.pathname + window.location.search !== unitPath) {
-        replaceHistoryUrl(unitPath);
+    let ownParams: URLSearchParams | null = null;
+    if (!isDefault) {
+      ownParams = new URLSearchParams({ model: state.model });
+      if (state.model === 'spring') {
+        ownParams.set('k1', String(state.k1));
+        ownParams.set('k2', String(state.k2));
+        ownParams.set('f2', String(state.f2));
+        ownParams.set('f3', String(state.f3));
+      } else if (state.model === 'truss') {
+        ownParams.set('Lx', String(state.trussSpanX));
+        ownParams.set('h', String(state.trussHeightY));
+        ownParams.set('Fx', String(state.trussFx));
+        ownParams.set('Fy', String(state.trussFy));
+      } else {
+        ownParams.set('L', String(state.beamSpan));
+        ownParams.set('EI', String(state.beamEI));
+        ownParams.set('P', String(state.beamLoad));
       }
-      return;
     }
-    const params = new URLSearchParams({ model: state.model });
-    if (state.model === 'spring') {
-      params.set('k1', String(state.k1));
-      params.set('k2', String(state.k2));
-      params.set('f2', String(state.f2));
-      params.set('f3', String(state.f3));
-    } else if (state.model === 'truss') {
-      params.set('Lx', String(state.trussSpanX));
-      params.set('h', String(state.trussHeightY));
-      params.set('Fx', String(state.trussFx));
-      params.set('Fy', String(state.trussFy));
-    } else {
-      params.set('L', String(state.beamSpan));
-      params.set('EI', String(state.beamEI));
-      params.set('P', String(state.beamLoad));
-    }
-    const nextUrl = `${unitPath}?${params.toString()}`;
+    const nextUrl = buildUrlWithPreservedParams(unitPath, ownParams);
     if (window.location.pathname + window.location.search !== nextUrl) {
       replaceHistoryUrl(nextUrl);
     }

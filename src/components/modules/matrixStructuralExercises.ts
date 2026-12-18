@@ -1,5 +1,5 @@
+import type { Exercise } from '../../utils/exerciseUtils';
 import type { TranslateFn } from '../../utils/i18n';
-import type { Exercise } from '../continuum/ChapterExercisePanel';
 
 export type MatrixModelMode = 'spring' | 'truss' | 'beam';
 
@@ -32,6 +32,8 @@ export function buildMatrixStructuralExercises(
         'Q1: 2-Spring Series Stiffness Assembly & Tip Displacement $u_3$'
       ),
       category: t('直接剛性法（1次元ばね）', 'Direct Stiffness (Springs)'),
+      difficulty: 'basic',
+      intentTag: 'calculation',
       statement: t(
         '節点 1 が固定（$u_1 = 0$）、節点 1–2 間にばね剛性 $k_1 = 200$ kN/m、節点 2–3 間にばね剛性 $k_2 = 100$ kN/m が直列に接続されている。節点 2 の外力 $F_2 = 0$、節点 3 に外力 $F_3 = 40$ kN を作用させたとき、自由端変位 $u_3$ (m) を求めよ。',
         'Node 1 is fixed ($u_1 = 0$), spring $k_1 = 200$ kN/m connects nodes 1–2, and spring $k_2 = 100$ kN/m connects nodes 2–3 in series. With $F_2 = 0$ and $F_3 = 40$ kN, find tip displacement $u_3$ (m).'
@@ -74,6 +76,8 @@ export function buildMatrixStructuralExercises(
         'Q2: Transformed 2D Truss Element Stiffness Entry $k_{11}^{(g)}$'
       ),
       category: t('座標変換行列', 'Coordinate Transformation'),
+      difficulty: 'standard',
+      intentTag: 'calculation',
       statement: t(
         '軸剛性係数 $EA/L = 1000$ kN/m の2次元トラス部材が $x$ 軸と $\\theta = 30^\\circ$ の角度をなしている（$\\cos 30^\\circ = \\sqrt{3}/2$）。全体座標系における $4\\times 4$ 要素剛性行列の先頭対角成分 $k_{11}^{(g)} = (EA/L)\\cos^2\\theta$ (kN/m) を求めよ。',
         'A 2D truss member with axial stiffness $EA/L = 1000$ kN/m is inclined at $\\theta = 30^\\circ$ to the $x$-axis ($\\cos 30^\\circ = \\sqrt{3}/2$). Compute the leading diagonal entry $k_{11}^{(g)} = (EA/L)\\cos^2\\theta$ (kN/m) in global coordinates.'
@@ -118,6 +122,8 @@ export function buildMatrixStructuralExercises(
         'Q3: Why Global Stiffness Matrix $\\mathbf{K}$ Is Singular Before Boundary Conditions'
       ),
       category: t('境界条件と特異性', 'Boundary Conditions & Singularity'),
+      difficulty: 'standard',
+      intentTag: 'concept',
       statement: t(
         '支点拘束（境界条件）を一切与える前に組み立てた全体剛性行列 $\\mathbf{K}$ は逆行列を持たない（$\\det\\mathbf{K} = 0$）。その物理的理由として正しいものはどれか。',
         'Before imposing any support boundary conditions, the assembled global stiffness matrix $\\mathbf{K}$ has no inverse ($\\det\\mathbf{K} = 0$). Which statement explains the physical reason?'

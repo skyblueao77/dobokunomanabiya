@@ -1,5 +1,5 @@
 import React, { lazy, useMemo } from 'react';
-import { getSubjectMeta, getSubjectName } from '../../data/curriculum';
+import { getSubjectMeta, getSubjectName, UNIT_EXERCISE_IDS } from '../../data/curriculum';
 import type { StandardUnitModuleProps } from '../../data/unitRegistry';
 import { useI18n } from '../../utils/i18n';
 import { buildRoutePath } from '../../utils/router';
@@ -42,30 +42,31 @@ export const SoilStrainShearCourseModule: React.FC<StandardUnitModuleProps> = ({
   onOpenFeedback,
 }) => {
   const { locale, t } = useI18n();
+  const unitExIds = UNIT_EXERCISE_IDS['soil-strain-shear'];
   const chapters = useMemo<readonly CourseChapterDescriptor<SoilShearChapterIndex>[]>(
     () => [
       {
         id: 1,
         shortTitle: t('1. ひずみの定義', '1. Strain Definitions'),
-        exerciseIds: ['shear-ch1-q1', 'shear-ch1-q2'],
+        exerciseIds: unitExIds.filter((id) => id.startsWith('shear-ch1-')),
       },
       {
         id: 2,
         shortTitle: t('2. せん断と試験分類', '2. Shear & Test Types'),
-        exerciseIds: ['shear-ch2-q1', 'shear-ch2-q2'],
+        exerciseIds: unitExIds.filter((id) => id.startsWith('shear-ch2-')),
       },
       {
         id: 3,
         shortTitle: t('3. 一面せん断（直接せん断）', '3. Direct Shear Test'),
-        exerciseIds: ['shear-ch3-q1', 'shear-ch3-q2'],
+        exerciseIds: unitExIds.filter((id) => id.startsWith('shear-ch3-')),
       },
       {
         id: 4,
         shortTitle: t('4. 三軸せん断（間接せん断）', '4. Triaxial Shear Test'),
-        exerciseIds: ['shear-ch4-q1', 'shear-ch4-q2'],
+        exerciseIds: unitExIds.filter((id) => id.startsWith('shear-ch4-')),
       },
     ],
-    [t]
+    [unitExIds, t]
   );
 
   return (

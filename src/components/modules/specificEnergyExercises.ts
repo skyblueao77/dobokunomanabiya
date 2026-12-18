@@ -1,6 +1,6 @@
 import type { SpecificEnergyInputs } from '../../utils/civilPhysics';
+import type { Exercise } from '../../utils/exerciseUtils';
 import type { TranslateFn } from '../../utils/i18n';
-import type { Exercise } from '../continuum/ChapterExercisePanel';
 
 export interface EnergyPreset {
   label: string;
@@ -46,6 +46,8 @@ export function buildEnergyExercises(
         'Q1: Critical Depth $h_c$ and Minimum Specific Energy $E_{\\min}$'
       ),
       category: t('限界水深', 'Critical Depth'),
+      difficulty: 'basic',
+      intentTag: 'calculation',
       statement: t(
         '幅 $B = 3$ m の長方形水路に流量 $Q = 6$ m³/s（単位幅流量 $q = 2$ m²/s）が流れている。限界水深 $h_c$（m）を求めよ（$g = 9.80665$ m/s²）。',
         'Water flows at $Q = 6$ m³/s ($q = 2$ m²/s per unit width) in a rectangular channel of width $B = 3$ m. Compute the critical depth $h_c$ (m) using $g = 9.80665$ m/s².'
@@ -83,6 +85,8 @@ export function buildEnergyExercises(
         'Q2: Sequent Depth $h_2$ via Belanger Hydraulic Jump Equation'
       ),
       category: t('跳水方程式', 'Hydraulic Jump Equation'),
+      difficulty: 'standard',
+      intentTag: 'calculation',
       statement: t(
         '$Q = 6$ m³/s, $B = 3$ m の長方形水路において、上流の射流水深が $h_1 = 0.40$ m（$v_1 = 5.0$ m/s, $Fr_1 \\approx 2.52$）である。跳水後の共役水深 $h_2$（m）を求めよ。',
         'In a rectangular channel ($Q = 6$ m³/s, $B = 3$ m), upstream supercritical flow has depth $h_1 = 0.40$ m ($v_1 = 5.0$ m/s, $Fr_1 \\approx 2.52$). Compute the post-jump sequent depth $h_2$ (m).'
@@ -117,6 +121,8 @@ export function buildEnergyExercises(
         'Q3: Specific Energy Head Loss $\\Delta E$ Across Hydraulic Jump'
       ),
       category: t('減勢損失', 'Energy Dissipation'),
+      difficulty: 'exam',
+      intentTag: 'calculation',
       statement: t(
         '問2の跳水（$h_1 = 0.40$ m $\\to h_2 = 1.24$ m）において失われる比エネルギー損失 $\\Delta E = (h_2 - h_1)^3 / (4 h_1 h_2)$（m）を求めよ。',
         'For the hydraulic jump in Q2 ($h_1 = 0.40$ m $\\to h_2 = 1.24$ m), compute the specific energy loss $\\Delta E = (h_2 - h_1)^3 / (4 h_1 h_2)$ (m).'

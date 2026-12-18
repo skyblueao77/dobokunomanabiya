@@ -12,7 +12,8 @@ import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { SvgMathText } from '../svg/SvgMathText';
 import { NlpContourPlot } from './NlpContourPlot';
-import { ChapterExercisePanel, type ContinuumExercise } from '../continuum/ChapterExercisePanel';
+import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
+import { buildNlpCh2Exercises, type NlpCh2Preset } from './nlpCh2Exercises';
 
 interface NlpCh2Props {
   completedIds: string[];
@@ -58,100 +59,12 @@ export const NlpCh2ConvexSensitivity: React.FC<NlpCh2Props> = ({
     setTheta(customTheta ?? NLP_MODELS[id].defaultTheta);
   };
 
-  const exercises = useMemo<ContinuumExercise[]>(
-    () => [
-      {
-        id: 'nlp-ch2-q1',
-        title: t(
-          '問1：包絡線定理による最適値関数 F*(θ) の微分値',
-          'Q1: Derivative of Optimal Value Function F*(θ) via the Envelope Theorem'
-        ),
-        category: t('包絡線定理 (Envelope Theorem)', 'Envelope Theorem'),
-        statement: t(
-          '対数障壁・2次配分モデル $f(x_1, x_2; \\theta) = \\theta x_1^2 + 2x_2^2 - 6\\ln x_1 - 2\\ln x_2 - x_1 x_2$（$x_1, x_2 > 0,\\; \\theta > 0.25$）において、$\\theta = 1$ のときの最適解は $\\mathbf{x}^*(1) = (2, 1)$ である。最適値関数 $F^*(\\theta) = f(\\mathbf{x}^*(\\theta); \\theta)$ について、包絡線定理を用いて $\\theta = 1$ における微分係数 $\\left.\\frac{dF^*}{d\\theta}\\right|_{\\theta=1}$ を求めよ。',
-          'For the log-barrier quadratic model $f(x_1, x_2; \\theta) = \\theta x_1^2 + 2x_2^2 - 6\\ln x_1 - 2\\ln x_2 - x_1 x_2$ ($x_1, x_2 > 0,\\; \\theta > 0.25$), the optimal solution at $\\theta = 1$ is $\\mathbf{x}^*(1) = (2, 1)$. Let $F^*(\\theta) = f(\\mathbf{x}^*(\\theta); \\theta)$. Use the Envelope Theorem to find $\\left.\\frac{dF^*}{d\\theta}\\right|_{\\theta=1}$.'
-        ),
-        mathContext:
-          '\\frac{dF^*}{d\\theta}(\\theta) = \\left.\\frac{\\partial f(x_1, x_2; \\theta)}{\\partial\\theta}\\right|_{\\mathbf{x}=\\mathbf{x}^*(\\theta)}',
-        kind: 'numeric',
-        expectedValue: 4,
-        tolerance: 0.05,
-        unit: '',
-        inputHint: t(
-          '一階の最適性条件 $\\nabla f = \\mathbf{0}$ により、$d\\mathbf{x}^*/d\\theta$ を経由する項が消えて $\\partial f/\\partial\\theta$ のみが残ります。',
-          'Because $\\nabla f(\\mathbf{x}^*) = \\mathbf{0}$, the indirect term through $d\\mathbf{x}^*/d\\theta$ vanishes, leaving only $\\partial f/\\partial\\theta$.'
-        ),
-        hint: t(
-          '$f$ を $\\theta$ で偏微分すると $\\partial f/\\partial\\theta = x_1^2$ になります。これに $x_1^*(1) = 2$ を代入してください。',
-          'Differentiating $f$ partially with respect to $\\theta$ gives $\\partial f/\\partial\\theta = x_1^2$. Evaluate this at $x_1^*(1) = 2$.'
-        ),
-        steps: [
-          {
-            label: t(
-              '包絡線定理を適用し、連鎖律の項 $\\nabla f \\cdot (d\\mathbf{x}^*/d\\theta) = 0$ を消去する',
-              'Apply the Envelope Theorem to drop the zero chain-rule term $\\nabla f \\cdot (d\\mathbf{x}^*/d\\theta) = 0$'
-            ),
-            math: '\\frac{dF^*}{d\\theta} = \\nabla_{\\mathbf{x}} f(\\mathbf{x}^*)\\cdot\\frac{d\\mathbf{x}^*}{d\\theta} + \\frac{\\partial f}{\\partial\\theta}(\\mathbf{x}^*;\\theta) = \\left(x_1^*(\\theta)\\right)^2',
-          },
-          {
-            label: t(
-              '$\\theta = 1$ における $x_1^*(1) = 2$ を代入する',
-              'Substitute $x_1^*(1) = 2$ at $\\theta = 1$'
-            ),
-            math: '\\left.\\frac{dF^*}{d\\theta}\\right|_{\\theta=1} = 2^2 = 4',
-          },
-        ],
-        answerSummary: '$\\left.\\frac{dF^*}{d\\theta}\\right|_{\\theta=1} = 4$',
-        onApplyPreset: () => selectModel('log-quad', 1),
-      },
-      {
-        id: 'nlp-ch2-q2',
-        title: t(
-          '問2：陰関数定理による最適解の感度 $dx_1^*/d\\theta$ の計算',
-          'Q2: Solution Sensitivity $dx_1^*/d\\theta$ via the Implicit Function Theorem'
-        ),
-        category: t('陰関数定理と感度分析', 'Implicit Function Theorem & Sensitivity'),
-        statement: t(
-          '問1と同じモデル $f(x_1, x_2; \\theta) = \\theta x_1^2 + 2x_2^2 - 6\\ln x_1 - 2\\ln x_2 - x_1 x_2$ の一階の最適性条件 $\\nabla f(\\mathbf{x}^*(\\theta); \\theta) = \\mathbf{0}$ の両辺を $\\theta$ で微分して線形連立方程式を立て、$\\theta = 1$（$\\mathbf{x}^* = (2, 1)$）における最適解の感度 $\\left.\\frac{dx_1^*}{d\\theta}\\right|_{\\theta=1}$ を求めよ（小数で回答可）。',
-          'For the same model $f(x_1, x_2; \\theta) = \\theta x_1^2 + 2x_2^2 - 6\\ln x_1 - 2\\ln x_2 - x_1 x_2$, differentiate the first-order condition $\\nabla f(\\mathbf{x}^*(\\theta); \\theta) = \\mathbf{0}$ with respect to $\\theta$ and solve the resulting linear system at $\\theta = 1$ ($\\mathbf{x}^* = (2, 1)$) for $\\left.\\frac{dx_1^*}{d\\theta}\\right|_{\\theta=1}$ (decimal allowed).'
-        ),
-        mathContext:
-          'H(\\mathbf{x}^*; 1)\\begin{pmatrix} dx_1^*/d\\theta \\\\ dx_2^*/d\\theta \\end{pmatrix} = -\\frac{\\partial \\nabla f}{\\partial\\theta}(\\mathbf{x}^*; 1)',
-        kind: 'numeric',
-        expectedValue: -1.2,
-        tolerance: 0.02,
-        unit: '',
-        inputHint: t(
-          '$H(2,1) = [[3.5, -1], [-1, 6]]$、右辺ベクトルは $(-2x_1^*, 0)^T = (-4, 0)^T$ となります。',
-          'At $\\mathbf{x}^* = (2, 1)$, $H(2,1) = [[3.5, -1], [-1, 6]]$ and the RHS vector is $(-2x_1^*, 0)^T = (-4, 0)^T$.'
-        ),
-        hint: t(
-          '$3.5 (dx_1^*/d\\theta) - (dx_2^*/d\\theta) = -4$ と $-(dx_1^*/d\\theta) + 6 (dx_2^*/d\\theta) = 0$ を連立します。$\\det(H) = 21 - 1 = 20$ です。',
-          'Solve $3.5 (dx_1^*/d\\theta) - (dx_2^*/d\\theta) = -4$ and $-(dx_1^*/d\\theta) + 6 (dx_2^*/d\\theta) = 0$ with $\\det(H) = 21 - 1 = 20$.'
-        ),
-        steps: [
-          {
-            label: t(
-              '一階条件の両辺を $\\theta$ で微分して連立方程式を作る',
-              'Differentiate the first-order condition with respect to $\\theta$'
-            ),
-            math: '\\begin{pmatrix} 2\\theta + 6/x_1^2 & -1 \\\\ -1 & 4 + 2/x_2^2 \\end{pmatrix}\\begin{pmatrix} dx_1^*/d\\theta \\\\ dx_2^*/d\\theta \\end{pmatrix} = \\begin{pmatrix} -2x_1^* \\\\ 0 \\end{pmatrix}',
-          },
-          {
-            label: t(
-              '$\\theta = 1,\\; (x_1^*, x_2^*) = (2, 1)$ を代入して解く',
-              'Substitute $\\theta = 1,\\; (x_1^*, x_2^*) = (2, 1)$ and solve'
-            ),
-            math: '\\begin{pmatrix} 7/2 & -1 \\\\ -1 & 6 \\end{pmatrix}\\begin{pmatrix} dx_1^*/d\\theta \\\\ dx_2^*/d\\theta \\end{pmatrix} = \\begin{pmatrix} -4 \\\\ 0 \\end{pmatrix} \\implies \\frac{dx_1^*}{d\\theta} = -\\frac{24}{20} = -1.2\\quad \\left(\\frac{dx_2^*}{d\\theta} = -0.2\\right)',
-          },
-        ],
-        answerSummary: t(
-          '$\\left.\\frac{dx_1^*}{d\\theta}\\right|_{\\theta=1} = -1.2$（$= -6/5$）',
-          '$\\left.\\frac{dx_1^*}{d\\theta}\\right|_{\\theta=1} = -1.2$ ($= -6/5$)'
-        ),
-        onApplyPreset: () => selectModel('log-quad', 1),
-      },
-    ],
+  const exercises = useMemo(
+    () =>
+      buildNlpCh2Exercises((preset: NlpCh2Preset) => {
+        setModelId(preset.modelId);
+        setTheta(preset.theta);
+      }, t),
     [t]
   );
 
