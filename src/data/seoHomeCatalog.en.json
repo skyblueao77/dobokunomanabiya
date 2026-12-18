@@ -271,7 +271,7 @@
       "title": "Mathematical Programming Units (Linear & Nonlinear Optimization) | Doboku no Manabiya",
       "description": "Interactive Mathematical Programming courses for infrastructure and civil planning: Linear Programming (graphical solver, simplex method, duality, sensitivity, transportation/assignment) and Nonlinear Programming (optimality, Hessian, Envelope Theorem, Newton's method).",
       "h1": "Mathematical Programming | Interactive Learning Units",
-      "lead": "Master Linear Programming (5 chapters, 10 exercises) and Nonlinear Programming (3 chapters, 6 exercises) through structured Understand, Imagine, and Exercise workflows.",
+      "lead": "Master Linear Programming (5 chapters, 25 exercises) and Nonlinear Programming (3 chapters, 15 exercises) through structured Understand, Imagine, and Exercise workflows.",
       "keywords": [
         "Mathematical Programming",
         "Linear Programming",
@@ -330,7 +330,7 @@
     },
     {
       "question": "What optimization methods are covered in Mathematical Programming?",
-      "answer": "Linear Programming covers formulation & graphical solving, Gauss–Jordan pivoting, simplex tableaus (including two-phase), duality & complementarity, sensitivity analysis, and transportation/assignment problems (10 exercises). Nonlinear Programming covers 1st/2nd-order optimality & Hessian tests, strict convexity & Envelope Theorem sensitivity, and multivariate Newton's method (6 exercises)."
+      "answer": "Linear Programming covers formulation & graphical solving, Gauss–Jordan pivoting, simplex tableaus (including two-phase), duality & complementarity, sensitivity analysis, and transportation/assignment problems (25 exercises). Nonlinear Programming covers 1st/2nd-order optimality & Hessian tests, strict convexity & Envelope Theorem sensitivity, and multivariate Newton's method (15 exercises)."
     },
     {
       "question": "Can I use simulation results for real engineering design or construction decisions?",

@@ -92,7 +92,7 @@ describe('curriculum', () => {
     }
   });
 
-  it('enables practice sets on all 13 units and aggregates 73 total exercises accurately', () => {
+  it('enables practice sets on all 13 units and aggregates 186 total exercises accurately', () => {
     expect(LEARNING_UNITS).toHaveLength(13);
     for (const unit of LEARNING_UNITS) {
       expect(unit.hasPracticeSet).toBe(true);
@@ -130,9 +130,9 @@ describe('curriculum', () => {
       total: 20,
     });
     expect(getUnitExerciseProgress('specific-energy-jump', snapshot)).toEqual({ solved: 1, total: 8 });
-    expect(getUnitExerciseProgress('soil-strain-shear', snapshot)).toEqual({ solved: 1, total: 8 });
-    expect(getUnitExerciseProgress('mohr-circle', snapshot)).toEqual({ solved: 2, total: 3 });
-    expect(getTotalExerciseProgress(snapshot)).toEqual({ solved: 15, total: 122 });
+    expect(getUnitExerciseProgress('soil-strain-shear', snapshot)).toEqual({ solved: 1, total: 20 });
+    expect(getUnitExerciseProgress('mohr-circle', snapshot)).toEqual({ solved: 2, total: 8 });
+    expect(getTotalExerciseProgress(snapshot)).toEqual({ solved: 15, total: 186 });
     expect(getUnitCompletedExerciseIds('mohr-circle', snapshot)).toEqual(['mohr-q1', 'mohr-q3']);
     expect(getUnifiedCompletedExerciseIds(snapshot)).toContain('mohr-q1');
     expect(getUnifiedCompletedExerciseIds(snapshot)).toContain('mohr-q3');
@@ -144,7 +144,7 @@ describe('curriculum', () => {
     };
     expect(getUnitCompletedExerciseIds('beam-sfd-bmd', misplacedSnapshot)).toEqual(['beam-q2']);
     expect(getUnitCompletedExerciseIds('mohr-circle', misplacedSnapshot)).toEqual([]);
-    expect(getUnitExerciseProgress('mohr-circle', misplacedSnapshot)).toEqual({ solved: 0, total: 3 });
+    expect(getUnitExerciseProgress('mohr-circle', misplacedSnapshot)).toEqual({ solved: 0, total: 8 });
     expect(getUnifiedCompletedExerciseIds(misplacedSnapshot)).toEqual(['beam-q2']);
   });
 

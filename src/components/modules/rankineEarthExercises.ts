@@ -144,6 +144,199 @@ export function buildRankineExercises(
       onApplyPreset: () =>
         applyPreset({ height: 5, gamma: 18, phi: 0, c: 18, q: 0 }, 'active'),
     },
+    {
+      id: 'rankine-q4',
+      category: t('砂質土の受働土圧合力', 'Sandy Soil Passive Thrust'),
+      difficulty: 'basic',
+      intentTag: 'calculation',
+      title: t(
+        '問4：砂質土（$c = 0,\\ q = 0$）におけるランキン受働土圧合力 $P_p$',
+        'Q4: Rankine Passive Earth Pressure Resultant $P_p$ in Cohesionless Sand'
+      ),
+      statement: t(
+        '擁壁高さ $H = 3$ m、背面砂質土の $\\gamma = 18$ kN/m³、$\\phi = 30^\\circ$、$c = 0$、$q = 0$ のとき、壁を土側へ押し込んだときに生じるランキン受働土圧合力 $P_p$（kN/m）を求めよ。',
+        'A vertical wall of height $H = 3$ m pushes into cohesionless sand ($\\gamma = 18$ kN/m³, $\\phi = 30^\\circ, c = 0, q = 0$). Compute the Rankine passive resultant force $P_p$ (kN/m).'
+      ),
+      kind: 'numeric',
+      expectedValue: 243,
+      tolerance: 1.0,
+      unit: 'kN/m',
+      inputHint: t('例: 243', 'e.g. 243'),
+      hint: t(
+        '受働土圧係数 $K_p = \\tan^2(45^\\circ + \\phi/2) = \\tan^2(60^\\circ) = 3$ より、$P_p = \\frac{1}{2}\\gamma H^2 K_p$ です。',
+        'Passive coefficient $K_p = \\tan^2(45^\\circ + \\phi/2) = \\tan^2(60^\\circ) = 3$, giving $P_p = \\frac{1}{2}\\gamma H^2 K_p$.'
+      ),
+      steps: [
+        {
+          label: t('受働土圧係数 $K_p$ を求める', 'Compute passive coefficient $K_p$'),
+          math: 'K_p = \\tan^2\\left(45^\\circ + \\frac{30^\\circ}{2}\\right) = \\tan^2(60^\\circ) = 3.0',
+        },
+        {
+          label: t('受働土圧合力 $P_p$ を算出する', 'Calculate passive resultant thrust $P_p$'),
+          math: 'P_p = \\frac{1}{2} \\times 18 \\times 3^2 \\times 3.0 = 243\\text{ kN/m}',
+        },
+      ],
+      answerSummary: '$P_p = 243$ kN/m ($K_p = 3.0$)',
+      onApplyPreset: () =>
+        applyPreset({ height: 3, gamma: 18, phi: 30, c: 0, q: 0 }, 'passive'),
+    },
+    {
+      id: 'rankine-q5',
+      category: t('上載荷重を伴う主働合力', 'Surcharge Combined Active Thrust'),
+      difficulty: 'standard',
+      intentTag: 'combined-application',
+      title: t(
+        '問5：地表面上載荷重 $q$ を含む台形主働土圧の合力 $P_a$',
+        'Q5: Total Active Thrust $P_a$ Including Uniform Surface Surcharge'
+      ),
+      statement: t(
+        '擁壁高さ $H = 5$ m、砂質土（$\\gamma = 18$ kN/m³、$\\phi = 30^\\circ, c = 0$）の地表面に上載荷重 $q = 15$ kPa が一様に作用している。台形主働土圧分布の面積から主働土圧合力 $P_a$（kN/m）を求めよ。',
+        'A uniform surcharge $q = 15$ kPa acts over sandy backfill ($H = 5$ m, $\\gamma = 18$ kN/m³, $\\phi = 30^\\circ, c = 0$). Compute the total active resultant thrust $P_a$ (kN/m) by integrating the trapezoidal pressure diagram.'
+      ),
+      kind: 'numeric',
+      expectedValue: 100,
+      tolerance: 0.8,
+      unit: 'kN/m',
+      inputHint: t('例: 100', 'e.g. 100'),
+      hint: t(
+        '$K_a = 1/3$ より壁頂土圧 $p_a(0) = q K_a = 5$ kPa、壁底土圧 $p_a(5) = (q + \\gamma H)K_a = 35$ kPa です。台形面積 $\\frac{1}{2}(p_{\\text{top}} + p_{\\text{bot}})H$ を計算します。',
+        'With $K_a = 1/3$, $p_a(0) = 5$ kPa and $p_a(5) = 35$ kPa. Take the trapezoid area $\\frac{1}{2}(p_{\\text{top}} + p_{\\text{bot}})H$.'
+      ),
+      steps: [
+        {
+          label: t('壁頂・壁底の主働土圧強度を求める', 'Evaluate top and bottom active earth pressures'),
+          math: 'K_a = \\frac{1}{3},\\quad p_a(0) = \\frac{15}{3} = 5\\text{ kPa},\\quad p_a(5) = \\frac{15 + 18\\times 5}{3} = 35\\text{ kPa}',
+        },
+        {
+          label: t('台形分布を積分して合力 $P_a$ を得る', 'Compute trapezoidal area for resultant thrust $P_a$'),
+          math: 'P_a = \\frac{5 + 35}{2} \\times 5 = 100\\text{ kN/m}',
+        },
+      ],
+      answerSummary: '$P_a = 100$ kN/m',
+      onApplyPreset: () =>
+        applyPreset({ height: 5, gamma: 18, phi: 30, c: 0, q: 15 }, 'active'),
+    },
+    {
+      id: 'rankine-q6',
+      category: t('引張域除外と実効合力', 'Tension Zone Exclusion'),
+      difficulty: 'exam',
+      intentTag: 'sign-boundary',
+      title: t(
+        '問6：引張亀裂深さ $z_0$ 以深のみを積分した粘性土の主働土圧合力 $P_a$',
+        'Q6: Cohesive Active Thrust $P_a$ Neglecting the Negative Tension Zone'
+      ),
+      statement: t(
+        '擁壁高さ $H = 6$ m の背後が非排水粘土（$\\gamma = 18$ kN/m³、$\\phi = 0^\\circ$、$c = 18$ kPa、$q = 0$）で構成されている。設計実務の標準として引張土圧（負値）領域を無視し、圧縮領域（$z_0 \\le z \\le H$）のみを積分した主働土圧合力 $P_a$（kN/m）を求めよ。',
+        'A 6 m wall retains undrained clay ($\\gamma = 18$ kN/m³, $\\phi = 0^\\circ, c = 18$ kPa, $q = 0$). Ignoring tensile pressures in the crack zone ($0 \\le z < z_0$), integrate the positive compression zone ($z_0 \\le z \\le H$) to find $P_a$ (kN/m).'
+      ),
+      kind: 'numeric',
+      expectedValue: 144,
+      tolerance: 1.0,
+      unit: 'kN/m',
+      inputHint: t('例: 144', 'e.g. 144'),
+      hint: t(
+        'まず $z_0 = 2c/\\gamma = 2.0$ m を求め、実効作用高さ $H - z_0 = 4.0$ m、壁底土圧 $p_a(6) = 18\\times 6 - 36 = 72$ kPa の三角形分布を積分します。',
+        'Compute crack depth $z_0 = 2c/\\gamma = 2.0$ m, effective height $H - z_0 = 4.0$ m, and bottom pressure $p_a(6) = 72$ kPa.'
+      ),
+      steps: [
+        {
+          label: t('引張亀裂深さ $z_0$ と壁底主働土圧を求める', 'Find tension crack depth $z_0$ and bottom pressure'),
+          math: 'z_0 = \\frac{2\\times 18}{18} = 2.0\\text{ m},\\quad p_a(6) = 18\\times 6 - 2(18) = 72\\text{ kPa}',
+        },
+        {
+          label: t('圧縮領域 $z \\in [2, 6]$ m を積分する', 'Integrate compression triangle over $z \\in [2, 6]$ m'),
+          math: 'P_a = \\frac{1}{2} \\times 72 \\times (6 - 2.0) = 144\\text{ kN/m}',
+        },
+      ],
+      answerSummary: '$P_a = 144$ kN/m ($z_0 = 2.0$ m)',
+      onApplyPreset: () =>
+        applyPreset({ height: 6, gamma: 18, phi: 0, c: 18, q: 0 }, 'active'),
+    },
+    {
+      id: 'rankine-q7',
+      category: t('引張亀裂抑止の逆算設計', 'Inverse Design for Crack Closure'),
+      difficulty: 'standard',
+      intentTag: 'inverse-design',
+      title: t(
+        '問7：壁頂での引張亀裂をちょうど消滅させる限界上載荷重 $q_{\\min}$',
+        'Q7: Minimum Surcharge $q_{\\min}$ Required to Eliminate Tension Cracking'
+      ),
+      statement: t(
+        '粘着力 $c = 15$ kPa、$\\phi = 0^\\circ$、$\\gamma = 18$ kN/m³（$H = 5$ m）の粘性土地盤において、地表面に一様な上載荷重 $q$ を載せて壁頂（$z = 0$）での主働土圧 $p_a(0)$ をちょうど $0$ kPa（引張亀裂深さ $z_0 = 0$）にしたい。必要な最小上載荷重 $q_{\\min}$（kPa）を求めよ。',
+        'For clay backfill with $c = 15$ kPa, $\\phi = 0^\\circ, \\gamma = 18$ kN/m³ ($H = 5$ m), determine the minimum surface surcharge $q_{\\min}$ (kPa) required so top active pressure reaches $p_a(0) = 0$ kPa ($z_0 = 0$).'
+      ),
+      kind: 'numeric',
+      expectedValue: 30,
+      tolerance: 0.5,
+      unit: 'kPa',
+      inputHint: t('例: 30', 'e.g. 30'),
+      hint: t(
+        '壁頂主働土圧式 $p_a(0) = q K_a - 2c\\sqrt{K_a} = 0$ に $K_a = 1$ を代入します。',
+        'Set top active pressure $p_a(0) = q K_a - 2c\\sqrt{K_a} = 0$ with $K_a = 1$.'
+      ),
+      steps: [
+        {
+          label: t('$p_a(0) = 0$ の条件を $q$ について解く', 'Solve $p_a(0) = 0$ for surcharge $q$'),
+          math: 'q K_a - 2c\\sqrt{K_a} = 0 \\implies q = \\frac{2c}{\\sqrt{K_a}} = \\frac{2 \\times 15}{1} = 30.0\\text{ kPa}',
+        },
+      ],
+      answerSummary: '$q_{\\min} = 30.0$ kPa',
+      onApplyPreset: () =>
+        applyPreset({ height: 5, gamma: 18, phi: 0, c: 15, q: 30 }, 'active'),
+    },
+    {
+      id: 'rankine-q8',
+      category: t('ランキン土圧理論の基礎概念', 'Rankine Earth Pressure Concepts'),
+      difficulty: 'basic',
+      intentTag: 'concept',
+      title: t(
+        '問8：主働状態・受働状態における壁変位方向と粘着力 $c$ の符号',
+        'Q8: Wall Movement Direction and Cohesion Sign in Active vs. Passive States'
+      ),
+      statement: t(
+        'ランキン土圧理論における主働土圧・受働土圧と粘着力 $c$ の寄与について正しい記述はどれか。',
+        'Which statement accurately describes active vs. passive wall movement and the cohesion contribution in Rankine theory?'
+      ),
+      kind: 'choice',
+      choices: [
+        {
+          id: 'wall-movement-ka-kp',
+          label: t(
+            '主働状態は壁が前面側へ逃げて土が水平方向に伸びるときに生じ（$K_a < 1$、粘着力 $-2c\\sqrt{K_a}$ が土圧を低減）、受働状態は壁が土を押し込むときに生じる（$K_p > 1$、粘着力 $+2c\\sqrt{K_p}$ が抵抗を増加）',
+            'Active state occurs as the wall moves away from backfill ($K_a < 1$, cohesion $-2c\\sqrt{K_a}$ reduces pressure); passive occurs as the wall pushes into backfill ($K_p > 1$, $+2c\\sqrt{K_p}$ adds resistance)'
+          ),
+        },
+        {
+          id: 'always-ka-gt-kp',
+          label: t(
+            '内部摩擦角 $\\phi$ が大きいほど主働土圧係数 $K_a$ は大きくなり、常に $K_a > K_p$ が成り立つ',
+            'Larger friction angle increases $K_a$, so $K_a > K_p$ holds for all granular soils'
+          ),
+        },
+        {
+          id: 'cohesion-adds-active',
+          label: t(
+            '背面土に粘着力 $c > 0$ があると主働土圧と受働土圧の双方が同じ $+2c$ だけ増加する',
+            'Soil cohesion $c > 0$ increases both active and passive pressures identically by $+2c$'
+          ),
+        },
+      ],
+      correctChoiceId: 'wall-movement-ka-kp',
+      hint: t(
+        '鉛直応力 $\\sigma_z = \\gamma z + q$ を基準に、主働では水平応力 $\\sigma_x$ が最小主応力 $\\sigma_3$、受働では最大主応力 $\\sigma_1$ になる点を対比します。',
+        'Compare $\\sigma_x = \\sigma_3$ in the active case against $\\sigma_x = \\sigma_1$ in the passive case relative to $\\sigma_z = \\gamma z + q$.'
+      ),
+      steps: [
+        {
+          label: t('主働・受働の土圧公式を比較する', 'Compare active and passive Rankine equations'),
+          math: 'p_a = (\\gamma z + q)K_a - 2c\\sqrt{K_a},\\qquad p_p = (\\gamma z + q)K_p + 2c\\sqrt{K_p},\\qquad K_a K_p = 1',
+        },
+      ],
+      answerSummary: t(
+        '壁が逃げる主働（$K_a, -2c\\sqrt{K_a}$）と壁が押す受働（$K_p, +2c\\sqrt{K_p}$）では粘着力の符号も逆向きに働く',
+        'Wall retreat triggers active ($K_a$, $-2c\\sqrt{K_a}$) whereas wall push triggers passive ($K_p$, $+2c\\sqrt{K_p}$)'
+      ),
+    },
   ];
 }
 

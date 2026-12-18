@@ -127,6 +127,137 @@ export function buildCh2CauchyTransformExercises(
           tiltZ: 0,
         }),
     },
+    {
+      id: 'ch2-q3',
+      title: t(
+        '問3：純粋せん断状態（$\\sigma_x = \\sigma_y = 0, \\tau_{xy} = 50$ kPa）の $45^\\circ$ 回転後の $\\sigma_{x\'}$',
+        'Q3: Transformed Normal Stress $\\sigma_{x\'}$ at $45^\\circ$ Under Pure Shear'
+      ),
+      category: t('純粋せん断と主方向', 'Pure Shear Transformation'),
+      difficulty: 'basic',
+      intentTag: 'calculation',
+      statement: t(
+        '2次元応力状態が $\\sigma_x = 0$ kPa, $\\sigma_y = 0$ kPa, $\\tau_{xy} = 50$ kPa（純粋せん断）であるとき、座標軸を反時計回りに $\\theta = 45^\\circ$ 回転させた $x\'$ 軸方向の垂直応力 $\\sigma_{x\'}$（kPa）を求めよ。',
+        'A 2D stress element is under pure shear with $\\sigma_x = 0$, $\\sigma_y = 0$, and $\\tau_{xy} = 50$ kPa. Rotate axes CCW by $\\theta = 45^\\circ$ and calculate the transformed normal stress $\\sigma_{x\'}$ (kPa).'
+      ),
+      kind: 'numeric',
+      expectedValue: 50,
+      tolerance: 0.5,
+      unit: 'kPa',
+      inputHint: t('例: 50', 'e.g. 50'),
+      hint: t(
+        '変換式 $\\sigma_{x\'} = \\frac{\\sigma_x + \\sigma_y}{2} + \\frac{\\sigma_x - \\sigma_y}{2}\\cos 2\\theta + \\tau_{xy}\\sin 2\\theta$ に $\\sigma_x = \\sigma_y = 0, 2\\theta = 90^\\circ$ を代入します。',
+        'Substitute $\\sigma_x = \\sigma_y = 0$ and $2\\theta = 90^\\circ$ into $\\sigma_{x\'} = \\frac{\\sigma_x + \\sigma_y}{2} + \\frac{\\sigma_x - \\sigma_y}{2}\\cos 2\\theta + \\tau_{xy}\\sin 2\\theta$.'
+      ),
+      steps: [
+        {
+          label: t('$2\\theta = 90^\\circ$ を2次元応力変換式へ代入する', 'Substitute $2\\theta = 90^\\circ$ into the 2D transformation equation'),
+          math: '\\sigma_{x\'} = 0 + 0\\cdot\\cos(90^\\circ) + 50\\sin(90^\\circ) = 50.0\\text{ kPa}\\quad (\\sigma_{y\'} = -50.0\\text{ kPa})',
+        },
+      ],
+      answerSummary: '$\\sigma_{x\'} = +50.0$ kPa ($\\sigma_{y\'} = -50.0$ kPa)',
+      onApplyPreset: () =>
+        applyPreset({
+          convention: 'compression',
+          sxx: 0,
+          syy: 0,
+          txy: 50,
+          theta: 45,
+          tiltZ: 0,
+        }),
+    },
+    {
+      id: 'ch2-q4',
+      title: t(
+        '問4：せん断応力 $\\tau_{x\'y\'} = 0$ となる主軸回転角 $\\theta$ の逆算',
+        'Q4: Inverse Calculation of Principal Axis Angle $\\theta$ Where $\\tau_{x\'y\'} = 0$'
+      ),
+      category: t('主軸方向の逆算', 'Principal Orientation'),
+      difficulty: 'exam',
+      intentTag: 'inverse-design',
+      statement: t(
+        '$\\sigma_x = 180$ kPa, $\\sigma_y = 100$ kPa, $\\tau_{xy} = 40$ kPa の応力場において、変換後のせん断応力が $\\tau_{x\'y\'} = 0$ となる最小の正の回転角 $\\theta$（度、$0 < \\theta < 45^\\circ$）を求めよ。',
+        'For $\\sigma_x = 180$ kPa, $\\sigma_y = 100$ kPa, and $\\tau_{xy} = 40$ kPa, compute the smallest positive rotation angle $\\theta$ (degrees, $0 < \\theta < 45^\\circ$) such that $\\tau_{x\'y\'} = 0$.'
+      ),
+      kind: 'numeric',
+      expectedValue: 22.5,
+      tolerance: 0.3,
+      unit: 'deg',
+      inputHint: t('例: 22.5', 'e.g. 22.5'),
+      hint: t(
+        '$\\tau_{x\'y\'} = -\\frac{\\sigma_x - \\sigma_y}{2}\\sin 2\\theta + \\tau_{xy}\\cos 2\\theta = 0$ より $\\tan 2\\theta = \\frac{2\\tau_{xy}}{\\sigma_x - \\sigma_y}$ となります。',
+        'Setting $\\tau_{x\'y\'} = 0$ yields $\\tan 2\\theta = \\frac{2\\tau_{xy}}{\\sigma_x - \\sigma_y}$.'
+      ),
+      steps: [
+        {
+          label: t('$\\tan 2\\theta$ を計算して $\\theta$ を解く', 'Evaluate $\\tan 2\\theta$ and divide by 2'),
+          math: '\\tan 2\\theta = \\frac{2 \\times 40}{180 - 100} = \\frac{80}{80} = 1 \\implies 2\\theta = 45^\\circ \\implies \\theta = 22.5^\\circ',
+        },
+      ],
+      answerSummary: '$\\theta = 22.5^\\circ$ ($\\tau_{x\'y\'} = 0$)',
+      onApplyPreset: () =>
+        applyPreset({
+          convention: 'compression',
+          sxx: 180,
+          syy: 100,
+          txy: 40,
+          theta: 22.5,
+          tiltZ: 0,
+        }),
+    },
+    {
+      id: 'ch2-q5',
+      title: t(
+        '問5：座標回転における直交応力和（トレース）の不変性',
+        'Q5: Trace Invariance $\\sigma_{x\'} + \\sigma_{y\'} = \\sigma_x + \\sigma_y$ Under Rotation'
+      ),
+      category: t('座標変換の不変量', 'Transformation Invariance'),
+      difficulty: 'standard',
+      intentTag: 'concept',
+      statement: t(
+        '任意の角度 $\\theta$ による 2 次元応力テンソルの座標回転 $\\boldsymbol{\\sigma}\' = \\mathbf{Q}\\boldsymbol{\\sigma}\\mathbf{Q}^T$ において常に成り立つ不変関係はどれか。',
+        'Which invariant relationship always holds during a 2D orthogonal coordinate transformation $\\boldsymbol{\\sigma}\' = \\mathbf{Q}\\boldsymbol{\\sigma}\\mathbf{Q}^T$ for any angle $\\theta$?'
+      ),
+      kind: 'choice',
+      choices: [
+        {
+          id: 'trace-unchanged',
+          label: t(
+            '垂直応力の和 $\\sigma_{x\'} + \\sigma_{y\'} = \\sigma_x + \\sigma_y$ は回転角 $\\theta$ によらず一定であり、$|\\sigma_x - \\sigma_y|$ だけが異なる回転角で増減しても合計は不変である',
+            'The sum $\\sigma_{x\'} + \\sigma_{y\'} = \\sigma_x + \\sigma_y$ remains invariant across all $\\theta$, even as individual components redistribute into shear'
+          ),
+        },
+        {
+          id: 'sigma-x-constant',
+          label: t(
+            '$\\sigma_{x\'}$ と $\\tau_{x\'y\'}$ はいずれも角度 $\\theta$ に関係なく一定値のまま変わらない',
+            'Both $\\sigma_{x\'}$ and $\\tau_{x\'y\'}$ remain strictly constant regardless of rotation angle $\\theta$'
+          ),
+        },
+        {
+          id: 'sum-doubles',
+          label: t(
+            '$\\theta = 45^\\circ$ で回転すると垂直応力の和 $\\sigma_{x\'} + \\sigma_{y\'}$ は $\\sqrt{2}$ 倍に増加する',
+            'Rotating by $\\theta = 45^\\circ$ increases the normal stress trace $\\sigma_{x\'} + \\sigma_{y\'}$ by $\\sqrt{2}$'
+          ),
+        },
+      ],
+      correctChoiceId: 'trace-unchanged',
+      hint: t(
+        '$\\sigma_{x\'}$ と $\\sigma_{y\'}$ の変換式の $\\cos 2\\theta, \\sin 2\\theta$ 項が互いに逆符号になっている点を確認します。',
+        'Check how the $\\cos 2\\theta$ and $\\sin 2\\theta$ terms cancel identically when $\\sigma_{x\'}$ and $\\sigma_{y\'}$ are added.'
+      ),
+      steps: [
+        {
+          label: t('変換式を加えてトレース不変を示す', 'Add transformation equations to verify trace invariance'),
+          math: '\\sigma_{x\'} + \\sigma_{y\'} = \\frac{\\sigma_x + \\sigma_y}{2} + \\frac{\\sigma_x + \\sigma_y}{2} = \\sigma_x + \\sigma_y = 2C',
+        },
+      ],
+      answerSummary: t(
+        '直交応力和 $\\sigma_{x\'} + \\sigma_{y\'} = \\sigma_x + \\sigma_y$ は任意の回転角 $\\theta$ で不変である',
+        'Normal stress sum $\\sigma_{x\'} + \\sigma_{y\'} = \\sigma_x + \\sigma_y$ is invariant under any rotation $\\theta$'
+      ),
+    },
   ];
 }
 

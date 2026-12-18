@@ -121,6 +121,135 @@ export function buildCh4MohrPoleExercises(
           poleStep: 'all',
         }),
     },
+    {
+      id: 'ch4-q3',
+      title: t(
+        '問3：2次元応力場からの最小主応力 $\\sigma_3$ の算出（3-4-5 関係）',
+        'Q3: Minor Principal Stress $\\sigma_3$ from a 2D Stress Element'
+      ),
+      category: t('主応力の算出', 'Principal Stress Calculation'),
+      difficulty: 'basic',
+      intentTag: 'calculation',
+      statement: t(
+        '水平面に $\\sigma_z = 170$ kPa, $\\tau_H = 30$ kPa、鉛直面に $\\sigma_x = 90$ kPa が作用している。この応力状態における最小主応力 $\\sigma_3$（kPa）を求めよ。',
+        'A soil element carries horizontal-plane stresses $\\sigma_z = 170$ kPa, $\\tau_H = 30$ kPa and vertical-plane normal stress $\\sigma_x = 90$ kPa. Find the minor principal stress $\\sigma_3$ (kPa).'
+      ),
+      kind: 'numeric',
+      expectedValue: 80,
+      tolerance: 0.5,
+      unit: 'kPa',
+      inputHint: t('例: 80', 'e.g. 80'),
+      hint: t(
+        '中心 $C = (170 + 90)/2 = 130$ kPa、半径 $R = \\sqrt{((170 - 90)/2)^2 + 30^2} = \\sqrt{40^2 + 30^2} = 50$ kPa です。$\\sigma_3 = C - R$ で求まります。',
+        'Center $C = (170 + 90)/2 = 130$ kPa and radius $R = \\sqrt{40^2 + 30^2} = 50$ kPa; then $\\sigma_3 = C - R$.'
+      ),
+      steps: [
+        {
+          label: t('中心 $C$ と半径 $R$ から $\\sigma_3$ を算出する', 'Compute center $C$, radius $R$, and minor principal stress $\\sigma_3$'),
+          math: 'C = 130\\text{ kPa},\\; R = \\sqrt{40^2 + 30^2} = 50\\text{ kPa} \\implies \\sigma_3 = 130 - 50 = 80.0\\text{ kPa}',
+        },
+      ],
+      answerSummary: '$\\sigma_3 = 80.0$ kPa ($\\sigma_1 = 180$ kPa)',
+      onApplyPreset: () =>
+        applyPreset({
+          sigmaZ: 170,
+          sigmaX: 90,
+          tauH: 30,
+          theta: 45,
+          poleStep: 'principal',
+        }),
+    },
+    {
+      id: 'ch4-q4',
+      title: t(
+        '問4：鉛直面（$\\theta = 90^\\circ$）の座標点 $V = (\\sigma_x, -\\tau_H)$ におけるせん断応力符号',
+        'Q4: Shear Stress Sign at Vertical Plane $V = (\\sigma_x, -\\tau_H)$ ($\\theta = 90^\\circ$)'
+      ),
+      category: t('用極法と符号反転', 'Pole Coordinates & Shear Sign'),
+      difficulty: 'standard',
+      intentTag: 'sign-boundary',
+      statement: t(
+        '水平面点 $H = (\\sigma_z, \\tau_H) = (220,\\; 30)$ kPa および $\\sigma_x = 140$ kPa で表される要素において、水平面から反時計回りに $\\theta = 90^\\circ$ 回転した鉛直面（点 $V$）に働くせん断応力 $\\tau_{90^\\circ}$（kPa、反時計回り正・時計回り負）を求めよ。',
+        'For a 2D element with horizontal-plane point $H = (\\sigma_z, \\tau_H) = (220,\\; 30)$ kPa and $\\sigma_x = 140$ kPa, determine the shear stress $\\tau_{90^\\circ}$ (kPa, CCW positive / CW negative) on the vertical plane rotated by $\\theta = 90^\\circ$.'
+      ),
+      kind: 'numeric',
+      expectedValue: -30,
+      tolerance: 0.5,
+      unit: 'kPa',
+      inputHint: t('負号を含めて入力（例: -30）', 'Include sign (e.g. -30)'),
+      hint: t(
+        '共役面同士（水平面と鉛直面）では、角運動量つり合いによりせん断応力の大きさが等しく符号が逆（$\\tau_V = -\\tau_H$）になります。',
+        'On orthogonal planes ($\\theta = 0^\\circ$ vs. $90^\\circ$), moment equilibrium requires equal magnitude and opposite sign shear: $\\tau_V = -\\tau_H$.'
+      ),
+      steps: [
+        {
+          label: t('$2\\theta = 180^\\circ$ または代表点 $V = (\\sigma_x, -\\tau_H)$ から読み取る', 'Read $V = (\\sigma_x, -\\tau_H)$ or substitute $2\\theta = 180^\\circ$'),
+          math: '\\tau_{90^\\circ} = \\frac{220 - 140}{2}\\sin(180^\\circ) + 30\\cos(180^\\circ) = -30.0\\text{ kPa}',
+        },
+      ],
+      answerSummary: t('$\\tau_{90^\\circ} = -30.0$ kPa（共役面の符号反転）', '$\\tau_{90^\\circ} = -30.0$ kPa (conjugate sign flip)'),
+      onApplyPreset: () =>
+        applyPreset({
+          sigmaZ: 220,
+          sigmaX: 140,
+          tauH: 30,
+          theta: 90,
+          poleStep: 'hv',
+        }),
+    },
+    {
+      id: 'ch4-q5',
+      title: t(
+        '問5：用極法（ポール法）における極 $P$ の決定と任意面応力の作図手順',
+        'Q5: Locating Pole $P$ and Finding Inclined-Plane Stress Graphically'
+      ),
+      category: t('用極法の作図原理', 'Pole Method Procedure'),
+      difficulty: 'exam',
+      intentTag: 'definition',
+      statement: t(
+        '水平面点 $H = (\\sigma_z, \\tau_H)$ と鉛直面点 $V = (\\sigma_x, -\\tau_H)$ を持つ土質力学のモール円において、極（ポール）$P$ の座標および任意角 $\\theta$ 面の応力を求める正しい作図法はどれか。',
+        "In geotechnical Mohr circles with $H = (\\sigma_z, \\tau_H)$ and $V = (\\sigma_x, -\\tau_H)$, which graphical construction accurately locates pole $P$ and the stress on a plane at angle $\\theta$?"
+      ),
+      kind: 'choice',
+      choices: [
+        {
+          id: 'pole-parallel-ray',
+          label: t(
+            '既知の水平面点 H から水平面と平行（水平線）を引くと交点 $P = (\\sigma_x, +\\tau_H)$ が極となり、その $P$ から対象面に平行な直線を描いた円との交点がその面の応力点になる',
+            'Draw a line parallel to the horizontal plane through $H$ to locate pole $P = (\\sigma_x, +\\tau_H)$; any ray from $P$ parallel to the target plane intersects the circle at that plane’s stress point'
+          ),
+        },
+        {
+          id: 'pole-always-center',
+          label: t(
+            '極 $P$ はせん断応力 $\\tau$ の有無にかかわらず常にモール応力円の中心 $(C, 0)$ に一致する',
+            'Pole $P$ always lies at the Mohr circle center $(C, 0)$ regardless of shear stress $\\tau_H$'
+          ),
+        },
+        {
+          id: 'ray-perpendicular',
+          label: t(
+            '極 $P$ からは対象面に平行ではなく、必ず対象面の法線（直交）方向へ線を引いて交点を読む',
+            'From pole $P$, lines must be drawn perpendicular (normal) rather than parallel to the physical plane'
+          ),
+        },
+      ],
+      correctChoiceId: 'pole-parallel-ray',
+      hint: t(
+        '用極法の最大の特徴は「実際の面と平行に線を引く」だけで交点座標 $P$ や求める応力点を読める点です。',
+        'The hallmark of the pole method is drawing lines parallel to physical planes directly on the Mohr diagram.'
+      ),
+      steps: [
+        {
+          label: t('水平面 $H$・鉛直面 $V$・極 $P$ の対称位置を確認する', 'Verify coordinates of $H$, $V$, and pole $P$'),
+          math: 'H = (\\sigma_z, \\tau_H),\\quad V = (\\sigma_x, -\\tau_H),\\quad P = (\\sigma_x, +\\tau_H)',
+        },
+      ],
+      answerSummary: t(
+        '極 $P = (\\sigma_x, +\\tau_H)$ から求める面と平行に引いた直線と円の交点が、その面の応力 $(\\sigma_\\theta, \\tau_\\theta)$ を与える',
+        'A ray from pole $P = (\\sigma_x, +\\tau_H)$ parallel to any plane intersects the circle at its stress $(\\sigma_\\theta, \\tau_\\theta)$'
+      ),
+    },
   ];
 }
 

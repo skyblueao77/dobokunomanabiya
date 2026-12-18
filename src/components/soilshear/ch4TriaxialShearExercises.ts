@@ -156,5 +156,140 @@ export function buildSoilShearCh4Exercises(
           loadPct: 90,
         }),
     },
+    {
+      id: 'shear-ch4-q3',
+      title: t(
+        '問3：砂質土の圧密排水三軸圧縮試験（CD 試験）における破壊軸差応力 $q_f$',
+        'Q3: Deviator Stress at Failure $q_f$ in a Consolidated-Drained (CD) Triaxial Test'
+      ),
+      category: t('CD 試験の破壊強度', 'CD Failure Strength'),
+      difficulty: 'standard',
+      intentTag: 'calculation',
+      statement: t(
+        '粘着力 $c\' = 0$ kPa、有効内部摩擦角 $\\phi\' = 30^\\circ$ の砂質土を拘束圧 $\\sigma\'_c = 120$ kPa（$u_0 = 0$ kPa）で等方圧密した後、側圧一定のまま排水条件（CD 試験、$\\Delta u = 0$）で軸圧を載荷した。破壊時の主応力差 $q_f = \\sigma\'_1 - \\sigma\'_3$（kPa）を求めよ。',
+        'Cohesionless sand ($c\' = 0, \\phi\' = 30^\\circ$) is isotropically consolidated to $\\sigma\'_c = 120$ kPa ($u_0 = 0$) and sheared in a drained triaxial compression test (CD, $\\Delta u = 0$). Compute the deviator stress at failure $q_f = \\sigma\'_1 - \\sigma\'_3$ (kPa).'
+      ),
+      kind: 'numeric',
+      expectedValue: 240,
+      tolerance: 1.0,
+      unit: 'kPa',
+      inputHint: t('例: 240', 'e.g. 240'),
+      hint: t(
+        '$\\Delta\\sigma\'_3 = 0$ より $\\sigma\'_3 = 120$ kPa であり、モール・クーロンの破壊式から $q_f = \\frac{2\\sigma\'_c\\sin\\phi\'}{1 - \\sin\\phi\'}$ となります。',
+        'With $\\sigma\'_3 = 120$ kPa constant, Mohr-Coulomb gives $q_f = \\frac{2\\sigma\'_c\\sin\\phi\'}{1 - \\sin\\phi\'}$.'
+      ),
+      steps: [
+        {
+          label: t('CD 破壊軸差応力の閉形式解へ数値を代入する', 'Substitute CD values into Mohr-Coulomb failure formula'),
+          math: 'q_f = \\frac{2 \\times 120 \\times \\sin(30^\\circ)}{1 - \\sin(30^\\circ)} = \\frac{120}{0.5} = 240.0\\text{ kPa}\\quad (\\sigma\'_1 = 360\\text{ kPa})',
+        },
+      ],
+      answerSummary: '$q_f = 240.0$ kPa ($\\sigma\'_1 = 360$ kPa, $\\sigma\'_3 = 120$ kPa)',
+      onApplyPreset: () =>
+        applyPreset({
+          testType: 'CD',
+          soilHistory: 'nc-loose',
+          sigmaCPrimeKpa: 120,
+          backPressureKpa: 0,
+          phiPrimeDeg: 30,
+          skemptonB: 1.0,
+          skemptonAf: 0.75,
+          loadPct: 100,
+        }),
+    },
+    {
+      id: 'shear-ch4-q4',
+      title: t(
+        '問4：CŪ 試験における過剰間隙水圧連成を考慮した破壊軸差応力 $q_f$',
+        'Q4: CŪ Failure Deviator Stress $q_f$ Coupled with Skempton Pore Pressure'
+      ),
+      category: t('有効応力連動の破壊計算', 'Coupled Effective-Stress Failure'),
+      difficulty: 'exam',
+      intentTag: 'combined-application',
+      statement: t(
+        '飽和正規圧密土（$B = 1.0, A_f = 0.50, c\' = 0, \\phi\' = 30^\\circ$）を $\\sigma\'_c = 100$ kPa（$u_0 = 0$）に圧密した後に CŪ せん断を行った。破壊時に $\\Delta u = B A_f q_f$ が発生するときの破壊主応力差 $q_f$（kPa）を求めよ。',
+        'Saturated soil ($B = 1.0, A_f = 0.50, c\' = 0, \\phi\' = 30^\\circ$) is consolidated to $\\sigma\'_c = 100$ kPa ($u_0 = 0$) and sheared undrained (CŪ) with $\\Delta u = B A_f q_f$. Compute failure deviator stress $q_f$ (kPa).'
+      ),
+      kind: 'numeric',
+      expectedValue: 100,
+      tolerance: 1.0,
+      unit: 'kPa',
+      inputHint: t('例: 100', 'e.g. 100'),
+      hint: t(
+        '有効最小主応力が $\\sigma\'_3 = \\sigma\'_c - B A_f q_f$ へ低下するため、$q_f = \\frac{2\\sigma\'_c\\sin\\phi\'}{1 + (2 B A_f - 1)\\sin\\phi\'}$ となります。',
+        'Since $\\sigma\'_3 = \\sigma\'_c - B A_f q_f$, failure satisfies $q_f = \\frac{2\\sigma\'_c\\sin\\phi\'}{1 + (2 B A_f - 1)\\sin\\phi\'}$.'
+      ),
+      steps: [
+        {
+          label: t('$B = 1.0, A_f = 0.5, \\sin 30^\\circ = 0.5$ を代入して $q_f$ を解く', 'Solve for $q_f$ using $B = 1.0$, $A_f = 0.5$, $\\sin 30^\\circ = 0.5$'),
+          math: 'q_f = \\frac{2 \\times 100 \\times 0.5}{1 + (2(1.0)(0.5) - 1)(0.5)} = \\frac{100}{1.0} = 100.0\\text{ kPa}\\quad (\\Delta u_f = 50\\text{ kPa})',
+        },
+      ],
+      answerSummary: '$q_f = 100.0$ kPa ($\\Delta u_f = 50$ kPa, $\\sigma\'_3 = 50$ kPa)',
+      onApplyPreset: () =>
+        applyPreset({
+          testType: 'CU-bar',
+          soilHistory: 'nc-loose',
+          sigmaCPrimeKpa: 100,
+          backPressureKpa: 0,
+          phiPrimeDeg: 30,
+          skemptonB: 1.0,
+          skemptonAf: 0.5,
+          loadPct: 100,
+        }),
+    },
+    {
+      id: 'shear-ch4-q5',
+      title: t(
+        '問5：三軸圧縮試験（CD / CŪ / UU）の排水条件・強度の違い',
+        'Q5: Contrasting Drainage Boundaries and Strength Parameters in CD / CŪ / UU Tests'
+      ),
+      category: t('三軸試験種類の比較', 'Triaxial Test Comparison'),
+      difficulty: 'basic',
+      intentTag: 'definition',
+      statement: t(
+        '飽和粘性土に対する圧密排水（CD）、間隙水圧測定付き圧密非排水（CŪ）、非圧密非排水（UU）の三軸圧縮試験の正しい特徴はどれか。',
+        'Which statement accurately distinguishes saturated CD, CŪ, and UU triaxial compression tests?'
+      ),
+      kind: 'choice',
+      choices: [
+        {
+          id: 'uu-phi-zero',
+          label: t(
+            'CD と CŪ（間隙水圧測定あり）からは有効応力強度定数 $c\', \\phi\'$ が得られ、完全飽和土の UU 試験では圧密しないため拘束圧を変えても有効応力が不変となり $\\phi_u = 0$（$q_f = 2c_u$ 一定）を示す',
+            'CD and CŪ (with pore pressure) yield effective parameters $c\', \\phi\'$, whereas saturated UU allows no consolidation so effective stress stays constant across cell pressures, yielding $\\phi_u = 0$ ($q_f = 2c_u$ constant)'
+          ),
+        },
+        {
+          id: 'uu-gives-phi-prime',
+          label: t(
+            'UU 試験は最も短時間で行えるため、砂質土の有効内部摩擦角 $\\phi\'$ を最も正確に測定できる標準試験である',
+            'Because UU is fastest, it directly measures drained effective friction angle $\\phi\'$ more accurately than CD'
+          ),
+        },
+        {
+          id: 'cd-high-pore-pressure',
+          label: t(
+            'CD 試験ではせん断中の排水コックを完全に閉じるため、大きな過剰間隙水圧 $\\Delta u$ が蓄積する',
+            'In a CD test, the drainage valve stays tightly closed during shear, accumulating large excess pore pressure $\\Delta u$'
+          ),
+        },
+      ],
+      correctChoiceId: 'uu-phi-zero',
+      hint: t(
+        '「圧密するかどうか (C / U)」と「せん断時に排水するかどうか (D / U)」に加え、UU で $B = 1.0$ なら全側圧増分が水圧に受け持たれる点に着目します。',
+        'Distinguish consolidation stage (C vs. U), shear drainage (D vs. U), and how $B = 1.0$ in UU puts all confining increases into pore water.'
+      ),
+      steps: [
+        {
+          label: t('3試験の有効応力・強度定数を整理する', 'Summarize effective stress and parameters across CD, CŪ, UU'),
+          math: '\\text{CD/CŪ}: (c\', \\phi\'),\\qquad \\text{UU (saturated, } B=1\\text{)}: \\Delta u = \\Delta\\sigma_3 \\implies \\phi_u = 0,\\; q_f = 2c_u',
+        },
+      ],
+      answerSummary: t(
+        'CD・CŪ は有効応力パラメータ $(c\', \\phi\')$ を与え、飽和 UU 試験では圧密なしのため $\\phi_u = 0$・$q_f = 2c_u$ 一定となる',
+        'CD & CŪ yield effective $(c\', \\phi\')$, while saturated UU shows $\\phi_u = 0$ with constant $q_f = 2c_u$'
+      ),
+    },
   ];
 }

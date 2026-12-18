@@ -121,5 +121,132 @@ export function buildLpCh4Exercises(
           deltaC: 2,
         }),
     },
+    {
+      id: 'lp-ch4-q3',
+      title: t(
+        '問3：第1制約右辺値 $\\Delta b_1$ 減少方向に対する最適基底維持の下限',
+        'Q3: Lower Bound on First RHS Perturbation $\\Delta b_1$ Preserving Optimal Basis'
+      ),
+      category: t('右辺値減少の許容限界', 'RHS Allowable Decrease'),
+      difficulty: 'standard',
+      intentTag: 'sign-boundary',
+      statement: t(
+        '基準問題 $\\max 5x_1 + 3x_2 + 7x_3,\\; \\text{s.t. } 2x_1 + x_2 + 2x_3 \\le 24,\\; x_1 + 2x_2 + 3x_3 \\le 30$ で第1制約右辺が $24 + \\Delta b_1$ へ変化する（最適タブローの $s_1$ 列は $(3/4,\\; -1/4)^T$）。現在の最適基底 $(x_1, x_3) = (3, 9)$ を維持できる $\\Delta b_1$ の下限（最小負値）を求めよ。',
+        'In the baseline LP ($24 + \\Delta b_1$ in constraint 1, $s_1$ column $(3/4,\\; -1/4)^T$ in optimal basis $(x_1, x_3) = (3, 9)$), find the minimum allowed $\\Delta b_1$ (negative lower bound) before $x_1$ becomes negative.'
+      ),
+      mathContext: 'x_1 = 3 + \\frac{3}{4}\\Delta b_1 \\ge 0,\\quad x_3 = 9 - \\frac{1}{4}\\Delta b_1 \\ge 0',
+      kind: 'numeric',
+      expectedValue: -4,
+      tolerance: 0.1,
+      unit: '',
+      inputHint: t('負号を含めて入力（例: -4）', 'Include sign (e.g. -4)'),
+      hint: t(
+        '$x_1 = 3 + \\frac{3}{4}\\Delta b_1 \\ge 0$ を解くと下限が得られ、$x_3 = 9 - \\frac{1}{4}\\Delta b_1 \\ge 0$ から上限 $+36$ が得られます。',
+        'Solving $3 + \\frac{3}{4}\\Delta b_1 \\ge 0$ gives the lower bound; $9 - \\frac{1}{4}\\Delta b_1 \\ge 0$ gives the upper bound $+36$.'
+      ),
+      steps: [
+        {
+          label: t('$s_1$ 列から許容範囲 $-4 \\le \\Delta b_1 \\le 36$ を導く', 'Derive allowable range $-4 \\le \\Delta b_1 \\le 36$ from $s_1$ column'),
+          math: '3 + \\frac{3}{4}\\Delta b_1 \\ge 0 \\implies \\Delta b_1 \\ge -4',
+        },
+      ],
+      answerSummary: '$\\Delta b_{1,\\min} = -4$ ($-4 \\le \\Delta b_1 \\le 36$)',
+      onApplyPreset: () =>
+        applyPreset({
+          mode: 'rhs',
+          conIdx: 0,
+          deltaB: -4,
+        }),
+    },
+    {
+      id: 'lp-ch4-q4',
+      title: t(
+        '問4：基底変数 $x_3$ の利益係数増加（$\\Delta c_3 = +2$）後の新最適目的値 $z^*_{\\text{new}}$',
+        'Q4: New Optimal Value $z^*_{\\text{new}}$ After Increasing Basic Coefficient $c_3$'
+      ),
+      category: t('基底維持下の最適値更新', 'Objective Re-evaluation'),
+      difficulty: 'exam',
+      intentTag: 'calculation',
+      statement: t(
+        '基準問題（最適解 $x_1^*=3, x_2^*=0, x_3^*=9, z^*=78$）において、基底変数 $x_3$ の目的係数 $7$ を $+2$ だけ引き上げて $9$ にする（許容範囲 $-4/3 \\le \\Delta c_3 \\le 8$ 内）。新しい最適目的値 $z^*_{\\text{new}}$ を求めよ。',
+        'In the baseline LP ($x_1^*=3, x_2^*=0, x_3^*=9, z^*=78$), increase basic variable $x_3$’s coefficient by $\\Delta c_3 = +2$ (from 7 to 9, strictly within $[-4/3, 8]$). Find the updated optimal objective value $z^*_{\\text{new}}$.'
+      ),
+      mathContext: 'z^*_{\\text{new}} = z^* + x_3^* \\Delta c_3\\quad (\\Delta c_3 \\in [-4/3,\\; 8])',
+      kind: 'numeric',
+      expectedValue: 96,
+      tolerance: 0.2,
+      unit: '',
+      inputHint: t('例: 96', 'e.g. 96'),
+      hint: t(
+        '$\\Delta c_3 = +2$ は最適基底を変化させない範囲内であるため、再計算なしで $z^*_{\\text{new}} = 78 + 9 \\times 2$ と求まります。',
+        'Since $\\Delta c_3 = +2$ keeps the same basis $(x_1, x_3) = (3, 9)$ optimal, simply evaluate $z^*_{\\text{new}} = 78 + 9 \\times 2$.'
+      ),
+      steps: [
+        {
+          label: t('基底不変性を確認して目的値を更新する', 'Update objective directly using basis invariance'),
+          math: 'z^*_{\\text{new}} = 78 + 9 \\times 2 = 96',
+        },
+      ],
+      answerSummary: '$z^*_{\\text{new}} = 96$ ($x_1=3, x_3=9$ unchanged)',
+      onApplyPreset: () =>
+        applyPreset({
+          mode: 'obj',
+          varIdx: 2,
+          deltaC: 2,
+        }),
+    },
+    {
+      id: 'lp-ch4-q5',
+      title: t(
+        '問5：非基底変数 $x_2$ の目的係数変化と減少費用の意味',
+        'Q5: Sensitivity Bound for Nonbasic Variables via Reduced Cost'
+      ),
+      category: t('非基底変数の感度分析', 'Nonbasic Sensitivity'),
+      difficulty: 'basic',
+      intentTag: 'concept',
+      statement: t(
+        '基準問題の最適解において非基底変数 $x_2^* = 0$ の最適タブロー $z$ 行係数（減少費用）が $\\bar{c}_2 = 1$ であるとき、$x_2$ の利益係数 $c_2$ の感度について正しいものはどれか。',
+        'In the optimal baseline tableau, nonbasic variable $x_2^* = 0$ has reduced cost $\\bar{c}_2 = 1$. Which statement accurately describes sensitivity to changing $c_2$?'
+      ),
+      kind: 'choice',
+      choices: [
+        {
+          id: 'nonbasic-reduced-cost-limit',
+          label: t(
+            '最大化問題では $\\Delta c_2 \\le \\bar{c}_2 = 1$ を満たす限り $(x_1, x_3) = (3, 9)$ と $z^* = 78$ は一切変わらず、$\\Delta c_2 > 1$ を超えて初めて $x_2$ の生産を始めるのが有利になる',
+            'As long as $\\Delta c_2 \\le \\bar{c}_2 = 1$, $(x_1, x_3) = (3, 9)$ and $z^* = 78$ stay unchanged; $x_2$ enters production only when $\\Delta c_2 > 1$'
+          ),
+        },
+        {
+          id: 'nonbasic-lowers-z',
+          label: t(
+            '$x_2^* = 0$ であっても利益係数 $c_2$ を下げる（$\\Delta c_2 < 0$）と最適目的値 $z^*$ が減少する',
+            'Lowering $c_2$ ($\\Delta c_2 < 0$) immediately decreases $z^*$ even though $x_2^* = 0$'
+          ),
+        },
+        {
+          id: 'nonbasic-enters-at-any-plus',
+          label: t(
+            '少しでも $c_2$ を増やす（例えば $\\Delta c_2 = 0.2$）と直ちに最適基底が切り替わり $x_2 > 0$ となる',
+            'Any positive boost such as $\\Delta c_2 = 0.2$ immediately brings $x_2$ into the optimal basis'
+          ),
+        },
+      ],
+      correctChoiceId: 'nonbasic-reduced-cost-limit',
+      hint: t(
+        '減少費用 $\\bar{c}_2 = 1$ は「$x_2$ を1単位生産するには既存生産の組替で利益が $1$ 減る（限界機会費用）」ことを意味するため、$\\Delta c_2 \\le 1$ なら $x_2 = 0$ のまま最適性が保たれます。',
+        'Reduced cost $\\bar{c}_2 = 1$ measures the opportunity cost of forcing $x_2 = 1$; until $\\Delta c_2 > 1$, $x_2 = 0$ remains optimal.'
+      ),
+      steps: [
+        {
+          label: t('非基底変数の最適性維持条件を確認する', 'Check optimality inequality for nonbasic $x_2$'),
+          math: '\\bar{c}_2 - \\Delta c_2 \\ge 0 \\iff -\\infty < \\Delta c_2 \\le \\bar{c}_2 = 1',
+        },
+      ],
+      answerSummary: t(
+        '非基底変数 $x_2^*=0$ は $\\Delta c_2 \\le \\bar{c}_2$ の範囲で $z^*$ と基底に影響を与えない',
+        'A nonbasic variable with $x_j^*=0$ preserves both basis and $z^*$ for all $\\Delta c_j \\le \\bar{c}_j$'
+      ),
+    },
   ];
 }
