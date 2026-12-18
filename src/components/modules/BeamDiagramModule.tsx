@@ -8,6 +8,7 @@ import {
   normalizePathname,
   replaceHistoryUrl,
 } from '../../utils/router';
+import { buildUrlWithPreservedParams } from '../../utils/exerciseUtils';
 import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
@@ -90,19 +91,15 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
       inputs.pointLoad === DEFAULT_BEAM.pointLoad &&
       inputs.loadPos === DEFAULT_BEAM.loadPos &&
       inputs.udl === DEFAULT_BEAM.udl;
-    if (isDefault) {
-      if (window.location.pathname + window.location.search !== unitPath) {
-        replaceHistoryUrl(unitPath);
-      }
-      return;
-    }
-    const params = new URLSearchParams({
-      L: String(inputs.span),
-      P: String(inputs.pointLoad),
-      a: String(inputs.loadPos),
-      w: String(inputs.udl),
-    });
-    const nextUrl = `${unitPath}?${params.toString()}`;
+    const ownParams = isDefault
+      ? null
+      : new URLSearchParams({
+          L: String(inputs.span),
+          P: String(inputs.pointLoad),
+          a: String(inputs.loadPos),
+          w: String(inputs.udl),
+        });
+    const nextUrl = buildUrlWithPreservedParams(unitPath, ownParams);
     if (window.location.pathname + window.location.search !== nextUrl) {
       replaceHistoryUrl(nextUrl);
     }
@@ -609,7 +606,10 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
 
       <ChapterExercisePanel
         chapterTitle={t('単純梁の SFD・BMD 解析', 'Simply Supported Beam SFD & BMD')}
-        heading={t('テスト対策・オリジナル演習問題（全3問）', 'Practice Problems (3 Questions)')}
+        heading={t(
+          `テスト対策・オリジナル演習問題（全${exercises.length}問）`,
+          `Practice Problems (${exercises.length} Questions)`
+        )}
         progressLabel={t('演習達成', 'Exercises')}
         exercises={exercises}
         completedIds={completedExerciseIds}

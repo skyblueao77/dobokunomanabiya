@@ -1,6 +1,6 @@
+import type { Exercise } from '../../utils/exerciseUtils';
 import type { TranslateFn } from '../../utils/i18n';
 import type { MohrInputs } from '../../utils/mohrPhysics';
-import type { Exercise } from '../continuum/ChapterExercisePanel';
 
 export function buildMohrExercises(
   onLoadPreset: (preset: Partial<MohrInputs>) => void,
@@ -10,6 +10,8 @@ export function buildMohrExercises(
     {
       id: 'mohr-q1',
       category: t('基本の応力計算', 'Basic Stress Transformation'),
+      difficulty: 'basic',
+      intentTag: 'calculation',
       title: t(
         '問1：主応力から任意面の垂直応力・せん断応力を求める',
         'Q1: Normal & Shear Stress on an Inclined Plane'
@@ -60,6 +62,8 @@ export function buildMohrExercises(
     {
       id: 'mohr-q2',
       category: t('有効応力と間隙水圧', 'Effective Stress & Pore Pressure'),
+      difficulty: 'standard',
+      intentTag: 'calculation',
       title: t(
         "問2：間隙水圧が作用するときの有効応力円の中心 $C'$",
         "Q2: Effective Stress Circle Center $C'$ Under Pore Water Pressure"
@@ -116,6 +120,8 @@ export function buildMohrExercises(
     {
       id: 'mohr-q3',
       category: t('三軸圧縮試験の破壊判定', 'Triaxial Compression Failure Check'),
+      difficulty: 'exam',
+      intentTag: 'inverse-design',
       title: t(
         "問3：モール・クーロンの破壊規準と破壊時最大主応力 $\\sigma'_1$",
         "Q3: Mohr–Coulomb Failure & Major Effective Stress $\\sigma'_1$"

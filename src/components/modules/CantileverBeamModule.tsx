@@ -17,6 +17,7 @@ import {
   normalizePathname,
   replaceHistoryUrl,
 } from '../../utils/router';
+import { buildUrlWithPreservedParams } from '../../utils/exerciseUtils';
 import { useI18n } from '../../utils/i18n';
 import {
   CANTILEVER_PRESETS,
@@ -83,22 +84,19 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
         inputs.elasticModulusGPa === DEFAULT_CANTILEVER.elasticModulusGPa &&
         inputs.sectionWidth === DEFAULT_CANTILEVER.sectionWidth &&
         inputs.sectionHeight === DEFAULT_CANTILEVER.sectionHeight;
-      if (isDefault) {
-        if (window.location.pathname + window.location.search !== unitPath) {
-          replaceHistoryUrl(unitPath);
-        }
-        return;
+      let ownParams: URLSearchParams | null = null;
+      if (!isDefault) {
+        ownParams = new URLSearchParams();
+        ownParams.set('L', String(inputs.span));
+        ownParams.set('P', String(inputs.pointLoad));
+        ownParams.set('a', String(inputs.loadPos));
+        ownParams.set('w', String(inputs.udl));
+        ownParams.set('M0', String(inputs.endMoment));
+        ownParams.set('E', String(inputs.elasticModulusGPa));
+        ownParams.set('b', String(inputs.sectionWidth));
+        ownParams.set('h', String(inputs.sectionHeight));
       }
-      const params = new URLSearchParams();
-      params.set('L', String(inputs.span));
-      params.set('P', String(inputs.pointLoad));
-      params.set('a', String(inputs.loadPos));
-      params.set('w', String(inputs.udl));
-      params.set('M0', String(inputs.endMoment));
-      params.set('E', String(inputs.elasticModulusGPa));
-      params.set('b', String(inputs.sectionWidth));
-      params.set('h', String(inputs.sectionHeight));
-      const nextUrl = `${unitPath}?${params.toString()}`;
+      const nextUrl = buildUrlWithPreservedParams(unitPath, ownParams);
       if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
         replaceHistoryUrl(nextUrl);
       }

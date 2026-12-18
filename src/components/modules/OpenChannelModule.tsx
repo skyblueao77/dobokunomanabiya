@@ -12,6 +12,7 @@ import {
   normalizePathname,
   replaceHistoryUrl,
 } from '../../utils/router';
+import { buildUrlWithPreservedParams } from '../../utils/exerciseUtils';
 import { useI18n } from '../../utils/i18n';
 import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
@@ -92,20 +93,16 @@ export const OpenChannelModule: React.FC<StandardUnitModuleProps> = ({
       inputs.sideSlope === DEFAULT_CHANNEL.sideSlope &&
       inputs.slopeRatio === DEFAULT_CHANNEL.slopeRatio &&
       inputs.roughness === DEFAULT_CHANNEL.roughness;
-    if (isDefault) {
-      if (window.location.pathname + window.location.search !== unitPath) {
-        replaceHistoryUrl(unitPath);
-      }
-      return;
-    }
-    const params = new URLSearchParams({
-      B: String(inputs.bottomWidth),
-      h: String(inputs.depth),
-      m: String(inputs.sideSlope),
-      I: String(inputs.slopeRatio),
-      n: String(inputs.roughness),
-    });
-    const nextUrl = `${unitPath}?${params.toString()}`;
+    const ownParams = isDefault
+      ? null
+      : new URLSearchParams({
+          B: String(inputs.bottomWidth),
+          h: String(inputs.depth),
+          m: String(inputs.sideSlope),
+          I: String(inputs.slopeRatio),
+          n: String(inputs.roughness),
+        });
+    const nextUrl = buildUrlWithPreservedParams(unitPath, ownParams);
     if (window.location.pathname + window.location.search !== nextUrl) {
       replaceHistoryUrl(nextUrl);
     }
@@ -421,7 +418,10 @@ export const OpenChannelModule: React.FC<StandardUnitModuleProps> = ({
 
       <ChapterExercisePanel
         chapterTitle={t('開水路等流・マニングの公式', "Uniform Open-Channel Flow & Manning's Formula")}
-        heading={t('テスト対策・オリジナル演習問題（全3問）', 'Practice Problems (3 Questions)')}
+        heading={t(
+          `テスト対策・オリジナル演習問題（全${exercises.length}問）`,
+          `Practice Problems (${exercises.length} Questions)`
+        )}
         progressLabel={t('演習達成', 'Exercises')}
         exercises={exercises}
         completedIds={completedExerciseIds}

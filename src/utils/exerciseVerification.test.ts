@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { UNIT_EXERCISE_IDS } from '../data/curriculum';
-import type { Exercise } from '../components/continuum/ChapterExercisePanel';
+import { UNIT_METADATA_LIST, type UnitId } from '../data/unitRegistry';
+import type {
+  Exercise,
+  ExerciseDifficulty,
+  ExerciseIntentTag,
+} from '../utils/exerciseUtils';
 import { buildBeamExercises } from '../components/modules/beamDiagramExercises';
 import { buildCantileverExercises } from '../components/modules/cantileverBeamExercises';
 import { buildMohrExercises } from '../components/modules/mohrCircleExercises';
@@ -8,6 +13,32 @@ import { buildOpenChannelExercises } from '../components/modules/openChannelExer
 import { buildRankineExercises } from '../components/modules/rankineEarthExercises';
 import { buildEnergyExercises } from '../components/modules/specificEnergyExercises';
 import { buildMatrixStructuralExercises } from '../components/modules/matrixStructuralExercises';
+import { buildCh1StressTensorExercises } from '../components/continuum/ch1StressTensorExercises';
+import { buildCh2CauchyTransformExercises } from '../components/continuum/ch2CauchyTransformExercises';
+import { buildCh3PrincipalInvariantsExercises } from '../components/continuum/ch3PrincipalInvariantsExercises';
+import { buildCh4MohrPoleExercises } from '../components/continuum/ch4MohrPoleExercises';
+import { buildCh5ElasticGroundStressExercises } from '../components/continuum/ch5ElasticGroundStressExercises';
+import { buildCh6ElasticDeformationExercises } from '../components/continuum/ch6ElasticDeformationExercises';
+import { buildSoilShearCh1Exercises } from '../components/soilshear/ch1StrainDefinitionExercises';
+import { buildSoilShearCh2Exercises } from '../components/soilshear/ch2ShearAndTestTypesExercises';
+import { buildSoilShearCh3Exercises } from '../components/soilshear/ch3DirectShearExercises';
+import { buildSoilShearCh4Exercises } from '../components/soilshear/ch4TriaxialShearExercises';
+import { buildEnergyCh1Exercises } from '../components/structural/energyCh1Exercises';
+import { buildEnergyCh2Exercises } from '../components/structural/energyCh2Exercises';
+import { buildEnergyCh3Exercises } from '../components/structural/energyCh3Exercises';
+import { buildEnergyCh4Exercises } from '../components/structural/energyCh4Exercises';
+import { buildFemCh1Exercises } from '../components/fem/femCh1Exercises';
+import { buildFemCh2Exercises } from '../components/fem/femCh2Exercises';
+import { buildFemCh3Exercises } from '../components/fem/femCh3Exercises';
+import { buildFemCh4Exercises } from '../components/fem/femCh4Exercises';
+import { buildLpCh1Exercises } from '../components/mathprog/lpCh1Exercises';
+import { buildLpCh2Exercises } from '../components/mathprog/lpCh2Exercises';
+import { buildLpCh3Exercises } from '../components/mathprog/lpCh3Exercises';
+import { buildLpCh4Exercises } from '../components/mathprog/lpCh4Exercises';
+import { buildLpCh5Exercises } from '../components/mathprog/lpCh5Exercises';
+import { buildNlpCh1Exercises } from '../components/mathprog/nlpCh1Exercises';
+import { buildNlpCh2Exercises } from '../components/mathprog/nlpCh2Exercises';
+import { buildNlpCh3Exercises } from '../components/mathprog/nlpCh3Exercises';
 import {
   STANDARD_GRAVITY,
   calculateCantileverBeam,
@@ -16,14 +47,190 @@ import {
   calculateSimplySupportedBeam,
   calculateSpecificEnergyAndJump,
 } from './civilPhysics';
+import {
+  calculateBoussinesqPoint,
+  calculateHookeDeformation,
+  calculateMohrPole2D,
+  calculatePrincipalAndInvariants,
+  calculateStripLoad,
+  calculateTransform2D,
+  flipTensorSign,
+} from './continuumPhysics';
 import type { TranslateFn } from './i18n';
-import { solveSpringSystem } from './matrixFemPhysics';
+import {
+  analyzeObjSensitivity,
+  analyzeRhsSensitivity,
+  evaluateNlpPoint,
+  runNewtonMethod,
+  runSimplexSteps,
+  solveAssignmentManhattan,
+  solveLP2D,
+  solveParametricOptimum,
+  solveTransportation,
+} from './mathProgramming';
+import {
+  buildExcelFemWorkbook,
+  solve1DBarFem,
+  solvePlaneElasticityMesh,
+  solveSpringSystem,
+} from './matrixFemPhysics';
 import { calculateMohrCircle } from './mohrPhysics';
+import {
+  calculateDirectShearResponse,
+  calculateStrainDefinitions,
+  calculateTriaxialResponse,
+} from './soilShearPhysics';
+import {
+  calculateCastiglianoProppedCantilever,
+  calculateElasticVirtualWork,
+  calculateReciprocalBeam,
+  calculateRigidVirtualWork,
+  evaluateInfluenceOrdinate,
+} from './structuralEnergyPhysics';
 
-const HAS_JAPANESE_RE = /[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF]/;
+const HAS_JAPANESE_OR_FULLWIDTH_RE =
+  /[\u3000-\u303F\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF\uFF00-\uFFEF]/;
+const RAW_PLAIN_MATH_RE = /(?<![\\a-zA-Z0-9])[_^]|[_^](?![{a-zA-Z0-9\\])|\w[_^]\w/;
+
 const jaT: TranslateFn = <T,>(ja: T): T => ja;
 const enT: TranslateFn = <T,>(_ja: T, en: T): T => en;
 const noop = () => {};
+
+const VALID_DIFFICULTIES = new Set<ExerciseDifficulty>(['basic', 'standard', 'exam']);
+const VALID_INTENTS = new Set<ExerciseIntentTag>([
+  'definition',
+  'calculation',
+  'inverse-design',
+  'sign-boundary',
+  'concept',
+  'combined-application',
+]);
+
+const LEGACY_73_IDS: Record<UnitId, readonly string[]> = {
+  'geomechanics-continuum': [
+    'ch1-q1',
+    'ch1-q2',
+    'ch2-q1',
+    'ch2-q2',
+    'ch3-q1',
+    'ch3-q2',
+    'ch4-q1',
+    'ch4-q2',
+    'ch5-q1',
+    'ch5-q2',
+    'ch6-q1',
+    'ch6-q2',
+  ],
+  'soil-strain-shear': [
+    'shear-ch1-q1',
+    'shear-ch1-q2',
+    'shear-ch2-q1',
+    'shear-ch2-q2',
+    'shear-ch3-q1',
+    'shear-ch3-q2',
+    'shear-ch4-q1',
+    'shear-ch4-q2',
+  ],
+  'mohr-circle': ['mohr-q1', 'mohr-q2', 'mohr-q3'],
+  'rankine-earth-pressure': ['rankine-q1', 'rankine-q2', 'rankine-q3'],
+  'beam-sfd-bmd': ['beam-q1', 'beam-q2', 'beam-q3'],
+  'cantilever-beam': ['cantilever-q1', 'cantilever-q2', 'cantilever-q3'],
+  'structural-energy-influence': [
+    'energy-ch1-q1',
+    'energy-ch1-q2',
+    'energy-ch2-q1',
+    'energy-ch2-q2',
+    'energy-ch3-q1',
+    'energy-ch3-q2',
+    'energy-ch4-q1',
+    'energy-ch4-q2',
+  ],
+  'matrix-structural-analysis': ['matrix-q1', 'matrix-q2', 'matrix-q3'],
+  'finite-element-method': [
+    'fem-ch1-q1',
+    'fem-ch1-q2',
+    'fem-ch2-q1',
+    'fem-ch2-q2',
+    'fem-ch3-q1',
+    'fem-ch3-q2',
+    'fem-ch4-q1',
+    'fem-ch4-q2',
+  ],
+  'open-channel-flow': ['channel-q1', 'channel-q2', 'channel-q3'],
+  'specific-energy-jump': ['energy-q1', 'energy-q2', 'energy-q3'],
+  'lp-optimization': [
+    'lp-ch1-q1',
+    'lp-ch1-q2',
+    'lp-ch2-q1',
+    'lp-ch2-q2',
+    'lp-ch3-q1',
+    'lp-ch3-q2',
+    'lp-ch4-q1',
+    'lp-ch4-q2',
+    'lp-ch5-q1',
+    'lp-ch5-q2',
+  ],
+  'nlp-optimization': [
+    'nlp-ch1-q1',
+    'nlp-ch1-q2',
+    'nlp-ch2-q1',
+    'nlp-ch2-q2',
+    'nlp-ch3-q1',
+    'nlp-ch3-q2',
+  ],
+};
+
+const ALL_UNIT_BUILDERS: Record<UnitId, (t: TranslateFn) => Exercise[]> = {
+  'geomechanics-continuum': (t) => [
+    ...buildCh1StressTensorExercises(noop, t),
+    ...buildCh2CauchyTransformExercises(noop, t),
+    ...buildCh3PrincipalInvariantsExercises(noop, t),
+    ...buildCh4MohrPoleExercises(noop, t),
+    ...buildCh5ElasticGroundStressExercises(noop, t),
+    ...buildCh6ElasticDeformationExercises(noop, t),
+  ],
+  'soil-strain-shear': (t) => [
+    ...buildSoilShearCh1Exercises(noop, t),
+    ...buildSoilShearCh2Exercises(noop, t),
+    ...buildSoilShearCh3Exercises(noop, t),
+    ...buildSoilShearCh4Exercises(noop, t),
+  ],
+  'mohr-circle': (t) => buildMohrExercises(noop, t),
+  'rankine-earth-pressure': (t) => buildRankineExercises(noop, t),
+  'beam-sfd-bmd': (t) => buildBeamExercises(noop, t),
+  'cantilever-beam': (t) => buildCantileverExercises(noop, t),
+  'structural-energy-influence': (t) => [
+    ...buildEnergyCh1Exercises(noop, t),
+    ...buildEnergyCh2Exercises(noop, t),
+    ...buildEnergyCh3Exercises(noop, t),
+    ...buildEnergyCh4Exercises(noop, t),
+  ],
+  'matrix-structural-analysis': (t) => buildMatrixStructuralExercises(noop, t),
+  'finite-element-method': (t) => [
+    ...buildFemCh1Exercises(noop, t),
+    ...buildFemCh2Exercises(noop, t),
+    ...buildFemCh3Exercises(t),
+    ...buildFemCh4Exercises(noop, t),
+  ],
+  'open-channel-flow': (t) => buildOpenChannelExercises(noop, t),
+  'specific-energy-jump': (t) => buildEnergyExercises(noop, t),
+  'lp-optimization': (t) => [
+    ...buildLpCh1Exercises(noop, t),
+    ...buildLpCh2Exercises(noop, t),
+    ...buildLpCh3Exercises(noop, t),
+    ...buildLpCh4Exercises(noop, t),
+    ...buildLpCh5Exercises(noop, t),
+  ],
+  'nlp-optimization': (t) => [
+    ...buildNlpCh1Exercises(noop, t),
+    ...buildNlpCh2Exercises(noop, t),
+    ...buildNlpCh3Exercises(noop, t),
+  ],
+};
+
+function stripInlineMathAndCode(src: string): string {
+  return src.replace(/\$[^$]+\$/g, ' ').replace(/`[^`]+`/g, ' ');
+}
 
 function getById(exercises: Exercise[], id: string): Exercise {
   const found = exercises.find((ex) => ex.id === id);
@@ -31,62 +238,108 @@ function getById(exercises: Exercise[], id: string): Exercise {
   return found!;
 }
 
-describe('standalone unit exercises integrity & physics cross-verification', () => {
-  const standaloneBuilders = [
-    { unitId: 'beam-sfd-bmd' as const, build: (t: TranslateFn) => buildBeamExercises(noop, t) },
-    {
-      unitId: 'cantilever-beam' as const,
-      build: (t: TranslateFn) => buildCantileverExercises(noop, t),
-    },
-    {
-      unitId: 'matrix-structural-analysis' as const,
-      build: (t: TranslateFn) => buildMatrixStructuralExercises(noop, t),
-    },
-    {
-      unitId: 'open-channel-flow' as const,
-      build: (t: TranslateFn) => buildOpenChannelExercises(noop, t),
-    },
-    {
-      unitId: 'specific-energy-jump' as const,
-      build: (t: TranslateFn) => buildEnergyExercises(noop, t),
-    },
-    {
-      unitId: 'rankine-earth-pressure' as const,
-      build: (t: TranslateFn) => buildRankineExercises(noop, t),
-    },
-    { unitId: 'mohr-circle' as const, build: (t: TranslateFn) => buildMohrExercises(noop, t) },
-  ];
+describe('all 13 units exercise integrity, i18n hygiene & solver verification', () => {
+  it('covers all 13 units, keeps IDs synchronized with UNIT_EXERCISE_IDS, and preserves all 73 legacy IDs', () => {
+    const metadataUnitIds = UNIT_METADATA_LIST.map((u) => u.id).sort();
+    const builderUnitIds = Object.keys(ALL_UNIT_BUILDERS).sort();
+    expect(builderUnitIds).toEqual(metadataUnitIds);
+    expect(metadataUnitIds.length).toBe(13);
 
-  it('keeps exercise IDs synchronized with UNIT_EXERCISE_IDS and free of Japanese leaks or raw $ in TeX fields', () => {
-    for (const { unitId, build } of standaloneBuilders) {
-      const jaList = build(jaT);
-      const enList = build(enT);
+    const legacyCount = Object.values(LEGACY_73_IDS).reduce((sum, list) => sum + list.length, 0);
+    expect(legacyCount).toBe(73);
 
-      expect(jaList.map((ex) => ex.id)).toEqual([...UNIT_EXERCISE_IDS[unitId]]);
-      expect(enList.map((ex) => ex.id)).toEqual([...UNIT_EXERCISE_IDS[unitId]]);
+    for (const unitId of metadataUnitIds) {
+      const expectedIds = [...UNIT_EXERCISE_IDS[unitId]];
+      const jaList = ALL_UNIT_BUILDERS[unitId](jaT);
+      const enList = ALL_UNIT_BUILDERS[unitId](enT);
+
+      expect(jaList.map((ex) => ex.id)).toEqual(expectedIds);
+      expect(enList.map((ex) => ex.id)).toEqual(expectedIds);
+      expect(new Set(expectedIds).size).toBe(expectedIds.length);
+
+      for (const legacyId of LEGACY_73_IDS[unitId]) {
+        expect(expectedIds, `Legacy ID ${legacyId} must remain in ${unitId}`).toContain(legacyId);
+      }
+
+      for (let i = 0; i < jaList.length; i++) {
+        const ja = jaList[i];
+        const en = enList[i];
+        expect(ja.kind).toBe(en.kind);
+        expect(ja.difficulty).toBe(en.difficulty);
+        expect(ja.intentTag).toBe(en.intentTag);
+        expect(ja.expectedValue).toBe(en.expectedValue);
+        expect(ja.tolerance).toBe(en.tolerance);
+        expect(ja.correctChoiceId).toBe(en.correctChoiceId);
+      }
+    }
+  });
+
+  it('validates metadata, structure, TeX $ rules, plain math hygiene, and zero Japanese/full-width leaks in EN', () => {
+    for (const unit of UNIT_METADATA_LIST) {
+      const jaList = ALL_UNIT_BUILDERS[unit.id](jaT);
+      const enList = ALL_UNIT_BUILDERS[unit.id](enT);
 
       for (const ex of [...jaList, ...enList]) {
+        expect(ex.title.trim().length, `${ex.id} title`).toBeGreaterThan(0);
+        expect(ex.category.trim().length, `${ex.id} category`).toBeGreaterThan(0);
+        expect(ex.statement.trim().length, `${ex.id} statement`).toBeGreaterThan(0);
+        expect(ex.hint.trim().length, `${ex.id} hint`).toBeGreaterThan(0);
+        expect(ex.answerSummary.trim().length, `${ex.id} answerSummary`).toBeGreaterThan(0);
+        expect(ex.steps.length, `${ex.id} steps`).toBeGreaterThanOrEqual(1);
+
+        expect(VALID_DIFFICULTIES.has(ex.difficulty!), `${ex.id} difficulty`).toBe(true);
+        expect(VALID_INTENTS.has(ex.intentTag!), `${ex.id} intentTag`).toBe(true);
+
+        if (ex.kind === 'numeric') {
+          expect(Number.isFinite(ex.expectedValue), `${ex.id} finite expectedValue`).toBe(true);
+          expect(typeof ex.tolerance === 'number' && ex.tolerance > 0, `${ex.id} positive tolerance`).toBe(true);
+        } else {
+          expect((ex.choices ?? []).length, `${ex.id} choices count`).toBeGreaterThanOrEqual(2);
+          const choiceIds = (ex.choices ?? []).map((c) => c.id);
+          expect(new Set(choiceIds).size).toBe(choiceIds.length);
+          expect(choiceIds, `${ex.id} valid correctChoiceId`).toContain(ex.correctChoiceId);
+        }
+
         if (ex.mathContext) {
-          expect(ex.mathContext).not.toContain('$');
+          expect(ex.mathContext, `${ex.id} mathContext contains $`).not.toContain('$');
         }
         for (const step of ex.steps) {
-          expect(step.math).not.toContain('$');
+          expect(step.label.trim().length, `${ex.id} step label`).toBeGreaterThan(0);
+          expect(step.math, `${ex.id} step math contains $`).not.toContain('$');
+        }
+
+        const proseFields = [
+          ex.title,
+          ex.category,
+          ex.statement,
+          ex.hint,
+          ex.answerSummary,
+          ...(ex.choices ?? []).map((c) => c.label),
+          ...ex.steps.map((s) => s.label),
+        ];
+        for (const text of proseFields) {
+          const stripped = stripInlineMathAndCode(text);
+          expect(stripped, `${ex.id} raw _ or ^ outside math in "${text}"`).not.toMatch(
+            RAW_PLAIN_MATH_RE
+          );
         }
       }
 
       for (const ex of enList) {
-        expect(ex.title).not.toMatch(HAS_JAPANESE_RE);
-        expect(ex.category).not.toMatch(HAS_JAPANESE_RE);
-        expect(ex.statement).not.toMatch(HAS_JAPANESE_RE);
-        expect(ex.hint).not.toMatch(HAS_JAPANESE_RE);
-        expect(ex.answerSummary).not.toMatch(HAS_JAPANESE_RE);
-        if (ex.inputHint) expect(ex.inputHint).not.toMatch(HAS_JAPANESE_RE);
-        for (const choice of ex.choices ?? []) {
-          expect(choice.label).not.toMatch(HAS_JAPANESE_RE);
-        }
-        for (const step of ex.steps) {
-          expect(step.label).not.toMatch(HAS_JAPANESE_RE);
-          expect(step.math).not.toMatch(HAS_JAPANESE_RE);
+        const enTexts = [
+          ex.title,
+          ex.category,
+          ex.statement,
+          ex.mathContext ?? '',
+          ex.unit ?? '',
+          ex.inputHint ?? '',
+          ex.hint,
+          ex.answerSummary,
+          ...(ex.choices ?? []).map((c) => c.label),
+          ...ex.steps.map((s) => `${s.label} ${s.math}`),
+        ];
+        for (const txt of enTexts) {
+          expect(txt, `EN leak in ${ex.id}: ${txt}`).not.toMatch(HAS_JAPANESE_OR_FULLWIDTH_RE);
         }
       }
     }
@@ -115,90 +368,138 @@ describe('standalone unit exercises integrity & physics cross-verification', () 
     }
   });
 
-  it('verifies simply supported & cantilever beam exercise answers against physics solvers', () => {
-    const beamExercises = buildBeamExercises(noop, jaT);
-    const b1 = getById(beamExercises, 'beam-q1');
-    const b1Res = calculateSimplySupportedBeam({ span: 6, pointLoad: 40, loadPos: 3, udl: 0 });
-    expect(Math.abs(b1Res.maxMoment - b1.expectedValue!)).toBeLessThanOrEqual(b1.tolerance!);
+  it('verifies EVERY numeric exercise across all 13 units against the physics & math solvers', () => {
+    const allNumericIds = new Set<string>();
+    const unitExercises = {} as Record<UnitId, Exercise[]>;
+    for (const unit of UNIT_METADATA_LIST) {
+      const list = ALL_UNIT_BUILDERS[unit.id](jaT);
+      unitExercises[unit.id] = list;
+      for (const ex of list) {
+        if (ex.kind === 'numeric') {
+          allNumericIds.add(ex.id);
+        }
+      }
+    }
 
-    const b2 = getById(beamExercises, 'beam-q2');
-    const b2Res = calculateSimplySupportedBeam({ span: 8, pointLoad: 0, loadPos: 4, udl: 6 });
-    expect(Math.abs(b2Res.maxMoment - b2.expectedValue!)).toBeLessThanOrEqual(b2.tolerance!);
+    const verifiedNumericIds = new Set<string>();
+    const verifyNumeric = (exercises: Exercise[], id: string, computed: number) => {
+      const ex = getById(exercises, id);
+      expect(ex.kind, `${id} must be numeric`).toBe('numeric');
+      expect(
+        Math.abs(computed - ex.expectedValue!),
+        `${id}: solver=${computed}, expected=${ex.expectedValue}, tol=${ex.tolerance}`
+      ).toBeLessThanOrEqual(ex.tolerance!);
+      verifiedNumericIds.add(id);
+    };
 
-    const b3 = getById(beamExercises, 'beam-q3');
-    const b3Res = calculateSimplySupportedBeam({ span: 6, pointLoad: 30, loadPos: 2, udl: 4 });
-    expect(Math.abs(b3Res.ra - b3.expectedValue!)).toBeLessThanOrEqual(b3.tolerance!);
-
-    const cantExercises = buildCantileverExercises(noop, jaT);
-    const c1 = getById(cantExercises, 'cantilever-q1');
-    const c1Res = calculateCantileverBeam({
-      span: 4,
-      pointLoad: 20,
-      loadPos: 4,
-      udl: 0,
-      endMoment: 0,
-      elasticModulusGPa: 25,
-      sectionWidth: 0.3,
-      sectionHeight: 0.5,
-    });
-    expect(Math.abs(Math.abs(c1Res.reactionMoment) - c1.expectedValue!)).toBeLessThanOrEqual(
-      c1.tolerance!
+    // 1. Simply Supported Beam
+    const beam = unitExercises['beam-sfd-bmd'];
+    verifyNumeric(
+      beam,
+      'beam-q1',
+      calculateSimplySupportedBeam({ span: 6, pointLoad: 40, loadPos: 3, udl: 0 }).maxMoment
+    );
+    verifyNumeric(
+      beam,
+      'beam-q2',
+      calculateSimplySupportedBeam({ span: 8, pointLoad: 0, loadPos: 4, udl: 6 }).maxMoment
+    );
+    verifyNumeric(
+      beam,
+      'beam-q3',
+      calculateSimplySupportedBeam({ span: 6, pointLoad: 30, loadPos: 2, udl: 4 }).ra
     );
 
-    const c2 = getById(cantExercises, 'cantilever-q2');
-    const c2Res = calculateCantileverBeam({
-      span: 4,
-      pointLoad: 0,
-      loadPos: 2,
-      udl: 10,
-      endMoment: 0,
-      elasticModulusGPa: 25,
-      sectionWidth: 0.3,
-      sectionHeight: 0.5,
-    });
-    expect(Math.abs(c2Res.tipDeflectionMm - c2.expectedValue!)).toBeLessThanOrEqual(c2.tolerance!);
-
-    const c3 = getById(cantExercises, 'cantilever-q3');
-    const c3Res = calculateCantileverBeam({
-      span: 4,
-      pointLoad: 30,
-      loadPos: 2,
-      udl: 0,
-      endMoment: 15,
-      elasticModulusGPa: 25,
-      sectionWidth: 0.3,
-      sectionHeight: 0.5,
-    });
-    expect(Math.abs(Math.abs(c3Res.reactionMoment) - c3.expectedValue!)).toBeLessThanOrEqual(
-      c3.tolerance!
+    // 2. Cantilever Beam
+    const cant = unitExercises['cantilever-beam'];
+    verifyNumeric(
+      cant,
+      'cantilever-q1',
+      Math.abs(
+        calculateCantileverBeam({
+          span: 4,
+          pointLoad: 20,
+          loadPos: 4,
+          udl: 0,
+          endMoment: 0,
+          elasticModulusGPa: 25,
+          sectionWidth: 0.3,
+          sectionHeight: 0.5,
+        }).reactionMoment
+      )
     );
-  });
-
-  it('verifies open-channel & specific-energy exercise answers against physics solvers', () => {
-    const channelExercises = buildOpenChannelExercises(noop, jaT);
-    const ch1 = getById(channelExercises, 'channel-q1');
-    const ch1Res = calculateOpenChannelFlow({
-      bottomWidth: 2.0,
-      depth: 1.0,
-      sideSlope: 0,
-      slopeRatio: 0.001,
-      roughness: 0.015,
-    });
-    expect(Math.abs(ch1Res.hydraulicRadius - ch1.expectedValue!)).toBeLessThanOrEqual(
-      ch1.tolerance!
+    verifyNumeric(
+      cant,
+      'cantilever-q2',
+      calculateCantileverBeam({
+        span: 4,
+        pointLoad: 0,
+        loadPos: 2,
+        udl: 10,
+        endMoment: 0,
+        elasticModulusGPa: 25,
+        sectionWidth: 0.3,
+        sectionHeight: 0.5,
+      }).tipDeflectionMm
+    );
+    verifyNumeric(
+      cant,
+      'cantilever-q3',
+      Math.abs(
+        calculateCantileverBeam({
+          span: 4,
+          pointLoad: 30,
+          loadPos: 2,
+          udl: 0,
+          endMoment: 15,
+          elasticModulusGPa: 25,
+          sectionWidth: 0.3,
+          sectionHeight: 0.5,
+        }).reactionMoment
+      )
     );
 
-    const ch2 = getById(channelExercises, 'channel-q2');
-    const ch2Res = calculateOpenChannelFlow({
-      bottomWidth: 2.0,
-      depth: 1.0,
-      sideSlope: 1.0,
-      slopeRatio: 0.001,
-      roughness: 0.015,
-    });
-    expect(Math.abs(ch2Res.area - ch2.expectedValue!)).toBeLessThanOrEqual(ch2.tolerance!);
+    // 3. Matrix Structural Analysis
+    const matrix = unitExercises['matrix-structural-analysis'];
+    verifyNumeric(
+      matrix,
+      'matrix-q1',
+      solveSpringSystem({
+        topology: 'series-2',
+        k1: 200,
+        k2: 100,
+        k3: 100,
+        f2: 0,
+        f3: 40,
+      }).displacements[2]
+    );
+    verifyNumeric(matrix, 'matrix-q2', 1000 * Math.cos(Math.PI / 6) ** 2);
 
-    const ch3 = getById(channelExercises, 'channel-q3');
+    // 4. Open Channel Flow
+    const channel = unitExercises['open-channel-flow'];
+    verifyNumeric(
+      channel,
+      'channel-q1',
+      calculateOpenChannelFlow({
+        bottomWidth: 2.0,
+        depth: 1.0,
+        sideSlope: 0,
+        slopeRatio: 0.001,
+        roughness: 0.015,
+      }).hydraulicRadius
+    );
+    verifyNumeric(
+      channel,
+      'channel-q2',
+      calculateOpenChannelFlow({
+        bottomWidth: 2.0,
+        depth: 1.0,
+        sideSlope: 1.0,
+        slopeRatio: 0.001,
+        roughness: 0.015,
+      }).area
+    );
+    const ch3 = getById(channel, 'channel-q3');
     const ch3Res = calculateOpenChannelFlow({
       bottomWidth: 1.5,
       depth: 0.6,
@@ -209,95 +510,63 @@ describe('standalone unit exercises integrity & physics cross-verification', () 
     expect(ch3Res.regimeCode).toBe('supercritical');
     expect(ch3.correctChoiceId).toBe('super');
 
-    const energyExercises = buildEnergyExercises(noop, jaT);
-    const energyRes = calculateSpecificEnergyAndJump({
-      discharge: 6,
-      width: 3,
-      depth1: 0.4,
-    });
+    // 5. Specific Energy & Hydraulic Jump
+    const specEnergy = unitExercises['specific-energy-jump'];
+    const specRes = calculateSpecificEnergyAndJump({ discharge: 6, width: 3, depth1: 0.4 });
+    verifyNumeric(specEnergy, 'energy-q1', specRes.criticalDepth);
+    expect(specRes.sequentDepth).not.toBeNull();
+    verifyNumeric(specEnergy, 'energy-q2', specRes.sequentDepth!);
+    verifyNumeric(specEnergy, 'energy-q3', specRes.energyLoss);
 
-    const e1 = getById(energyExercises, 'energy-q1');
-    expect(Math.abs(energyRes.criticalDepth - e1.expectedValue!)).toBeLessThanOrEqual(
-      e1.tolerance!
+    // 6. Rankine Earth Pressure
+    const rankine = unitExercises['rankine-earth-pressure'];
+    verifyNumeric(
+      rankine,
+      'rankine-q1',
+      calculateRankineEarthPressure({ height: 4, gamma: 18, phi: 30, c: 0, q: 0 }).totalActiveForce
     );
-
-    const e2 = getById(energyExercises, 'energy-q2');
-    expect(energyRes.sequentDepth).not.toBeNull();
-    expect(Math.abs(energyRes.sequentDepth! - e2.expectedValue!)).toBeLessThanOrEqual(
-      e2.tolerance!
-    );
-
-    const e3 = getById(energyExercises, 'energy-q3');
-    expect(Math.abs(energyRes.energyLoss - e3.expectedValue!)).toBeLessThanOrEqual(e3.tolerance!);
-  });
-
-  it('verifies Rankine earth pressure & Mohr circle exercise answers against physics solvers', () => {
-    const rankineExercises = buildRankineExercises(noop, jaT);
-    const r1 = getById(rankineExercises, 'rankine-q1');
-    const r1Res = calculateRankineEarthPressure({
-      height: 4,
-      gamma: 18,
-      phi: 30,
-      c: 0,
-      q: 0,
-    });
-    expect(Math.abs(r1Res.totalActiveForce - r1.expectedValue!)).toBeLessThanOrEqual(
-      r1.tolerance!
-    );
-
-    const r2 = getById(rankineExercises, 'rankine-q2');
-    const r2Res = calculateRankineEarthPressure({
-      height: 6,
-      gamma: 20,
-      phi: 30,
-      c: 0,
-      q: 40,
-    });
+    const r2Res = calculateRankineEarthPressure({ height: 6, gamma: 20, phi: 30, c: 0, q: 40 });
     expect(r2Res.activeForceHeight).not.toBeNull();
-    expect(Math.abs(r2Res.activeForceHeight! - r2.expectedValue!)).toBeLessThanOrEqual(
-      r2.tolerance!
+    verifyNumeric(rankine, 'rankine-q2', r2Res.activeForceHeight!);
+    verifyNumeric(
+      rankine,
+      'rankine-q3',
+      calculateRankineEarthPressure({ height: 5, gamma: 18, phi: 0, c: 18, q: 0 }).tensionCrackDepth
     );
 
-    const r3 = getById(rankineExercises, 'rankine-q3');
-    const r3Res = calculateRankineEarthPressure({
-      height: 5,
-      gamma: 18,
-      phi: 0,
-      c: 18,
-      q: 0,
-    });
-    expect(Math.abs(r3Res.tensionCrackDepth - r3.expectedValue!)).toBeLessThanOrEqual(
-      r3.tolerance!
+    // 7. Mohr Circle
+    const mohr = unitExercises['mohr-circle'];
+    verifyNumeric(
+      mohr,
+      'mohr-q1',
+      calculateMohrCircle({
+        sigma1: 220,
+        sigma3: 100,
+        theta: 30,
+        c: 20,
+        phi: 30,
+        u: 0,
+        useEffectiveStress: false,
+      }).sigmaThetaTotal
     );
-
-    const mohrExercises = buildMohrExercises(noop, jaT);
-    const m1 = getById(mohrExercises, 'mohr-q1');
-    const m1Res = calculateMohrCircle({
-      sigma1: 220,
-      sigma3: 100,
-      theta: 30,
-      c: 20,
-      phi: 30,
-      u: 0,
-      useEffectiveStress: false,
-    });
-    expect(Math.abs(m1Res.sigmaThetaTotal - m1.expectedValue!)).toBeLessThanOrEqual(m1.tolerance!);
-
-    const m2 = getById(mohrExercises, 'mohr-q2');
-    const m2Res = calculateMohrCircle({
-      sigma1: 260,
-      sigma3: 120,
-      theta: 45,
-      c: 20,
-      phi: 30,
-      u: 50,
-      useEffectiveStress: true,
-    });
-    expect(Math.abs(m2Res.centerEff - m2.expectedValue!)).toBeLessThanOrEqual(m2.tolerance!);
-
-    const m3 = getById(mohrExercises, 'mohr-q3');
+    verifyNumeric(
+      mohr,
+      'mohr-q2',
+      calculateMohrCircle({
+        sigma1: 260,
+        sigma3: 120,
+        theta: 45,
+        c: 20,
+        phi: 30,
+        u: 50,
+        useEffectiveStress: true,
+      }).centerEff
+    );
+    const phi3Rad = (30 * Math.PI) / 180;
+    const sigma1Failure =
+      (100 * (1 + Math.sin(phi3Rad)) + 2 * 15 * Math.cos(phi3Rad)) / (1 - Math.sin(phi3Rad));
     const m3Res = calculateMohrCircle({
-      sigma1: m3.expectedValue!,
+      sigma1: sigma1Failure,
       sigma3: 100,
       theta: 60,
       c: 15,
@@ -306,25 +575,359 @@ describe('standalone unit exercises integrity & physics cross-verification', () 
       useEffectiveStress: false,
     });
     expect(Math.abs(m3Res.radius - m3Res.maxAllowableRadius)).toBeLessThan(0.05);
-  });
+    verifyNumeric(mohr, 'mohr-q3', sigma1Failure);
 
-  it('verifies matrix structural analysis exercises against direct stiffness solvers', () => {
-    const matrixExercises = buildMatrixStructuralExercises(noop, jaT);
-    const mq1 = getById(matrixExercises, 'matrix-q1');
-    const springRes = solveSpringSystem({
-      topology: 'series-2',
-      k1: 200,
-      k2: 100,
-      k3: 100,
-      f2: 0,
-      f3: 40,
+    // 8. Geomechanics Continuum
+    const cont = unitExercises['geomechanics-continuum'];
+    verifyNumeric(
+      cont,
+      'ch1-q2',
+      flipTensorSign({ sxx: -90, syy: -90, szz: -180, txy: 0, tyz: 0, tzx: 30 }).szz
+    );
+    const ch2Trans = calculateTransform2D(160, 80, 30, 30);
+    verifyNumeric(cont, 'ch2-q1', ch2Trans.sigmaXp);
+    verifyNumeric(cont, 'ch2-q2', ch2Trans.tauXpYp);
+    verifyNumeric(
+      cont,
+      'ch3-q1',
+      calculatePrincipalAndInvariants({ sxx: 150, syy: 90, szz: 90, txy: 40, tyz: 0, tzx: 0 }).i1
+    );
+    verifyNumeric(
+      cont,
+      'ch3-q2',
+      calculatePrincipalAndInvariants({ sxx: 120, syy: 120, szz: 240, txy: 0, tyz: 0, tzx: 0 })
+        .vonMisesQ
+    );
+    const ch4Pole = calculateMohrPole2D({ sigmaX: 120, sigmaZ: 200, tauH: 30, theta: 45 });
+    verifyNumeric(cont, 'ch4-q1', ch4Pole.sigma1);
+    verifyNumeric(cont, 'ch4-q2', ch4Pole.sigmaTheta);
+    verifyNumeric(cont, 'ch5-q1', calculateBoussinesqPoint(1000, 0, 2.0, 0.3).deltaSigmaZ);
+    verifyNumeric(cont, 'ch5-q2', calculateStripLoad(100, 4.0, 0, 2.0).deltaSigmaZ);
+    const ch6Hooke = calculateHookeDeformation({
+      mode: 'k0-1d',
+      eMpa: 20,
+      nu: 0.25,
+      dSigmaZ: 120,
+      dSigmaX: 0,
+      dSigmaY: 0,
+      dTauXZ: 0,
     });
-    expect(Math.abs(springRes.displacements[2] - mq1.expectedValue!)).toBeLessThanOrEqual(
-      mq1.tolerance!
+    verifyNumeric(cont, 'ch6-q1', ch6Hooke.effectiveStresses.dSigmaX);
+    verifyNumeric(cont, 'ch6-q2', ch6Hooke.constants.eOedKpa / 1000);
+
+    // 9. Soil Strain & Shear
+    const shear = unitExercises['soil-strain-shear'];
+    verifyNumeric(
+      shear,
+      'shear-ch1-q1',
+      calculateStrainDefinitions({
+        convention: 'compression',
+        h0Mm: 100,
+        deltaHMm: -2.5,
+        d0Mm: 50,
+        deltaDMm: 0,
+        gammaXYPct: 0,
+        e0: 0.8,
+      }).epsAxialPct
+    );
+    verifyNumeric(
+      shear,
+      'shear-ch3-q2',
+      calculateDirectShearResponse({
+        boundary: 'constant-pressure',
+        density: 'loose',
+        sigma0Kpa: 100,
+        phiCvDeg: 30,
+        cKpa: 10,
+        deltaMm: 8.0,
+      }).tauPeakKpa
+    );
+    const cuRes = calculateTriaxialResponse({
+      testType: 'CU-bar',
+      soilHistory: 'nc-loose',
+      sigmaCPrimeKpa: 100,
+      backPressureKpa: 0,
+      skemptonB: 1.0,
+      skemptonAf: 0.75,
+      phiPrimeDeg: 30,
+      cPrimeKpa: 0,
+      loadRatio: 1.0,
+    });
+    verifyNumeric(shear, 'shear-ch4-q1', cuRes.skemptonAInstant);
+
+    // 10. Structural Energy & Influence Lines
+    const sEnergy = unitExercises['structural-energy-influence'];
+    verifyNumeric(
+      sEnergy,
+      'energy-ch1-q1',
+      calculateRigidVirtualWork({
+        mode: 'reaction',
+        span: 8,
+        loadP: 40,
+        loadPosA: 2,
+        sectionXc: 4,
+        deltaScale: 1,
+      }).generalizedForce
+    );
+    verifyNumeric(
+      sEnergy,
+      'energy-ch1-q2',
+      calculateRigidVirtualWork({
+        mode: 'moment',
+        span: 6,
+        loadP: 24,
+        loadPosA: 2,
+        sectionXc: 3,
+        deltaScale: 1,
+      }).generalizedForce
+    );
+    verifyNumeric(
+      sEnergy,
+      'energy-ch2-q1',
+      calculateElasticVirtualWork({
+        model: 'cantilever-tip-v',
+        span: 4,
+        pointLoad: 15,
+        udl: 0,
+        ei: 4000,
+        trussHeight: 3,
+        trussEA: 50000,
+      }).displacementMilli
+    );
+    verifyNumeric(
+      sEnergy,
+      'energy-ch2-q2',
+      calculateElasticVirtualWork({
+        model: 'simple-mid-v',
+        span: 6,
+        pointLoad: 40,
+        udl: 0,
+        ei: 9000,
+        trussHeight: 3,
+        trussEA: 50000,
+      }).displacementMilli
+    );
+    const recRes = calculateReciprocalBeam({
+      span: 10,
+      ei: 10000,
+      x1: 2.5,
+      x2: 7.0,
+      p1: 20,
+      p2: 30,
+    });
+    verifyNumeric(sEnergy, 'energy-ch3-q1', 6.0 * (recRes.p2 / recRes.p1));
+    verifyNumeric(sEnergy, 'energy-ch3-q2', 50 * evaluateInfluenceOrdinate('MC', 4, 10, 4));
+    verifyNumeric(
+      sEnergy,
+      'energy-ch4-q1',
+      calculateCastiglianoProppedCantilever({
+        span: 8,
+        ei: 10000,
+        pointLoad: 0,
+        loadPosA: 4,
+        udl: 12,
+        trialRb: 36,
+      }).exactRb
+    );
+    verifyNumeric(
+      sEnergy,
+      'energy-ch4-q2',
+      Math.abs(
+        calculateCastiglianoProppedCantilever({
+          span: 6,
+          ei: 10000,
+          pointLoad: 32,
+          loadPosA: 3,
+          udl: 0,
+          trialRb: 10,
+        }).exactMa
+      )
     );
 
-    const mq2 = getById(matrixExercises, 'matrix-q2');
-    const k11 = 1000 * Math.cos(Math.PI / 6) ** 2;
-    expect(Math.abs(k11 - mq2.expectedValue!)).toBeLessThanOrEqual(mq2.tolerance!);
+    // 11. Finite Element Method
+    const fem = unitExercises['finite-element-method'];
+    verifyNumeric(
+      fem,
+      'fem-ch1-q1',
+      solve1DBarFem({
+        length: 2.0,
+        areaCm2: 4.0,
+        youngsGPa: 200,
+        bodyForceB: 0,
+        tipLoadP: 30,
+        numElements: 2,
+      }).nodalDisplacementsMm[2]
+    );
+    verifyNumeric(
+      fem,
+      'fem-ch1-q2',
+      solve1DBarFem({
+        length: 2.0,
+        areaCm2: 4.0,
+        youngsGPa: 200,
+        bodyForceB: 16,
+        tipLoadP: 0,
+        numElements: 2,
+      }).elementStressesMPa[1]
+    );
+    const excelWb = buildExcelFemWorkbook({
+      mode: '1d-bar-2el',
+      locale: 'en',
+      ea1: 200,
+      ea2: 200,
+      l1: 1.0,
+      l2: 1.0,
+      f2: 30,
+      f3: 20,
+    });
+    verifyNumeric(fem, 'fem-ch2-q1', Number(excelWb.cellMap['G16'].rawValue));
+    const femPatch = solvePlaneElasticityMesh({
+      length: 1.2,
+      height: 0.4,
+      thickness: 0.05,
+      youngsGPa: 20,
+      poisson: 0.25,
+      nx: 2,
+      ny: 2,
+      mode: 'plane-stress',
+      loadCase: 'uniaxial-tension',
+      loadMagnitude: 500 / (1000 * 0.4 * 0.05),
+    });
+    verifyNumeric(fem, 'fem-ch4-q1', femPatch.elements[0].sigmaX_MPa);
+    verifyNumeric(
+      fem,
+      'fem-ch4-q2',
+      femPatch.elements[0].strain[1] / femPatch.elements[0].strain[0]
+    );
+
+    // 12. Linear Programming
+    const lp = unitExercises['lp-optimization'];
+    verifyNumeric(
+      lp,
+      'lp-ch1-q1',
+      solveLP2D({
+        sense: 'max',
+        c1: 5,
+        c2: 4,
+        constraints: [
+          { a1: 2, a2: 1, b: 18, op: '<=' },
+          { a1: 1, a2: 2, b: 18, op: '<=' },
+          { a1: 1, a2: 0, b: 7, op: '<=' },
+        ],
+      }).optimalValue!
+    );
+    verifyNumeric(
+      lp,
+      'lp-ch1-q2',
+      solveLP2D({
+        sense: 'min',
+        c1: 4,
+        c2: 5,
+        constraints: [
+          { a1: 3, a2: 1, b: 9, op: '>=' },
+          { a1: 1, a2: 2, b: 8, op: '>=' },
+          { a1: 0, a2: 1, b: 1, op: '>=' },
+        ],
+      }).optimalValue!
+    );
+    verifyNumeric(
+      lp,
+      'lp-ch2-q1',
+      runSimplexSteps({
+        sense: 'max',
+        c: [2, 5],
+        constraints: [
+          { a: [-1, 1], op: '<=', b: 4 },
+          { a: [1, 2], op: '<=', b: 14 },
+          { a: [3, -1], op: '<=', b: 15 },
+        ],
+      }).optimalObjective!
+    );
+    const std3Sim = runSimplexSteps({
+      sense: 'max',
+      c: [5, 3, 7],
+      constraints: [
+        { a: [2, 1, 2], op: '<=', b: 24 },
+        { a: [1, 2, 3], op: '<=', b: 30 },
+      ],
+    });
+    verifyNumeric(lp, 'lp-ch2-q2', std3Sim.optimalObjective!);
+    verifyNumeric(
+      lp,
+      'lp-ch3-q1',
+      runSimplexSteps({
+        sense: 'max',
+        c: [5, 4],
+        constraints: [
+          { a: [2, 1], op: '<=', b: 18 },
+          { a: [1, 2], op: '<=', b: 18 },
+          { a: [1, 0], op: '<=', b: 7 },
+        ],
+      }).dualSolution[0]
+    );
+    verifyNumeric(
+      lp,
+      'lp-ch3-q2',
+      runSimplexSteps({
+        sense: 'min',
+        c: [4, 5],
+        constraints: [
+          { a: [3, 1], op: '>=', b: 9 },
+          { a: [1, 2], op: '>=', b: 8 },
+          { a: [0, 1], op: '>=', b: 1 },
+        ],
+      }).dualSolution[1] * 0.5
+    );
+    const stdOptStep = std3Sim.steps[std3Sim.steps.length - 1];
+    verifyNumeric(
+      lp,
+      'lp-ch4-q1',
+      analyzeRhsSensitivity(stdOptStep, std3Sim.constraintVarCols[1], 1, 0).maxDelta
+    );
+    verifyNumeric(lp, 'lp-ch4-q2', analyzeObjSensitivity(stdOptStep, 0, 0).maxDelta);
+    verifyNumeric(
+      lp,
+      'lp-ch5-q1',
+      solveTransportation(
+        [
+          [4, 7, 11],
+          [6, 5, 8],
+          [9, 6, 3],
+        ],
+        [40, 29, 22],
+        [25, 25, 30]
+      ).totalCost
+    );
+    verifyNumeric(
+      lp,
+      'lp-ch5-q2',
+      solveAssignmentManhattan(
+        [
+          { id: 'A', label: 'A', x: 1, y: 1 },
+          { id: 'B', label: 'B', x: 2, y: 5 },
+          { id: 'C', label: 'C', x: 5, y: 5 },
+        ],
+        [
+          { id: 'P', label: 'P', x: 4, y: 5 },
+          { id: 'Q', label: 'Q', x: 7, y: 7 },
+          { id: 'R', label: 'R', x: 1, y: 4 },
+        ]
+      ).optimal.totalDistance
+    );
+
+    // 13. Nonlinear Programming
+    const nlp = unitExercises['nlp-optimization'];
+    const nlp1Eval = evaluateNlpPoint('quad-convex', 2, 1);
+    expect(nlp1Eval.gradNorm).toBeLessThan(1e-9);
+    expect(nlp1Eval.definiteness).toBe('positive-definite');
+    verifyNumeric(nlp, 'nlp-ch1-q1', nlp1Eval.value);
+    const nlp2Res = solveParametricOptimum('log-quad', 1);
+    verifyNumeric(nlp, 'nlp-ch2-q1', nlp2Res.dFDtheta);
+    verifyNumeric(nlp, 'nlp-ch2-q2', nlp2Res.dxDtheta[0]);
+    const nlp3Steps = runNewtonMethod('infra-cost', [1, 1], 3);
+    verifyNumeric(nlp, 'nlp-ch3-q1', nlp3Steps[1].x[0]);
+
+    // Exhaustiveness guarantee: every numeric exercise across all 13 units was checked
+    expect([...verifiedNumericIds].sort()).toEqual([...allNumericIds].sort());
   });
 });

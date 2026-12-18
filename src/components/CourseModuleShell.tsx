@@ -4,6 +4,10 @@ import type { SubjectThemeKey } from '../data/subjectCatalog';
 import type { UnitId } from '../data/unitRegistry';
 import { getSearchParamFromLocation, normalizePathname, replaceHistoryUrl } from '../utils/router';
 import type { FeedbackContext } from '../utils/feedback';
+import {
+  buildUrlWithPreservedParams,
+  parseSafeExerciseIdParam,
+} from '../utils/exerciseUtils';
 import { useI18n } from '../utils/i18n';
 import { UnitHeaderShell } from './UnitHeaderShell';
 
@@ -57,6 +61,11 @@ export function CourseModuleShell<TChapter extends number>({
       if (Number.isInteger(ch) && validChapterIds.includes(ch as TChapter)) {
         return ch as TChapter;
       }
+      const exId = parseSafeExerciseIdParam(getSearchParamFromLocation('ex'));
+      if (exId) {
+        const matched = chapters.find((c) => c.exerciseIds.includes(exId));
+        if (matched) return matched.id;
+      }
       return firstChapterId;
     } catch {
       return firstChapterId;
@@ -85,14 +94,27 @@ export function CourseModuleShell<TChapter extends number>({
     if (normalizePathname(window.location.pathname) !== unitPath) {
       return;
     }
-    const nextUrl =
-      activeChapter === firstChapterId ? unitPath : `${unitPath}?ch=${activeChapter}`;
+    const ownParams =
+      activeChapter === firstChapterId ? null : new URLSearchParams({ ch: String(activeChapter) });
+    const nextUrl = buildUrlWithPreservedParams(unitPath, ownParams);
     if (window.location.pathname + window.location.search !== nextUrl) {
       replaceHistoryUrl(nextUrl);
     }
   }, [activeChapter, firstChapterId, unitPath]);
 
   const selectChapter = (ch: TChapter, focusTab = false) => {
+    if (normalizePathname(window.location.pathname) === unitPath) {
+      const currentEx = parseSafeExerciseIdParam(getSearchParamFromLocation('ex'));
+      const currentGen = getSearchParamFromLocation('gen');
+      const currentSeed = getSearchParamFromLocation('seed');
+      const targetChapter = chapters.find((c) => c.id === ch);
+      const exBelongsToTarget = currentEx ? !!targetChapter?.exerciseIds.includes(currentEx) : false;
+      if ((currentEx && !exBelongsToTarget) || currentGen || currentSeed) {
+        const ownParams = ch === firstChapterId ? null : new URLSearchParams({ ch: String(ch) });
+        const cleanedUrl = ownParams?.toString() ? `${unitPath}?${ownParams.toString()}` : unitPath;
+        replaceHistoryUrl(cleanedUrl);
+      }
+    }
     setActiveChapter(ch);
     const el = tabRefs.current[ch];
     if (el) {

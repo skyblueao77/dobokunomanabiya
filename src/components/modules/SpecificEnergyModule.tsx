@@ -19,6 +19,7 @@ import {
   normalizePathname,
   replaceHistoryUrl,
 } from '../../utils/router';
+import { buildUrlWithPreservedParams } from '../../utils/exerciseUtils';
 import { mathMarkupToPlain } from '../../utils/mathMarkup';
 import { useI18n } from '../../utils/i18n';
 import {
@@ -69,17 +70,14 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
         inputs.discharge === DEFAULT_ENERGY.discharge &&
         inputs.width === DEFAULT_ENERGY.width &&
         inputs.depth1 === DEFAULT_ENERGY.depth1;
-      if (isDefault) {
-        if (window.location.pathname + window.location.search !== unitPath) {
-          replaceHistoryUrl(unitPath);
-        }
-        return;
+      let ownParams: URLSearchParams | null = null;
+      if (!isDefault) {
+        ownParams = new URLSearchParams();
+        ownParams.set('Q', String(inputs.discharge));
+        ownParams.set('B', String(inputs.width));
+        ownParams.set('h1', String(inputs.depth1));
       }
-      const params = new URLSearchParams();
-      params.set('Q', String(inputs.discharge));
-      params.set('B', String(inputs.width));
-      params.set('h1', String(inputs.depth1));
-      const nextUrl = `${unitPath}?${params.toString()}`;
+      const nextUrl = buildUrlWithPreservedParams(unitPath, ownParams);
       if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
         replaceHistoryUrl(nextUrl);
       }

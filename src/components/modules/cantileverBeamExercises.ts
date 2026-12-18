@@ -1,6 +1,6 @@
 import type { CantileverInputs } from '../../utils/civilPhysics';
+import type { Exercise } from '../../utils/exerciseUtils';
 import type { TranslateFn } from '../../utils/i18n';
-import type { Exercise } from '../continuum/ChapterExercisePanel';
 
 export interface CantileverPreset {
   label: string;
@@ -73,6 +73,8 @@ export function buildCantileverExercises(
         'Q1: Fixed-End Moment $|M_A|$ Under Tip Point Load'
       ),
       category: t('固定端反力', 'Fixed-End Reactions'),
+      difficulty: 'basic',
+      intentTag: 'calculation',
       statement: t(
         'スパン $L = 4$ m の片持ち梁の自由端（$a = 4$ m）に集中荷重 $P = 20$ kN が作用する（$w = 0, M_0 = 0$）。固定端 A の曲げモーメントの大きさ $|M_A|$ (kN·m) を求めよ。',
         'A cantilever beam of span $L = 4$ m carries a point load $P = 20$ kN at the free end ($a = 4$ m; $w = 0, M_0 = 0$). Compute the magnitude $|M_A|$ (kN·m) of the fixed-end bending moment at support A.'
@@ -110,6 +112,8 @@ export function buildCantileverExercises(
         'Q2: Tip Deflection $\\delta_{\\max}$ Under Uniformly Distributed Load'
       ),
       category: t('弾性曲線・たわみ', 'Elastic Deflection'),
+      difficulty: 'standard',
+      intentTag: 'calculation',
       statement: t(
         'スパン $L = 4$ m、RC矩形断面 $b = 0.30$ m, $h = 0.50$ m, $E = 25$ GPa（$EI = 78,125$ kN·m²）の片持ち梁に、等分布荷重 $w = 10$ kN/m のみが作用する。自由端たわみ $\\delta_{\\max}$ (mm) を求めよ。',
         'A cantilever beam ($L = 4$ m, RC rectangular section $b = 0.30$ m, $h = 0.50$ m, $E = 25$ GPa, $EI = 78,125$ kN·m²) carries a UDL $w = 10$ kN/m only. Compute the free-end deflection $\\delta_{\\max}$ (mm).'
@@ -144,6 +148,8 @@ export function buildCantileverExercises(
         'Q3: Fixed-End Moment $|M_A|$ Under Mid Point Load + Tip Couple'
       ),
       category: t('重ね合わせ', 'Superposition'),
+      difficulty: 'exam',
+      intentTag: 'combined-application',
       statement: t(
         'スパン $L = 4$ m の片持ち梁において、$x = 2$ m に集中荷重 $P = 30$ kN、自由端 $x = 4$ m に時計回りモーメント $M_0 = 15$ kN·m が作用する（$w = 0$）。固定端曲げモーメントの大きさ $|M_A|$ (kN·m) を求めよ。',
         'A cantilever beam ($L = 4$ m) carries a point load $P = 30$ kN at $x = 2$ m and a clockwise end moment $M_0 = 15$ kN·m at $x = 4$ m ($w = 0$). Compute the fixed-end bending moment magnitude $|M_A|$ (kN·m).'

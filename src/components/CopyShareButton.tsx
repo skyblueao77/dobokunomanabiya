@@ -6,9 +6,12 @@ interface CopyShareButtonProps {
   getTextToCopy: () => string;
   label?: string;
   ariaLabel?: string;
+  compact?: boolean;
 }
 
 function legacyCopy(text: string): boolean {
+  const previousFocus =
+    document.activeElement instanceof HTMLElement ? document.activeElement : null;
   const field = Object.assign(document.createElement('textarea'), { value: text });
   field.setAttribute('readonly', '');
   field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
@@ -18,6 +21,7 @@ function legacyCopy(text: string): boolean {
     return document.execCommand('copy');
   } finally {
     field.remove();
+    previousFocus?.focus({ preventScroll: true });
   }
 }
 
@@ -25,6 +29,7 @@ export const CopyShareButton: React.FC<CopyShareButtonProps> = ({
   getTextToCopy,
   label,
   ariaLabel,
+  compact = false,
 }) => {
   const { t } = useI18n();
   const resolvedLabel = label ?? t('条件リンクをコピー', 'Copy Link');
@@ -71,10 +76,12 @@ export const CopyShareButton: React.FC<CopyShareButtonProps> = ({
       <button
         type="button"
         onClick={handleCopy}
-        aria-label={ariaLabel}
+        aria-label={status === 'copied' ? undefined : ariaLabel}
         data-copied={status === 'copied' ? '' : undefined}
         data-failed={status === 'failed' ? '' : undefined}
-        className="interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer"
+        className={`interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg text-xs font-semibold cursor-pointer min-h-7 min-w-7 ${
+          compact ? 'px-2.5 py-1' : 'px-3 py-1.5'
+        }`}
       >
         {status === 'copied' ? (
           <Check className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" aria-hidden="true" />
@@ -87,11 +94,15 @@ export const CopyShareButton: React.FC<CopyShareButtonProps> = ({
       </button>
       <span
         role="status"
-        className={`text-xs font-medium ${
-          status === 'failed'
-            ? 'text-red-700 dark:text-red-400'
-            : 'text-emerald-700 dark:text-emerald-400'
-        }`}
+        className={
+          compact
+            ? 'visually-hidden'
+            : `text-xs font-medium ${
+                status === 'failed'
+                  ? 'text-red-700 dark:text-red-400'
+                  : 'text-emerald-700 dark:text-emerald-400'
+              }`
+        }
       >
         {liveMessage}
       </span>

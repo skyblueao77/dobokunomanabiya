@@ -11,6 +11,7 @@ import {
   normalizePathname,
   replaceHistoryUrl,
 } from '../../utils/router';
+import { buildUrlWithPreservedParams } from '../../utils/exerciseUtils';
 import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
@@ -109,21 +110,17 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
       inputs.phi === DEFAULT_RANKINE.phi &&
       inputs.c === DEFAULT_RANKINE.c &&
       inputs.q === DEFAULT_RANKINE.q;
-    if (isDefault) {
-      if (window.location.pathname + window.location.search !== unitPath) {
-        replaceHistoryUrl(unitPath);
-      }
-      return;
-    }
-    const params = new URLSearchParams({
-      H: String(inputs.height),
-      g: String(inputs.gamma),
-      phi: String(inputs.phi),
-      c: String(inputs.c),
-      q: String(inputs.q),
-      mode,
-    });
-    const nextUrl = `${unitPath}?${params.toString()}`;
+    const ownParams = isDefault
+      ? null
+      : new URLSearchParams({
+          H: String(inputs.height),
+          g: String(inputs.gamma),
+          phi: String(inputs.phi),
+          c: String(inputs.c),
+          q: String(inputs.q),
+          mode,
+        });
+    const nextUrl = buildUrlWithPreservedParams(unitPath, ownParams);
     if (window.location.pathname + window.location.search !== nextUrl) {
       replaceHistoryUrl(nextUrl);
     }
@@ -613,7 +610,10 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
 
       <ChapterExercisePanel
         chapterTitle={t('ランキン土圧（主働・受働土圧）', 'Rankine Earth Pressure (Active & Passive)')}
-        heading={t('テスト対策・オリジナル演習問題（全3問）', 'Practice Problems (3 Questions)')}
+        heading={t(
+          `テスト対策・オリジナル演習問題（全${exercises.length}問）`,
+          `Practice Problems (${exercises.length} Questions)`
+        )}
         progressLabel={t('演習達成', 'Exercises')}
         exercises={exercises}
         completedIds={completedExerciseIds}

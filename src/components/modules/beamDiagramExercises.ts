@@ -1,6 +1,6 @@
 import type { BeamInputs } from '../../utils/civilPhysics';
+import type { Exercise } from '../../utils/exerciseUtils';
 import type { TranslateFn } from '../../utils/i18n';
-import type { Exercise } from '../continuum/ChapterExercisePanel';
 
 export function buildBeamExercises(
   applyPreset: (next: BeamInputs) => void,
@@ -10,6 +10,8 @@ export function buildBeamExercises(
     {
       id: 'beam-q1',
       category: t('集中荷重の基本', 'Point Load Fundamentals'),
+      difficulty: 'basic',
+      intentTag: 'calculation',
       title: t(
         '問1：中央集中荷重を受ける単純梁の最大曲げモーメント',
         'Q1: Max Bending Moment Under Midspan Point Load'
@@ -46,6 +48,8 @@ export function buildBeamExercises(
     {
       id: 'beam-q2',
       category: t('等分布荷重', 'Uniformly Distributed Load'),
+      difficulty: 'basic',
+      intentTag: 'calculation',
       title: t(
         '問2：全スパン等分布荷重を受ける単純梁の最大曲げモーメント',
         'Q2: Max Bending Moment Under Full-Span UDL'
@@ -82,6 +86,8 @@ export function buildBeamExercises(
     {
       id: 'beam-q3',
       category: t('複合荷重・支点反力', 'Combined Loading & Reactions'),
+      difficulty: 'standard',
+      intentTag: 'combined-application',
       title: t(
         '問3：偏心集中荷重と等分布荷重が同時作用するときの左支点反力',
         'Q3: Left Reaction Under Combined Eccentric Point Load & UDL'

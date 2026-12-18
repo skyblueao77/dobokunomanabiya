@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2 } from 'lucide-react';
 import type { StandardUnitModuleProps } from '../../data/unitRegistry';
 import { calculateMohrCircle, type MohrInputs } from '../../utils/mohrPhysics';
@@ -8,11 +8,13 @@ import {
   normalizePathname,
   replaceHistoryUrl,
 } from '../../utils/router';
+import { buildUrlWithPreservedParams } from '../../utils/exerciseUtils';
 import { SliderInput } from '../SliderInput';
 import { MohrCircleSVG } from '../MohrCircleSVG';
 import { SoilElementSVG } from '../SoilElementSVG';
 import { CalculationSteps } from '../CalculationSteps';
-import { PracticeProblems } from '../PracticeProblems';
+import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
+import { buildMohrExercises } from './mohrCircleExercises';
 import { UnitHeaderShell } from '../UnitHeaderShell';
 import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
@@ -81,22 +83,18 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
       inputs.phi === DEFAULT_INPUTS.phi &&
       inputs.u === DEFAULT_INPUTS.u &&
       inputs.useEffectiveStress === DEFAULT_INPUTS.useEffectiveStress;
-    if (isDefault) {
-      if (window.location.pathname + window.location.search !== unitPath) {
-        replaceHistoryUrl(unitPath);
-      }
-      return;
-    }
-    const params = new URLSearchParams({
-      s1: String(inputs.sigma1),
-      s3: String(inputs.sigma3),
-      th: String(inputs.theta),
-      c: String(inputs.c),
-      phi: String(inputs.phi),
-      u: String(inputs.u),
-      eff: inputs.useEffectiveStress ? '1' : '0',
-    });
-    const nextUrl = `${unitPath}?${params.toString()}`;
+    const ownParams = isDefault
+      ? null
+      : new URLSearchParams({
+          s1: String(inputs.sigma1),
+          s3: String(inputs.sigma3),
+          th: String(inputs.theta),
+          c: String(inputs.c),
+          phi: String(inputs.phi),
+          u: String(inputs.u),
+          eff: inputs.useEffectiveStress ? '1' : '0',
+        });
+    const nextUrl = buildUrlWithPreservedParams(unitPath, ownParams);
     if (window.location.pathname + window.location.search !== nextUrl) {
       replaceHistoryUrl(nextUrl);
     }
@@ -114,13 +112,18 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
     });
   };
 
-  const handleLoadPreset = (preset: Partial<MohrInputs>) => {
+  const handleLoadPreset = useCallback((preset: Partial<MohrInputs>) => {
     setInputs((prev) => ({
       ...prev,
       ...preset,
     }));
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  }, []);
+
+  const exercises = useMemo(
+    () => buildMohrExercises(handleLoadPreset, t),
+    [handleLoadPreset, t]
+  );
 
   return (
     <div className="space-y-6">
@@ -332,11 +335,17 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
         </div>
       </div>
 
-      <PracticeProblems
-        onLoadPreset={handleLoadPreset}
+      <ChapterExercisePanel
+        chapterTitle={t('モールの応力円・破壊規準', "Mohr's Circle & Failure Criterion")}
+        heading={t(
+          `テスト対策・オリジナル演習問題（全${exercises.length}問・自動採点対応）`,
+          `Exam-Style Practice Problems (${exercises.length} Auto-Graded Questions)`
+        )}
+        progressLabel={t('演習達成', 'Exercises')}
+        exercises={exercises}
         completedIds={completedExerciseIds}
-        onToggleProblemDone={onToggleExerciseDone}
-        onMarkProblemDone={onMarkExerciseDone}
+        onToggleDone={onToggleExerciseDone}
+        onMarkDone={onMarkExerciseDone}
       />
     </div>
   );
