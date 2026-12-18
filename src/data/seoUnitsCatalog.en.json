@@ -465,7 +465,7 @@
       "subjectId": "structural",
       "title": "Virtual Work, Energy Methods & Influence Lines (Maxwell-Betti & Castigliano) | Structural Mechanics | Doboku no Manabiya",
       "shortTitle": "Virtual Work, Energy Methods & Influence Lines",
-      "description": "Master rigid-body virtual work (mechanism method), elastic virtual work (unit load method), Maxwell-Betti reciprocity, moving-load influence lines, Castigliano's 1st & 2nd theorems, and Principle of Least Work across 4 chapters and 8 exercises.",
+      "description": "Master rigid-body virtual work (mechanism method), elastic virtual work (unit load method), Maxwell-Betti reciprocity, moving-load influence lines, Castigliano's 1st & 2nd theorems, and Principle of Least Work across 4 chapters and 20 exercises.",
       "h1": "Structural Mechanics | Energy Methods & Influence Lines",
       "lead": "Explore rigid/elastic virtual work, Maxwell-Betti reciprocity, influence lines, Castigliano's theorems, and Principle of Least Work across 4 Concept → Visualization → Practice chapters.",
       "keywords": [
@@ -564,7 +564,7 @@
       "subjectId": "structural",
       "title": "Finite Element Method (Formulation, Excel FEM, Computation Tips & 2D CST Plane Elasticity) | Structural Mechanics | Doboku no Manabiya",
       "shortTitle": "Finite Element Method (Formulation, Excel FEM & 2D CST)",
-      "description": "Learn weak-form Galerkin FEM formulation, interactive spreadsheet implementation in Excel (MINVERSE/MMULT + downloadable UTF-8 BOM CSV & TSV templates), mesh convergence, shear locking and 3-DOF rigid-body restraints, and 2D Constant Strain Triangle (CST) plane stress/strain elasticity across 4 chapters and 8 exercises.",
+      "description": "Learn weak-form Galerkin FEM formulation, interactive spreadsheet implementation in Excel (MINVERSE/MMULT + downloadable UTF-8 BOM CSV & TSV templates), mesh convergence, shear locking and 3-DOF rigid-body restraints, and 2D Constant Strain Triangle (CST) plane stress/strain elasticity across 4 chapters and 20 exercises.",
       "h1": "Structural Mechanics | Finite Element Method (FEM) Course",
       "lead": "Go step by step from weak-form Galerkin discretization and live Excel MINVERSE/MMULT spreadsheets to numerical convergence checks and 2D CST plane stress/strain stress contours across 4 chapters.",
       "keywords": [

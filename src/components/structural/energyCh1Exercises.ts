@@ -112,6 +112,139 @@ export function buildEnergyCh1Exercises(
           deltaScale: 1.0,
         }),
     },
+    {
+      id: 'energy-ch1-q3',
+      title: t(
+        '問3：剛体の仮想仕事（せん断切断機構）による断面せん断力 $V_C$',
+        'Q3: Section Shear Force $V_C$ via Rigid-Body Shear-Release Mechanism'
+      ),
+      category: t('仮想仕事（せん断力）', 'Virtual Work (Shear Force)'),
+      difficulty: 'basic',
+      intentTag: 'calculation',
+      statement: t(
+        'スパン $L = 8$ m の単純梁において、左端 A から $a = 5$ m の位置に下向き集中荷重 $P = 32$ kN が作用している。着目断面 $x_C = 3$ m で平行リンク（相対せん断変位 $\\delta_V = 1$、左側が下向き・右側が上向き＝正のせん断方向と逆）を開放するとき、仮想仕事の原理より $V_C$ (kN) を求めよ。',
+        'A simply supported beam ($L = 8$ m) carries a downward load $P = 32$ kN at $a = 5$ m from A. Release shear at $x_C = 3$ m with unit parallel-link offset $\\delta_V = 1$ to evaluate section shear $V_C$ (kN) via virtual work.'
+      ),
+      mathContext: 'V_C\\,\\delta_V - P\\,\\delta y(a) = 0,\\quad \\delta y(a) = \\left(1 - \\frac{a}{L}\\right)\\delta_V\\; (a > x_C)',
+      kind: 'numeric',
+      expectedValue: 12,
+      tolerance: 0.1,
+      unit: 'kN',
+      inputHint: t('例: 12', 'e.g. 12'),
+      hint: t(
+        '荷重 $P$ が切断面より右側（$a = 5 > x_C = 3$）にあるため、左支点 A を含む剛体部分は動きませんが、右部分が $(L - a)/L \\cdot \\delta_V$ だけ上昇し、外力仕事 $P(L - a)/L$ が得られます。',
+        'Because $a = 5 > x_C = 3$, the right rigid segment moves upward by $(L-a)/L$, giving $V_C = P(L-a)/L$.'
+      ),
+      steps: [
+        {
+          label: t('右片の仮想変位 $\\delta y(5)$ を計算してつり合わせる', 'Evaluate virtual deflection at load and balance work'),
+          math: '\\delta y(5) = \\frac{8 - 5}{8} = 0.375,\\quad V_C = 32 \\times 0.375 = 12.0\\text{ kN}',
+        },
+      ],
+      answerSummary: '$V_C = 12.0$ kN',
+      onApplyPreset: () =>
+        applyPreset({
+          mode: 'shear',
+          span: 8,
+          loadP: 32,
+          loadPosA: 5,
+          sectionXc: 3,
+          deltaScale: 1.0,
+        }),
+    },
+    {
+      id: 'energy-ch1-q4',
+      title: t(
+        '問4：断面曲げモーメント目標値 $M_C = 72$ kN·m からの荷重 $P$ 逆算',
+        'Q4: Inverse Calculation of Point Load $P$ from Hinge Moment $M_C = 72$ kN·m'
+      ),
+      category: t('仮想仕事（逆算）', 'Inverse Virtual Work'),
+      difficulty: 'standard',
+      intentTag: 'inverse-design',
+      statement: t(
+        'スパン $L = 10$ m の単純梁において、着目断面 $x_C = 4$ m の位置に下向き集中荷重 $P$ を載荷したとき、仮想ヒンジ法より断面曲げモーメントが $M_C = 72$ kN·m と求まった。このときの荷重 $P$ (kN) を求めよ。',
+        'A simply supported beam ($L = 10$ m) carries a downward point load $P$ right at $x_C = 4$ m, inducing bending moment $M_C = 72$ kN·m. Using the virtual hinge relation, solve for $P$ (kN).'
+      ),
+      mathContext: '\\delta_C = \\frac{x_C (L - x_C)}{L}\\delta\\theta,\\quad M_C = P \\cdot \\frac{x_C(L - x_C)}{L}',
+      kind: 'numeric',
+      expectedValue: 30,
+      tolerance: 0.2,
+      unit: 'kN',
+      inputHint: t('例: 30', 'e.g. 30'),
+      hint: t(
+        '仮想ヒンジのたわみ係数 $x_C(L - x_C)/L = 4\\times 6/10 = 2.4$ m/rad で $M_C = 72$ kN·m を割ります。',
+        'Divide $M_C = 72$ kN·m by the virtual hinge deflection factor $x_C(L-x_C)/L = 2.4$ m/rad.'
+      ),
+      steps: [
+        {
+          label: t('仮想仕事の式を $P$ について解く', 'Invert virtual work balance for $P$'),
+          math: 'P = \\frac{M_C}{x_C(L-x_C)/L} = \\frac{72}{2.4} = 30.0\\text{ kN}',
+        },
+      ],
+      answerSummary: '$P = 30.0$ kN',
+      onApplyPreset: () =>
+        applyPreset({
+          mode: 'moment',
+          span: 10,
+          loadP: 30,
+          loadPosA: 4,
+          sectionXc: 4,
+          deltaScale: 1.0,
+        }),
+    },
+    {
+      id: 'energy-ch1-q5',
+      title: t(
+        '問5：剛体の仮想仕事の原理における「束縛力の仕事ゼロ」の条件',
+        'Q5: Zero Work of Smooth Constraint Forces in Rigid-Body Virtual Work'
+      ),
+      category: t('仮想仕事の基礎概念', 'Virtual Work Foundations'),
+      difficulty: 'basic',
+      intentTag: 'concept',
+      statement: t(
+        '静定構造物の反力や断面力を求めるために「剛体の仮想仕事の原理」を適用する際、解放した着目力（例：$R_A$ や $M_C$）以外の理想的な支点・ヒンジ拘束力が仮想仕事 $\\delta W = 0$ の式に現れない理由として正しいものはどれか。',
+        'When applying rigid-body virtual work to determine a released reaction ($R_A$) or internal moment ($M_C$), why do remaining ideal supports and hinges drop out of $\\delta W = 0$?'
+      ),
+      kind: 'choice',
+      choices: [
+        {
+          id: 'orthogonal-constraints',
+          label: t(
+            '滑らかな支点反力は仮想変位と直交する（または固定支点の仮想変位がゼロであり、連続領域の内力は剛体変形で相殺する）ため仮想仕事が 0 となるから',
+            'Ideal constraint reactions do zero virtual work because fixed supports undergo zero displacement (or smooth supports act perpendicular to allowed motion) and internal forces cancel across rigid links'
+          ),
+        },
+        {
+          id: 'small-load',
+          label: t(
+            '残りの支点反力と内力の大きさは常に外力 P に比べて無視できるほど小さいため',
+            'Because remaining reactions and internal stresses are numerically negligible compared with P'
+          ),
+        },
+        {
+          id: 'only-for-cantilever',
+          label: t(
+            '剛体の仮想仕事の原理は静定梁に対してのみ近似式として成立する経験則であるため',
+            'Because rigid-body virtual work is an empirical approximation valid only for cantilevers'
+          ),
+        },
+      ],
+      correctChoiceId: 'orthogonal-constraints',
+      hint: t(
+        '「仕事＝力 × 力の向きへの変位」です。ローラー支点なら水平移動だけ許され鉛直反力は垂直です。',
+        'Virtual work equals force times displacement component along its line of action; ideal constraints enforce zero virtual displacement in their reaction direction.'
+      ),
+      steps: [
+        {
+          label: t('理想拘束の条件（$\\delta W_{\\text{constraint}} = 0$）を確認する', 'Confirm zero virtual work by ideal constraints'),
+          math: '\\delta W = \\sum \\mathbf{F}_{\\text{ext}}\\cdot\\delta\\mathbf{r} + Q_i\\,\\delta q_i + 0 = 0',
+        },
+      ],
+      answerSummary: t(
+        '理想拘束力は許容される仮想変位方向と直交する（または変位がゼロである）ため仕事がゼロとなる',
+        'Ideal constraint forces act perpendicular to virtual displacements (or on zero-displacement supports), performing zero virtual work'
+      ),
+    },
   ];
 }
 
