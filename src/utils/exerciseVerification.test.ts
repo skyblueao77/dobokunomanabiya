@@ -71,6 +71,8 @@ import {
 import {
   buildExcelFemWorkbook,
   solve1DBarFem,
+  solve2DTruss,
+  solveEulerBernoulliBeam2El,
   solvePlaneElasticityMesh,
   solveSpringSystem,
 } from './matrixFemPhysics';
@@ -83,6 +85,7 @@ import {
 import {
   calculateCastiglianoProppedCantilever,
   calculateElasticVirtualWork,
+  calculatePotentialEnergy1D,
   calculateReciprocalBeam,
   calculateRigidVirtualWork,
   evaluateInfluenceOrdinate,
@@ -533,6 +536,363 @@ describe('all 13 units exercise integrity, i18n hygiene & solver verification', 
       'rankine-q3',
       calculateRankineEarthPressure({ height: 5, gamma: 18, phi: 0, c: 18, q: 0 }).tensionCrackDepth
     );
+
+    // PR 3 expanded Structural & Hydraulics numeric solver verifications
+    const pr3Beam = unitExercises['beam-sfd-bmd'];
+    verifyNumeric(
+      pr3Beam,
+      'beam-q4',
+      calculateSimplySupportedBeam({ span: 8, pointLoad: 60, loadPos: 2, udl: 0 }).rb
+    );
+    expect(
+      calculateSimplySupportedBeam({ span: 8, pointLoad: 0, loadPos: 4, udl: 12 }).maxMoment
+    ).toBe(96);
+    verifyNumeric(pr3Beam, 'beam-q5', 12);
+    verifyNumeric(
+      pr3Beam,
+      'beam-q6',
+      calculateSimplySupportedBeam({ span: 8, pointLoad: 40, loadPos: 2, udl: 10 }).maxMoment
+    );
+    verifyNumeric(
+      pr3Beam,
+      'beam-q7',
+      calculateSimplySupportedBeam({ span: 6, pointLoad: 30, loadPos: 2, udl: 0 }).shearAtLoadRight
+    );
+
+    const pr3Cantilever = unitExercises['cantilever-beam'];
+    verifyNumeric(
+      pr3Cantilever,
+      'cantilever-q4',
+      calculateCantileverBeam({
+        span: 5,
+        pointLoad: 10,
+        loadPos: 3,
+        udl: 4,
+        endMoment: 0,
+        elasticModulusGPa: 25,
+        sectionWidth: 0.3,
+        sectionHeight: 0.5,
+      }).reactionMoment
+    );
+    verifyNumeric(
+      pr3Cantilever,
+      'cantilever-q5',
+      calculateCantileverBeam({
+        span: 4,
+        pointLoad: 15,
+        loadPos: 4,
+        udl: 6,
+        endMoment: 0,
+        elasticModulusGPa: 24,
+        sectionWidth: 0.3,
+        sectionHeight: 0.5,
+      }).tipDeflectionMm
+    );
+    expect(
+      calculateCantileverBeam({
+        span: 3,
+        pointLoad: 40,
+        loadPos: 3,
+        udl: 0,
+        endMoment: 0,
+        elasticModulusGPa: 25,
+        sectionWidth: 0.3,
+        sectionHeight: 0.4,
+      }).tipDeflectionMm
+    ).toBeCloseTo(9.0, 2);
+    verifyNumeric(pr3Cantilever, 'cantilever-q6', 40);
+    verifyNumeric(
+      pr3Cantilever,
+      'cantilever-q7',
+      calculateCantileverBeam({
+        span: 4,
+        pointLoad: 25,
+        loadPos: 2.5,
+        udl: 6,
+        endMoment: 20,
+        elasticModulusGPa: 25,
+        sectionWidth: 0.3,
+        sectionHeight: 0.5,
+      }).reactionForce
+    );
+
+    const pr3Matrix = unitExercises['matrix-structural-analysis'];
+    verifyNumeric(
+      pr3Matrix,
+      'matrix-q4',
+      solveSpringSystem({
+        topology: 'parallel-series-3',
+        k1: 100,
+        k2: 100,
+        k3: 150,
+        f2: 0,
+        f3: 50,
+      }).displacements[2]
+    );
+    verifyNumeric(
+      pr3Matrix,
+      'matrix-q5',
+      solve2DTruss({
+        spanX: 6,
+        heightY: 4,
+        node3X: 3,
+        ea1: 50000,
+        ea2: 50000,
+        fx: 0,
+        fy: -80,
+      }).members[0].axialForce
+    );
+    expect(
+      solveSpringSystem({
+        topology: 'series-2',
+        k1: 300,
+        k2: 200,
+        k3: 100,
+        f2: 0,
+        f3: 60,
+      }).displacements[2]
+    ).toBeCloseTo(0.5, 4);
+    verifyNumeric(pr3Matrix, 'matrix-q6', 200);
+    verifyNumeric(
+      pr3Matrix,
+      'matrix-q7',
+      solveEulerBernoulliBeam2El({
+        supportType: 'propped-cantilever',
+        span: 8,
+        ei: 8000,
+        pointLoad: 48,
+      }).midspanDeflectionMm
+    );
+
+    const pr3Channel = unitExercises['open-channel-flow'];
+    verifyNumeric(
+      pr3Channel,
+      'channel-q4',
+      calculateOpenChannelFlow({
+        bottomWidth: 4,
+        depth: 1,
+        sideSlope: 0,
+        slopeRatio: 0.002,
+        roughness: 0.015,
+      }).froudeNumber
+    );
+    verifyNumeric(
+      pr3Channel,
+      'channel-q5',
+      calculateOpenChannelFlow({
+        bottomWidth: 3.6,
+        depth: 1.8,
+        sideSlope: 0,
+        slopeRatio: 0.001,
+        roughness: 0.015,
+      }).hydraulicRadius
+    );
+    verifyNumeric(
+      pr3Channel,
+      'channel-q6',
+      calculateOpenChannelFlow({
+        bottomWidth: 2,
+        depth: 1.2,
+        sideSlope: 1.5,
+        slopeRatio: 0.001,
+        roughness: 0.02,
+      }).discharge
+    );
+    expect(
+      calculateOpenChannelFlow({
+        bottomWidth: 4,
+        depth: 2,
+        sideSlope: 0,
+        slopeRatio: 0.0009,
+        roughness: 0.015,
+      }).velocity
+    ).toBeCloseTo(2.0, 2);
+    verifyNumeric(pr3Channel, 'channel-q7', 0.0009);
+
+    const pr3SpecEnergy = unitExercises['specific-energy-jump'];
+    verifyNumeric(
+      pr3SpecEnergy,
+      'energy-q4',
+      calculateSpecificEnergyAndJump({ discharge: 12, width: 3, depth1: 0.6 }).minSpecificEnergy
+    );
+    verifyNumeric(
+      pr3SpecEnergy,
+      'energy-q5',
+      calculateSpecificEnergyAndJump({ discharge: 8, width: 2, depth1: 0.5 }).froude1
+    );
+    const qSpec6 = 4 * Math.sqrt(STANDARD_GRAVITY);
+    expect(
+      calculateSpecificEnergyAndJump({ discharge: qSpec6, width: 4, depth1: 0.5 }).criticalDepth
+    ).toBeCloseTo(1.0, 2);
+    verifyNumeric(pr3SpecEnergy, 'energy-q6', qSpec6);
+    verifyNumeric(
+      pr3SpecEnergy,
+      'energy-q7',
+      calculateSpecificEnergyAndJump({ discharge: 10, width: 2, depth1: 0.4 }).energyLoss
+    );
+
+    const pr3SEnergy = unitExercises['structural-energy-influence'];
+    verifyNumeric(
+      pr3SEnergy,
+      'energy-ch1-q3',
+      calculateRigidVirtualWork({
+        mode: 'shear',
+        span: 8,
+        loadP: 32,
+        loadPosA: 5,
+        sectionXc: 3,
+        deltaScale: 1,
+      }).generalizedForce
+    );
+    expect(
+      calculateRigidVirtualWork({
+        mode: 'moment',
+        span: 10,
+        loadP: 30,
+        loadPosA: 4,
+        sectionXc: 4,
+        deltaScale: 1,
+      }).generalizedForce
+    ).toBeCloseTo(72, 4);
+    verifyNumeric(pr3SEnergy, 'energy-ch1-q4', 72 / ((4 * 6) / 10));
+    verifyNumeric(
+      pr3SEnergy,
+      'energy-ch2-q3',
+      calculateElasticVirtualWork({
+        model: 'cantilever-tip-theta',
+        span: 4,
+        pointLoad: 20,
+        udl: 0,
+        ei: 5000,
+        trussHeight: 3,
+        trussEA: 30000,
+      }).displacementMilli
+    );
+    verifyNumeric(
+      pr3SEnergy,
+      'energy-ch2-q4',
+      calculateElasticVirtualWork({
+        model: 'truss-2bar',
+        span: 8,
+        pointLoad: 36,
+        udl: 0,
+        ei: 5000,
+        trussHeight: 3,
+        trussEA: 50000,
+      }).displacementMilli
+    );
+    verifyNumeric(pr3SEnergy, 'energy-ch3-q3', 40 * evaluateInfluenceOrdinate('VC', 6, 10, 4));
+    verifyNumeric(
+      pr3SEnergy,
+      'energy-ch3-q4',
+      40 * evaluateInfluenceOrdinate('MC', 4, 10, 4) +
+        20 * evaluateInfluenceOrdinate('MC', 2, 10, 4)
+    );
+    verifyNumeric(
+      pr3SEnergy,
+      'energy-ch4-q3',
+      calculateCastiglianoProppedCantilever({
+        span: 6,
+        ei: 10000,
+        pointLoad: 54,
+        loadPosA: 4,
+        udl: 0,
+        trialRb: 28,
+      }).exactRb
+    );
+    verifyNumeric(
+      pr3SEnergy,
+      'energy-ch4-q4',
+      calculatePotentialEnergy1D(2500, 50, 20).uExactMm
+    );
+
+    const pr3Fem = unitExercises['finite-element-method'];
+    verifyNumeric(
+      pr3Fem,
+      'fem-ch1-q3',
+      solve1DBarFem({
+        length: 2,
+        areaCm2: 4,
+        youngsGPa: 200,
+        bodyForceB: 20,
+        tipLoadP: 40,
+        numElements: 2,
+      }).elementStressesMPa[0]
+    );
+    verifyNumeric(
+      pr3Fem,
+      'fem-ch1-q4',
+      solve1DBarFem({
+        length: 2,
+        areaCm2: 6,
+        youngsGPa: 200,
+        bodyForceB: 24,
+        tipLoadP: 12,
+        numElements: 2,
+      }).nodalDisplacementsMm[1]
+    );
+    verifyNumeric(
+      pr3Fem,
+      'fem-ch2-q3',
+      Number(
+        buildExcelFemWorkbook({
+          mode: '1d-bar-2el',
+          locale: 'en',
+          ea1: 300,
+          ea2: 150,
+          l1: 1,
+          l2: 1,
+          f2: 15,
+          f3: 30,
+        }).cellMap['G15'].rawValue
+      )
+    );
+    verifyNumeric(
+      pr3Fem,
+      'fem-ch2-q4',
+      Number(
+        buildExcelFemWorkbook({
+          mode: '1d-bar-2el',
+          locale: 'en',
+          ea1: 200,
+          ea2: 200,
+          l1: 1,
+          l2: 1,
+          f2: 40,
+          f3: -10,
+        }).cellMap['G18'].rawValue
+      )
+    );
+    verifyNumeric(
+      pr3Fem,
+      'fem-ch3-q3',
+      solvePlaneElasticityMesh({
+        length: 2,
+        height: 0.4,
+        thickness: 0.05,
+        youngsGPa: 200,
+        poisson: 0.25,
+        nx: 1,
+        ny: 1,
+        mode: 'plane-stress',
+        loadCase: 'cantilever-tip-shear',
+        loadMagnitude: 100,
+      }).beamTheoryTipDeflectionMm
+    );
+    const f4Strain = solvePlaneElasticityMesh({
+      length: 2,
+      height: 0.4,
+      thickness: 0.05,
+      youngsGPa: 200,
+      poisson: 0.3,
+      nx: 4,
+      ny: 2,
+      mode: 'plane-strain',
+      loadCase: 'uniaxial-tension',
+      loadMagnitude: 100,
+    });
+    verifyNumeric(pr3Fem, 'fem-ch4-q3', f4Strain.rightEdgeMeanUxMm);
+    verifyNumeric(pr3Fem, 'fem-ch4-q4', 0.3 * f4Strain.elements[0].sigmaX_MPa);
 
     // 7. Mohr Circle
     const mohr = unitExercises['mohr-circle'];

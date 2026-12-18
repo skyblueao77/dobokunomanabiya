@@ -108,6 +108,139 @@ export function buildFemCh4Exercises(
           loadMagnitude: 500,
         }),
     },
+    {
+      id: 'fem-ch4-q3',
+      title: t(
+        '問3：平面ひずみ状態（$\\varepsilon_z = 0$）における一軸引張時の右端軸変位 $u_x(L)$',
+        'Q3: Plane-Strain Axial Elongation $u_x(L)$ Under Uniaxial Stress $\\sigma_x$'
+      ),
+      category: t('平面ひずみ FEM', 'Plane-Strain FEM'),
+      difficulty: 'standard',
+      intentTag: 'calculation',
+      statement: t(
+        '奥行き方向ひずみを拘束した平面ひずみ弾性板（$\\varepsilon_z = 0$、長さ $L = 2.0\\text{ m}$、高さ $H = 0.4\\text{ m}$、ヤング率 $E = 200\\text{ GPa}$、ポアソン比 $\\nu = 0.30$）に、右端一様引張応力 $\\sigma_x = 100\\text{ MPa}$（$\\sigma_y = 0$）を載荷する。CST 要素 FEM が再現する右端軸変位 $u_x(L)$ (mm) を求めよ。',
+        'A plane-strain plate ($\\varepsilon_z = 0$, $L = 2.0\\text{ m}$, $H = 0.4\\text{ m}$, $E = 200\\text{ GPa}$, $\\nu = 0.30$) carries uniform uniaxial edge stress $\\sigma_x = 100\\text{ MPa}$ ($\\sigma_y = 0$). Compute the right-edge axial displacement $u_x(L)$ (mm).'
+      ),
+      mathContext: '\\varepsilon_x = \\frac{1 - \\nu^2}{E}\\sigma_x,\\qquad u_x(L) = \\varepsilon_x L \\times 1000',
+      kind: 'numeric',
+      expectedValue: 0.91,
+      tolerance: 0.015,
+      unit: 'mm',
+      inputHint: t('例: 0.91', 'e.g. 0.91'),
+      hint: t(
+        '平面応力では $\\sigma_x/E \\times L = 1.00$ mm ですが、平面ひずみでは奥行き拘束により $1 - \\nu^2 = 1 - 0.09 = 0.91$ 倍に抑えられます。',
+        'Under plane stress displacement would be $1.00$ mm; plane-strain out-of-plane restraint scales it by $(1 - \\nu^2) = 0.91$.'
+      ),
+      steps: [
+        {
+          label: t('平面ひずみフックの法則から軸ひずみと変位を計算する', 'Evaluate plane-strain $\\varepsilon_x$ and tip elongation'),
+          math: '\\varepsilon_x = \\frac{(1 - 0.30^2)\\times 100}{200{,}000} = 4.55\\times 10^{-4} \\implies u_x = 4.55\\times 10^{-4}\\times 2000 = 0.91\\text{ mm}',
+        },
+      ],
+      answerSummary: '$u_x(L) = 0.91$ mm',
+      onApplyPreset: () =>
+        applyPreset({
+          mode: 'plane-strain',
+          loadCase: 'uniaxial-tension',
+          height: 0.4,
+          poisson: 0.3,
+          loadMagnitude: 100,
+          field: 'sigmaX',
+        }),
+    },
+    {
+      id: 'fem-ch4-q4',
+      title: t(
+        '問4：平面ひずみ状態において奥行き方向に誘起される拘束応力 $\\sigma_z$',
+        'Q4: Out-of-Plane Stress $\\sigma_z$ Induced by Plane-Strain Restraint'
+      ),
+      category: t('平面ひずみの構成則', 'Plane-Strain Constitutive Law'),
+      difficulty: 'exam',
+      intentTag: 'sign-boundary',
+      statement: t(
+        'ポアソン比 $\\nu = 0.30$ の平面ひずみ状態（$\\varepsilon_z = 0$）において、面内応力が $\\sigma_x = 100\\text{ MPa},\\; \\sigma_y = 0$（引張正）であるとき、$\varepsilon_z = 0$ を保つために奥行き方向に発生する垂直応力 $\\sigma_z$ (MPa) を求めよ。',
+        'Under plane strain ($\\varepsilon_z = 0$) with $\\nu = 0.30$ and in-plane stresses $\\sigma_x = 100\\text{ MPa},\\; \\sigma_y = 0$ (tension positive), calculate the out-of-plane stress $\\sigma_z$ (MPa) needed to enforce zero out-of-plane strain.'
+      ),
+      mathContext: '\\varepsilon_z = \\frac{1}{E}\\left[\\sigma_z - \\nu(\\sigma_x + \\sigma_y)\\right] = 0 \\implies \\sigma_z = \\nu(\\sigma_x + \\sigma_y)',
+      kind: 'numeric',
+      expectedValue: 30,
+      tolerance: 0.5,
+      unit: 'MPa',
+      inputHint: t('例: 30.0', 'e.g. 30.0'),
+      hint: t(
+        '$x$ 方向への引張に伴いポアソン効果で $z$ 方向に縮もうとするのを拘束壁が引っ張って止めるため、同じ引張符号の $\\sigma_z = \\nu\\sigma_x$ が発生します。',
+        'Restraining Poisson contraction along $z$ generates tensile stress $\\sigma_z = \\nu(\\sigma_x + \\sigma_y)$.'
+      ),
+      steps: [
+        {
+          label: t('3次元フック則に $\\varepsilon_z = 0$ を適用する', 'Set $\\varepsilon_z = 0$ in 3D Hooke law'),
+          math: '\\sigma_z = 0.30 \\times (100 + 0) = 30.0\\text{ MPa}',
+        },
+      ],
+      answerSummary: '$\\sigma_z = 30.0$ MPa',
+      onApplyPreset: () =>
+        applyPreset({
+          mode: 'plane-strain',
+          loadCase: 'uniaxial-tension',
+          height: 0.4,
+          poisson: 0.3,
+          loadMagnitude: 100,
+          field: 'sigmaX',
+        }),
+    },
+    {
+      id: 'fem-ch4-q5',
+      title: t(
+        '問5：定ひずみ三角形（CST）要素における応力・ひずみ補間次数',
+        'Q5: Strain & Stress Interpolation Order Inside a CST Element'
+      ),
+      category: t('CST 要素の基本特性', 'CST Element Properties'),
+      difficulty: 'basic',
+      intentTag: 'definition',
+      statement: t(
+        '3節点三角形（CST: Constant Strain Triangle）有限要素の定式化に関する正しい記述はどれか。',
+        'Which statement correctly characterizes the 3-node Constant Strain Triangle (CST) finite element?'
+      ),
+      kind: 'choice',
+      choices: [
+        {
+          id: 'linear-disp-const-strain',
+          label: t(
+            '要素内の変位場 u, v は座標 x, y の1次関数で補間されるため、B 行列および要素内のひずみ・応力は常に要素内で一定値となる',
+            'Because displacements u and v are linear in (x, y), the strain-displacement matrix B, strains, and stresses are strictly constant within each triangle'
+          ),
+        },
+        {
+          id: 'quadratic-stress',
+          label: t(
+            'CST 要素は辺上に中間節点を持つため、要素内の曲げ応力を 2 次曲線として高精度に表現できる',
+            'CST elements carry mid-side nodes enabling quadratic bending stress recovery inside a single triangle'
+          ),
+        },
+        {
+          id: 'fail-patch',
+          label: t(
+            'CST 要素は一様引張応力さえ再現できないため、パッチテストに合格しない',
+            'CST elements fail the constant-stress patch test under uniform uniaxial tension'
+          ),
+        },
+      ],
+      correctChoiceId: 'linear-disp-const-strain',
+      hint: t(
+        '「Constant Strain Triangle（定ひずみ三角形）」の名称そのものが 1 次変位補間の微分結果を表しています。',
+        'The name Constant Strain Triangle reflects taking first spatial derivatives of linear nodal interpolation.'
+      ),
+      steps: [
+        {
+          label: t('変位補間とひずみ一定の性質を確認する', 'Confirm linear $u, v$ yields constant $\\mathbf{B}$'),
+          math: 'u(x,y) = a_0 + a_1 x + a_2 y \\implies \\boldsymbol{\\varepsilon} = \\mathbf{B}\\mathbf{u}_e = \\text{const.}',
+        },
+      ],
+      answerSummary: t(
+        '変位が1次式のためひずみ・応力は要素内で一定（定ひずみ）となり、一様応力パッチテストには厳密合格する',
+        'Linear displacement yields constant strain/stress per triangle and passes uniform-stress patch tests exactly'
+      ),
+    },
   ];
 }
 
