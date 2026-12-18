@@ -1,5 +1,12 @@
+import { solveLP2D } from '../../utils/mathProgramming';
 import type { Exercise } from '../../utils/exerciseUtils';
 import type { TranslateFn } from '../../utils/i18n';
+import {
+  createRng,
+  randInt,
+  roundTo,
+  type ParametricExerciseTemplate,
+} from '../../utils/parametricEngine';
 
 export type LpCh1PresetId = 'concrete-mix' | 'soil-stabilizer';
 
@@ -99,3 +106,98 @@ export function buildLpCh1Exercises(
     },
   ];
 }
+
+export interface LpCh1ParametricPreset {
+  presetId: LpCh1PresetId;
+  c1: number;
+  c2: number;
+  b1: number;
+  b2: number;
+}
+
+export function buildLpCh1ParametricTemplates(
+  applyParametricPreset: (preset: LpCh1ParametricPreset) => void,
+  t: TranslateFn
+): ParametricExerciseTemplate[] {
+  return [
+    {
+      id: 'lp-ch1-var-mix',
+      label: t('生産配分 LP 類題', 'LP Mix Optimization Variant'),
+      difficulty: 'standard',
+      build: (seed) => {
+        const rng = createRng(seed);
+        const x1Star = randInt(rng, 3, 6);
+        const x2Star = randInt(rng, 3, 6);
+        const b1 = 2 * x1Star + x2Star;
+        const b2 = x1Star + 2 * x2Star;
+        const c1 = randInt(rng, 4, 8);
+        const minC2 = Math.floor(c1 / 2) + 1;
+        const maxC2 = Math.min(9, 2 * c1 - 1);
+        const c2 = randInt(rng, minC2, maxC2);
+
+        const lpRes = solveLP2D({
+          sense: 'max',
+          c1,
+          c2,
+          constraints: [
+            { a1: 2, a2: 1, op: '<=', b: b1, label: 'C1' },
+            { a1: 1, a2: 2, op: '<=', b: b2, label: 'C2' },
+            { a1: 1, a2: 0, op: '<=', b: 7, label: 'C3' },
+          ],
+          maxX: 14,
+          maxY: 14,
+        });
+        const ans = roundTo(lpRes.optimalValue ?? c1 * x1Star + c2 * x2Star, 2);
+
+        return {
+          id: 'lp-ch1-var-mix',
+          isGenerated: true,
+          category: t('類題（図解法 最大化）', 'Variant (LP Graphical Maximization)'),
+          difficulty: 'standard',
+          intentTag: 'calculation',
+          title: t(
+            `類題：利益最大化 $z = ${c1}x_1 + ${c2}x_2$ の最適値`,
+            `Variant: Optimal Value for $\\max\\; z = ${c1}x_1 + ${c2}x_2$`
+          ),
+          statement: t(
+            `製品 A・B の生産量 $x_1, x_2 \\ge 0$ に対し、制約 $2x_1 + x_2 \\le ${b1}$、$x_1 + 2x_2 \\le ${b2}$、$x_1 \\le 7$ のもとで目的関数 $z = ${c1}x_1 + ${c2}x_2$（単位：百万円）を最大化せよ。最適値 $z^*$ を求めよ。`,
+            `Maximize profit $z = ${c1}x_1 + ${c2}x_2$ (M JPY) subject to $2x_1 + x_2 \\le ${b1}$, $x_1 + 2x_2 \\le ${b2}$, $x_1 \\le 7$, and $x_1, x_2 \\ge 0$. Find the optimal objective value $z^*$.`
+          ),
+          mathContext: `\\max_{x_1, x_2}\\; ${c1}x_1 + ${c2}x_2\\quad\\text{s.t. } 2x_1 + x_2 \\le ${b1},\\; x_1 + 2x_2 \\le ${b2},\\; x_1 \\le 7,\\; x \\ge 0`,
+          kind: 'numeric',
+          expectedValue: ans,
+          tolerance: 0.2,
+          unit: t('百万円', 'M JPY'),
+          inputHint: t(`例: ${ans.toFixed(0)}`, `e.g. ${ans.toFixed(0)}`),
+          hint: t(
+            `制約境界 $2x_1 + x_2 = ${b1}$ と $x_1 + 2x_2 = ${b2}$ の交点が $x_1 \\le 7$ を満たし、目的関数の傾きは 2 制約の傾きの間にあります。`,
+            `Intersection of $2x_1 + x_2 = ${b1}$ and $x_1 + 2x_2 = ${b2}$ satisfies $x_1 \\le 7$, and the objective slope lies between the two active constraint slopes.`
+          ),
+          steps: [
+            {
+              label: t('活性制約の連立方程式から最適点 $(x_1^*, x_2^*)$ を求める', 'Solve the two active constraint equations'),
+              math: `\\begin{cases} 2x_1 + x_2 = ${b1} \\\\ x_1 + 2x_2 = ${b2} \\end{cases} \\implies (x_1^*, x_2^*) = (${x1Star}, ${x2Star})`,
+            },
+            {
+              label: t('目的関数に代入して最大値 $z^*$ を得る', 'Evaluate objective $z^*$ at optimal corner'),
+              math: `z^* = ${c1}(${x1Star}) + ${c2}(${x2Star}) = ${ans}`,
+            },
+          ],
+          answerSummary: t(
+            `${ans} 百万円（$x^* = (${x1Star}, ${x2Star})$）`,
+            `${ans} M JPY ($x^* = (${x1Star}, ${x2Star})$)`
+          ),
+          onApplyPreset: () =>
+            applyParametricPreset({
+              presetId: 'concrete-mix',
+              c1,
+              c2,
+              b1,
+              b2,
+            }),
+        };
+      },
+    },
+  ];
+}
+

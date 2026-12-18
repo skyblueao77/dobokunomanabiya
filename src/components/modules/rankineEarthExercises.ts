@@ -1,6 +1,17 @@
-import type { RankineInputs } from '../../utils/civilPhysics';
+import {
+  calculateRankineEarthPressure,
+  type RankineInputs,
+} from '../../utils/civilPhysics';
 import type { Exercise } from '../../utils/exerciseUtils';
 import type { TranslateFn } from '../../utils/i18n';
+import {
+  createRng,
+  pickOne,
+  randInt,
+  randStep,
+  roundTo,
+  type ParametricExerciseTemplate,
+} from '../../utils/parametricEngine';
 
 export function buildRankineExercises(
   applyPreset: (next: RankineInputs, nextMode?: 'active' | 'passive') => void,
@@ -132,6 +143,120 @@ export function buildRankineExercises(
       answerSummary: '$z_0 = 2.0$ m',
       onApplyPreset: () =>
         applyPreset({ height: 5, gamma: 18, phi: 0, c: 18, q: 0 }, 'active'),
+    },
+  ];
+}
+
+export function buildRankineParametricTemplates(
+  applyPreset: (next: RankineInputs, nextMode?: 'active' | 'passive') => void,
+  t: TranslateFn
+): ParametricExerciseTemplate[] {
+  return [
+    {
+      id: 'rankine-var-active',
+      label: t('主働土圧合力類題', 'Active Thrust Variant'),
+      difficulty: 'basic',
+      build: (seed) => {
+        const rng = createRng(seed);
+        const height = randStep(rng, 3.0, 8.0, 0.5);
+        const gamma = randInt(rng, 16, 21);
+        const phi = pickOne(rng, [22, 25, 28, 30, 32, 35, 38]);
+        const q = pickOne(rng, [0, 10, 15, 20, 25]);
+        const inputs: RankineInputs = { height, gamma, phi, c: 0, q };
+        const res = calculateRankineEarthPressure(inputs);
+        const ans = roundTo(res.totalActiveForce, 2);
+
+        return {
+          id: 'rankine-var-active',
+          isGenerated: true,
+          category: t('類題（主働土圧合力）', 'Variant (Active Thrust)'),
+          difficulty: 'basic',
+          intentTag: 'calculation',
+          title: t(
+            `類題：上載荷重を伴う砂質土地盤（H = ${height} m, φ = ${phi}°, q = ${q} kPa）の主働土圧合力`,
+            `Variant: Active Rankine Thrust on Wall (H = ${height} m, φ = ${phi}°, q = ${q} kPa)`
+          ),
+          statement: t(
+            `擁壁高さ $H = ${height}$ m の鉛直滑らかな壁背面において、粘着力 $c = 0$、単位体積重量 $\\gamma = ${gamma}$ kN/m³、内部摩擦角 $\\phi = ${phi}^\\circ$ の砂質土に上載荷重 $q = ${q}$ kPa が作用している（圧縮正）。全主働土圧合力 $P_a$ (kN/m) を求めよ。`,
+            `A frictionless vertical retaining wall of height $H = ${height}$ m retains cohesionless backfill ($c = 0$, $\\gamma = ${gamma}$ kN/m³, $\\phi = ${phi}^\\circ$) carrying surface surcharge $q = ${q}$ kPa (compression positive). Calculate the total active thrust $P_a$ (kN/m).`
+          ),
+          mathContext: `K_a = \\tan^2\\left(45^\\circ - \\frac{\\phi}{2}\\right),\\quad P_a = K_a\\left(qH + \\frac{1}{2}\\gamma H^2\\right)`,
+          kind: 'numeric',
+          expectedValue: ans,
+          tolerance: Math.max(0.4, roundTo(ans * 0.015, 2)),
+          unit: 'kN/m',
+          inputHint: t(`例: ${ans.toFixed(1)}`, `e.g. ${ans.toFixed(1)}`),
+          hint: t(
+            `主働土圧係数 $K_a = ${roundTo(res.ka, 4)}$ を求め、等分布分 $K_a q H$ と三角形分 $\\frac{1}{2} K_a \\gamma H^2$ を合計します。`,
+            `Compute $K_a = ${roundTo(res.ka, 4)}$ and sum the surcharge rectangle $K_a q H$ plus soil triangle $\\frac{1}{2} K_a \\gamma H^2$.`
+          ),
+          steps: [
+            {
+              label: t('主働土圧係数 $K_a$ を求める', 'Compute active earth pressure coefficient $K_a$'),
+              math: `K_a = \\tan^2\\left(45^\\circ - \\frac{${phi}^\\circ}{2}\\right) = ${roundTo(res.ka, 4)}`,
+            },
+            {
+              label: t('主働土圧合力 $P_a$ を積分する', 'Integrate total active thrust $P_a$'),
+              math: `P_a = ${roundTo(res.ka, 4)}\\left(${q} \\times ${height} + \\frac{1}{2} \\times ${gamma} \\times ${height}^2\\right) = ${ans}\\text{ kN/m}`,
+            },
+          ],
+          answerSummary: `$P_a = ${ans}$ kN/m`,
+          onApplyPreset: () => applyPreset(inputs, 'active'),
+        };
+      },
+    },
+    {
+      id: 'rankine-var-passive',
+      label: t('受働合力類題', 'Passive Thrust Variant'),
+      difficulty: 'standard',
+      build: (seed) => {
+        const rng = createRng(seed + 67);
+        const height = randStep(rng, 2.5, 6.0, 0.5);
+        const gamma = randInt(rng, 16, 20);
+        const phi = pickOne(rng, [22, 25, 28, 30, 32, 35]);
+        const q = pickOne(rng, [0, 10, 20]);
+        const inputs: RankineInputs = { height, gamma, phi, c: 0, q };
+        const res = calculateRankineEarthPressure(inputs);
+        const ans = roundTo(res.totalPassiveForce, 2);
+
+        return {
+          id: 'rankine-var-passive',
+          isGenerated: true,
+          category: t('類題（受働土圧合力）', 'Variant (Passive Thrust)'),
+          difficulty: 'standard',
+          intentTag: 'calculation',
+          title: t(
+            `類題：砂質土地盤（H = ${height} m, φ = ${phi}°）の受働土圧合力 $P_p$`,
+            `Variant: Total Passive Rankine Thrust $P_p$ (H = ${height} m, φ = ${phi}°)`
+          ),
+          statement: t(
+            `高さ $H = ${height}$ m の鉛直壁に対し、$c = 0$、$\\gamma = ${gamma}$ kN/m³、$\\phi = ${phi}^\\circ$ の砂質土と上載荷重 $q = ${q}$ kPa が存在するときの全受働土圧合力 $P_p$ (kN/m) を求めよ。`,
+            `For the same vertical wall ($H = ${height}$ m) against cohesionless soil ($c = 0$, $\\gamma = ${gamma}$ kN/m³, $\\phi = ${phi}^\\circ$) with surcharge $q = ${q}$ kPa, find the total passive resistance $P_p$ (kN/m).`
+          ),
+          mathContext: `K_p = \\tan^2\\left(45^\\circ + \\frac{\\phi}{2}\\right) = \\frac{1}{K_a},\\quad P_p = K_p\\left(qH + \\frac{1}{2}\\gamma H^2\\right)`,
+          kind: 'numeric',
+          expectedValue: ans,
+          tolerance: Math.max(1.5, roundTo(ans * 0.015, 2)),
+          unit: 'kN/m',
+          inputHint: t(`例: ${ans.toFixed(1)}`, `e.g. ${ans.toFixed(1)}`),
+          hint: t(
+            `受働土圧係数 $K_p = ${roundTo(res.kp, 3)}$ は $1/K_a$ に等しく、通常 $P_a$ より大幅に大きくなります。`,
+            `Passive coefficient $K_p = ${roundTo(res.kp, 3)} = 1/K_a$ is much larger than $K_a$.`
+          ),
+          steps: [
+            {
+              label: t('受働土圧係数 $K_p$ を求める', 'Compute passive coefficient $K_p$'),
+              math: `K_p = \\tan^2\\left(45^\\circ + \\frac{${phi}^\\circ}{2}\\right) = ${roundTo(res.kp, 3)}`,
+            },
+            {
+              label: t('全受働土圧合力 $P_p$ を計算する', 'Evaluate total passive force $P_p$'),
+              math: `P_p = ${roundTo(res.kp, 3)}\\left(${q} \\times ${height} + \\frac{1}{2} \\times ${gamma} \\times ${height}^2\\right) = ${ans}\\text{ kN/m}`,
+            },
+          ],
+          answerSummary: `$P_p = ${ans}$ kN/m`,
+          onApplyPreset: () => applyPreset(inputs, 'passive'),
+        };
+      },
     },
   ];
 }

@@ -5,7 +5,11 @@ import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
 import { SvgMathText } from '../svg/SvgMathText';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
-import { buildFemCh1Exercises, type FemCh1Preset } from './femCh1Exercises';
+import {
+  buildFemCh1Exercises,
+  buildFemCh1ParametricTemplates,
+  type FemCh1Preset,
+} from './femCh1Exercises';
 
 interface FemCh1Props {
   completedIds: string[];
@@ -88,6 +92,18 @@ export const FemCh1Formulation: React.FC<FemCh1Props> = ({
   const exercises = useMemo(
     () =>
       buildFemCh1Exercises((preset: FemCh1Preset) => {
+        setLength(preset.length);
+        setAreaCm2(preset.areaCm2);
+        setYoungsGPa(preset.youngsGPa);
+        setBodyForceB(preset.bodyForceB);
+        setTipLoadP(preset.tipLoadP);
+        setNumElements(preset.numElements);
+      }, t),
+    [t]
+  );
+  const parametricTemplates = useMemo(
+    () =>
+      buildFemCh1ParametricTemplates((preset: FemCh1Preset) => {
         setLength(preset.length);
         setAreaCm2(preset.areaCm2);
         setYoungsGPa(preset.youngsGPa);
@@ -455,6 +471,7 @@ export const FemCh1Formulation: React.FC<FemCh1Props> = ({
       <ChapterExercisePanel
         chapterTitle={t('第1章の確認演習', 'Chapter 1 Practice Exercises')}
         exercises={exercises}
+        parametricTemplates={parametricTemplates}
         completedIds={completedIds}
         onToggleDone={onToggleDone}
         onMarkDone={onMarkDone}

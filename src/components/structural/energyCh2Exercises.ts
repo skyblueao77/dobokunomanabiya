@@ -1,6 +1,16 @@
-import type { ElasticVirtualWorkModel } from '../../utils/structuralEnergyPhysics';
+import {
+  calculateElasticVirtualWork,
+  type ElasticVirtualWorkModel,
+} from '../../utils/structuralEnergyPhysics';
 import type { Exercise } from '../../utils/exerciseUtils';
 import type { TranslateFn } from '../../utils/i18n';
+import {
+  createRng,
+  pickOne,
+  randInt,
+  roundTo,
+  type ParametricExerciseTemplate,
+} from '../../utils/parametricEngine';
 
 export interface EnergyCh2Preset {
   model: ElasticVirtualWorkModel;
@@ -103,3 +113,75 @@ export function buildEnergyCh2Exercises(
     },
   ];
 }
+
+export function buildEnergyCh2ParametricTemplates(
+  applyPreset: (preset: EnergyCh2Preset) => void,
+  t: TranslateFn
+): ParametricExerciseTemplate[] {
+  return [
+    {
+      id: 'energy-ch2-var-simple',
+      label: t('単位荷重法たわみ類題', 'Unit Load Deflection Variant'),
+      difficulty: 'standard',
+      build: (seed) => {
+        const rng = createRng(seed);
+        const span = pickOne(rng, [4, 6, 8, 10]);
+        const pointLoad = randInt(rng, 2, 9) * 10;
+        const udl = pickOne(rng, [0, 4, 6, 8, 12]);
+        const ei = pickOne(rng, [4000, 6000, 9000, 12000]);
+        const res = calculateElasticVirtualWork({
+          model: 'simple-mid-v',
+          span,
+          pointLoad,
+          udl,
+          ei,
+          trussHeight: 3,
+          trussEA: 30000,
+        });
+        const ans = roundTo(res.displacementMilli, 2);
+
+        return {
+          id: 'energy-ch2-var-simple',
+          isGenerated: true,
+          category: t('類題（単位荷重法）', 'Variant (Unit Load Method)'),
+          difficulty: 'standard',
+          intentTag: 'calculation',
+          title: t(
+            `類題：単位荷重法による単純梁の中央たわみ（L=${span} m）`,
+            `Variant: Simple Beam Midspan Deflection via Unit Load Method (L=${span} m)`
+          ),
+          statement: t(
+            `スパン $L = ${span}$ m、曲げ剛性 $EI = ${ei}$ kN·m² の単純梁の中央に下向き集中荷重 $P = ${pointLoad}$ kN、全スパンに等分布荷重 $w = ${udl}$ kN/m が作用している。単位荷重法より中央たわみ $\\delta_{\\text{mid}}$ (mm) を求めよ。`,
+            `A simply supported beam ($L = ${span}$ m, flexural rigidity $EI = ${ei}$ kN·m²) carries a midspan point load $P = ${pointLoad}$ kN and a full-span UDL $w = ${udl}$ kN/m. Compute the downward midspan deflection $\\delta_{\\text{mid}}$ (mm) via the unit load method.`
+          ),
+          mathContext: `\\delta_{\\text{mid}} = \\left(\\frac{P L^3}{48 E I} + \\frac{5 w L^4}{384 E I}\\right)\\times 1000\\;(\\text{mm})`,
+          kind: 'numeric',
+          expectedValue: ans,
+          tolerance: Math.max(0.15, roundTo(ans * 0.015, 2)),
+          unit: 'mm',
+          inputHint: t(`例: ${ans.toFixed(1)}`, `e.g. ${ans.toFixed(1)}`),
+          hint: t(
+            '中央に仮想単位荷重 $\\bar{P} = 1$ を載せたときの $\\bar{M}(x)$ との積を積分し、集中荷重項と等分布荷重項を重ね合わせて mm 換算します。',
+            'Integrate real moment against $\\bar{M}(x)$ from a unit midspan load, sum the point-load and UDL contributions, and convert to mm.'
+          ),
+          steps: [
+            {
+              label: t('単位荷重法の積分公式へ代入して mm 換算する', 'Evaluate unit load deflection formula in mm'),
+              math: `\\delta_{\\text{mid}} = \\left(\\frac{${pointLoad} \\times ${span}^3}{48 \\times ${ei}} + \\frac{5 \\times ${udl} \\times ${span}^4}{384 \\times ${ei}}\\right)\\times 1000 = ${ans}\\text{ mm}`,
+            },
+          ],
+          answerSummary: `$\\delta_{\\text{mid}} = ${ans}$ mm`,
+          onApplyPreset: () =>
+            applyPreset({
+              model: 'simple-mid-v',
+              span,
+              pointLoad,
+              udl,
+              ei,
+            }),
+        };
+      },
+    },
+  ];
+}
+

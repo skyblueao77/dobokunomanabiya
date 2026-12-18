@@ -16,7 +16,7 @@ import { SvgMathText } from '../svg/SvgMathText';
 import { UnitHeaderShell } from '../UnitHeaderShell';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
 import { useI18n } from '../../utils/i18n';
-import { buildBeamExercises } from './beamDiagramExercises';
+import { buildBeamExercises, buildBeamParametricTemplates } from './beamDiagramExercises';
 
 const DEFAULT_BEAM: BeamInputs = {
   span: 6,
@@ -112,6 +112,10 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
 
   const exercises = useMemo(
     () => buildBeamExercises(applyPresetAndScroll, t),
+    [applyPresetAndScroll, t]
+  );
+  const parametricTemplates = useMemo(
+    () => buildBeamParametricTemplates(applyPresetAndScroll, t),
     [applyPresetAndScroll, t]
   );
 
@@ -612,6 +616,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
         )}
         progressLabel={t('演習達成', 'Exercises')}
         exercises={exercises}
+        parametricTemplates={parametricTemplates}
         completedIds={completedExerciseIds}
         onToggleDone={onToggleExerciseDone}
         onMarkDone={onMarkExerciseDone}

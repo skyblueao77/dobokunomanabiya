@@ -1,6 +1,17 @@
-import type { SpecificEnergyInputs } from '../../utils/civilPhysics';
+import {
+  STANDARD_GRAVITY,
+  calculateSpecificEnergyAndJump,
+  type SpecificEnergyInputs,
+} from '../../utils/civilPhysics';
 import type { Exercise } from '../../utils/exerciseUtils';
 import type { TranslateFn } from '../../utils/i18n';
+import {
+  createRng,
+  pickOne,
+  randStep,
+  roundTo,
+  type ParametricExerciseTemplate,
+} from '../../utils/parametricEngine';
 
 export interface EnergyPreset {
   label: string;
@@ -151,6 +162,121 @@ export function buildEnergyExercises(
         },
       ],
       onApplyPreset: () => applyPreset(ENERGY_PRESETS[0].values),
+    },
+  ];
+}
+
+export function buildEnergyParametricTemplates(
+  applyPreset: (next: SpecificEnergyInputs) => void,
+  t: TranslateFn
+): ParametricExerciseTemplate[] {
+  return [
+    {
+      id: 'energy-var-hc',
+      label: t('限界水深 hc 類題', 'Critical Depth Variant'),
+      difficulty: 'basic',
+      build: (seed) => {
+        const rng = createRng(seed);
+        const width = randStep(rng, 2.0, 6.0, 0.5);
+        const discharge = randStep(rng, 4.0, 24.0, 1.0);
+        const depth1 = 0.5;
+        const inputs: SpecificEnergyInputs = { discharge, width, depth1 };
+        const res = calculateSpecificEnergyAndJump(inputs);
+        const ans = roundTo(res.criticalDepth, 3);
+
+        return {
+          id: 'energy-var-hc',
+          isGenerated: true,
+          category: t('類題（限界水深）', 'Variant (Critical Depth)'),
+          difficulty: 'basic',
+          intentTag: 'calculation',
+          title: t(
+            `類題：長方形水路（B = ${width} m, Q = ${discharge} m³/s）の限界水深`,
+            `Variant: Critical Depth in Rectangular Channel (B = ${width} m, Q = ${discharge} m³/s)`
+          ),
+          statement: t(
+            `幅 $B = ${width}$ m の水平長方形開水路に流量 $Q = ${discharge}$ m³/s が流れている。重力加速度 $g = 9.80665\\text{ m/s}^2$ として、限界水深 $h_c$ (m) を求めよ。`,
+            `A rectangular horizontal channel of width $B = ${width}$ m carries $Q = ${discharge}$ m³/s. Using $g = 9.80665\\text{ m/s}^2$, find the critical depth $h_c$ (m).`
+          ),
+          mathContext: `q = \\frac{Q}{B},\\quad h_c = \\left(\\frac{q^2}{g}\\right)^{1/3},\\quad g = 9.80665\\text{ m/s}^2`,
+          kind: 'numeric',
+          expectedValue: ans,
+          tolerance: 0.02,
+          unit: 'm',
+          inputHint: t(`例: ${ans.toFixed(2)}`, `e.g. ${ans.toFixed(2)}`),
+          hint: t(
+            `単位幅流量 $q = Q/B = ${roundTo(res.unitDischarge, 3)}$ m²/s を用いて $h_c = (q^2 / 9.80665)^{1/3}$ を計算します。`,
+            `Compute unit discharge $q = Q/B = ${roundTo(res.unitDischarge, 3)}$ m²/s and then $h_c = (q^2 / 9.80665)^{1/3}$.`
+          ),
+          steps: [
+            {
+              label: t('単位幅流量 $q$ を算出する', 'Compute unit discharge $q$'),
+              math: `q = \\frac{${discharge}}{${width}} = ${roundTo(res.unitDischarge, 3)}\\text{ m}^2/\\text{s}`,
+            },
+            {
+              label: t('限界水深 $h_c = (q^2/g)^{1/3}$ を計算する', 'Evaluate critical depth $h_c = (q^2/g)^{1/3}$'),
+              math: `h_c = \\left(\\frac{${roundTo(res.unitDischarge, 3)}^2}{9.80665}\\right)^{1/3} = ${ans}\\text{ m}`,
+            },
+          ],
+          answerSummary: `$h_c = ${ans}$ m`,
+          onApplyPreset: () => applyPreset(inputs),
+        };
+      },
+    },
+    {
+      id: 'energy-var-jump',
+      label: t('跳水共役水深類題', 'Hydraulic Jump Variant'),
+      difficulty: 'standard',
+      build: (seed) => {
+        const rng = createRng(seed + 53);
+        const width = pickOne(rng, [2.0, 2.5, 3.0, 4.0]);
+        const depth1 = pickOne(rng, [0.25, 0.3, 0.35, 0.4, 0.45]);
+        const qMin = 1.5 * Math.sqrt(STANDARD_GRAVITY * depth1 ** 3);
+        const dischargeMin = Math.ceil(qMin * width * 2) / 2;
+        const discharge = roundTo(dischargeMin + randStep(rng, 0.5, 8.0, 0.5), 1);
+        const inputs: SpecificEnergyInputs = { discharge, width, depth1 };
+        const res = calculateSpecificEnergyAndJump(inputs);
+        const h2 = res.sequentDepth ?? depth1;
+        const ans = roundTo(h2, 3);
+
+        return {
+          id: 'energy-var-jump',
+          isGenerated: true,
+          category: t('類題（ベランジェの跳水）', 'Variant (Belanger Jump)'),
+          difficulty: 'standard',
+          intentTag: 'calculation',
+          title: t(
+            `類題：射流（h1 = ${depth1} m, Fr1 = ${roundTo(res.froude1, 2)}）に対する跳水後の共役水深`,
+            `Variant: Sequent Depth After Hydraulic Jump (h1 = ${depth1} m, Fr1 = ${roundTo(res.froude1, 2)})`
+          ),
+          statement: t(
+            `幅 $B = ${width}$ m の長方形水平水路で流量 $Q = ${discharge}$ m³/s、跳水前の射流水深が $h_1 = ${depth1}$ m である（$g = 9.80665\\text{ m/s}^2$）。ベランジェの跳水方程式より跳水後の共役水深 $h_2$ (m) を求めよ。`,
+            `In a horizontal rectangular channel ($B = ${width}$ m, $Q = ${discharge}$ m³/s), supercritical flow arrives at $h_1 = ${depth1}$ m ($g = 9.80665\\text{ m/s}^2$). Using the Belanger equation, find the sequent depth $h_2$ (m).`
+          ),
+          mathContext: `Fr_1 = \\frac{v_1}{\\sqrt{g h_1}},\\quad \\frac{h_2}{h_1} = \\frac{1}{2}\\left(\\sqrt{1 + 8 Fr_1^2} - 1\\right)`,
+          kind: 'numeric',
+          expectedValue: ans,
+          tolerance: 0.03,
+          unit: 'm',
+          inputHint: t(`例: ${ans.toFixed(2)}`, `e.g. ${ans.toFixed(2)}`),
+          hint: t(
+            `上流側フルード数 $Fr_1 = ${roundTo(res.froude1, 3)}$ を求め、ベランジェの共役水深比の式へ代入します。`,
+            `Find upstream Froude number $Fr_1 = ${roundTo(res.froude1, 3)}$ and apply the Belanger sequent depth equation.`
+          ),
+          steps: [
+            {
+              label: t('跳水前流速 $v_1$ とフルード数 $Fr_1$ を求める', 'Compute approach velocity $v_1$ and $Fr_1$'),
+              math: `v_1 = \\frac{${discharge}}{${width} \\times ${depth1}} = ${roundTo(discharge / (width * depth1), 3)}\\text{ m/s},\\quad Fr_1 = \\frac{v_1}{\\sqrt{9.80665 \\times ${depth1}}} = ${roundTo(res.froude1, 3)}`,
+            },
+            {
+              label: t('ベランジェの式より $h_2$ を算出する', 'Calculate $h_2$ via Belanger equation'),
+              math: `h_2 = \\frac{${depth1}}{2}\\left(\\sqrt{1 + 8(${roundTo(res.froude1, 3)})^2} - 1\\right) = ${ans}\\text{ m}`,
+            },
+          ],
+          answerSummary: `$h_2 = ${ans}$ m`,
+          onApplyPreset: () => applyPreset(inputs),
+        };
+      },
     },
   ];
 }

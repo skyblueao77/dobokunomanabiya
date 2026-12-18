@@ -13,7 +13,11 @@ import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { SimplexTableauView } from './SimplexTableauView';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
-import { buildLpCh3Exercises, type LpCh3Preset } from './lpCh3Exercises';
+import {
+  buildLpCh3Exercises,
+  buildLpCh3ParametricTemplates,
+  type LpCh3Preset,
+} from './lpCh3Exercises';
 import { useI18n, type TranslateFn } from '../../utils/i18n';
 
 function formatDualTextTokens(src: string): string {
@@ -145,6 +149,15 @@ export const LpCh3Duality: React.FC<LpCh3Props> = ({
   const exercises = useMemo(
     () =>
       buildLpCh3Exercises((p: LpCh3Preset) => {
+        setPresetId(p.presetId);
+        setSelectedConstraint(p.selectedConstraint ?? 0);
+        setDeltaB(p.deltaB ?? 1);
+      }, t),
+    [t]
+  );
+  const parametricTemplates = useMemo(
+    () =>
+      buildLpCh3ParametricTemplates((p: LpCh3Preset) => {
         setPresetId(p.presetId);
         setSelectedConstraint(p.selectedConstraint ?? 0);
         setDeltaB(p.deltaB ?? 1);
@@ -416,6 +429,7 @@ export const LpCh3Duality: React.FC<LpCh3Props> = ({
       <ChapterExercisePanel
         chapterTitle={t('第3章：双対理論と相補性条件・シャドー・プライス', 'Ch. 3: Duality, Complementary Slackness & Shadow Prices')}
         exercises={exercises}
+        parametricTemplates={parametricTemplates}
         completedIds={completedIds}
         onToggleDone={onToggleDone}
         onMarkDone={onMarkDone}

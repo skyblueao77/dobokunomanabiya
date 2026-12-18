@@ -1,5 +1,13 @@
+import { solve1DBarFem } from '../../utils/matrixFemPhysics';
 import type { Exercise } from '../../utils/exerciseUtils';
 import type { TranslateFn } from '../../utils/i18n';
+import {
+  createRng,
+  pickOne,
+  randInt,
+  roundTo,
+  type ParametricExerciseTemplate,
+} from '../../utils/parametricEngine';
 
 export interface FemCh1Preset {
   length: number;
@@ -107,3 +115,78 @@ export function buildFemCh1Exercises(
     },
   ];
 }
+
+export function buildFemCh1ParametricTemplates(
+  applyPreset: (preset: FemCh1Preset) => void,
+  t: TranslateFn
+): ParametricExerciseTemplate[] {
+  return [
+    {
+      id: 'fem-ch1-var-tip',
+      label: t('1次元棒要素変位類題', '1D Bar FEM Tip Displacement Variant'),
+      difficulty: 'basic',
+      build: (seed) => {
+        const rng = createRng(seed);
+        const length = pickOne(rng, [1.5, 2.0, 2.5, 3.0]);
+        const areaCm2 = pickOne(rng, [2.0, 4.0, 5.0, 8.0]);
+        const youngsGPa = pickOne(rng, [100, 150, 200, 210]);
+        const bodyForceB = pickOne(rng, [0, 10, 16, 20]);
+        const tipLoadP = randInt(rng, 2, 8) * 10;
+        const numElements = pickOne(rng, [2, 3, 4]);
+        const res = solve1DBarFem({
+          length,
+          areaCm2,
+          youngsGPa,
+          bodyForceB,
+          tipLoadP,
+          numElements,
+        });
+        const ans = roundTo(res.nodalDisplacementsMm[numElements], 3);
+        const eaKn = youngsGPa * 1e6 * (areaCm2 / 1e4);
+
+        return {
+          id: 'fem-ch1-var-tip',
+          isGenerated: true,
+          category: t('類題（1次元棒要素 FEM）', 'Variant (1D Bar FEM)'),
+          difficulty: 'basic',
+          intentTag: 'calculation',
+          title: t(
+            `類題：${numElements}要素分割・等分布物体力を伴う棒の先端変位（L=${length} m）`,
+            `Variant: ${numElements}-Element 1D Bar Tip Displacement (L=${length} m)`
+          ),
+          statement: t(
+            `左端固定（$u_1 = 0$）、長さ $L = ${length}$ m、断面積 $A = ${areaCm2}$ cm²、ヤング率 $E = ${youngsGPa}$ GPa の棒を ${numElements} 等分し、物体力 $b = ${bodyForceB}$ kN/m と先端荷重 $P = ${tipLoadP}$ kN を載荷したときの自由端節点変位 $u_{\\text{tip}}$ (mm) を求めよ。`,
+            `A fixed-left 1D bar ($L = ${length}$ m, area $A = ${areaCm2}$ cm², $E = ${youngsGPa}$ GPa) is divided into ${numElements} equal elements with body force $b = ${bodyForceB}$ kN/m and tip load $P = ${tipLoadP}$ kN. Compute the free-end nodal displacement (mm).`
+          ),
+          mathContext: `EA = E A,\\quad u(L) = \\frac{P L + \\frac{1}{2} b L^2}{EA}\\times 1000\\;(\\text{mm})`,
+          kind: 'numeric',
+          expectedValue: ans,
+          tolerance: 0.02,
+          unit: 'mm',
+          inputHint: t(`例: ${ans.toFixed(2)}`, `e.g. ${ans.toFixed(2)}`),
+          hint: t(
+            `一様断面棒と整合等価節点力を用いる線形1D要素 FEM の節点変位は厳密解と一致します。$EA = ${roundTo(eaKn, 0)}$ kN です。`,
+            `With constant $EA$ and consistent nodal body forces, linear 1D FEM matches exact nodal displacements. Here $EA = ${roundTo(eaKn, 0)}$ kN.`
+          ),
+          steps: [
+            {
+              label: t('軸剛性 $EA$ と先端変位を算出する', 'Compute axial rigidity $EA$ and free-end displacement'),
+              math: `EA = ${roundTo(eaKn, 0)}\\text{ kN},\\quad u(L) = \\frac{${tipLoadP} \\times ${length} + 0.5 \\times ${bodyForceB} \\times ${length}^2}{${roundTo(eaKn, 0)}}\\times 1000 = ${ans}\\text{ mm}`,
+            },
+          ],
+          answerSummary: `$u(L) = ${ans}$ mm`,
+          onApplyPreset: () =>
+            applyPreset({
+              length,
+              areaCm2,
+              youngsGPa,
+              bodyForceB,
+              tipLoadP,
+              numElements,
+            }),
+        };
+      },
+    },
+  ];
+}
+

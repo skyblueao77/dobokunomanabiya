@@ -1,6 +1,13 @@
 import type { Exercise } from '../../utils/exerciseUtils';
 import type { TranslateFn } from '../../utils/i18n';
-import type { MohrInputs } from '../../utils/mohrPhysics';
+import { calculateMohrCircle, type MohrInputs } from '../../utils/mohrPhysics';
+import {
+  createRng,
+  pickOne,
+  randInt,
+  roundTo,
+  type ParametricExerciseTemplate,
+} from '../../utils/parametricEngine';
 
 export function buildMohrExercises(
   onLoadPreset: (preset: Partial<MohrInputs>) => void,
@@ -170,6 +177,130 @@ export function buildMohrExercises(
           u: 0,
           useEffectiveStress: false,
         }),
+    },
+  ];
+}
+
+export function buildMohrParametricTemplates(
+  onLoadPreset: (preset: Partial<MohrInputs>) => void,
+  t: TranslateFn
+): ParametricExerciseTemplate[] {
+  return [
+    {
+      id: 'mohr-var-plane',
+      label: t('傾斜面垂直応力類題', 'Inclined Plane Stress Variant'),
+      difficulty: 'basic',
+      build: (seed) => {
+        const rng = createRng(seed);
+        const sigma3 = randInt(rng, 4, 16) * 10;
+        const sigma1 = sigma3 + randInt(rng, 4, 16) * 10;
+        const theta = pickOne(rng, [15, 30, 45, 60, 75]);
+        const inputs: MohrInputs = {
+          sigma1,
+          sigma3,
+          theta,
+          c: 20,
+          phi: 30,
+          u: 0,
+          useEffectiveStress: false,
+        };
+        const res = calculateMohrCircle(inputs);
+        const ans = roundTo(res.sigmaThetaTotal, 2);
+
+        return {
+          id: 'mohr-var-plane',
+          isGenerated: true,
+          category: t('類題（モール円 斜面応力）', "Variant (Mohr's Circle)"),
+          difficulty: 'basic',
+          intentTag: 'calculation',
+          title: t(
+            `類題：主応力（σ1 = ${sigma1}, σ3 = ${sigma3} kPa）からの傾斜面応力`,
+            `Variant: Inclined Plane Normal Stress (σ1 = ${sigma1}, σ3 = ${sigma3} kPa)`
+          ),
+          statement: t(
+            `日本の土質力学規約（圧縮正）のもとで、最大主応力 $\\sigma_1 = ${sigma1}$ kPa、最小主応力 $\\sigma_3 = ${sigma3}$ kPa の土要素がある。最大主応力面から反時計回りに $\\theta = ${theta}^\\circ$ 傾いた面に作用する垂直応力 $\\sigma_\\theta$ (kPa) を求めよ。`,
+            `Under compression-positive soil mechanics conventions, a soil element is subjected to $\\sigma_1 = ${sigma1}$ kPa and $\\sigma_3 = ${sigma3}$ kPa. Compute the normal stress $\\sigma_\\theta$ (kPa) on a plane inclined $\\theta = ${theta}^\\circ$ CCW from the major principal plane.`
+          ),
+          mathContext: `\\sigma_\\theta = \\frac{\\sigma_1 + \\sigma_3}{2} + \\frac{\\sigma_1 - \\sigma_3}{2}\\cos(2\\theta)`,
+          kind: 'numeric',
+          expectedValue: ans,
+          tolerance: 0.5,
+          unit: 'kPa',
+          inputHint: t(`例: ${ans.toFixed(1)}`, `e.g. ${ans.toFixed(1)}`),
+          hint: t(
+            `中心 $C = ${roundTo(res.centerTotal, 1)}$ kPa、半径 $R = ${roundTo(res.radius, 1)}$ kPa に対し $2\\theta = ${2 * theta}^\\circ$ を代入します。`,
+            `Substitute circle center $C = ${roundTo(res.centerTotal, 1)}$ kPa, radius $R = ${roundTo(res.radius, 1)}$ kPa, and $2\\theta = ${2 * theta}^\\circ$.`
+          ),
+          steps: [
+            {
+              label: t('円の中心 $C$ と半径 $R$ を求める', 'Find circle center $C$ and radius $R$'),
+              math: `C = \\frac{${sigma1}+${sigma3}}{2} = ${roundTo(res.centerTotal, 1)}\\text{ kPa},\\quad R = \\frac{${sigma1}-${sigma3}}{2} = ${roundTo(res.radius, 1)}\\text{ kPa}`,
+            },
+            {
+              label: t('傾斜面の垂直応力 $\\sigma_\\theta$ を算出する', 'Evaluate normal stress $\\sigma_\\theta$'),
+              math: `\\sigma_\\theta = ${roundTo(res.centerTotal, 1)} + ${roundTo(res.radius, 1)}\\cos(${2 * theta}^\\circ) = ${ans}\\text{ kPa}`,
+            },
+          ],
+          answerSummary: `$\\sigma_\\theta = ${ans}$ kPa`,
+          onApplyPreset: () => onLoadPreset(inputs),
+        };
+      },
+    },
+    {
+      id: 'mohr-var-effcenter',
+      label: t('有効応力モール円類題', 'Effective Circle Variant'),
+      difficulty: 'standard',
+      build: (seed) => {
+        const rng = createRng(seed + 79);
+        const sigma3 = randInt(rng, 8, 20) * 10;
+        const sigma1 = sigma3 + randInt(rng, 4, 20) * 10;
+        const u = randInt(rng, 1, Math.floor((sigma3 - 20) / 10)) * 10;
+        const inputs: MohrInputs = {
+          sigma1,
+          sigma3,
+          theta: 45,
+          c: 20,
+          phi: 30,
+          u,
+          useEffectiveStress: true,
+        };
+        const res = calculateMohrCircle(inputs);
+        const ans = roundTo(res.centerEff, 2);
+
+        return {
+          id: 'mohr-var-effcenter',
+          isGenerated: true,
+          category: t('類題（有効応力の原理）', 'Variant (Effective Stress)'),
+          difficulty: 'standard',
+          intentTag: 'calculation',
+          title: t(
+            `類題：間隙水圧 u = ${u} kPa が作用するときの有効モール円の中心 $C'$`,
+            `Variant: Effective Mohr Circle Center $C'$ Under Pore Pressure u = ${u} kPa`
+          ),
+          statement: t(
+            `飽和土要素の全主応力が $\\sigma_1 = ${sigma1}$ kPa、$\\sigma_3 = ${sigma3}$ kPa（圧縮正）、間隙水圧が $u = ${u}$ kPa である。有効応力モール円の中心座標 $C' = (\\sigma'_1 + \\sigma'_3)/2$ (kPa) を求めよ。`,
+            `A saturated soil element experiences total principal stresses $\\sigma_1 = ${sigma1}$ kPa and $\\sigma_3 = ${sigma3}$ kPa (compression positive) with pore water pressure $u = ${u}$ kPa. Find the effective Mohr circle center $C' = (\\sigma'_1 + \\sigma'_3)/2$ (kPa).`
+          ),
+          mathContext: `\\sigma'_1 = \\sigma_1 - u,\\quad \\sigma'_3 = \\sigma_3 - u,\\quad C' = C - u`,
+          kind: 'numeric',
+          expectedValue: ans,
+          tolerance: 0.5,
+          unit: 'kPa',
+          inputHint: t(`例: ${ans.toFixed(1)}`, `e.g. ${ans.toFixed(1)}`),
+          hint: t(
+            `間隙水圧 $u = ${u}$ kPa により全応力モール円全体が左向きに $u$ だけ平行移動します（半径 $R = ${roundTo(res.radius, 1)}$ kPa は不変）。`,
+            `Pore pressure $u = ${u}$ kPa shifts the entire Mohr circle left by $u$ while keeping radius $R = ${roundTo(res.radius, 1)}$ kPa unchanged.`
+          ),
+          steps: [
+            {
+              label: t('有効主応力と有効円中心を算出する', 'Compute effective stresses and effective circle center'),
+              math: `\\sigma'_1 = ${sigma1 - u}\\text{ kPa},\\quad \\sigma'_3 = ${sigma3 - u}\\text{ kPa} \\implies C' = \\frac{${sigma1 - u} + ${sigma3 - u}}{2} = ${ans}\\text{ kPa}`,
+            },
+          ],
+          answerSummary: `$C' = ${ans}$ kPa`,
+          onApplyPreset: () => onLoadPreset(inputs),
+        };
+      },
     },
   ];
 }

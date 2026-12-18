@@ -1,5 +1,12 @@
+import { solveParametricOptimum } from '../../utils/mathProgramming';
 import type { Exercise } from '../../utils/exerciseUtils';
 import type { TranslateFn } from '../../utils/i18n';
+import {
+  createRng,
+  randStep,
+  roundTo,
+  type ParametricExerciseTemplate,
+} from '../../utils/parametricEngine';
 
 export type NlpCh2ModelId = 'infra-cost' | 'log-quad';
 
@@ -110,3 +117,63 @@ export function buildNlpCh2Exercises(
     },
   ];
 }
+
+export function buildNlpCh2ParametricTemplates(
+  applyPreset: (preset: NlpCh2Preset) => void,
+  t: TranslateFn
+): ParametricExerciseTemplate[] {
+  return [
+    {
+      id: 'nlp-ch2-var-envelope',
+      label: t('包絡線定理感度類題', 'Envelope Theorem Sensitivity Variant'),
+      difficulty: 'exam',
+      build: (seed) => {
+        const rng = createRng(seed);
+        const theta = randStep(rng, 0.5, 4.0, 0.25);
+        const opt = solveParametricOptimum('log-quad', theta);
+        const x1Star = roundTo(opt.xStar[0], 4);
+        const x2Star = roundTo(opt.xStar[1], 4);
+        const ans = roundTo(opt.dFDtheta, 3);
+
+        return {
+          id: 'nlp-ch2-var-envelope',
+          isGenerated: true,
+          category: t('類題（包絡線定理）', 'Variant (Envelope Theorem)'),
+          difficulty: 'exam',
+          intentTag: 'calculation',
+          title: t(
+            `類題：包絡線定理による dF*/dθ（θ = ${theta}）`,
+            `Variant: Envelope Derivative dF*/dtheta at theta = ${theta}`
+          ),
+          statement: t(
+            `対数障壁・2次配分モデル $f(x_1, x_2; \\theta) = \\theta x_1^2 + 2x_2^2 - 6\\ln x_1 - 2\\ln x_2 - x_1 x_2$ において、$\\theta = ${theta}$ での数値最適解は $\\mathbf{x}^*(${theta}) \\approx (${x1Star}, ${x2Star})$ である。包絡線定理より最適値関数の微分係数 $\\left.\\frac{dF^*}{d\\theta}\\right|_{\\theta=${theta}}$ を求めよ。`,
+            `For the log-barrier quadratic model $f(x_1, x_2; \\theta) = \\theta x_1^2 + 2x_2^2 - 6\\ln x_1 - 2\\ln x_2 - x_1 x_2$, the numerical optimum at $\\theta = ${theta}$ is $\\mathbf{x}^*(${theta}) \\approx (${x1Star}, ${x2Star})$. Using the Envelope Theorem, compute $\\left.\\frac{dF^*}{d\\theta}\\right|_{\\theta=${theta}}$.`
+          ),
+          mathContext: `\\frac{dF^*}{d\\theta}(\\theta) = \\left.\\frac{\\partial f}{\\partial\\theta}\\right|_{\\mathbf{x}=\\mathbf{x}^*(\\theta)} = \\left(x_1^*(\\theta)\\right)^2`,
+          kind: 'numeric',
+          expectedValue: ans,
+          tolerance: 0.03,
+          unit: '',
+          inputHint: t(`例: ${ans.toFixed(2)}`, `e.g. ${ans.toFixed(2)}`),
+          hint: t(
+            '包絡線定理により間接微分項が消えるため、$f$ を $\\theta$ で偏微分した $x_1^2$ に $x_1^*$ を代入するだけで求まります。',
+            'Because the Envelope Theorem eliminates the indirect chain-rule terms, simply square $x_1^*$ from $\\partial f / \\partial\\theta = x_1^2$.'
+          ),
+          steps: [
+            {
+              label: t('偏微分 $\\partial f / \\partial\\theta = x_1^2$ に $x_1^*$ を代入する', 'Substitute $x_1^*$ into $\\partial f / \\partial\\theta = x_1^2$'),
+              math: `\\left.\\frac{dF^*}{d\\theta}\\right|_{\\theta=${theta}} = (${x1Star})^2 = ${ans}`,
+            },
+          ],
+          answerSummary: `$dF^*/d\\theta = ${ans}$`,
+          onApplyPreset: () =>
+            applyPreset({
+              modelId: 'log-quad',
+              theta,
+            }),
+        };
+      },
+    },
+  ];
+}
+

@@ -1,6 +1,15 @@
-import type { RigidVirtualWorkMode } from '../../utils/structuralEnergyPhysics';
+import {
+  calculateRigidVirtualWork,
+  type RigidVirtualWorkMode,
+} from '../../utils/structuralEnergyPhysics';
 import type { Exercise } from '../../utils/exerciseUtils';
 import type { TranslateFn } from '../../utils/i18n';
+import {
+  createRng,
+  randInt,
+  roundTo,
+  type ParametricExerciseTemplate,
+} from '../../utils/parametricEngine';
 
 export interface EnergyCh1Preset {
   mode: RigidVirtualWorkMode;
@@ -105,3 +114,84 @@ export function buildEnergyCh1Exercises(
     },
   ];
 }
+
+export function buildEnergyCh1ParametricTemplates(
+  applyPreset: (preset: EnergyCh1Preset) => void,
+  t: TranslateFn
+): ParametricExerciseTemplate[] {
+  return [
+    {
+      id: 'energy-ch1-var-moment',
+      label: t('仮想仕事曲げモーメント類題', 'Virtual Work Moment Variant'),
+      difficulty: 'standard',
+      build: (seed) => {
+        const rng = createRng(seed);
+        const span = randInt(rng, 4, 10);
+        const sectionXc = randInt(rng, 1, span - 1);
+        const loadPosA = randInt(rng, 1, span - 1);
+        const loadP = randInt(rng, 2, 10) * 6;
+        const res = calculateRigidVirtualWork({
+          mode: 'moment',
+          span,
+          loadP,
+          loadPosA,
+          sectionXc,
+          deltaScale: 1.0,
+        });
+        const ans = roundTo(res.generalizedForce, 2);
+        const deltaHinge = roundTo((sectionXc * (span - sectionXc)) / span, 3);
+        const deltaLoad =
+          loadPosA <= sectionXc
+            ? roundTo((loadPosA / sectionXc) * deltaHinge, 3)
+            : roundTo(((span - loadPosA) / (span - sectionXc)) * deltaHinge, 3);
+
+        return {
+          id: 'energy-ch1-var-moment',
+          isGenerated: true,
+          category: t('類題（剛体仮想仕事法）', 'Variant (Rigid Virtual Work)'),
+          difficulty: 'standard',
+          intentTag: 'calculation',
+          title: t(
+            `類題：仮想ヒンジ法による断面曲げモーメント $M_C$（L=${span} m, xC=${sectionXc} m）`,
+            `Variant: Section Moment $M_C$ via Virtual Hinge (L=${span} m, xC=${sectionXc} m)`
+          ),
+          statement: t(
+            `スパン $L = ${span}$ m の単純梁において、左端 A から $a = ${loadPosA}$ m の位置に下向き集中荷重 $P = ${loadP}$ kN が作用している。着目断面 $x_C = ${sectionXc}$ m に仮想ヒンジと単位相対回転角 $\\delta\\theta = 1$ を与えたとき、下側引張正の曲げモーメント $M_C$ (kN·m) を求めよ。`,
+            `A simply supported beam ($L = ${span}$ m) carries a downward load $P = ${loadP}$ kN at $a = ${loadPosA}$ m from support A. Insert a virtual hinge at $x_C = ${sectionXc}$ m with unit relative rotation $\\delta\\theta = 1$ and find the sagging (tension-bottom positive) bending moment $M_C$ (kN·m).`
+          ),
+          mathContext: `\\delta_C = \\frac{x_C(L - x_C)}{L}\\delta\\theta,\\quad M_C\\,\\delta\\theta = P\\,\\delta y(a)`,
+          kind: 'numeric',
+          expectedValue: ans,
+          tolerance: 0.2,
+          unit: 'kN·m',
+          inputHint: t(`例: ${ans.toFixed(1)}`, `e.g. ${ans.toFixed(1)}`),
+          hint: t(
+            `ヒンジ点 C の垂下量は $\\delta_C = x_C(L-x_C)/L = ${deltaHinge}$ m/rad、荷重点の仮想変位は比例配分で $\\delta y(a) = ${deltaLoad}$ m/rad です。`,
+            `Hinge drop is $\\delta_C = x_C(L-x_C)/L = ${deltaHinge}$ m/rad, and linear interpolation gives load displacement $\\delta y(a) = ${deltaLoad}$ m/rad.`
+          ),
+          steps: [
+            {
+              label: t('仮想ヒンジ垂下量と荷重点の仮想変位を求める', 'Evaluate hinge drop and load-point virtual deflection'),
+              math: `\\delta_C = \\frac{${sectionXc}(${span} - ${sectionXc})}{${span}} = ${deltaHinge},\\quad \\delta y(${loadPosA}) = ${deltaLoad}`,
+            },
+            {
+              label: t('仮想仕事のつり合い $M_C = P\\,\\delta y(a)$ を計算する', 'Apply virtual work balance $M_C = P\\,\\delta y(a)$'),
+              math: `M_C = ${loadP} \\times ${deltaLoad} = ${ans}\\text{ kN}\\cdot\\text{m}`,
+            },
+          ],
+          answerSummary: `$M_C = ${ans}$ kN·m`,
+          onApplyPreset: () =>
+            applyPreset({
+              mode: 'moment',
+              span,
+              loadP,
+              loadPosA,
+              sectionXc,
+              deltaScale: 1.0,
+            }),
+        };
+      },
+    },
+  ];
+}
+

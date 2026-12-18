@@ -19,7 +19,7 @@ import { SvgMathText } from '../svg/SvgMathText';
 import { UnitHeaderShell } from '../UnitHeaderShell';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
 import { useI18n } from '../../utils/i18n';
-import { buildRankineExercises } from './rankineEarthExercises';
+import { buildRankineExercises, buildRankineParametricTemplates } from './rankineEarthExercises';
 
 const DEFAULT_RANKINE: RankineInputs = {
   height: 5,
@@ -137,6 +137,10 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
 
   const exercises = useMemo(
     () => buildRankineExercises(applyPresetAndScroll, t),
+    [applyPresetAndScroll, t]
+  );
+  const parametricTemplates = useMemo(
+    () => buildRankineParametricTemplates(applyPresetAndScroll, t),
     [applyPresetAndScroll, t]
   );
 
@@ -616,6 +620,7 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
         )}
         progressLabel={t('演習達成', 'Exercises')}
         exercises={exercises}
+        parametricTemplates={parametricTemplates}
         completedIds={completedExerciseIds}
         onToggleDone={onToggleExerciseDone}
         onMarkDone={onMarkExerciseDone}

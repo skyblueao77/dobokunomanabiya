@@ -11,7 +11,11 @@ import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { SvgMathText } from '../svg/SvgMathText';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
-import { buildEnergyCh1Exercises, type EnergyCh1Preset } from './energyCh1Exercises';
+import {
+  buildEnergyCh1Exercises,
+  buildEnergyCh1ParametricTemplates,
+  type EnergyCh1Preset,
+} from './energyCh1Exercises';
 
 interface EnergyCh1Props {
   completedIds: string[];
@@ -83,6 +87,18 @@ export const EnergyCh1RigidVirtualWork: React.FC<EnergyCh1Props> = ({
   const exercises = useMemo(
     () =>
       buildEnergyCh1Exercises((preset: EnergyCh1Preset) => {
+        setMode(preset.mode);
+        setSpan(preset.span);
+        setLoadP(preset.loadP);
+        setLoadPosA(preset.loadPosA);
+        if (preset.sectionXc !== undefined) setSectionXc(preset.sectionXc);
+        setDeltaScale(preset.deltaScale);
+      }, t),
+    [t]
+  );
+  const parametricTemplates = useMemo(
+    () =>
+      buildEnergyCh1ParametricTemplates((preset: EnergyCh1Preset) => {
         setMode(preset.mode);
         setSpan(preset.span);
         setLoadP(preset.loadP);
@@ -512,6 +528,7 @@ export const EnergyCh1RigidVirtualWork: React.FC<EnergyCh1Props> = ({
       <ChapterExercisePanel
         chapterTitle={t('第1章の演習', 'Chapter 1 Exercises')}
         exercises={exercises}
+        parametricTemplates={parametricTemplates}
         completedIds={completedIds}
         onToggleDone={onToggleDone}
         onMarkDone={onMarkDone}

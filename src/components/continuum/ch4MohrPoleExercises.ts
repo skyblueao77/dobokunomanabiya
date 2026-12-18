@@ -1,5 +1,13 @@
+import { calculateMohrPole2D } from '../../utils/continuumPhysics';
 import type { Exercise } from '../../utils/exerciseUtils';
 import type { TranslateFn } from '../../utils/i18n';
+import {
+  createRng,
+  pickOne,
+  randInt,
+  roundTo,
+  type ParametricExerciseTemplate,
+} from '../../utils/parametricEngine';
 
 export interface Ch4MohrPolePreset {
   sigmaZ: number;
@@ -115,3 +123,67 @@ export function buildCh4MohrPoleExercises(
     },
   ];
 }
+
+export function buildCh4MohrPoleParametricTemplates(
+  applyPreset: (preset: Ch4MohrPolePreset) => void,
+  t: TranslateFn
+): ParametricExerciseTemplate[] {
+  return [
+    {
+      id: 'ch4-var-pole',
+      label: t('用極法斜面応力類題', 'Pole Method Stress Variant'),
+      difficulty: 'standard',
+      build: (seed) => {
+        const rng = createRng(seed);
+        const sigmaZ = randInt(rng, 14, 26) * 10;
+        const sigmaX = randInt(rng, 6, 13) * 10;
+        const tauH = pickOne(rng, [-40, -30, -20, 20, 30, 40]);
+        const theta = pickOne(rng, [30, 45, 60]);
+        const res = calculateMohrPole2D({ sigmaX, sigmaZ, tauH, theta });
+        const ans = roundTo(res.sigmaTheta, 2);
+
+        return {
+          id: 'ch4-var-pole',
+          isGenerated: true,
+          category: t('類題（用極法）', 'Variant (Pole Method)'),
+          difficulty: 'standard',
+          intentTag: 'calculation',
+          title: t(
+            `類題：用極法による $\\theta = ${theta}^\\circ$ 斜面の垂直応力 $\\sigma_\\theta$`,
+            `Variant: Normal Stress $\\sigma_\\theta$ on a ${theta}-deg Plane via Pole Method`
+          ),
+          statement: t(
+            `土要素（圧縮正）の水平面に $\\sigma_z = ${sigmaZ}$ kPa、反時計回り向きのせん断応力 $\\tau_H = ${tauH}$ kPa、鉛直面に $\\sigma_x = ${sigmaX}$ kPa が作用している。水平面から反時計回りに $\\theta = ${theta}^\\circ$ 傾いた面の垂直応力 $\\sigma_\\theta$ (kPa) を求めよ。`,
+            `A soil element (compression positive) experiences $\\sigma_z = ${sigmaZ}$ kPa and CCW shear $\\tau_H = ${tauH}$ kPa on the horizontal plane, plus $\\sigma_x = ${sigmaX}$ kPa on the vertical plane. Compute the normal stress $\\sigma_\\theta$ (kPa) on a plane inclined CCW by $\\theta = ${theta}^\\circ$ from horizontal.`
+          ),
+          mathContext: `C = \\frac{\\sigma_z + \\sigma_x}{2},\\quad \\sigma_\\theta = C + \\frac{\\sigma_z - \\sigma_x}{2}\\cos(2\\theta) - \\tau_H\\sin(2\\theta)`,
+          kind: 'numeric',
+          expectedValue: ans,
+          tolerance: 0.3,
+          unit: 'kPa',
+          inputHint: t(`例: ${ans.toFixed(1)}`, `e.g. ${ans.toFixed(1)}`),
+          hint: t(
+            `中心 $C = ${(sigmaZ + sigmaX) / 2}$ kPa、半差 ${(sigmaZ - sigmaX) / 2} kPa として $2\\theta = ${2 * theta}^\\circ$ を用います。`,
+            `Use center $C = ${(sigmaZ + sigmaX) / 2}$ kPa, half-difference ${(sigmaZ - sigmaX) / 2} kPa, and $2\\theta = ${2 * theta}^\\circ$.`
+          ),
+          steps: [
+            {
+              label: t('中心 $C$ と斜面応力式から $\\sigma_\\theta$ を求める', 'Compute circle center $C$ and transformed normal stress $\\sigma_\\theta$'),
+              math: `C = ${roundTo(res.center, 2)}\\text{ kPa},\\quad \\sigma_\\theta = ${roundTo(res.center, 2)} + ${(sigmaZ - sigmaX) / 2}\\cos(${2 * theta}^\\circ) - (${tauH})\\sin(${2 * theta}^\\circ) = ${ans}\\text{ kPa}`,
+            },
+          ],
+          answerSummary: `$\\sigma_\\theta = ${ans}$ kPa`,
+          onApplyPreset: () =>
+            applyPreset({
+              sigmaZ,
+              sigmaX,
+              tauH,
+              theta,
+              poleStep: 'all',
+            }),
+        };
+      },
+    },
+  ];
+}
+
