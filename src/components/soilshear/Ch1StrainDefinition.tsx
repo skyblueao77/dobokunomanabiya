@@ -12,6 +12,7 @@ import { SvgMathText } from '../svg/SvgMathText';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
 import {
   buildSoilShearCh1Exercises,
+  buildSoilShearCh1ParametricTemplates,
   type SoilShearCh1Preset,
 } from './ch1StrainDefinitionExercises';
 import { useI18n } from '../../utils/i18n';
@@ -53,6 +54,15 @@ export const Ch1StrainDefinition: React.FC<Ch1Props> = ({
   const exercises = useMemo(
     () =>
       buildSoilShearCh1Exercises((preset: SoilShearCh1Preset) => {
+        setConvention(preset.convention);
+        setH0Mm(preset.h0Mm);
+        setDeltaHMm(preset.deltaHMm);
+      }, t),
+    [t]
+  );
+  const parametricTemplates = useMemo(
+    () =>
+      buildSoilShearCh1ParametricTemplates((preset: SoilShearCh1Preset) => {
         setConvention(preset.convention);
         setH0Mm(preset.h0Mm);
         setDeltaHMm(preset.deltaHMm);
@@ -641,6 +651,7 @@ export const Ch1StrainDefinition: React.FC<Ch1Props> = ({
       <ChapterExercisePanel
         chapterTitle={t('第1章：ひずみの定義と符号規約', 'Ch. 1: Strain Definitions & Sign Convention')}
         exercises={exercises}
+        parametricTemplates={parametricTemplates}
         completedIds={completedIds}
         onToggleDone={onToggleDone}
         onMarkDone={onMarkDone}

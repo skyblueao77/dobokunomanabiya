@@ -27,6 +27,7 @@ import { SvgMathText } from '../svg/SvgMathText';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
 import {
   buildMatrixStructuralExercises,
+  buildMatrixStructuralParametricTemplates,
   type MatrixModelMode,
   type MatrixPresetState,
 } from './matrixStructuralExercises';
@@ -184,6 +185,15 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
 
   const exercises = useMemo(
     () => buildMatrixStructuralExercises(applyPreset, t),
+    [applyPreset, t]
+  );
+  const parametricTemplates = useMemo(
+    () =>
+      buildMatrixStructuralParametricTemplates((partial) => {
+        if (partial.model === 'spring') setSpringTopology('series-2');
+        if (partial.model === 'beam') setBeamSupport('simple');
+        applyPreset(partial);
+      }, t),
     [applyPreset, t]
   );
 
@@ -1004,6 +1014,7 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
       <ChapterExercisePanel
         chapterTitle={t('演習問題（自動採点・ステップ解説）', 'Practice Exercises (Auto-Graded)')}
         exercises={exercises}
+        parametricTemplates={parametricTemplates}
         completedIds={completedExerciseIds}
         onToggleDone={onToggleExerciseDone}
         onMarkDone={onMarkExerciseDone}

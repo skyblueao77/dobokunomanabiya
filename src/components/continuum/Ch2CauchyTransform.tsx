@@ -14,6 +14,7 @@ import { SvgMathText } from '../svg/SvgMathText';
 import { ChapterExercisePanel } from './ChapterExercisePanel';
 import {
   buildCh2CauchyTransformExercises,
+  buildCh2CauchyParametricTemplates,
   type Ch2CauchyPreset,
 } from './ch2CauchyTransformExercises';
 import { useI18n } from '../../utils/i18n';
@@ -58,6 +59,18 @@ export const Ch2CauchyTransform: React.FC<Ch2Props> = ({
   const exercises = useMemo(
     () =>
       buildCh2CauchyTransformExercises((preset: Ch2CauchyPreset) => {
+        setConvention(preset.convention);
+        setSxx(preset.sxx);
+        setSyy(preset.syy);
+        setTxy(preset.txy);
+        setTheta(preset.theta);
+        setTiltZ(preset.tiltZ);
+      }, t),
+    [t]
+  );
+  const parametricTemplates = useMemo(
+    () =>
+      buildCh2CauchyParametricTemplates((preset: Ch2CauchyPreset) => {
         setConvention(preset.convention);
         setSxx(preset.sxx);
         setSyy(preset.syy);
@@ -388,6 +401,7 @@ export const Ch2CauchyTransform: React.FC<Ch2Props> = ({
       <ChapterExercisePanel
         chapterTitle={t('第2章：コーシーの公式・座標変換', "Ch. 2: Cauchy's Formula & Transformation")}
         exercises={exercises}
+        parametricTemplates={parametricTemplates}
         completedIds={completedIds}
         onToggleDone={onToggleDone}
         onMarkDone={onMarkDone}

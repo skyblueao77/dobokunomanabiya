@@ -1,6 +1,16 @@
-import type { BeamInputs } from '../../utils/civilPhysics';
+import {
+  calculateSimplySupportedBeam,
+  type BeamInputs,
+} from '../../utils/civilPhysics';
 import type { Exercise } from '../../utils/exerciseUtils';
 import type { TranslateFn } from '../../utils/i18n';
+import {
+  createRng,
+  pickOne,
+  randInt,
+  roundTo,
+  type ParametricExerciseTemplate,
+} from '../../utils/parametricEngine';
 
 export function buildBeamExercises(
   applyPreset: (next: BeamInputs) => void,
@@ -123,6 +133,117 @@ export function buildBeamExercises(
       ],
       answerSummary: '$R_A = 32$ kN',
       onApplyPreset: () => applyPreset({ span: 6, pointLoad: 30, loadPos: 2, udl: 4 }),
+    },
+  ];
+}
+
+export function buildBeamParametricTemplates(
+  applyPreset: (next: BeamInputs) => void,
+  t: TranslateFn
+): ParametricExerciseTemplate[] {
+  return [
+    {
+      id: 'beam-var-mmax',
+      label: t('最大曲げモーメント類題', 'Max Moment Variant'),
+      difficulty: 'basic',
+      build: (seed) => {
+        const rng = createRng(seed);
+        const span = randInt(rng, 4, 12);
+        const loadPos = randInt(rng, 1, span - 1);
+        const pointLoad = randInt(rng, 2, 16) * 5;
+        const udl = pickOne(rng, [0, 2, 4, 6, 8, 10]);
+        const res = calculateSimplySupportedBeam({ span, pointLoad, loadPos, udl });
+        const ans = roundTo(res.maxMoment, 2);
+
+        return {
+          id: 'beam-var-mmax',
+          isGenerated: true,
+          category: t('類題（単純梁 Mmax）', 'Variant (Simple Beam Mmax)'),
+          difficulty: 'basic',
+          intentTag: 'calculation',
+          title: t(
+            `類題：単純梁（L = ${span} m, P = ${pointLoad} kN, w = ${udl} kN/m）の最大曲げモーメント`,
+            `Variant: Max Bending Moment of Simply Supported Beam (L = ${span} m, P = ${pointLoad} kN)`
+          ),
+          statement: t(
+            `スパン $L = ${span}$ m の単純梁（左端 A、右端 B）において、左端から $a = ${loadPos}$ m の位置に下向き集中荷重 $P = ${pointLoad}$ kN、全スパンに等分布荷重 $w = ${udl}$ kN/m が作用している。この梁に生じる最大曲げモーメント $M_{\\max}$ (kN·m、下側引張正) を求めよ。`,
+            `A simply supported beam of span $L = ${span}$ m (A at left, B at right) carries a downward point load $P = ${pointLoad}$ kN at $a = ${loadPos}$ m and a full-span UDL $w = ${udl}$ kN/m. Find the maximum bending moment $M_{\\max}$ (kN·m, tension-side positive).`
+          ),
+          mathContext: `R_A = \\frac{P(L-a)}{L} + \\frac{wL}{2},\\quad V(x) = R_A - wx - P\\,u(x-a),\\quad M_{\\max} = M(x_{V=0})`,
+          kind: 'numeric',
+          expectedValue: ans,
+          tolerance: 0.25,
+          unit: 'kN·m',
+          inputHint: t(`例: ${ans.toFixed(1)}`, `e.g. ${ans.toFixed(1)}`),
+          hint: t(
+            `まず支点反力 $R_A = ${roundTo(res.ra, 2)}$ kN を求め、せん断力図 $V(x)$ がゼロを横切る位置 $x = ${roundTo(res.maxMomentPos, 2)}$ m での曲げモーメントを計算します。`,
+            `First find left reaction $R_A = ${roundTo(res.ra, 2)}$ kN, then evaluate the bending moment where shear $V(x)$ crosses zero ($x = ${roundTo(res.maxMomentPos, 2)}$ m).`
+          ),
+          steps: [
+            {
+              label: t('左支点反力 $R_A$ を求める', 'Compute left support reaction $R_A$'),
+              math: `R_A = \\frac{${pointLoad}(${span} - ${loadPos})}{${span}} + \\frac{${udl} \\times ${span}}{2} = ${roundTo(res.ra, 2)}\\text{ kN}`,
+            },
+            {
+              label: t(
+                'せん断力 $V(x) = 0$ の断面で最大曲げモーメント $M_{\\max}$ を算出する',
+                'Evaluate maximum bending moment at the zero-shear section'
+              ),
+              math: `x = ${roundTo(res.maxMomentPos, 2)}\\text{ m} \\implies M_{\\max} = ${ans}\\text{ kN}\\cdot\\text{m}`,
+            },
+          ],
+          answerSummary: `$M_{\\max} = ${ans}$ kN·m`,
+          onApplyPreset: () => applyPreset({ span, pointLoad, loadPos, udl }),
+        };
+      },
+    },
+    {
+      id: 'beam-var-ra',
+      label: t('支点反力類題', 'Reaction Variant'),
+      difficulty: 'standard',
+      build: (seed) => {
+        const rng = createRng(seed + 17);
+        const span = randInt(rng, 4, 12);
+        const loadPos = randInt(rng, 1, span - 1);
+        const pointLoad = randInt(rng, 2, 16) * 5;
+        const udl = pickOne(rng, [0, 2, 4, 6, 8, 10]);
+        const res = calculateSimplySupportedBeam({ span, pointLoad, loadPos, udl });
+        const ans = roundTo(res.ra, 2);
+
+        return {
+          id: 'beam-var-ra',
+          isGenerated: true,
+          category: t('類題（単純梁 反力）', 'Variant (Beam Reaction)'),
+          difficulty: 'standard',
+          intentTag: 'calculation',
+          title: t(
+            `類題：複合荷重を受ける単純梁の左支点反力 $R_A$（a = ${loadPos} m）`,
+            `Variant: Left Support Reaction $R_A$ Under Combined Loads (a = ${loadPos} m)`
+          ),
+          statement: t(
+            `スパン $L = ${span}$ m の単純梁において、左端 A から $a = ${loadPos}$ m の位置に集中荷重 $P = ${pointLoad}$ kN、全スパンに等分布荷重 $w = ${udl}$ kN/m が作用する。右支点 B まわりのモーメントのつり合いより、左支点反力 $R_A$ (kN) を求めよ。`,
+            `For a simply supported beam ($L = ${span}$ m) with point load $P = ${pointLoad}$ kN at $a = ${loadPos}$ m from left support A and full-span UDL $w = ${udl}$ kN/m, calculate the left vertical reaction $R_A$ (kN).`
+          ),
+          mathContext: `R_A = \\frac{P(L - a)}{L} + \\frac{wL}{2}`,
+          kind: 'numeric',
+          expectedValue: ans,
+          tolerance: 0.15,
+          unit: 'kN',
+          inputHint: t(`例: ${ans.toFixed(1)}`, `e.g. ${ans.toFixed(1)}`),
+          hint: t(
+            '集中荷重と等分布荷重のそれぞれが支点 A に与える分担反力を重ね合わせます。',
+            'Superpose the reaction contributions from the point load and the UDL.'
+          ),
+          steps: [
+            {
+              label: t('重ね合わせ式へ各値を代入する', 'Substitute values into superposition formula'),
+              math: `R_A = \\frac{${pointLoad} \\times (${span} - ${loadPos})}{${span}} + \\frac{${udl} \\times ${span}}{2} = ${ans}\\text{ kN}`,
+            },
+          ],
+          answerSummary: `$R_A = ${ans}$ kN`,
+          onApplyPreset: () => applyPreset({ span, pointLoad, loadPos, udl }),
+        };
+      },
     },
   ];
 }

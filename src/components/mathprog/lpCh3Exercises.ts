@@ -1,5 +1,13 @@
+import { runSimplexSteps, type SimplexProblemInput } from '../../utils/mathProgramming';
 import type { Exercise } from '../../utils/exerciseUtils';
 import type { TranslateFn } from '../../utils/i18n';
+import {
+  createRng,
+  pickOne,
+  randStep,
+  roundTo,
+  type ParametricExerciseTemplate,
+} from '../../utils/parametricEngine';
 
 export type LpCh3PresetId = 'standard-3var' | 'concrete-mix' | 'soil-stabilizer';
 
@@ -114,3 +122,114 @@ export function buildLpCh3Exercises(
     },
   ];
 }
+
+const DUAL_PROBLEMS: Record<LpCh3PresetId, { labelJa: string; labelEn: string; problem: SimplexProblemInput }> = {
+  'standard-3var': {
+    labelJa: '3製品利益最大化問題（$\\max 5x_1 + 3x_2 + 7x_3$）',
+    labelEn: '3-Product Maximization Problem ($\\max 5x_1 + 3x_2 + 7x_3$)',
+    problem: {
+      sense: 'max',
+      c: [5, 3, 7],
+      constraints: [
+        { a: [2, 1, 2], op: '<=', b: 24 },
+        { a: [1, 2, 3], op: '<=', b: 30 },
+      ],
+      varNames: ['x1', 'x2', 'x3'],
+    },
+  },
+  'concrete-mix': {
+    labelJa: 'コンクリート二次製品配分（$\\max 5x_1 + 4x_2$）',
+    labelEn: 'Precast Concrete Mix ($\\max 5x_1 + 4x_2$)',
+    problem: {
+      sense: 'max',
+      c: [5, 4],
+      constraints: [
+        { a: [2, 1], op: '<=', b: 18 },
+        { a: [1, 2], op: '<=', b: 18 },
+        { a: [1, 0], op: '<=', b: 7 },
+      ],
+      varNames: ['x1', 'x2'],
+    },
+  },
+  'soil-stabilizer': {
+    labelJa: '地盤改良固化材配合（$\\min 4x_1 + 5x_2$）',
+    labelEn: 'Soil Stabilizer Blending ($\\min 4x_1 + 5x_2$)',
+    problem: {
+      sense: 'min',
+      c: [4, 5],
+      constraints: [
+        { a: [3, 1], op: '>=', b: 9 },
+        { a: [1, 2], op: '>=', b: 8 },
+        { a: [0, 1], op: '>=', b: 1 },
+      ],
+      varNames: ['x1', 'x2'],
+    },
+  },
+};
+
+export function buildLpCh3ParametricTemplates(
+  applyPreset: (preset: LpCh3Preset) => void,
+  t: TranslateFn
+): ParametricExerciseTemplate[] {
+  return [
+    {
+      id: 'lp-ch3-var-shadow',
+      label: t('双対価格感度分析類題', 'Shadow Price Sensitivity Variant'),
+      difficulty: 'standard',
+      build: (seed) => {
+        const rng = createRng(seed);
+        const presetId = pickOne<LpCh3PresetId>(rng, ['standard-3var', 'concrete-mix', 'soil-stabilizer']);
+        const spec = DUAL_PROBLEMS[presetId];
+        const sim = runSimplexSteps(spec.problem);
+        const activeIndices = sim.dualSolution
+          .map((val, idx) => ({ idx, val }))
+          .filter((item) => item.val > 0.05);
+        const chosen = pickOne(rng, activeIndices);
+        const shadowPrice = roundTo(chosen.val, 4);
+        const deltaB = randStep(rng, 0.5, 4.0, 0.5);
+        const ans = roundTo(shadowPrice * deltaB, 3);
+        const cNum = chosen.idx + 1;
+
+        return {
+          id: 'lp-ch3-var-shadow',
+          isGenerated: true,
+          category: t('類題（シャドー・プライス感度）', 'Variant (Shadow Price Sensitivity)'),
+          difficulty: 'standard',
+          intentTag: 'calculation',
+          title: t(
+            `類題：第 ${cNum} 制約の右辺変化 Δb${cNum} = ${deltaB} による最適値変化量`,
+            `Variant: Objective Change Under RHS Shift (Constraint ${cNum}, delta b = ${deltaB})`
+          ),
+          statement: t(
+            `${spec.labelJa}において、第 ${cNum} 制約に対応する双対最適解（シャドー・プライス）が $y_${cNum}^* = ${roundTo(shadowPrice, 2)}$ であるとき、基底不変の微小範囲で第 ${cNum} 制約の右辺を $\\Delta b_${cNum} = +${deltaB}$ 増加させた場合の最適目的関数値の変化量 $\\Delta z^* = y_${cNum}^* \\cdot \\Delta b_${cNum}$ を求めよ。`,
+            `In ${spec.labelEn}, the shadow price of Constraint ${cNum} is $y_${cNum}^* = ${roundTo(shadowPrice, 2)}$. Within the basis-invariance range, when the RHS increases by $\\Delta b_${cNum} = +${deltaB}$, compute the first-order change in optimal objective $\\Delta z^* = y_${cNum}^* \\cdot \\Delta b_${cNum}$.`
+          ),
+          mathContext: `\\Delta z^* = y_i^* \\cdot \\Delta b_i`,
+          kind: 'numeric',
+          expectedValue: ans,
+          tolerance: 0.05,
+          unit: '',
+          inputHint: t(`例: ${ans.toFixed(2)}`, `e.g. ${ans.toFixed(2)}`),
+          hint: t(
+            '強双対定理より $z^* = \\sum b_i y_i^*$ となるため、第 $i$ 制約の右辺 $b_i$ に対する感度はシャドー・プライス $y_i^*$ に等しくなります。',
+            'By strong duality $z^* = \\sum b_i y_i^*$, marginal sensitivity to $b_i$ equals its shadow price $y_i^*$.'
+          ),
+          steps: [
+            {
+              label: t('シャドー・プライスと右辺増分を掛ける', 'Multiply shadow price by RHS increment'),
+              math: `\\Delta z^* = ${roundTo(shadowPrice, 3)} \\times ${deltaB} = ${ans}`,
+            },
+          ],
+          answerSummary: `$\\Delta z^* = ${ans}$`,
+          onApplyPreset: () =>
+            applyPreset({
+              presetId,
+              selectedConstraint: chosen.idx,
+              deltaB,
+            }),
+        };
+      },
+    },
+  ];
+}
+

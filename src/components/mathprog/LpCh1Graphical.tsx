@@ -11,7 +11,11 @@ import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { SvgMathText } from '../svg/SvgMathText';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
-import { buildLpCh1Exercises } from './lpCh1Exercises';
+import {
+  buildLpCh1Exercises,
+  buildLpCh1ParametricTemplates,
+  type LpCh1ParametricPreset,
+} from './lpCh1Exercises';
 import { useI18n, type TranslateFn } from '../../utils/i18n';
 
 interface LpCh1Props {
@@ -186,6 +190,17 @@ export const LpCh1Graphical: React.FC<LpCh1Props> = ({
   const exercises = useMemo(
     () => buildLpCh1Exercises(loadPreset, t),
     [loadPreset, t]
+  );
+  const parametricTemplates = useMemo(
+    () =>
+      buildLpCh1ParametricTemplates((p: LpCh1ParametricPreset) => {
+        setPresetId(p.presetId);
+        setC1(p.c1);
+        setC2(p.c2);
+        setB1(p.b1);
+        setB2(p.b2);
+      }, t),
+    [t]
   );
 
   // SVG 座標系
@@ -673,6 +688,7 @@ export const LpCh1Graphical: React.FC<LpCh1Props> = ({
       <ChapterExercisePanel
         chapterTitle={t('第1章：線形計画の定式化と図解法', 'Ch. 1: LP Formulation & Graphical Method')}
         exercises={exercises}
+        parametricTemplates={parametricTemplates}
         completedIds={completedIds}
         onToggleDone={onToggleDone}
         onMarkDone={onMarkDone}

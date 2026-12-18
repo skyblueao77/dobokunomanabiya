@@ -11,7 +11,11 @@ import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { SvgMathText } from '../svg/SvgMathText';
 import { ChapterExercisePanel } from './ChapterExercisePanel';
-import { buildCh4MohrPoleExercises, type Ch4MohrPolePreset } from './ch4MohrPoleExercises';
+import {
+  buildCh4MohrPoleExercises,
+  buildCh4MohrPoleParametricTemplates,
+  type Ch4MohrPolePreset,
+} from './ch4MohrPoleExercises';
 import { useI18n } from '../../utils/i18n';
 
 interface Ch4Props {
@@ -49,6 +53,17 @@ export const Ch4MohrPole: React.FC<Ch4Props> = ({
   const exercises = useMemo(
     () =>
       buildCh4MohrPoleExercises((preset: Ch4MohrPolePreset) => {
+        setSigmaZ(preset.sigmaZ);
+        setSigmaX(preset.sigmaX);
+        setTauH(preset.tauH);
+        setTheta(preset.theta);
+        setPoleStep(preset.poleStep);
+      }, t),
+    [t]
+  );
+  const parametricTemplates = useMemo(
+    () =>
+      buildCh4MohrPoleParametricTemplates((preset: Ch4MohrPolePreset) => {
         setSigmaZ(preset.sigmaZ);
         setSigmaX(preset.sigmaX);
         setTauH(preset.tauH);
@@ -503,6 +518,7 @@ export const Ch4MohrPole: React.FC<Ch4Props> = ({
       <ChapterExercisePanel
         chapterTitle={t('第4章：モールの応力円と用極法', "Ch. 4: Mohr's Circle & Pole Method")}
         exercises={exercises}
+        parametricTemplates={parametricTemplates}
         completedIds={completedIds}
         onToggleDone={onToggleDone}
         onMarkDone={onMarkDone}

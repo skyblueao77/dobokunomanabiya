@@ -1,6 +1,16 @@
-import type { SignConvention } from '../../utils/continuumPhysics';
+import {
+  calculateTransform2D,
+  type SignConvention,
+} from '../../utils/continuumPhysics';
 import type { Exercise } from '../../utils/exerciseUtils';
 import type { TranslateFn } from '../../utils/i18n';
+import {
+  createRng,
+  pickOne,
+  randInt,
+  roundTo,
+  type ParametricExerciseTemplate,
+} from '../../utils/parametricEngine';
 
 export interface Ch2CauchyPreset {
   convention: SignConvention;
@@ -119,3 +129,68 @@ export function buildCh2CauchyTransformExercises(
     },
   ];
 }
+
+export function buildCh2CauchyParametricTemplates(
+  applyPreset: (preset: Ch2CauchyPreset) => void,
+  t: TranslateFn
+): ParametricExerciseTemplate[] {
+  return [
+    {
+      id: 'ch2-var-transform',
+      label: t('斜面の垂直応力類題', 'Inclined Normal Stress Variant'),
+      difficulty: 'standard',
+      build: (seed) => {
+        const rng = createRng(seed);
+        const sxx = randInt(rng, 10, 24) * 10;
+        const syy = randInt(rng, 4, 14) * 10;
+        const txy = pickOne(rng, [-40, -30, -20, 20, 30, 40]);
+        const theta = pickOne(rng, [15, 30, 45, 60]);
+        const rot = calculateTransform2D(sxx, syy, txy, theta);
+        const ans = roundTo(rot.sigmaXp, 2);
+
+        return {
+          id: 'ch2-var-transform',
+          isGenerated: true,
+          category: t('類題（座標変換公式）', 'Variant (Stress Transformation)'),
+          difficulty: 'standard',
+          intentTag: 'calculation',
+          title: t(
+            `類題：斜面（θ = ${theta}°）に作用する垂直応力 $\\sigma_{x'}$`,
+            `Variant: Inclined Plane Normal Stress $\\sigma_{x'}$ (theta = ${theta} deg)`
+          ),
+          statement: t(
+            `2次元応力場（圧縮正）において $\\sigma_x = ${sxx}$ kPa, $\\sigma_y = ${syy}$ kPa, $\\tau_{xy} = ${txy}$ kPa が作用している。$x$ 軸から反時計回りに $\\theta = ${theta}^\\circ$ 回転した断面の垂直応力 $\\sigma_{x'}$ (kPa) を求めよ。`,
+            `In a 2D compression-positive stress field ($\\sigma_x = ${sxx}$ kPa, $\\sigma_y = ${syy}$ kPa, $\\tau_{xy} = ${txy}$ kPa), compute the transformed normal stress $\\sigma_{x'}$ (kPa) after rotating axes CCW by $\\theta = ${theta}^\\circ$.`
+          ),
+          mathContext: `\\sigma_{x'} = \\frac{\\sigma_x + \\sigma_y}{2} + \\frac{\\sigma_x - \\sigma_y}{2}\\cos(2\\theta) + \\tau_{xy}\\sin(2\\theta)`,
+          kind: 'numeric',
+          expectedValue: ans,
+          tolerance: 0.3,
+          unit: 'kPa',
+          inputHint: t(`例: ${ans.toFixed(1)}`, `e.g. ${ans.toFixed(1)}`),
+          hint: t(
+            `平均応力 $p = ${(sxx + syy) / 2}$ kPa と半差 ${(sxx - syy) / 2} kPa に角度 $2\\theta = ${2 * theta}^\\circ$ を代入します。`,
+            `Use mean stress $p = ${(sxx + syy) / 2}$ kPa, half-difference ${(sxx - syy) / 2} kPa, and $2\\theta = ${2 * theta}^\\circ$.`
+          ),
+          steps: [
+            {
+              label: t('座標変換公式へ各応力と $2\\theta$ を代入する', 'Substitute stress components and $2\\theta$ into transformation formula'),
+              math: `\\sigma_{x'} = \\frac{${sxx} + ${syy}}{2} + \\frac{${sxx} - ${syy}}{2}\\cos(${2 * theta}^\\circ) + (${txy})\\sin(${2 * theta}^\\circ) = ${ans}\\text{ kPa}`,
+            },
+          ],
+          answerSummary: `$\\sigma_{x'} = ${ans}$ kPa`,
+          onApplyPreset: () =>
+            applyPreset({
+              convention: 'compression',
+              sxx,
+              syy,
+              txy,
+              theta,
+              tiltZ: 0,
+            }),
+        };
+      },
+    },
+  ];
+}
+

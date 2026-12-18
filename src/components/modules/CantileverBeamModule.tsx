@@ -22,6 +22,7 @@ import { useI18n } from '../../utils/i18n';
 import {
   CANTILEVER_PRESETS,
   buildCantileverExercises,
+  buildCantileverParametricTemplates,
 } from './cantileverBeamExercises';
 
 const DEFAULT_CANTILEVER: CantileverInputs = {
@@ -109,6 +110,17 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
   const exercises = useMemo(
     () =>
       buildCantileverExercises(
+        (next) => {
+          setInputs(next);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+        t
+      ),
+    [t]
+  );
+  const parametricTemplates = useMemo(
+    () =>
+      buildCantileverParametricTemplates(
         (next) => {
           setInputs(next);
           window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -849,6 +861,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
         )}
         progressLabel={t('この単元の演習達成', 'Exercises')}
         exercises={exercises}
+        parametricTemplates={parametricTemplates}
         completedIds={completedExerciseIds}
         onToggleDone={onToggleExerciseDone}
         onMarkDone={onMarkExerciseDone}

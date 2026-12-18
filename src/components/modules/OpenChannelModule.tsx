@@ -19,7 +19,7 @@ import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { UnitHeaderShell } from '../UnitHeaderShell';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
-import { buildOpenChannelExercises } from './openChannelExercises';
+import { buildOpenChannelExercises, buildOpenChannelParametricTemplates } from './openChannelExercises';
 
 const DEFAULT_CHANNEL: ChannelInputs = {
   bottomWidth: 2.0,
@@ -115,6 +115,10 @@ export const OpenChannelModule: React.FC<StandardUnitModuleProps> = ({
 
   const exercises = useMemo(
     () => buildOpenChannelExercises(applyPresetAndScroll, t),
+    [applyPresetAndScroll, t]
+  );
+  const parametricTemplates = useMemo(
+    () => buildOpenChannelParametricTemplates(applyPresetAndScroll, t),
     [applyPresetAndScroll, t]
   );
 
@@ -424,6 +428,7 @@ export const OpenChannelModule: React.FC<StandardUnitModuleProps> = ({
         )}
         progressLabel={t('演習達成', 'Exercises')}
         exercises={exercises}
+        parametricTemplates={parametricTemplates}
         completedIds={completedExerciseIds}
         onToggleDone={onToggleExerciseDone}
         onMarkDone={onMarkExerciseDone}

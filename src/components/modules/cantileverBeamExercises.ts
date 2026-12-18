@@ -1,6 +1,17 @@
-import type { CantileverInputs } from '../../utils/civilPhysics';
+import {
+  calculateCantileverBeam,
+  type CantileverInputs,
+} from '../../utils/civilPhysics';
 import type { Exercise } from '../../utils/exerciseUtils';
 import type { TranslateFn } from '../../utils/i18n';
+import {
+  createRng,
+  pickOne,
+  randInt,
+  randStep,
+  roundTo,
+  type ParametricExerciseTemplate,
+} from '../../utils/parametricEngine';
 
 export interface CantileverPreset {
   label: string;
@@ -186,6 +197,137 @@ export function buildCantileverExercises(
           sectionWidth: 0.3,
           sectionHeight: 0.5,
         }),
+    },
+  ];
+}
+
+export function buildCantileverParametricTemplates(
+  applyPreset: (next: CantileverInputs) => void,
+  t: TranslateFn
+): ParametricExerciseTemplate[] {
+  return [
+    {
+      id: 'cantilever-var-moment',
+      label: t('固定端モーメント類題', 'Fixed Moment Variant'),
+      difficulty: 'basic',
+      build: (seed) => {
+        const rng = createRng(seed);
+        const span = randStep(rng, 2.5, 6.0, 0.5);
+        const loadPos = randStep(rng, 1.0, span, 0.5);
+        const pointLoad = randInt(rng, 2, 10) * 5;
+        const udl = pickOne(rng, [0, 4, 6, 8, 10]);
+        const endMoment = pickOne(rng, [0, 5, 10, 15, 20]);
+        const inputs: CantileverInputs = {
+          span,
+          pointLoad,
+          loadPos,
+          udl,
+          endMoment,
+          elasticModulusGPa: 25,
+          sectionWidth: 0.3,
+          sectionHeight: 0.5,
+        };
+        const res = calculateCantileverBeam(inputs);
+        const ans = roundTo(Math.abs(res.reactionMoment), 2);
+
+        return {
+          id: 'cantilever-var-moment',
+          isGenerated: true,
+          category: t('類題（片持ち梁 固定端モーメント）', 'Variant (Fixed-End Moment)'),
+          difficulty: 'basic',
+          intentTag: 'calculation',
+          title: t(
+            `類題：複合荷重を受ける片持ち梁（L = ${span} m）の固定端曲げモーメント $|M_A|$`,
+            `Variant: Fixed-End Moment Magnitude $|M_A|$ of Cantilever (L = ${span} m)`
+          ),
+          statement: t(
+            `スパン $L = ${span}$ m の左端固定（A）・右端自由の片持ち梁に、固定端 A から距離 $a = ${loadPos}$ m の下向き集中荷重 $P = ${pointLoad}$ kN、全スパン等分布荷重 $w = ${udl}$ kN/m、自由端集中モーメント $M_0 = ${endMoment}$ kN·m（下側圧縮・時計回り）が作用している。固定端 A の曲げモーメントの大きさ $|M_A|$ (kN·m) を求めよ。`,
+            `A left-fixed cantilever ($L = ${span}$ m) carries a downward point load $P = ${pointLoad}$ kN at $a = ${loadPos}$ m from fixed end A, a full-span UDL $w = ${udl}$ kN/m, and a clockwise tip moment $M_0 = ${endMoment}$ kN·m. Find the fixed-end bending moment magnitude $|M_A|$ (kN·m).`
+          ),
+          mathContext: `|M_A| = P a + \\frac{w L^2}{2} + M_0`,
+          kind: 'numeric',
+          expectedValue: ans,
+          tolerance: 0.25,
+          unit: 'kN·m',
+          inputHint: t(`例: ${ans.toFixed(1)}`, `e.g. ${ans.toFixed(1)}`),
+          hint: t(
+            '集中荷重・等分布荷重・自由端モーメントの3つがすべて固定端に同じ向き（上側引張＝負のモーメント）を生じるため、大きさをそのまま合計できます。',
+            'All three loads produce hogging tension on the top fiber at support A, so sum their moment magnitudes directly.'
+          ),
+          steps: [
+            {
+              label: t('各項の寄与を合算して $|M_A|$ を求める', 'Sum the three hogging moment contributions'),
+              math: `|M_A| = ${pointLoad} \\times ${loadPos} + \\frac{${udl} \\times ${span}^2}{2} + ${endMoment} = ${ans}\\text{ kN}\\cdot\\text{m}`,
+            },
+          ],
+          answerSummary: `$|M_A| = ${ans}$ kN·m`,
+          onApplyPreset: () => applyPreset(inputs),
+        };
+      },
+    },
+    {
+      id: 'cantilever-var-defl',
+      label: t('自由端たわみ類題', 'Tip Deflection Variant'),
+      difficulty: 'standard',
+      build: (seed) => {
+        const rng = createRng(seed + 31);
+        const span = pickOne(rng, [2.5, 3.0, 3.5, 4.0, 4.5, 5.0]);
+        const pointLoad = randInt(rng, 2, 8) * 5;
+        const udl = pickOne(rng, [0, 4, 8, 12]);
+        const elasticModulusGPa = pickOne(rng, [20, 25, 30, 35]);
+        const sectionWidth = pickOne(rng, [0.25, 0.3, 0.35, 0.4]);
+        const sectionHeight = pickOne(rng, [0.35, 0.4, 0.45, 0.5]);
+        const inputs: CantileverInputs = {
+          span,
+          pointLoad,
+          loadPos: span,
+          udl,
+          endMoment: 0,
+          elasticModulusGPa,
+          sectionWidth,
+          sectionHeight,
+        };
+        const res = calculateCantileverBeam(inputs);
+        const ans = roundTo(res.tipDeflectionMm, 2);
+
+        return {
+          id: 'cantilever-var-defl',
+          isGenerated: true,
+          category: t('類題（片持ち梁 たわみ）', 'Variant (Cantilever Deflection)'),
+          difficulty: 'standard',
+          intentTag: 'calculation',
+          title: t(
+            `類題：片持ち梁（L = ${span} m）の自由端たわみ $\\delta_B$`,
+            `Variant: Cantilever Tip Deflection $\\delta_B$ (L = ${span} m)`
+          ),
+          statement: t(
+            `スパン $L = ${span}$ m の矩形断面片持ち梁（幅 $b = ${sectionWidth}$ m、高さ $h = ${sectionHeight}$ m、ヤング率 $E = ${elasticModulusGPa}$ GPa）の自由端に下向き集中荷重 $P = ${pointLoad}$ kN、全スパンに等分布荷重 $w = ${udl}$ kN/m が作用する（$M_0 = 0$）。自由端の下向き最大たわみ $\\delta_B$ (mm) を求めよ。`,
+            `A rectangular cantilever ($L = ${span}$ m, width $b = ${sectionWidth}$ m, depth $h = ${sectionHeight}$ m, $E = ${elasticModulusGPa}$ GPa) carries a downward tip load $P = ${pointLoad}$ kN and a full-span UDL $w = ${udl}$ kN/m ($M_0 = 0$). Compute the tip deflection $\\delta_B$ (mm).`
+          ),
+          mathContext: `I = \\frac{b h^3}{12},\\quad \\delta_B = \\frac{P L^3}{3 E I} + \\frac{w L^4}{8 E I}`,
+          kind: 'numeric',
+          expectedValue: ans,
+          tolerance: Math.max(0.15, roundTo(ans * 0.015, 2)),
+          unit: 'mm',
+          inputHint: t(`例: ${ans.toFixed(2)}`, `e.g. ${ans.toFixed(2)}`),
+          hint: t(
+            `まず曲げ剛性 $EI = ${roundTo(res.flexuralRigidity, 1)}$ kN·m² を求め、先端集中荷重と等分布荷重による自由端たわみを重ね合わせて mm 換算（$\\times 1000$）します。`,
+            `First compute $EI = ${roundTo(res.flexuralRigidity, 1)}$ kN·m², superpose point-load and UDL tip deflections, and multiply by 1000 to convert m to mm.`
+          ),
+          steps: [
+            {
+              label: t('断面二次モーメント $I$ と曲げ剛性 $EI$ を求める', 'Compute moment of inertia $I$ and $EI$'),
+              math: `I = \\frac{${sectionWidth} \\times ${sectionHeight}^3}{12},\\quad EI = ${elasticModulusGPa}\\times 10^6 \\times I = ${roundTo(res.flexuralRigidity, 1)}\\text{ kN}\\cdot\\text{m}^2`,
+            },
+            {
+              label: t('先端たわみの重ね合わせ公式を計算する', 'Evaluate superposed tip deflection in mm'),
+              math: `\\delta_B = \\left(\\frac{${pointLoad} \\times ${span}^3}{3 EI} + \\frac{${udl} \\times ${span}^4}{8 EI}\\right) \\times 1000 = ${ans}\\text{ mm}`,
+            },
+          ],
+          answerSummary: `$\\delta_B = ${ans}$ mm`,
+          onApplyPreset: () => applyPreset(inputs),
+        };
+      },
     },
   ];
 }

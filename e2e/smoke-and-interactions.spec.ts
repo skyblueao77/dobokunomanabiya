@@ -601,4 +601,84 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await page.getByRole('button', { name: '再試行' }).click();
     await expect(page.getByText('表示テーマ設定')).toBeVisible();
   });
+
+  test('supports full-width numeric/minus normalization, filter toolbar, and seeded parametric drill without storage pollution', async ({
+    page,
+  }) => {
+    // 1. Full-width digits normalization and toolbar filtering on beam unit
+    await page.goto('/unit/beam-sfd-bmd');
+    await expect(page.locator('h1#main-content')).toContainText('単純梁');
+
+    const beamQ1 = page.locator('#ans-beam-q1');
+    await beamQ1.fill('６０');
+    await beamQ1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await expect(page.locator('#err-beam-q1')).toContainText('正解です！');
+
+    const toolbar = page.getByRole('toolbar', { name: '演習問題の絞り込み' });
+    await expect(toolbar).toBeVisible();
+    await toolbar.getByRole('button', { name: '基礎' }).click();
+    await expect(toolbar.getByRole('button', { name: '基礎' })).toHaveAttribute('aria-pressed', 'true');
+    await toolbar.getByRole('button', { name: 'すべて' }).click();
+
+    await page.reload();
+    const toolbarAfterReload = page.getByRole('toolbar', { name: '演習問題の絞り込み' });
+    await toolbarAfterReload.getByRole('button', { name: '未解答のみ' }).click();
+    await expect(page.locator('#ans-beam-q1')).toHaveCount(0);
+    await toolbarAfterReload.getByRole('button', { name: '未解答のみ' }).click();
+    await expect(page.locator('#ans-beam-q1')).toBeVisible();
+
+    // 2. Full-width minus + period normalization on signed stress transform exercise
+    await page.goto('/unit/geomechanics-continuum?ch=2');
+    const ch2Q2 = page.locator('#ans-ch2-q2');
+    await ch2Q2.fill('−１９．６４');
+    await ch2Q2.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await expect(page.locator('#err-ch2-q2')).toContainText('正解です！');
+
+    // 3. Seeded parametric drill flow & non-pollution of dobokunomanabiya-progress-v2
+    await page.evaluate(() => localStorage.removeItem('dobokunomanabiya-progress-v2'));
+    await page.goto('/unit/beam-sfd-bmd?gen=beam-var-mmax&seed=101');
+    const card = page.locator('#parametric-drill-section');
+    await expect(card).toContainText('Seed #101');
+
+    const initialStorage = await page.evaluate(() =>
+      localStorage.getItem('dobokunomanabiya-progress-v2')
+    );
+
+    const stmtText = await card.innerText();
+    const matchL = stmtText.match(/L\s*=\s*([0-9.]+)/);
+    const matchA = stmtText.match(/a\s*=\s*([0-9.]+)/);
+    const matchP = stmtText.match(/P\s*=\s*([0-9.]+)/);
+    const matchW = stmtText.match(/w\s*=\s*([0-9.]+)/);
+    expect(matchL && matchA && matchP && matchW).toBeTruthy();
+
+    const L = Number(matchL![1]);
+    const a = Number(matchA![1]);
+    const P = Number(matchP![1]);
+    const w = Number(matchW![1]);
+    const ra = (P * (L - a)) / L + (w * L) / 2;
+    let mMax = 0;
+    for (let i = 0; i <= 2000; i++) {
+      const x = (L * i) / 2000;
+      const m = ra * x - 0.5 * w * x * x - (x > a ? P * (x - a) : 0);
+      if (m > mMax) mMax = m;
+    }
+
+    const drillInput = card.getByRole('textbox');
+    await drillInput.fill(mMax.toFixed(2));
+    await card.getByRole('button', { name: '解答を判定する' }).click();
+    await expect(card).toContainText('正解です！');
+    await expect(page.getByTestId('parametric-session-score')).toContainText('1 / 1');
+
+    const afterSolveStorage = await page.evaluate(() =>
+      localStorage.getItem('dobokunomanabiya-progress-v2')
+    );
+    expect(afterSolveStorage).toBe(initialStorage);
+    if (afterSolveStorage) {
+      expect(afterSolveStorage).not.toContain('beam-var-mmax');
+    }
+
+    await card.getByRole('button', { name: '別の数値で類題を生成' }).click();
+    await expect(card).not.toContainText('Seed #101');
+  });
 });
+

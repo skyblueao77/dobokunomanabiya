@@ -25,6 +25,7 @@ import { useI18n } from '../../utils/i18n';
 import {
   ENERGY_PRESETS,
   buildEnergyExercises,
+  buildEnergyParametricTemplates,
 } from './specificEnergyExercises';
 
 const DEFAULT_ENERGY: SpecificEnergyInputs = {
@@ -92,6 +93,17 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
   const exercises = useMemo(
     () =>
       buildEnergyExercises(
+        (next) => {
+          setInputs(next);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+        t
+      ),
+    [t]
+  );
+  const parametricTemplates = useMemo(
+    () =>
+      buildEnergyParametricTemplates(
         (next) => {
           setInputs(next);
           window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -828,6 +840,7 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
         )}
         progressLabel={t('この単元の演習達成', 'Exercises')}
         exercises={exercises}
+        parametricTemplates={parametricTemplates}
         completedIds={completedExerciseIds}
         onToggleDone={onToggleExerciseDone}
         onMarkDone={onMarkExerciseDone}
