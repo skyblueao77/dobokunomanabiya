@@ -115,24 +115,24 @@ describe('curriculum', () => {
         'rankine-earth-pressure': ['rankine-q1'],
       },
     };
-    expect(getUnitExerciseProgress('beam-sfd-bmd', snapshot)).toEqual({ solved: 1, total: 3 });
-    expect(getUnitExerciseProgress('cantilever-beam', snapshot)).toEqual({ solved: 1, total: 3 });
+    expect(getUnitExerciseProgress('beam-sfd-bmd', snapshot)).toEqual({ solved: 1, total: 8 });
+    expect(getUnitExerciseProgress('cantilever-beam', snapshot)).toEqual({ solved: 1, total: 8 });
     expect(getUnitExerciseProgress('structural-energy-influence', snapshot)).toEqual({
       solved: 1,
-      total: 8,
+      total: 20,
     });
     expect(getUnitExerciseProgress('matrix-structural-analysis', snapshot)).toEqual({
       solved: 1,
-      total: 3,
+      total: 8,
     });
     expect(getUnitExerciseProgress('finite-element-method', snapshot)).toEqual({
       solved: 1,
-      total: 8,
+      total: 20,
     });
-    expect(getUnitExerciseProgress('specific-energy-jump', snapshot)).toEqual({ solved: 1, total: 3 });
+    expect(getUnitExerciseProgress('specific-energy-jump', snapshot)).toEqual({ solved: 1, total: 8 });
     expect(getUnitExerciseProgress('soil-strain-shear', snapshot)).toEqual({ solved: 1, total: 8 });
     expect(getUnitExerciseProgress('mohr-circle', snapshot)).toEqual({ solved: 2, total: 3 });
-    expect(getTotalExerciseProgress(snapshot)).toEqual({ solved: 15, total: 73 });
+    expect(getTotalExerciseProgress(snapshot)).toEqual({ solved: 15, total: 122 });
     expect(getUnitCompletedExerciseIds('mohr-circle', snapshot)).toEqual(['mohr-q1', 'mohr-q3']);
     expect(getUnifiedCompletedExerciseIds(snapshot)).toContain('mohr-q1');
     expect(getUnifiedCompletedExerciseIds(snapshot)).toContain('mohr-q3');

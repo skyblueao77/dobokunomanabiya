@@ -21,9 +21,9 @@
 - [線形計画法（図解法〜シンプレックス・双対・輸送計画）](https://dobokunomanabiya.skyblueao77.workers.dev/unit/lp-optimization): 土木計画・資源配分で使われる線形計画法を全5章（定式化と図解法・シンプレックス法と二段階法・双対理論と相補性・感度分析と許容範囲・輸送問題と割当問題）と演習10問で体感しながら学べます。
 - [非線形計画法（最適性条件・狭義凸性・ニュートン法）](https://dobokunomanabiya.skyblueao77.workers.dev/unit/nlp-optimization): 制約なし非線形最適化の理論と数値計算を全3章（1階・2階最適性条件とヘッセ行列、狭義凸性と陰関数定理・包絡線定理、多変数ニュートン法と最急降下法の比較）と演習6問で学べます。
 - [片持ち梁の SFD・BMD とたわみ解析](https://dobokunomanabiya.skyblueao77.workers.dev/unit/cantilever-beam): 集中荷重・等分布荷重・自由端集中モーメントを受ける片持ち梁の固定端反力・SFD・BMD（下側引張正）と、断面二次モーメント I=bh³/12・弾性曲線 EI y″=−M(x) による自由端たわみ・たわみ角をリアルタイムに図解・演習できます。
-- [仮想仕事・エネルギー法と影響線](https://dobokunomanabiya.skyblueao77.workers.dev/unit/structural-energy-influence): 剛体の仮想仕事（機構法）、弾性体の仮想仕事（単位荷重法）、マクスウェル・ベッティの相反定理と影響線による移動荷重解析、カステリアーノの第1・第2定理および最小仕事の原理を全4章・演習8問で学べます。
+- [仮想仕事・エネルギー法と影響線](https://dobokunomanabiya.skyblueao77.workers.dev/unit/structural-energy-influence): 剛体の仮想仕事（機構法）、弾性体の仮想仕事（単位荷重法）、マクスウェル・ベッティの相反定理と影響線による移動荷重解析、カステリアーノの第1・第2定理および最小仕事の原理を全4章・演習20問で学べます。
 - [マトリックス構造力学（直接剛性法）](https://dobokunomanabiya.skyblueao77.workers.dev/unit/matrix-structural-analysis): 1次元ばね系（3×3）、2次元トラス（6×6座標変換）、2要素Euler-Bernoulli連続梁（Hermite形状関数）を例に、要素剛性行列の重ね合わせ、境界条件適用による縮小剛性行列 Kff、未知変位と支点反力・断面力の回収までを対話的に学べます。
-- [有限要素法 (FEM) コース（定式化・Excel・平面弾性）](https://dobokunomanabiya.skyblueao77.workers.dev/unit/finite-element-method): 弱形式・ガラーキン法による1D/2D定式化、Excel（MINVERSE/MMULT・UTF-8 BOM CSV/TSV出力対応）による直接数値実装、h細分化収束性・せん断ロッキング・最小3自由度拘束などの計算ポイント、定ひずみ三角形（CST）要素による平面応力・平面ひずみ解析を全4章・演習8問で習得できます。
+- [有限要素法 (FEM) コース（定式化・Excel・平面弾性）](https://dobokunomanabiya.skyblueao77.workers.dev/unit/finite-element-method): 弱形式・ガラーキン法による1D/2D定式化、Excel（MINVERSE/MMULT・UTF-8 BOM CSV/TSV出力対応）による直接数値実装、h細分化収束性・せん断ロッキング・最小3自由度拘束などの計算ポイント、定ひずみ三角形（CST）要素による平面応力・平面ひずみ解析を全4章・演習20問で習得できます。
 - [比エネルギー曲線・限界水深・跳水（Hydraulic Jump）](https://dobokunomanabiya.skyblueao77.workers.dev/unit/specific-energy-jump): 長方形断面開水路の比エネルギー E=h+q²/(2gh²)、限界水深 hc・最小比エネルギー E_min・交代水深を E-h 曲線で可視化し、射流からの跳水（ベランジェ式）による共役水深 h2 とエネルギー損失 ΔE をリアルタイム計算・演習できます。
 
 ## 単元別 Markdown リファレンス
