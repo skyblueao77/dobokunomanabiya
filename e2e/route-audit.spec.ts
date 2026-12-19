@@ -82,6 +82,9 @@ test.describe('Consolidated route audit (single pass per route across all checks
         // 1. Horizontal overflow check across all 4 viewports (ends back at 1280x800)
         for (const vp of VIEWPORTS) {
           await page.setViewportSize({ width: vp.width, height: vp.height });
+          // PortalHeader switches between inline nav and popover via matchMedia('(min-width: 62rem)')
+          await expect(page.locator('header.is-wide')).toHaveCount(vp.width >= 992 ? 1 : 0);
+          await waitForLayout(page);
           const overflow = await page.evaluate(() => ({
             scrollWidth: document.documentElement.scrollWidth,
             innerWidth: window.innerWidth,
