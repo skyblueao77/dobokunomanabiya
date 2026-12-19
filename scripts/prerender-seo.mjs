@@ -1031,7 +1031,7 @@ for (const locale of ['ja', 'en']) {
   }
 }
 
-// Crawler & AI agent files in both public/ and dist/
+// Crawler & AI agent files in dist/ only (avoid duplicating generated files in public/)
 const sitemapXml = generateSitemapXml(routes);
 const robotsTxt = generateRobotsTxt();
 const llmsTxtJa = generateLlmsTxt('ja');
@@ -1039,14 +1039,12 @@ const llmsFullTxtJa = generateLlmsFullTxt('ja');
 const llmsTxtEn = generateLlmsTxt('en');
 const llmsFullTxtEn = generateLlmsFullTxt('en');
 
-for (const targetDir of [publicDir, distDir]) {
-  writeUtf8Lf(path.join(targetDir, 'sitemap.xml'), sitemapXml);
-  writeUtf8Lf(path.join(targetDir, 'robots.txt'), robotsTxt);
-  writeUtf8Lf(path.join(targetDir, 'llms.txt'), llmsTxtJa);
-  writeUtf8Lf(path.join(targetDir, 'llms-full.txt'), llmsFullTxtJa);
-  writeUtf8Lf(path.join(targetDir, 'en', 'llms.txt'), llmsTxtEn);
-  writeUtf8Lf(path.join(targetDir, 'en', 'llms-full.txt'), llmsFullTxtEn);
-}
+writeUtf8Lf(path.join(distDir, 'sitemap.xml'), sitemapXml);
+writeUtf8Lf(path.join(distDir, 'robots.txt'), robotsTxt);
+writeUtf8Lf(path.join(distDir, 'llms.txt'), llmsTxtJa);
+writeUtf8Lf(path.join(distDir, 'llms-full.txt'), llmsFullTxtJa);
+writeUtf8Lf(path.join(distDir, 'en', 'llms.txt'), llmsTxtEn);
+writeUtf8Lf(path.join(distDir, 'en', 'llms-full.txt'), llmsFullTxtEn);
 
 const verifiedHtmlCount = verifyGeneratedOutputs(routes, notFoundDescriptors);
 console.log(

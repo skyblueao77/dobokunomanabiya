@@ -259,7 +259,7 @@ export const NlpCh2ConvexSensitivity: React.FC<NlpCh2Props> = ({
               <MathFormula
                 math={`\\mathbf{x}^*(\\theta) = (${round4(optRes.xStar[0])},\\; ${round4(optRes.xStar[1])})`}
               />{' '}
-              ／ <MathFormula math={`F^*(\\theta) = ${round4(optRes.fStar)}`} />
+              {t('／', '/')} <MathFormula math={`F^*(\\theta) = ${round4(optRes.fStar)}`} />
             </div>
             <div className="border-t border-[var(--border-subtle)] pt-2">
               <div className="font-bold text-blue-700 dark:text-blue-300 mb-1">

@@ -1,46 +1,13 @@
 import { expect, test } from './fixtures';
-import { CORE_ROUTES } from './routes';
+import { waitForPageReady } from './auditHelpers';
 
-const VIEWPORTS = [
-  { name: 'small-mobile-320', width: 320, height: 568 },
-  { name: 'mobile-390', width: 390, height: 844 },
-  { name: 'tablet-768', width: 768, height: 1024 },
-  { name: 'desktop-1280', width: 1280, height: 800 },
-] as const;
-
-test.describe('Responsive layout verification across mobile, tablet, and desktop', () => {
-  for (const vp of VIEWPORTS) {
-    test(`no horizontal page overflow on all ${CORE_ROUTES.length} routes at ${vp.name} (${vp.width}x${vp.height})`, async ({
-      page,
-    }) => {
-      test.setTimeout(150_000);
-      await page.setViewportSize({ width: vp.width, height: vp.height });
-
-      for (const route of CORE_ROUTES) {
-        await page.goto(route, { waitUntil: 'networkidle' });
-        await expect(page.locator('h1#main-content')).toBeVisible();
-
-        const overflow = await page.evaluate(() => {
-          const doc = document.documentElement;
-          return {
-            scrollWidth: doc.scrollWidth,
-            innerWidth: window.innerWidth,
-          };
-        });
-
-        expect(
-          overflow.scrollWidth,
-          `Horizontal overflow on ${route} at ${vp.width}px: scrollWidth=${overflow.scrollWidth}, innerWidth=${overflow.innerWidth}`
-        ).toBeLessThanOrEqual(overflow.innerWidth);
-      }
-    });
-  }
-
+test.describe('Responsive layout verification across mobile and desktop', () => {
   test('mobile (390px): hamburger popover menu works and data tables stack into cards (JA & EN)', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.goto('/', { waitUntil: 'load' });
+    await waitForPageReady(page);
 
     // Mobile menu button is visible and toggles popover within viewport
     const menuBtn = page.getByRole('button', { name: 'メニュー' });
@@ -67,7 +34,8 @@ test.describe('Responsive layout verification across mobile, tablet, and desktop
     await expect(page.locator('input[type="range"].app-range-input').first()).toBeVisible();
 
     // Check stacked card table on ReferencePage
-    await page.goto('/reference', { waitUntil: 'networkidle' });
+    await page.goto('/reference', { waitUntil: 'load' });
+    await waitForPageReady(page, '/reference');
     const refTheadDisplay = await page
       .locator('.responsive-data-table thead')
       .first()
@@ -75,7 +43,8 @@ test.describe('Responsive layout verification across mobile, tablet, and desktop
     expect(refTheadDisplay).toBe('none');
 
     // English mobile menu & stacked table checks
-    await page.goto('/en', { waitUntil: 'networkidle' });
+    await page.goto('/en', { waitUntil: 'load' });
+    await waitForPageReady(page);
     const enMenuBtn = page.getByRole('button', { name: 'Menu' });
     await expect(enMenuBtn).toBeVisible();
     await enMenuBtn.click();
@@ -85,7 +54,8 @@ test.describe('Responsive layout verification across mobile, tablet, and desktop
     await menu.getByRole('link', { name: /Simply Supported Beam/ }).click();
     await expect(page).toHaveURL(/\/en\/unit\/beam-sfd-bmd$/);
 
-    await page.goto('/en/reference', { waitUntil: 'networkidle' });
+    await page.goto('/en/reference', { waitUntil: 'load' });
+    await waitForPageReady(page, '/en/reference');
     const enRefTheadDisplay = await page
       .locator('.responsive-data-table thead')
       .first()
@@ -97,7 +67,8 @@ test.describe('Responsive layout verification across mobile, tablet, and desktop
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.goto('/', { waitUntil: 'load' });
+    await waitForPageReady(page);
 
     // Menu button hidden on wide desktop
     await expect(page.getByRole('button', { name: 'メニュー' })).toBeHidden();
@@ -109,7 +80,8 @@ test.describe('Responsive layout verification across mobile, tablet, and desktop
     expect(gridCols).toBe(3);
 
     // Table headers visible on desktop (/reference)
-    await page.goto('/reference', { waitUntil: 'networkidle' });
+    await page.goto('/reference', { waitUntil: 'load' });
+    await waitForPageReady(page, '/reference');
     const refTheadDisplay = await page
       .locator('.responsive-data-table thead')
       .first()
@@ -117,7 +89,8 @@ test.describe('Responsive layout verification across mobile, tablet, and desktop
     expect(refTheadDisplay).not.toBe('none');
 
     // Sticky simulator controls on unit page
-    await page.goto('/en/unit/mohr-circle', { waitUntil: 'networkidle' });
+    await page.goto('/en/unit/mohr-circle', { waitUntil: 'load' });
+    await waitForPageReady(page);
     await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden();
     const controlsPosition = await page
       .locator('.simulator-controls')

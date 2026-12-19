@@ -305,7 +305,8 @@ export const LpCh2Simplex: React.FC<LpCh2Props> = ({
               math={`\\begin{pmatrix} 2 & 0 & 1 \\\\ 0 & 4 & 0 \\\\ 1 & 2 & 0 \\end{pmatrix}\\begin{pmatrix} x_1 \\\\ x_2 \\\\ x_3 \\end{pmatrix} = \\begin{pmatrix} 11 \\\\ 12 \\\\ 9 \\end{pmatrix}`}
             />
             <p className="text-xs app-text-muted mt-1">
-              {t('ステップ', 'Step')} {gjStepIdx} / {gjRes.steps.length - 1}：
+              {t('ステップ', 'Step')} {gjStepIdx} / {gjRes.steps.length - 1}
+              {t('：', ': ')}
               <MathText text={formatSimplexTextTokens(currentGj.description)} />
             </p>
           </div>
@@ -479,7 +480,7 @@ export const LpCh2Simplex: React.FC<LpCh2Props> = ({
 
           {currentSim.status === 'optimal' && simRes.optimalObjective !== null && (
             <span className="rounded-lg bg-emerald-500/15 border border-emerald-500/35 px-3 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300 font-mono-num">
-              {t('最適解', 'Optimum')}: ({simRes.primalSolution.map((v) => formatRational(v)).join(', ')}) ／{' '}
+              {t('最適解', 'Optimum')}: ({simRes.primalSolution.map((v) => formatRational(v)).join(', ')}) {t('／', '/')}{' '}
               {t('最適値', 'Obj')}: {formatRational(simRes.optimalObjective)}
             </span>
           )}

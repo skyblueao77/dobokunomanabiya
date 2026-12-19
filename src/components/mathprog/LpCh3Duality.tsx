@@ -249,7 +249,9 @@ export const LpCh3Duality: React.FC<LpCh3Props> = ({
             {t('2. 想像：主問題・双対問題・相補性条件の連動検証', '2. Imagine: Primal, Dual & Complementary Slackness Verifier')}
           </h2>
           <span className="text-xs font-mono-num app-surface-subtle rounded px-2.5 py-1 font-semibold">
-            {t('最適値一致', 'Strong Duality')}：{formatRational(baseOpt)} {preset.unitLabel} ={' '}
+            {t('最適値一致', 'Strong Duality')}
+            {t('：', ': ')}
+            {formatRational(baseOpt)} {preset.unitLabel} ={' '}
             {formatRational(
               dualSummary.dualObjectiveCoeffs.reduce(
                 (acc, bVal, i) => acc + bVal * (sim.dualSolution[i] ?? 0),
@@ -415,7 +417,9 @@ export const LpCh3Duality: React.FC<LpCh3Props> = ({
                 math={`\\Delta ${preset.problem.sense === 'max' ? 'z' : 'w'}^* \\approx y_{${safeConIdx + 1}}^* \\cdot \\Delta b = ${formatRationalLatex(shadowPrice)} \\times (${deltaB}) = ${round3(predictedDeltaOpt)}`}
               />
               <p className="app-text-muted">
-                {t('予測最適値', 'Forecast opt.')}：{formatRational(baseOpt)} + ({round3(predictedDeltaOpt)}) ={' '}
+                {t('予測最適値', 'Forecast opt.')}
+                {t('：', ': ')}
+                {formatRational(baseOpt)} + ({round3(predictedDeltaOpt)}) ={' '}
                 <strong className="text-[var(--text-primary)]">
                   {round3(predictedNewOpt)} {preset.unitLabel}
                 </strong>
