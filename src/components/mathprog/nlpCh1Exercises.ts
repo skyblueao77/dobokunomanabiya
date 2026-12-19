@@ -161,7 +161,7 @@ export function buildNlpCh1Exercises(
       expectedValue: 12,
       tolerance: 0.1,
       unit: '',
-      inputHint: t('例: 12', 'e.g. 12'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '2階偏導関数を計算すると $f_{11} = 6x_1, f_{22} = 2, f_{12} = 0$ です。$(1, 1)$ を代入すると $D_1 = 6 > 0, D_2 = 12 > 0$（正定値＝局所最小点）となります。',
         'Evaluate $f_{11}(1,1) = 6$, $f_{22} = 2$, $f_{12} = 0$ to obtain $D_2 = 6 \\times 2 - 0 = 12 > 0$ (positive definite local min).'
@@ -193,7 +193,7 @@ export function buildNlpCh1Exercises(
       expectedValue: -1,
       tolerance: 0.05,
       unit: '',
-      inputHint: t('負号を含めて入力（例: -1）', 'Include sign (e.g. -1)'),
+      inputHint: t('負号を含めて入力', 'Include sign'),
       hint: t(
         '$(0, 1)$ で $f_{11} = -1 < 0, f_{22} = +1 > 0$ と主対角成分が異符号になるため、固有値が負と正に分かれ $D_2 < 0$（不定値＝鞍点）になります。',
         'At $(0, 1)$, $f_{11} = -1 < 0$ and $f_{22} = +1 > 0$, giving mixed-sign eigenvalues and $D_2 = -1 < 0$ (saddle).'
@@ -298,7 +298,7 @@ export function buildNlpCh1ParametricTemplates(
           expectedValue: ans,
           tolerance: 0.05,
           unit: '',
-          inputHint: t(`例: ${ans.toFixed(1)}`, `e.g. ${ans.toFixed(1)}`),
+          inputHint: t('数値を入力', 'Enter a number'),
           hint: t(
             '各項に $x_1, x_2$ を代入するか、完全平方 $f = (x_1 - 2)^2 + (x_1 - x_2 - 1)^2 + 5$ を用いると暗算でも検算できます。',
             'Substitute $(x_1, x_2)$ directly or use the sum-of-squares form $f = (x_1 - 2)^2 + (x_1 - x_2 - 1)^2 + 5$.'

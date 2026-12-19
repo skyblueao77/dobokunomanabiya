@@ -128,7 +128,7 @@ export function buildCh6ElasticDeformationExercises(
       expectedValue: 0.27,
       tolerance: 0.01,
       unit: '%',
-      inputHint: t('例: 0.27', 'e.g. 0.27'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '拘束弾性係数 $E_{\\text{oed}} = \\frac{E(1-\\nu)}{(1+\\nu)(1-2\\nu)} = 33.33$ MPa（$= 33{,}333.3$ kPa）を求め、$\\varepsilon_z = \\Delta\\sigma_z / E_{\\text{oed}}$ を % 表示（$\\times 100$）します。',
         'Compute $E_{\\text{oed}} = \\frac{30(0.8)}{1.2(0.6)} = 33.33$ MPa and convert $\\varepsilon_z = \\Delta\\sigma_z / E_{\\text{oed}}$ to %.'
@@ -169,7 +169,7 @@ export function buildCh6ElasticDeformationExercises(
       expectedValue: 3.58,
       tolerance: 0.1,
       unit: 'mm',
-      inputHint: t('例: 3.58', 'e.g. 3.58'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '$E = 25\\text{ MPa} = 25{,}000$ kPa に単位換算し、最後に $1000$ を掛けて mm へ変換します。',
         'Convert $E = 25\\text{ MPa} = 25{,}000$ kPa and multiply the result in meters by $1000$ for mm.'

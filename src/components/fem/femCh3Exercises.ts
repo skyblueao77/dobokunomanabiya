@@ -119,15 +119,15 @@ export function buildFemCh3Exercises(t: TranslateFn): Exercise[] {
       difficulty: 'standard',
       intentTag: 'calculation',
       statement: t(
-        '粗い CST 要素の曲げ剛性過大評価（せん断ロッキング）を評価するため、長さ $L = 2.0\\text{ m}$、高さ $H = 0.4\\text{ m}$、板厚 $t = 0.05\\text{ m}$（$I = tH^3/12$）、ヤング率 $E = 200\\text{ GPa}$ の長方形片持ち板の先端に下向きせん断荷重合計 $P = 100\\text{ kN}$ を載荷する。初等梁理論に基づく先端たわみ基準解 $\\delta_{\\text{beam}} = \\frac{P L^3}{3 E I}$ (mm) を求めよ。',
-        'To quantify CST shear locking, consider a cantilever plate ($L = 2.0\\text{ m}$, height $H = 0.4\\text{ m}$, thickness $t = 0.05\\text{ m}$, $E = 200\\text{ GPa}$) under a downward tip shear load $P = 100\\text{ kN}$. Find the Euler–Bernoulli benchmark tip deflection $\\delta_{\\text{beam}} = \\frac{P L^3}{3 E I}$ (mm).'
+        '粗い CST 要素（3節点定ひずみ三角形要素。詳細は第4章で導入）の曲げ剛性過大評価（せん断ロッキング）を評価するため、長さ $L = 2.0\\text{ m}$、高さ $H = 0.4\\text{ m}$、板厚 $t = 0.05\\text{ m}$（$I = tH^3/12$）、ヤング率 $E = 200\\text{ GPa}$ の長方形片持ち板の先端に下向きせん断荷重合計 $P = 100\\text{ kN}$ を載荷する。初等梁理論に基づく先端たわみ基準解 $\\delta_{\\text{beam}} = \\frac{P L^3}{3 E I}$ (mm) を求めよ。',
+        'To quantify shear locking in coarse CST (3-node Constant Strain Triangle; detailed in Ch. 4) meshes, consider a cantilever plate ($L = 2.0\\text{ m}$, height $H = 0.4\\text{ m}$, thickness $t = 0.05\\text{ m}$, $E = 200\\text{ GPa}$) under a downward tip shear load $P = 100\\text{ kN}$. Find the Euler–Bernoulli benchmark tip deflection $\\delta_{\\text{beam}} = \\frac{P L^3}{3 E I}$ (mm).'
       ),
       mathContext: 'I = \\frac{t H^3}{12},\\quad \\delta_{\\text{beam}} = \\frac{P L^3}{3 E I} \\times 1000\\;(\\text{mm})',
       kind: 'numeric',
       expectedValue: 5.0,
       tolerance: 0.05,
       unit: 'mm',
-      inputHint: t('例: 5.0', 'e.g. 5.0'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '断面二次モーメント $I = 0.05 \\times 0.4^3 / 12 = 2.667\\times 10^{-4}\\text{ m}^4$、$EI = 53{,}333.3\\text{ kN}\\cdot\\text{m}^2$ より $\\delta_{\\text{beam}}$ を計算します（$1\\times 1$ CST では約 1/3 程度しかたわまずロッキングが生じます）。',
         'Compute $I = 0.05 \\times 0.4^3 / 12$ and $EI = 53{,}333.3$ kN·m² (a $1\\times 1$ CST mesh recovers only ~30% of this deflection due to locking).'

@@ -216,7 +216,7 @@ export function buildCantileverExercises(
       expectedValue: -80,
       tolerance: 0.2,
       unit: 'kN·m',
-      inputHint: t('上側引張＝負号を付けて入力（例: -80）', 'Include negative sign for hogging (e.g. -80)'),
+      inputHint: t('上側引張＝負号を付けて入力', 'Include negative sign for hogging'),
       hint: t(
         '下向き荷重を受ける片持ち梁は上縁が引張（負の曲げモーメント）になります。大きさ $10\\times 3 + 4\\times 25/2 = 80$ にマイナスを付けます。',
         'Downward loads put the top fiber in tension (negative bending moment). Negate magnitude $10\\times 3 + 4\\times 25/2 = 80$.'
@@ -258,7 +258,7 @@ export function buildCantileverExercises(
       expectedValue: 6.83,
       tolerance: 0.06,
       unit: 'mm',
-      inputHint: t('例: 6.83', 'e.g. 6.83'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '$P$ によるたわみ $15\\times 64 / (3\\times 75000) \\times 1000 = 4.267$ mm と $w$ によるたわみ $6\\times 256 / (8\\times 75000) \\times 1000 = 2.56$ mm を足し合わせます。',
         'Sum point-load deflection ($4.267$ mm) and UDL deflection ($2.560$ mm).'
@@ -300,7 +300,7 @@ export function buildCantileverExercises(
       expectedValue: 40,
       tolerance: 0.2,
       unit: 'kN',
-      inputHint: t('例: 40', 'e.g. 40'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '$\\delta_{\\text{allow}} = 9.0\\text{ mm} = 0.009\\text{ m}$ に換算し、$P_{\\max} = 3 \\times 40000 \\times 0.009 / 27$ を計算します。',
         'Convert $\\delta_{\\text{allow}} = 0.009$ m and solve $P_{\\max} = 3 EI \\delta_{\\text{allow}} / L^3$.'
@@ -349,7 +349,7 @@ export function buildCantileverExercises(
       expectedValue: 49,
       tolerance: 0.1,
       unit: 'kN',
-      inputHint: t('例: 49', 'e.g. 49'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '集中モーメント $M_0$ は純粋な偶力であり鉛直方向の合力はゼロです。鉛直力のつり合いだけで $R_A = P + wL$ と決まります。',
         'Tip couple $M_0$ produces zero net vertical force, so vertical equilibrium alone gives $R_A = P + wL$.'
@@ -477,7 +477,7 @@ export function buildCantileverParametricTemplates(
           expectedValue: ans,
           tolerance: 0.25,
           unit: 'kN·m',
-          inputHint: t(`例: ${ans.toFixed(1)}`, `e.g. ${ans.toFixed(1)}`),
+          inputHint: t('数値を入力', 'Enter a number'),
           hint: t(
             '集中荷重・等分布荷重・自由端モーメントの3つがすべて固定端に同じ向き（上側引張＝負のモーメント）を生じるため、大きさをそのまま合計できます。',
             'All three loads produce hogging tension on the top fiber at support A, so sum their moment magnitudes directly.'
@@ -537,7 +537,7 @@ export function buildCantileverParametricTemplates(
           expectedValue: ans,
           tolerance: Math.max(0.15, roundTo(ans * 0.015, 2)),
           unit: 'mm',
-          inputHint: t(`例: ${ans.toFixed(2)}`, `e.g. ${ans.toFixed(2)}`),
+          inputHint: t('数値を入力', 'Enter a number'),
           hint: t(
             `まず曲げ剛性 $EI = ${roundTo(res.flexuralRigidity, 1)}$ kN·m² を求め、先端集中荷重と等分布荷重による自由端たわみを重ね合わせて mm 換算（$\\times 1000$）します。`,
             `First compute $EI = ${roundTo(res.flexuralRigidity, 1)}$ kN·m², superpose point-load and UDL tip deflections, and multiply by 1000 to convert m to mm.`

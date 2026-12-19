@@ -33,7 +33,7 @@ export function buildEnergyCh4Exercises(
       expectedValue: 36,
       tolerance: 0.1,
       unit: 'kN',
-      inputHint: t('例: 36', 'e.g. 36'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         'B端からの距離を $s$ とおくと $M(s) = R_B s - w s^2/2$。$\\int_0^L s(R_B s - w s^2/2)\\,ds = R_B L^3/3 - wL^4/8 = 0$ より $R_B = \\frac{3}{8}wL$ となります。',
         'With distance $s$ from roller B, $M(s) = R_B s - w s^2/2$. Solving $\\int_0^L s(R_B s - w s^2/2)\\,ds = R_B L^3/3 - wL^4/8 = 0$ yields $R_B = \\frac{3}{8}wL$.'
@@ -76,7 +76,7 @@ export function buildEnergyCh4Exercises(
       expectedValue: 36,
       tolerance: 0.2,
       unit: 'kN·m',
-      inputHint: t('例: 36', 'e.g. 36'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         'カステリアーノの定理より $R_B = \\frac{5}{16}P = 10$ kN。したがって $M_A = 10 \\times 6 - 32 \\times 3 = -36$ kN·m です。',
         "By Castigliano's theorem, $R_B = \\frac{5}{16}P = 10$ kN. Then $M_A = 10 \\times 6 - 32 \\times 3 = -36$ kN·m."
@@ -120,7 +120,7 @@ export function buildEnergyCh4Exercises(
       expectedValue: 28,
       tolerance: 0.2,
       unit: 'kN',
-      inputHint: t('例: 28', 'e.g. 28'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '分子は $54 \\times 4^2 \\times (18 - 4) = 54 \\times 16 \\times 14 = 12{,}096$、分母は $2 \\times 6^3 = 432$ となり整数で割り切れます。',
         'Numerator $54 \\times 4^2 \\times (18 - 4) = 12{,}096$ divides cleanly by denominator $2 \\times 6^3 = 432$.'
@@ -160,7 +160,7 @@ export function buildEnergyCh4Exercises(
       expectedValue: 20,
       tolerance: 0.1,
       unit: 'mm',
-      inputHint: t('例: 20', 'e.g. 20'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '$d\\Pi/du = 0$ より $u^* = P/k = 50 / 2500 = 0.020$ m が得られます。1000 倍して mm に換算します。',
         '$d\\Pi/du = 0$ gives $u^* = 50/2500 = 0.020$ m; multiply by 1000 for mm.'

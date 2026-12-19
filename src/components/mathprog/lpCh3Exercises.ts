@@ -138,7 +138,7 @@ export function buildLpCh3Exercises(
       expectedValue: 20,
       tolerance: 0.1,
       unit: '',
-      inputHint: t('例: 20', 'e.g. 20'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '$x_1^* = 6 > 0,\\; x_2^* = 4 > 0$ より相補性条件から両方の双対制約が等号で成り立ちます：$2y_1^* + y_2^* = 40,\\; y_1^* + y_2^* = 30$。',
         'Since both $x_1^*, x_2^* > 0$, complementary slackness enforces equality in both dual constraints.'
@@ -178,7 +178,7 @@ export function buildLpCh3Exercises(
       expectedValue: 2,
       tolerance: 0.05,
       unit: '',
-      inputHint: t('例: 2', 'e.g. 2'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '$s_2^* = 4 > 0$ より $y_2^* = 0$。また $x_1^*, x_2^* > 0$ より $3y_1^* = 12 \\implies y_1^* = 4$、続いて $2(4) + y_3^* = 10$ を解きます。',
         '$s_2^* > 0 \\implies y_2^* = 0$. Since $x_1^*, x_2^* > 0$, $3y_1^* = 12 \\implies y_1^* = 4$, leaving $2(4) + y_3^* = 10$.'
@@ -339,7 +339,7 @@ export function buildLpCh3ParametricTemplates(
           expectedValue: ans,
           tolerance: 0.05,
           unit: '',
-          inputHint: t(`例: ${ans.toFixed(2)}`, `e.g. ${ans.toFixed(2)}`),
+          inputHint: t('数値を入力', 'Enter a number'),
           hint: t(
             '強双対定理より $z^* = \\sum b_i y_i^*$ となるため、第 $i$ 制約の右辺 $b_i$ に対する感度はシャドー・プライス $y_i^*$ に等しくなります。',
             'By strong duality $z^* = \\sum b_i y_i^*$, marginal sensitivity to $b_i$ equals its shadow price $y_i^*$.'

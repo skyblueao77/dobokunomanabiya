@@ -52,10 +52,10 @@ describe('curriculum', () => {
       'specific-energy-jump',
     ]);
     expect(getUnitsBySubject('soil').map((u) => u.id)).toEqual([
-      'geomechanics-continuum',
-      'soil-strain-shear',
       'mohr-circle',
       'rankine-earth-pressure',
+      'soil-strain-shear',
+      'geomechanics-continuum',
     ]);
     expect(getUnitsBySubject('math-programming').map((u) => u.id)).toEqual([
       'lp-optimization',

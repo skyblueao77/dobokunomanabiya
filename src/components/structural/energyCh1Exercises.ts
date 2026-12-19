@@ -43,7 +43,7 @@ export function buildEnergyCh1Exercises(
       expectedValue: 30,
       tolerance: 0.1,
       unit: 'kN',
-      inputHint: t('例: 30', 'e.g. 30'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '支点 B を回転中心として剛体回転させると、荷重 $P$ の位置の下向き仮想変位（上向きを正とした逆符号）は $\\delta_A (L - a)/L = 1 \\times (8 - 2)/8 = 0.75$ です。',
         'Rotating rigidly about support B gives an upward virtual displacement at $P$ of $\\delta_A (L - a)/L = 1 \\times (8 - 2)/8 = 0.75$.'
@@ -86,7 +86,7 @@ export function buildEnergyCh1Exercises(
       expectedValue: 24,
       tolerance: 0.1,
       unit: 'kN·m',
-      inputHint: t('例: 24', 'e.g. 24'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         'ヒンジの垂下量 $\\delta_C = (3 \\times 3 / 6)\\delta\\theta = 1.5\\,\\delta\\theta$。荷重点 $a = 2$ m は $x_C = 3$ m までの比例配分で $\\delta y(2) = (2/3)\\delta_C = 1.0\\,\\delta\\theta$ となります。',
         'Hinge drop $\\delta_C = (3 \\times 3 / 6)\\delta\\theta = 1.5\\,\\delta\\theta$. By linear interpolation along $[0, 3]$, $\\delta y(2) = (2/3)\\delta_C = 1.0\\,\\delta\\theta$.'
@@ -130,7 +130,7 @@ export function buildEnergyCh1Exercises(
       expectedValue: 12,
       tolerance: 0.1,
       unit: 'kN',
-      inputHint: t('例: 12', 'e.g. 12'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '荷重 $P$ が切断面より右側（$a = 5 > x_C = 3$）にあるため、左支点 A を含む剛体部分は動きませんが、右部分が $(L - a)/L \\cdot \\delta_V$ だけ上昇し、外力仕事 $P(L - a)/L$ が得られます。',
         'Because $a = 5 > x_C = 3$, the right rigid segment moves upward by $(L-a)/L$, giving $V_C = P(L-a)/L$.'
@@ -170,7 +170,7 @@ export function buildEnergyCh1Exercises(
       expectedValue: 30,
       tolerance: 0.2,
       unit: 'kN',
-      inputHint: t('例: 30', 'e.g. 30'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '仮想ヒンジのたわみ係数 $x_C(L - x_C)/L = 4\\times 6/10 = 2.4$ m/rad で $M_C = 72$ kN·m を割ります。',
         'Divide $M_C = 72$ kN·m by the virtual hinge deflection factor $x_C(L-x_C)/L = 2.4$ m/rad.'
@@ -297,7 +297,7 @@ export function buildEnergyCh1ParametricTemplates(
           expectedValue: ans,
           tolerance: 0.2,
           unit: 'kN·m',
-          inputHint: t(`例: ${ans.toFixed(1)}`, `e.g. ${ans.toFixed(1)}`),
+          inputHint: t('数値を入力', 'Enter a number'),
           hint: t(
             `ヒンジ点 C の垂下量は $\\delta_C = x_C(L-x_C)/L = ${deltaHinge}$ m/rad、荷重点の仮想変位は比例配分で $\\delta y(a) = ${deltaLoad}$ m/rad です。`,
             `Hinge drop is $\\delta_C = x_C(L-x_C)/L = ${deltaHinge}$ m/rad, and linear interpolation gives load displacement $\\delta y(a) = ${deltaLoad}$ m/rad.`

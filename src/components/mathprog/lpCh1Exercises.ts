@@ -122,7 +122,7 @@ export function buildLpCh1Exercises(
       expectedValue: 48,
       tolerance: 0.1,
       unit: '',
-      inputHint: t('例: 48', 'e.g. 48'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '2直線の交点 $x_1 + x_2 = 10$ と $2x_1 + x_2 = 14$ より $(x_1, x_2) = (4, 6)$ が求まり、他の端点 $(7, 0)$・$(0, 10)$ と目的値を比較します。',
         'Intersecting $x_1 + x_2 = 10$ and $2x_1 + x_2 = 14$ yields $(4, 6)$; compare against $(7, 0)$ and $(0, 10)$.'
@@ -154,7 +154,7 @@ export function buildLpCh1Exercises(
       expectedValue: 10,
       tolerance: 0.1,
       unit: '',
-      inputHint: t('例: 10', 'e.g. 10'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '傾き $-c_1/5$ が制約直線 $2x_1 + x_2 = 12$ の傾き $-2$ に一致するとき、両端点 $(4,4)$ と $(6,0)$ の目的値が等しくなります。',
         'Match isoprofit slope $-c_1/5 = -2$, or equate $z(6,0) = 6c_1$ and $z(4,4) = 4c_1 + 20$.'
@@ -285,7 +285,7 @@ export function buildLpCh1ParametricTemplates(
           expectedValue: ans,
           tolerance: 0.2,
           unit: t('百万円', 'M JPY'),
-          inputHint: t(`例: ${ans.toFixed(0)}`, `e.g. ${ans.toFixed(0)}`),
+          inputHint: t('数値を入力', 'Enter a number'),
           hint: t(
             `制約境界 $2x_1 + x_2 = ${b1}$ と $x_1 + 2x_2 = ${b2}$ の交点が $x_1 \\le 7$ を満たし、目的関数の傾きは 2 制約の傾きの間にあります。`,
             `Intersection of $2x_1 + x_2 = ${b1}$ and $x_1 + 2x_2 = ${b2}$ satisfies $x_1 \\le 7$, and the objective slope lies between the two active constraint slopes.`

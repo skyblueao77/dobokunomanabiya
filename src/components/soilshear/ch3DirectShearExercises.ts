@@ -167,7 +167,7 @@ export function buildSoilShearCh3Exercises(
       expectedValue: 87.29,
       tolerance: 0.4,
       unit: '%',
-      inputHint: t('例: 87.29', 'e.g. 87.29'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '円形上下箱の重なり面積式 $\\frac{A(\\delta)}{A_0} = \\frac{2}{\\pi}\\left(\\arccos\\frac{\\delta}{D} - \\frac{\\delta}{D}\\sqrt{1 - (\\frac{\\delta}{D})^2}\\right)$ に $\\delta / D = 0.1$ を代入します。',
         'Substitute $\\delta/D = 0.1$ into $\\frac{A(\\delta)}{A_0} = \\frac{2}{\\pi}\\left(\\arccos\\frac{\\delta}{D} - \\frac{\\delta}{D}\\sqrt{1 - (\\delta/D)^2}\\right)$.'
@@ -206,7 +206,7 @@ export function buildSoilShearCh3Exercises(
       expectedValue: 12,
       tolerance: 0.2,
       unit: 'kPa',
-      inputHint: t('例: 12', 'e.g. 12'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '密な砂では粒子の噛み合わせ（正のダイレイタンシー）を乗り越える余分な抵抗により、低応力域の包絡線が上方に張り出して見かけの粘着力 $c_{\\text{app}} = c + 12$ kPa（$= 12$ kPa）が現れます。',
         'Particle interlocking dilates the specimen and generates an apparent cohesion intercept $c_{\\text{app}} = c + 12 = 12$ kPa.'
@@ -329,7 +329,7 @@ export function buildSoilShearCh3ParametricTemplates(
           expectedValue: ans,
           tolerance: tol,
           unit: 'kPa',
-          inputHint: t(`例: ${ans.toFixed(1)}`, `e.g. ${ans.toFixed(1)}`),
+          inputHint: t('数値を入力', 'Enter a number'),
           hint: t(
             '緩い砂の定圧試験ではピーク膨張項がないため、モールのクーロン破壊規準 $\\tau_f = c + \\sigma \\tan\\phi_{cv}$ をそのまま適用します。',
             'In loose soil under constant pressure without dilation peak, apply the Coulomb failure law $\\tau_f = c + \\sigma \\tan\\phi_{cv}$ directly.'

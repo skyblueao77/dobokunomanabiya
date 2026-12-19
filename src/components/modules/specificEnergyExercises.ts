@@ -217,7 +217,7 @@ export function buildEnergyExercises(
       expectedValue: 3.61,
       tolerance: 0.04,
       unit: '',
-      inputHint: t('例: 3.61', 'e.g. 3.61'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '$v_1 = 8.0 / (2.0 \\times 0.50) = 8.0$ m/s、$\\sqrt{9.80665 \\times 0.50} \\approx 2.214$ m/s より $Fr_1$ を計算します。',
         'Compute $v_1 = 8.0$ m/s and wave speed $c_1 = \\sqrt{9.80665 \\times 0.50} \\approx 2.214$ m/s.'
@@ -249,7 +249,7 @@ export function buildEnergyExercises(
       expectedValue: 12.53,
       tolerance: 0.1,
       unit: 'm³/s',
-      inputHint: t('例: 12.53', 'e.g. 12.53'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '限界流では $Fr_c = 1$ すなわち $v_c = \\sqrt{g h_c} = \\sqrt{9.80665} \\approx 3.132$ m/s となるため、これに断面積 $B h_c = 4.0$ m² を掛けます。',
         'At critical flow, $v_c = \\sqrt{g h_c} = \\sqrt{9.80665} \\approx 3.132$ m/s; multiply by area $B h_c = 4.0$ m².'
@@ -281,7 +281,7 @@ export function buildEnergyExercises(
       expectedValue: 4.88,
       tolerance: 0.08,
       unit: 'm',
-      inputHint: t('例: 4.88', 'e.g. 4.88'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '分子 $(3.376 - 0.40)^3 \\approx 26.36$ を分母 $4 \\times 0.40 \\times 3.376 \\approx 5.402$ で割ります。',
         'Divide $(3.376 - 0.40)^3 \\approx 26.36$ by $4 \\times 0.40 \\times 3.376 \\approx 5.402$.'
@@ -391,7 +391,7 @@ export function buildEnergyParametricTemplates(
           expectedValue: ans,
           tolerance: 0.02,
           unit: 'm',
-          inputHint: t(`例: ${ans.toFixed(2)}`, `e.g. ${ans.toFixed(2)}`),
+          inputHint: t('数値を入力', 'Enter a number'),
           hint: t(
             `単位幅流量 $q = Q/B = ${roundTo(res.unitDischarge, 3)}$ m²/s を用いて $h_c = (q^2 / 9.80665)^{1/3}$ を計算します。`,
             `Compute unit discharge $q = Q/B = ${roundTo(res.unitDischarge, 3)}$ m²/s and then $h_c = (q^2 / 9.80665)^{1/3}$.`
@@ -446,7 +446,7 @@ export function buildEnergyParametricTemplates(
           expectedValue: ans,
           tolerance: 0.03,
           unit: 'm',
-          inputHint: t(`例: ${ans.toFixed(2)}`, `e.g. ${ans.toFixed(2)}`),
+          inputHint: t('数値を入力', 'Enter a number'),
           hint: t(
             `上流側フルード数 $Fr_1 = ${roundTo(res.froude1, 3)}$ を求め、ベランジェの共役水深比の式へ代入します。`,
             `Find upstream Froude number $Fr_1 = ${roundTo(res.froude1, 3)}$ and apply the Belanger sequent depth equation.`

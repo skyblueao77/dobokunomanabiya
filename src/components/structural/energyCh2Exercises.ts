@@ -43,7 +43,7 @@ export function buildEnergyCh2Exercises(
       expectedValue: 80,
       tolerance: 0.5,
       unit: 'mm',
-      inputHint: t('例: 80', 'e.g. 80'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '$M(x) = -15(4 - x)$、先端に仮想単位荷重 $\\bar{P} = 1$ を載せたときのモーメントは $\\bar{M}(x) = -(4 - x)$ です。積 $\\bar{M}M$ は正になります。',
         'Real moment $M(x) = -15(4 - x)$ and virtual moment under $\\bar{P} = 1$ is $\\bar{M}(x) = -(4 - x)$, so $\\bar{M}M$ is positive.'
@@ -86,7 +86,7 @@ export function buildEnergyCh2Exercises(
       expectedValue: 20,
       tolerance: 0.2,
       unit: 'mm',
-      inputHint: t('例: 20', 'e.g. 20'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '対称性を利用して $0$ から $L/2$ までの積分を2倍すると $\\delta_{\\text{mid}} = \\frac{P L^3}{48 E I}$ が導けます。',
         'Using symmetry, twice the integral over $[0, L/2]$ gives $\\delta_{\\text{mid}} = \\frac{P L^3}{48 E I}$.'
@@ -129,7 +129,7 @@ export function buildEnergyCh2Exercises(
       expectedValue: 32,
       tolerance: 0.2,
       unit: 'mrad',
-      inputHint: t('1 rad = 1000 mrad（例: 32）', '1 rad = 1000 mrad (e.g. 32)'),
+      inputHint: t('1 rad = 1000 mrad', '1 rad = 1000 mrad'),
       hint: t(
         '先端に時計回り単位偶力 $\\bar{M}_0 = 1$ を載せると全スパンで $\\bar{M}(x) = -1$ となります。$\\theta_B = \\frac{20 \\times 16}{2 \\times 5000}$ rad を 1000 倍して mrad に換算します。',
         'A unit tip couple sets $\\bar{M}(x) = -1$ along the span. Compute $\\frac{20 \\times 16}{2 \\times 5000}$ rad and multiply by 1000 for mrad.'
@@ -168,7 +168,7 @@ export function buildEnergyCh2Exercises(
       expectedValue: 5,
       tolerance: 0.05,
       unit: 'mm',
-      inputHint: t('例: 5.0', 'e.g. 5.0'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '実荷重 $P=36$ kN による部材軸力は $N = -36\\times 5/6 = -30$ kN、単位荷重 $\\bar{P}=1$ による仮想軸力は $n = -5/6$ です。2部材分（$\\times 2$）を合計して 1000 倍（mm 換算）します。',
         'Real force is $N = -36(5/6) = -30$ kN, virtual force is $n = -5/6$. Sum over 2 members and multiply by 1000 for mm.'
@@ -297,7 +297,7 @@ export function buildEnergyCh2ParametricTemplates(
           expectedValue: ans,
           tolerance: Math.max(0.15, roundTo(ans * 0.015, 2)),
           unit: 'mm',
-          inputHint: t(`例: ${ans.toFixed(1)}`, `e.g. ${ans.toFixed(1)}`),
+          inputHint: t('数値を入力', 'Enter a number'),
           hint: t(
             '中央に仮想単位荷重 $\\bar{P} = 1$ を載せたときの $\\bar{M}(x)$ との積を積分し、集中荷重項と等分布荷重項を重ね合わせて mm 換算します。',
             'Integrate real moment against $\\bar{M}(x)$ from a unit midspan load, sum the point-load and UDL contributions, and convert to mm.'

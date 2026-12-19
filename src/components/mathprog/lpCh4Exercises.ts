@@ -139,7 +139,7 @@ export function buildLpCh4Exercises(
       expectedValue: -4,
       tolerance: 0.1,
       unit: '',
-      inputHint: t('負号を含めて入力（例: -4）', 'Include sign (e.g. -4)'),
+      inputHint: t('負号を含めて入力', 'Include sign'),
       hint: t(
         '$x_1 = 3 + \\frac{3}{4}\\Delta b_1 \\ge 0$ を解くと下限が得られ、$x_3 = 9 - \\frac{1}{4}\\Delta b_1 \\ge 0$ から上限 $+36$ が得られます。',
         'Solving $3 + \\frac{3}{4}\\Delta b_1 \\ge 0$ gives the lower bound; $9 - \\frac{1}{4}\\Delta b_1 \\ge 0$ gives the upper bound $+36$.'
@@ -176,7 +176,7 @@ export function buildLpCh4Exercises(
       expectedValue: 96,
       tolerance: 0.2,
       unit: '',
-      inputHint: t('例: 96', 'e.g. 96'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '$\\Delta c_3 = +2$ は最適基底を変化させない範囲内であるため、再計算なしで $z^*_{\\text{new}} = 78 + 9 \\times 2$ と求まります。',
         'Since $\\Delta c_3 = +2$ keeps the same basis $(x_1, x_3) = (3, 9)$ optimal, simply evaluate $z^*_{\\text{new}} = 78 + 9 \\times 2$.'

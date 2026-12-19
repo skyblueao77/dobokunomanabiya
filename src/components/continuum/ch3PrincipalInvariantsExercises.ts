@@ -116,7 +116,7 @@ export function buildCh3PrincipalInvariantsExercises(
       expectedValue: 3600,
       tolerance: 10,
       unit: 'kPa²',
-      inputHint: t('例: 3600', 'e.g. 3600'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '$J_2 = \\frac{1}{6}\\left[(\\sigma_1-\\sigma_2)^2 + (\\sigma_2-\\sigma_3)^2 + (\\sigma_3-\\sigma_1)^2\\right]$ に差 $60, 60, -120$ を代入します。',
         'Substitute differences $60, 60, -120$ into $J_2 = \\frac{1}{6}[(\\sigma_1-\\sigma_2)^2 + (\\sigma_2-\\sigma_3)^2 + (\\sigma_3-\\sigma_1)^2]$.'
@@ -150,7 +150,7 @@ export function buildCh3PrincipalInvariantsExercises(
       expectedValue: 50,
       tolerance: 0.5,
       unit: 'kPa',
-      inputHint: t('例: 50', 'e.g. 50'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '$x$-$y$ 平面の2次固有値から $130 \\pm \\sqrt{30^2 + 40^2} = 180, 80$ kPa が得られ、第3主応力 $\\sigma_z = 100$ kPa が中間主応力 $\\sigma_2$ になります。',
         'Plane-$xy$ eigenvalues give $130 \\pm \\sqrt{30^2 + 40^2} = 180, 80$ kPa, while $\\sigma_z = 100$ kPa sits as intermediate $\\sigma_2$.'

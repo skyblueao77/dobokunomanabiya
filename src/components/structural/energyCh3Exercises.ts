@@ -39,7 +39,7 @@ export function buildEnergyCh3Exercises(
       expectedValue: 9.0,
       tolerance: 0.05,
       unit: 'mm',
-      inputHint: t('例: 9.0', 'e.g. 9.0'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         'ベッティの相反定理 $P_1\\,\\delta_{AB} = P_2\\,\\delta_{BA}$ に $P_1 = 20$ kN、$P_2 = 30$ kN、$\\delta_{BA} = 6.0$ mm を代入します。',
         'Substitute $P_1 = 20$ kN, $P_2 = 30$ kN, and $\\delta_{BA} = 6.0$ mm into $P_1\\,\\delta_{AB} = P_2\\,\\delta_{BA}$.'
@@ -82,7 +82,7 @@ export function buildEnergyCh3Exercises(
       expectedValue: 120,
       tolerance: 0.5,
       unit: 'kN·m',
-      inputHint: t('例: 120', 'e.g. 120'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '$M_C$ の影響線は $x = x_C = 4$ m で頂点 $x_C(L - x_C)/L = 4 \\times 6 / 10 = 2.4$ m をとる三角形です。',
         'The influence line for $M_C$ peaks at $x = x_C = 4$ m with ordinate $x_C(L - x_C)/L = 4 \\times 6 / 10 = 2.4$ m.'
@@ -127,7 +127,7 @@ export function buildEnergyCh3Exercises(
       expectedValue: 16,
       tolerance: 0.1,
       unit: 'kN',
-      inputHint: t('例: 16', 'e.g. 16'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '荷重が断面 C より右側（$x = 6 > 4$）にあるため $V_C = R_A = (L - x)/L \\cdot P$ で正値になります。',
         'Since the load acts right of C ($x = 6 > 4$), $V_C = R_A = P(L - x)/L$ is positive.'
@@ -168,7 +168,7 @@ export function buildEnergyCh3Exercises(
       expectedValue: 120,
       tolerance: 0.5,
       unit: 'kN·m',
-      inputHint: t('例: 120', 'e.g. 120'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '$x = 4$ m の縦距は $2.4$ m、左半分の直線補間で $x = 2$ m の縦距はその半分 $1.2$ m となります。',
         'Ordinate at $x = 4$ m is $2.4$ m; linear interpolation to $x = 2$ m gives half that ordinate, $1.2$ m.'

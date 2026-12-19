@@ -152,7 +152,7 @@ export function buildBeamExercises(
       expectedValue: 15,
       tolerance: 0.1,
       unit: 'kN',
-      inputHint: t('例: 15', 'e.g. 15'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '荷重 $P$ から遠い方の支点 B には小さな反力 $P(a/L)$ が生じます。$R_A + R_B = 60$ kN の検算も使えます。',
         'The farther support B takes the smaller fraction $P(a/L)$. Verify $R_A + R_B = 60$ kN.'
@@ -184,7 +184,7 @@ export function buildBeamExercises(
       expectedValue: 12,
       tolerance: 0.1,
       unit: 'kN/m',
-      inputHint: t('例: 12', 'e.g. 12'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '等分布荷重のみの単純梁における中央最大曲げモーメント $M_{\\max} = wL^2/8$ を $w$ について解きます。',
         'Solve $M_{\\max} = wL^2/8 = M_{\\text{allow}}$ for $w$.'
@@ -216,7 +216,7 @@ export function buildBeamExercises(
       expectedValue: 125,
       tolerance: 0.5,
       unit: 'kN·m',
-      inputHint: t('例: 125', 'e.g. 125'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         'まず左反力 $R_A = 40(6/8) + 10(8/2) = 70$ kN を求めます。$x = 2^+$ で $V(2^+) = 70 - 20 - 40 = +10$ kN $> 0$ なので、最大点は $x > 2$ 区間にあり $10 - 10(x-2) = 0$ より $x_0 = 3$ m となります。',
         'First compute $R_A = 40(6/8) + 10(4) = 70$ kN. At $x = 2^+$, $V(2^+) = 70 - 20 - 40 = +10$ kN $> 0$, so $V(x) = 0$ occurs at $x_0 = 3.0$ m in the right segment.'
@@ -252,7 +252,7 @@ export function buildBeamExercises(
       expectedValue: -10,
       tolerance: 0.1,
       unit: 'kN',
-      inputHint: t('負号を含めて入力（例: -10）', 'Include sign (e.g. -10)'),
+      inputHint: t('負号を含めて入力', 'Include sign'),
       hint: t(
         '左反力 $R_A = 30 \\times (6 - 2) / 6 = 20$ kN です。$x > a$ の区間では下向き荷重 $P = 30$ kN が差し引かれ、$V = 20 - 30$ となります。',
         'Left reaction is $R_A = 30(6 - 2)/6 = 20$ kN. Past $x = a$, subtracting downward load $P = 30$ kN yields $V = 20 - 30$.'
@@ -366,7 +366,7 @@ export function buildBeamParametricTemplates(
           expectedValue: ans,
           tolerance: 0.25,
           unit: 'kN·m',
-          inputHint: t(`例: ${ans.toFixed(1)}`, `e.g. ${ans.toFixed(1)}`),
+          inputHint: t('数値を入力', 'Enter a number'),
           hint: t(
             `まず支点反力 $R_A = ${roundTo(res.ra, 2)}$ kN を求め、せん断力図 $V(x)$ がゼロを横切る位置 $x = ${roundTo(res.maxMomentPos, 2)}$ m での曲げモーメントを計算します。`,
             `First find left reaction $R_A = ${roundTo(res.ra, 2)}$ kN, then evaluate the bending moment where shear $V(x)$ crosses zero ($x = ${roundTo(res.maxMomentPos, 2)}$ m).`
@@ -421,7 +421,7 @@ export function buildBeamParametricTemplates(
           expectedValue: ans,
           tolerance: 0.15,
           unit: 'kN',
-          inputHint: t(`例: ${ans.toFixed(1)}`, `e.g. ${ans.toFixed(1)}`),
+          inputHint: t('数値を入力', 'Enter a number'),
           hint: t(
             '集中荷重と等分布荷重のそれぞれが支点 A に与える分担反力を重ね合わせます。',
             'Superpose the reaction contributions from the point load and the UDL.'

@@ -195,7 +195,7 @@ export function buildMohrExercises(
       expectedValue: 40,
       tolerance: 0.5,
       unit: 'kPa',
-      inputHint: t('例: 40', 'e.g. 40'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         'モール円の半径 $R = (\\sigma_1 - \\sigma_3)/2 = 80$ kPa、円上の角度 $2\\theta = 30^\\circ$ より $\\tau_\\theta = R\\sin(2\\theta)$ で求まります。',
         'Radius is $R = (\\sigma_1 - \\sigma_3)/2 = 80$ kPa and circle angle is $2\\theta = 30^\\circ$, giving $\\tau_\\theta = R\\sin(2\\theta)$.'
@@ -239,7 +239,7 @@ export function buildMohrExercises(
       expectedValue: 120,
       tolerance: 1.0,
       unit: 'kPa',
-      inputHint: t('例: 120', 'e.g. 120'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '全応力円の中心 $C = 240$ kPa・半径 $R = 60$ kPa であり、$u$ が増えても $R$ は変わりません。接線条件 $R = (C - u_f)\\sin\\phi\'$ を解きます。',
         'Total center is $C = 240$ kPa and radius $R = 60$ kPa (invariant with $u$). Solve the tangency condition $R = (C - u_f)\\sin\\phi\'$.'
@@ -283,7 +283,7 @@ export function buildMohrExercises(
       expectedValue: -10,
       tolerance: 0.5,
       unit: 'kPa',
-      inputHint: t('負号を含めて入力（例: -10）', 'Include sign (e.g. -10)'),
+      inputHint: t('負号を含めて入力', 'Include sign'),
       hint: t(
         '中心 $C = (80 + (-40))/2 = 20$ kPa、半径 $R = (80 - (-40))/2 = 60$ kPa、$\\cos(120^\\circ) = -0.5$ を用います。',
         'Center is $C = (80 - 40)/2 = 20$ kPa, radius is $R = (80 - (-40))/2 = 60$ kPa, and $\\cos(120^\\circ) = -0.5$.'
@@ -327,7 +327,7 @@ export function buildMohrExercises(
       expectedValue: 1.25,
       tolerance: 0.03,
       unit: '',
-      inputHint: t('例: 1.25', 'e.g. 1.25'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         "$C' = (280 + 120)/2 = 200$ kPa、$R = (280 - 120)/2 = 80$ kPa です。限界半径 $R_f = C'\\sin\\phi' + c'\\cos\\phi'$ を求め、$R_f / R$ を計算します。",
         "$C' = 200$ kPa and $R = 80$ kPa. Evaluate $R_f = C'\\sin\\phi' + c'\\cos\\phi'$ and divide by $R$."
@@ -455,7 +455,7 @@ export function buildMohrParametricTemplates(
           expectedValue: ans,
           tolerance: 0.5,
           unit: 'kPa',
-          inputHint: t(`例: ${ans.toFixed(1)}`, `e.g. ${ans.toFixed(1)}`),
+          inputHint: t('数値を入力', 'Enter a number'),
           hint: t(
             `中心 $C = ${roundTo(res.centerTotal, 1)}$ kPa、半径 $R = ${roundTo(res.radius, 1)}$ kPa に対し $2\\theta = ${2 * theta}^\\circ$ を代入します。`,
             `Substitute circle center $C = ${roundTo(res.centerTotal, 1)}$ kPa, radius $R = ${roundTo(res.radius, 1)}$ kPa, and $2\\theta = ${2 * theta}^\\circ$.`
@@ -515,7 +515,7 @@ export function buildMohrParametricTemplates(
           expectedValue: ans,
           tolerance: 0.5,
           unit: 'kPa',
-          inputHint: t(`例: ${ans.toFixed(1)}`, `e.g. ${ans.toFixed(1)}`),
+          inputHint: t('数値を入力', 'Enter a number'),
           hint: t(
             `間隙水圧 $u = ${u}$ kPa により全応力モール円全体が左向きに $u$ だけ平行移動します（半径 $R = ${roundTo(res.radius, 1)}$ kPa は不変）。`,
             `Pore pressure $u = ${u}$ kPa shifts the entire Mohr circle left by $u$ while keeping radius $R = ${roundTo(res.radius, 1)}$ kPa unchanged.`

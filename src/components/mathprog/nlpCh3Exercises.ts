@@ -152,7 +152,7 @@ export function buildNlpCh3Exercises(
       expectedValue: 2,
       tolerance: 0.02,
       unit: '',
-      inputHint: t('例: 2', 'e.g. 2'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '$H^{-1} = \\frac{1}{4}\\begin{pmatrix} 2 & 2 \\\\ 2 & 4 \\end{pmatrix}$ を用いて $\\Delta\\mathbf{x} = -H^{-1}\\nabla f(0,0) = (2, 1)^T$ を計算します。',
         'Invert $H^{-1} = \\frac{1}{4}\\begin{pmatrix} 2 & 2 \\\\ 2 & 4 \\end{pmatrix}$ to get step $\\Delta\\mathbf{x} = -H^{-1}\\nabla f(0,0) = (2, 1)^T$.'
@@ -184,7 +184,7 @@ export function buildNlpCh3Exercises(
       expectedValue: 1.5,
       tolerance: 0.02,
       unit: '',
-      inputHint: t('例: 1.5', 'e.g. 1.5'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '$\\det H = 12$ より $\\Delta x_1 = -(4\\times 3)/12 = -1.0$、$\\Delta x_2 = -(2\\times 3)/12 = -0.5$ となり、非対角ヘッセ項を通じて $x_2$ も同時に調整されます。',
         'With $\\det H = 12$, $\\Delta x_1 = -1.0$ and $\\Delta x_2 = -0.5$; off-diagonal coupling updates $x_2$ simultaneously despite $\\partial f / \\partial x_2 = 0$.'
