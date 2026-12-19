@@ -61,6 +61,7 @@ const UnitFaqSection = lazy(() =>
   import('./components/UnitFaqSection').then((m) => ({ default: m.UnitFaqSection }))
 );
 const FeedbackDialog = lazy(() => import('./components/FeedbackDialog'));
+const HelpDialog = lazy(() => import('./components/HelpDialog'));
 const LegalPage = lazy(() => import('./components/LegalPage'));
 const ReferencePage = lazy(() => import('./components/ReferencePage'));
 const NotFoundPage = lazy(() => import('./components/NotFoundPage'));
@@ -126,6 +127,8 @@ export function App({ initialLocation }: AppProps = {}) {
   const [updateAvailable, setUpdateAvailable] = useState(false);
   const [feedbackSessionKey, setFeedbackSessionKey] = useState(0);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [helpEverOpened, setHelpEverOpened] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const [feedbackContext, setFeedbackContext] = useState<FeedbackContext>({
     targetPath: buildRoutePath('home', 'all', '', initialParsed.locale),
     category: 'formula',
@@ -434,6 +437,10 @@ export function App({ initialLocation }: AppProps = {}) {
           onImportProgress={handleImportProgress}
           onResetProgress={handleResetProgress}
           onOpenFeedback={() => openFeedback()}
+          onOpenHelp={() => {
+            setHelpEverOpened(true);
+            setHelpOpen(true);
+          }}
         />
 
         <main ref={mainRef} className="app-main flex-1 mx-auto w-full max-w-7xl py-4 sm:py-6">
@@ -485,7 +492,6 @@ export function App({ initialLocation }: AppProps = {}) {
                   selectedSubject={selectedSubject}
                   onSelectSubject={handleSelectSubjectOnHome}
                   onOpenUnit={(id) => navigate(id)}
-                  onOpenReference={() => navigate('reference')}
                   onOpenFeedback={(override) => openFeedback(override)}
                 />
               )}
@@ -546,6 +552,18 @@ export function App({ initialLocation }: AppProps = {}) {
               open={feedbackOpen}
               initialContext={feedbackContext}
               onClose={() => setFeedbackOpen(false)}
+            />
+          </Suspense>
+        )}
+
+        {helpEverOpened && (
+          <Suspense fallback={null}>
+            <HelpDialog
+              open={helpOpen}
+              onClose={() => setHelpOpen(false)}
+              onOpenReference={() => navigate('reference')}
+              onOpenLegal={() => navigate('legal')}
+              onOpenFeedback={() => openFeedback()}
             />
           </Suspense>
         )}

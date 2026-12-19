@@ -1082,7 +1082,8 @@
 
 /* Native <details> summary marker cleanup */
 .wip-summary::-webkit-details-marker,
-.diagram-summary::-webkit-details-marker {
+.diagram-summary::-webkit-details-marker,
+.portal-summary::-webkit-details-marker {
   display: none;
 }
 

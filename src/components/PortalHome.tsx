@@ -1,15 +1,13 @@
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { useId, useMemo, useRef, useState } from 'react';
 import {
   ArrowRight,
-  BookOpen,
   CheckCircle2,
   Clock,
-  HelpCircle,
   MessageSquareWarning,
   Search,
   Sparkles,
 } from 'lucide-react';
-import { getPortalHomeUiCatalog, type PortalHomeUiFormula } from '../data/seoHomeUiData';
+import { getPortalHomeUiCatalog } from '../data/seoHomeUiData';
 import {
   LEARNING_UNITS,
   SUBJECTS,
@@ -34,15 +32,6 @@ import { PhraseText } from './PhraseText';
 import { SubjectBadgeIcon } from './SubjectBadgeIcon';
 import { UnitPreviewGraphic } from './UnitPreviewGraphic';
 
-type MathFormulaComponent = React.ComponentType<{
-  math: string;
-  block?: boolean;
-  wrap?: boolean;
-  className?: string;
-}>;
-
-type RichHomeFormula = PortalHomeUiFormula;
-
 type QuickFilterMode = 'all' | 'beginner' | 'incomplete';
 type SortMode = 'catalog' | 'recommended';
 
@@ -51,7 +40,6 @@ interface PortalHomeProps {
   selectedSubject: SubjectId;
   onSelectSubject: (subject: SubjectId) => void;
   onOpenUnit: (unitId: UnitId) => void;
-  onOpenReference?: () => void;
   onOpenFeedback?: (contextOverride?: Partial<FeedbackContext>) => void;
 }
 
@@ -60,7 +48,6 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
   selectedSubject,
   onSelectSubject,
   onOpenUnit,
-  onOpenReference,
   onOpenFeedback,
 }) => {
   const { locale, isEn, t } = useI18n();
@@ -69,50 +56,8 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
   const [query, setQuery] = useState('');
   const [quickFilter, setQuickFilter] = useState<QuickFilterMode>('all');
   const [sortMode, setSortMode] = useState<SortMode>('catalog');
-  const [MathFormulaComp, setMathFormulaComp] = useState<MathFormulaComponent | null>(null);
   const tabBaseId = useId();
   const tabRefs = useRef<Partial<Record<SubjectId, HTMLButtonElement | null>>>({});
-  const formulaSectionRef = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    if (MathFormulaComp) return;
-    let active = true;
-    const loadMathFormula = () => {
-      void import('./MathFormula')
-        .then((m) => {
-          if (active) {
-            setMathFormulaComp(() => m.MathFormula);
-          }
-        })
-        .catch(() => {
-          // Optional enhancement: keep the accessible code fallback if offline/chunk fails.
-        });
-    };
-
-    const el = formulaSectionRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      loadMathFormula();
-      return () => {
-        active = false;
-      };
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          observer.disconnect();
-          loadMathFormula();
-        }
-      },
-      { rootMargin: '250px' }
-    );
-    observer.observe(el);
-
-    return () => {
-      active = false;
-      observer.disconnect();
-    };
-  }, [MathFormulaComp]);
 
   const filteredUnits = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -611,149 +556,6 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
         </div>
       </section>
 
-      {/* AEO セクション1：収録科目・主要公式リファレンス */}
-      <section
-        ref={formulaSectionRef}
-        aria-labelledby="formula-reference-heading"
-        className={`app-surface rounded-2xl p-4 sm:p-6 shadow-sm space-y-4${selectedSubject === 'all' ? ' deferred-section' : ''}`}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
-          <h2 id="formula-reference-heading" className="text-base sm:text-lg font-bold inline-flex items-center gap-2">
-            <BookOpen className="h-5 w-5 text-blue-700 dark:text-blue-400" aria-hidden="true" />
-            {isEn
-              ? `Key Formulas Across All ${SUBJECTS.length} Subjects`
-              : `収録${SUBJECTS.length}科目・主要公式リファレンス`}
-          </h2>
-          <div className="flex flex-wrap items-center gap-3 text-xs">
-            <span className="app-text-muted">
-              {t('大学・高専標準カリキュラム対応', 'Aligned with university & KOSEN curricula')}
-            </span>
-            <a
-              href={buildRoutePath('reference', 'all', '', locale)}
-              onClick={(e) => {
-                if (onOpenReference && isPlainLeftClick(e)) {
-                  e.preventDefault();
-                  onOpenReference();
-                }
-              }}
-              className="inline-flex items-center gap-1 min-h-6 font-semibold text-blue-700 dark:text-blue-400 hover:underline"
-            >
-              {t('公式チートシート・単位換算', 'Formula Cheat Sheet & Unit Converter')}
-              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-            </a>
-          </div>
-        </div>
-
-        <p className="text-xs sm:text-sm app-text-muted leading-relaxed">
-          {t(
-            '本ポータルでは、構造力学・水理学・土質力学・数理計画をはじめとする重要単元について、日本の教科書規約（土質力学：圧縮正、BMD：下側引張正）に沿った図解と計算途中式を提供しています。',
-            'This portal provides interactive diagrams and step-by-step derivations across Structural Mechanics, Hydraulics, Soil Mechanics, and Mathematical Programming under Japanese textbook conventions (Soil Mechanics: compression positive; BMD: tension-side positive).'
-          )}
-        </p>
-
-        <div
-          tabIndex={0}
-          role="region"
-          aria-labelledby="formula-reference-heading"
-          className="table-scroll-region rounded-xl border border-[var(--border-subtle)]"
-        >
-          <table className="responsive-data-table w-full border-collapse text-xs sm:text-sm">
-            <thead>
-              <tr className="app-surface-subtle border-b border-[var(--border-subtle)]">
-                <th scope="col" className="px-3.5 py-2.5 text-left font-bold whitespace-nowrap">
-                  {t('科目・対象', 'Subject & Level')}
-                </th>
-                <th scope="col" className="px-3.5 py-2.5 text-left font-bold">
-                  {t('収録単元', 'Units')}
-                </th>
-                <th scope="col" className="px-3.5 py-2.5 text-left font-bold">
-                  {t('代表的な公式・手法', 'Key Formulas & Methods')}
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--border-subtle)]">
-              {SUBJECTS.map((subject) => {
-                const sSeo = (
-                  seoHomeCatalog.subjects as Record<
-                    string,
-                    (typeof seoHomeCatalog.subjects)['structural'] | undefined
-                  >
-                )[subject.id];
-                const units = LEARNING_UNITS.filter((u) => u.subjectId === subject.id);
-                return (
-                  <tr key={subject.id} data-subject-theme={subject.themeKey} className="align-top">
-                    <th scope="row" className="px-3.5 py-3 text-left whitespace-nowrap">
-                      <a
-                        href={buildRoutePath('home', subject.id, '', locale)}
-                        onClick={(e) => {
-                          if (isPlainLeftClick(e)) {
-                            e.preventDefault();
-                            onSelectSubject(subject.id);
-                            window.scrollTo({ top: 0, behavior: 'smooth' });
-                          }
-                        }}
-                        className="font-bold text-[var(--subj-text,var(--accent-color))] hover:underline inline-flex items-center gap-1.5 min-h-6"
-                      >
-                        <SubjectBadgeIcon iconKey={subject.iconKey} />
-                        <span>{getSubjectName(subject, locale)}</span>
-                      </a>
-                      <span className="block text-xs font-normal app-text-muted">
-                        {sSeo?.educationalLevel ?? t('大学・高専', 'Undergraduate & KOSEN')}
-                      </span>
-                    </th>
-                    <td data-label={t('収録単元', 'Units')} className="px-3.5 py-3">
-                      <ul className="space-y-1.5 mt-1 sm:mt-0">
-                        {units.map((u) => (
-                          <li key={u.id}>
-                            <a
-                              href={buildRoutePath(u.id, 'all', '', locale)}
-                              onClick={(e) => {
-                                if (isPlainLeftClick(e)) {
-                                  e.preventDefault();
-                                  onOpenUnit(u.id);
-                                }
-                              }}
-                              className="inline-flex items-center min-h-6 py-0.5 font-medium hover:underline text-[var(--text-primary)] leading-snug"
-                            >
-                              {getUnitTitle(u, locale)}
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
-                    </td>
-                    <td
-                      data-label={t('代表的な公式・手法', 'Key Formulas & Methods')}
-                      className="px-3.5 py-3 space-y-1.5"
-                    >
-                      {(sSeo?.keyFormulas ?? []).map((rawKf) => {
-                        const kf = rawKf as RichHomeFormula;
-                        return (
-                          <div key={kf.name} className="text-xs flex flex-wrap items-baseline gap-x-1">
-                            <span className="font-semibold">
-                              {kf.name}
-                              {t('：', ': ')}
-                            </span>
-                            {MathFormulaComp ? (
-                              <span className="text-blue-700 dark:text-blue-300">
-                                <MathFormulaComp math={kf.tex ?? kf.formula} />
-                              </span>
-                            ) : (
-                              <code className="font-mono-num text-blue-700 dark:text-blue-300 bg-transparent p-0">
-                                {kf.formula}
-                              </code>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
       {/* ホーム画面フィードバック・単元リクエスト窓口 */}
       {onOpenFeedback && (
         <section
@@ -798,31 +600,6 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
           </div>
         </section>
       )}
-
-      {/* AEO セクション2：よくある質問（JSON-LD FAQPage と 100% 同一テキスト） */}
-      <section aria-labelledby="portal-faq-heading" className="app-surface rounded-2xl p-4 sm:p-6 shadow-sm space-y-4 deferred-section">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
-          <h2 id="portal-faq-heading" className="text-base sm:text-lg font-bold inline-flex items-center gap-2">
-            <HelpCircle className="h-5 w-5 text-blue-700 dark:text-blue-400" aria-hidden="true" />
-            {t('よくある質問（FAQ）', 'Frequently Asked Questions (FAQ)')}
-          </h2>
-          <span className="text-xs app-text-muted">
-            {t('ご利用方法・符号規約・免責事項', 'Usage, Sign Conventions & Disclaimer')}
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {seoHomeCatalog.portalFaqs.map((faq) => (
-            <article
-              key={faq.question}
-              className="app-surface-subtle rounded-xl p-4 space-y-1.5"
-            >
-              <h3 className="text-sm font-bold leading-snug">{faq.question}</h3>
-              <p className="text-xs sm:text-sm app-text-muted leading-relaxed">{faq.answer}</p>
-            </article>
-          ))}
-        </div>
-      </section>
     </div>
   );
 };

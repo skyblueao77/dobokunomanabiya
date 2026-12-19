@@ -407,7 +407,6 @@ export function buildRouteSeoData(
               url: `${cleanSiteUrl}${u.path}`,
             })),
           },
-          buildFaqSchema(`${canonicalUrl}#faq`, seoHomeCatalog.portalFaqs, locale),
         ],
       },
     };

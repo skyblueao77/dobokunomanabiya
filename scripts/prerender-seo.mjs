@@ -88,18 +88,6 @@ function buildDescriptorsForLocale(locale, catalog, buildRouteSeoData) {
           `<li><a href="${escapeHtml(u.path)}">${escapeHtml(u.shortTitle)}</a> — ${escapeHtml(u.description)}</li>`
       )
       .join('\n        ');
-    const formulaItems = meta.keyFormulas
-      .map(
-        (f) =>
-          `<div><dt>${escapeHtml(f.name)}</dt><dd><code>${escapeHtml(f.formula)}</code> — ${escapeHtml(f.meaning)}</dd></div>`
-      )
-      .join('\n        ');
-    const faqItems = catalog.portalFaqs
-      .map(
-        (faq) =>
-          `<article><h3>${escapeHtml(faq.question)}</h3><p>${escapeHtml(faq.answer)}</p></article>`
-      )
-      .join('\n        ');
 
     const rootHtml = `
       <header class="mx-auto max-w-7xl px-4 py-4 border-b">
@@ -122,14 +110,7 @@ function buildDescriptorsForLocale(locale, catalog, buildRouteSeoData) {
           </ul>
         </section>
         <section>
-          <h2>${isEn ? 'Key Reference Formulas' : '主要公式リファレンス'}</h2>
-          <dl>
-        ${formulaItems}
-          </dl>
-        </section>
-        <section>
-          <h2>${isEn ? 'Frequently Asked Questions (FAQ)' : 'よくある質問（FAQ）'}</h2>
-        ${faqItems}
+          <p><a href="${refHref}">${refLabel}</a></p>
         </section>
       </main>`;
 

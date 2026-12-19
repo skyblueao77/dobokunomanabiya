@@ -1,6 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import seoHomeCatalog from '../data/seoHomeCatalog.json';
-import seoHomeCatalogEn from '../data/seoHomeCatalog.en.json';
 import seoUnitsCatalog from '../data/seoUnitsCatalog.json';
 import seoUnitsCatalogEn from '../data/seoUnitsCatalog.en.json';
 import { LEARNING_UNITS, SUBJECTS, type SubjectId } from '../data/curriculum';
@@ -382,20 +380,15 @@ describe('SEO & AEO metadata / JSON-LD parity (JA & EN)', () => {
     }
   });
 
-  it('keeps FAQPage JSON-LD 100% identical to visible catalog FAQs in both JA and EN', () => {
-    for (const [locale, homeCat, unitsCat] of [
-      ['ja', seoHomeCatalog, seoUnitsCatalog],
-      ['en', seoHomeCatalogEn, seoUnitsCatalogEn],
+  it('omits FAQPage JSON-LD from home and keeps unit FAQPage JSON-LD 100% identical to visible catalog FAQs in both JA and EN', () => {
+    for (const [locale, unitsCat] of [
+      ['ja', seoUnitsCatalog],
+      ['en', seoUnitsCatalogEn],
     ] as const) {
       const homeSeo = buildRouteSeoData('home', 'all', undefined, locale);
       const homeGraph = homeSeo.jsonLd['@graph'] as Array<Record<string, unknown>>;
       const homeFaq = homeGraph.find((node) => node['@type'] === 'FAQPage');
-      expect(homeFaq).toBeDefined();
-      const homeQuestions = (homeFaq!.mainEntity as Array<Record<string, unknown>>).map((q) => ({
-        question: q.name,
-        answer: (q.acceptedAnswer as Record<string, unknown>).text,
-      }));
-      expect(homeQuestions).toEqual(homeCat.portalFaqs);
+      expect(homeFaq).toBeUndefined();
 
       for (const unit of LEARNING_UNITS) {
         const unitSeo = buildRouteSeoData(unit.id, unit.subjectId, undefined, locale);

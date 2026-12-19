@@ -680,5 +680,59 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await card.getByRole('button', { name: '別の数値で類題を生成' }).click();
     await expect(card).not.toContainText('Seed #101');
   });
-});
 
+  test('HelpDialog consolidates FAQ accordion and /reference link while keeping home feedback card', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expect(page.locator('#formula-reference-heading')).toHaveCount(0);
+    await expect(page.locator('#portal-faq-heading')).toHaveCount(0);
+    await expect(page.locator('#portal-feedback-heading')).toBeVisible();
+
+    // Open HelpDialog from header button (JA)
+    await page.getByRole('button', { name: 'ヘルプ・よくある質問を開く' }).click();
+    const dialog = page.locator('dialog[open]');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('heading', { level: 1, name: /ヘルプ・よくある質問/ })).toBeVisible();
+
+    // FAQ items start collapsed; toggle individual and expand/collapse all
+    const items = dialog.locator('details');
+    await expect(items).toHaveCount(8);
+    await expect(items.first()).not.toHaveAttribute('open', '');
+    await items.first().locator('summary').click();
+    await expect(items.first()).toHaveAttribute('open', '');
+
+    const toggleAllBtn = dialog.getByRole('button', { name: 'すべて展開' });
+    await toggleAllBtn.click();
+    await expect(dialog.getByRole('button', { name: 'すべて折りたたむ' })).toHaveAttribute(
+      'aria-expanded',
+      'true'
+    );
+    await expect(items.nth(7)).toHaveAttribute('open', '');
+
+    await dialog.getByRole('button', { name: 'すべて折りたたむ' }).click();
+    await expect(items.first()).not.toHaveAttribute('open', '');
+
+    // Navigate to /reference via the single consolidated link
+    await dialog.getByRole('link', { name: /公式チートシート・単位換算/ }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page).toHaveURL(/\/reference$/);
+    await expect(page.locator('h1#main-content')).toContainText('公式チートシート');
+
+    // EN route also exposes HelpDialog and omits home FAQPage JSON-LD
+    await page.goto('/en');
+    await expect(page.locator('#formula-reference-heading')).toHaveCount(0);
+    await expect(page.locator('#portal-faq-heading')).toHaveCount(0);
+    await expect(page.locator('#portal-feedback-heading')).toBeVisible();
+    await page.getByRole('button', { name: 'Open help and FAQ' }).click();
+    await expect(dialog.getByRole('heading', { level: 1, name: /Help & FAQ/ })).toBeVisible();
+    await dialog.getByRole('button', { name: 'Close help' }).click();
+    await expect(dialog).toBeHidden();
+
+    // JSON-LD on / omits FAQPage
+    await page.goto('/');
+    const ldJson = await page.locator('script[type="application/ld+json"]').first().textContent();
+    expect(ldJson).not.toContain('"@type":"FAQPage"');
+    expect(ldJson).not.toContain('"@type": "FAQPage"');
+  });
+});
