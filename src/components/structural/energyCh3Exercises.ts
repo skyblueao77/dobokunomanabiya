@@ -198,14 +198,14 @@ export function buildEnergyCh3Exercises(
     {
       id: 'energy-ch3-q5',
       title: t(
-        '問5：ミュラー・ブレスロウの原理と影響線形状の物理的意味',
+        '問5：ミューラー・ブレスローの原理と影響線形状の物理的意味',
         'Q5: Physical Meaning of the Müller–Breslau Principle for Influence Lines'
       ),
       category: t('影響線の原理・概念', 'Influence Line Principles'),
       difficulty: 'basic',
       intentTag: 'concept',
       statement: t(
-        '構造物のある断面力・反力 $Q$ に対する影響線の形状を求める「ミュラー・ブレスロウの原理」を正しく述べたものはどれか。',
+        '構造物のある断面力・反力 $Q$ に対する影響線の形状を求める「ミューラー・ブレスローの原理」を正しく述べたものはどれか。',
         'Which statement accurately expresses the Müller–Breslau Principle for constructing influence lines?'
       ),
       kind: 'choice',

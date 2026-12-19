@@ -52,7 +52,7 @@ export const FiniteElementCourseModule: React.FC<StandardUnitModuleProps> = ({
       },
       {
         id: 2,
-        shortTitle: t('2. エクセル有限要素法', '2. Excel FEM Sheet'),
+        shortTitle: t('2. Excel 有限要素法', '2. Excel FEM Sheet'),
         exerciseIds: unitExIds.filter((id) => id.startsWith('fem-ch2-')),
       },
       {

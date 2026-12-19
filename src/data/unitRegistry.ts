@@ -314,7 +314,7 @@ export const UNIT_METADATA_LIST = [
     recommendedOrder: 12,
     chapterCount: 1,
     estimatedMinutes: 35,
-    tags: ['直接剛性法', '全体剛性行列', '座標変換', '2Dトラス', 'Hermite梁要素'],
+    tags: ['直接剛性法', '全体剛性行列', '座標変換', '2Dトラス', 'Hermite 梁要素'],
     en: {
       title: 'Matrix Structural Analysis (Direct Stiffness Method)',
       subtitle:

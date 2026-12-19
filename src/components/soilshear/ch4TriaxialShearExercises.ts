@@ -248,8 +248,8 @@ export function buildSoilShearCh4Exercises(
       difficulty: 'basic',
       intentTag: 'definition',
       statement: t(
-        '飽和粘性土に対する圧密排水（CD）、間隙水圧測定付き圧密非排水（CŪ）、非圧密非排水（UU）の三軸圧縮試験の正しい特徴はどれか。',
-        'Which statement accurately distinguishes saturated CD, CŪ, and UU triaxial compression tests?'
+        '飽和粘性土に対する4種類の三軸試験のうち代表的な3区分、圧密排水（CD）・間隙水圧測定付き圧密非排水（CŪ）・非圧密非排水（UU）の正しい特徴はどれか。',
+        'Which statement accurately distinguishes the three primary saturated triaxial compression test patterns (CD, CŪ, and UU) among the four JGS test types?'
       ),
       kind: 'choice',
       choices: [

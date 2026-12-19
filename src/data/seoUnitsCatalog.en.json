@@ -183,8 +183,8 @@
           "name": "Normal & Shear Stress on an Inclined Plane (Angle θ)",
           "formula": "σn = (σ₁ + σ₃)/2 + ((σ₁ − σ₃)/2)cos2θ, τn = ((σ₁ − σ₃)/2)sin2θ",
           "tex": "\\sigma_n = \\frac{\\sigma_1 + \\sigma_3}{2} + \\frac{\\sigma_1 - \\sigma_3}{2}\\cos 2\\theta,\\quad \\tau_n = \\frac{\\sigma_1 - \\sigma_3}{2}\\sin 2\\theta",
-          "meaning": "Corresponds geometrically to a point rotated by 2θ on a circle with center C = (σ₁ + σ₃)/2 and radius R = (σ₁ − σ₃)/2.",
-          "meaningMath": "Corresponds geometrically to a point rotated by $2\\theta$ on a circle with center $C = (\\sigma_1 + \\sigma_3)/2$ and radius $R = (\\sigma_1 - \\sigma_3)/2$."
+          "meaning": "Corresponds geometrically to a point rotated by 2θ on a circle with center C = (σ₁ + σ₃)/2 and radius R = (σ₁ − σ₃)/2 (θ measured from the σ₁ plane; compression positive, clockwise shear positive).",
+          "meaningMath": "Corresponds geometrically to a point rotated by $2\\theta$ on a circle with center $C = (\\sigma_1 + \\sigma_3)/2$ and radius $R = (\\sigma_1 - \\sigma_3)/2$ ($\\theta$ measured from the $\\sigma_1$ plane; compression positive, clockwise shear positive)."
         },
         {
           "name": "Effective Stress & Mohr–Coulomb Envelope",
@@ -443,7 +443,7 @@
           "name": "Cantilever Fixed-End Force & Moment Reactions",
           "formula": "RA = P + wL, MA = −(Pa + wL²/2 + M₀)",
           "tex": "R_A = P + wL,\\quad M_A = -\\left(Pa + \\frac{wL^2}{2} + M_0\\right)",
-          "meaning": "Under downward loads, a left-fixed cantilever develops maximum shear and negative bending moment (top tension) at the wall."
+          "meaning": "Under downward loads (P, w > 0) and clockwise tip moment (M₀ > 0), a left-fixed cantilever develops maximum shear and negative bending moment (top tension) at the wall."
         },
         {
           "name": "Rectangular Moment of Inertia & Tip Deflection",
@@ -589,8 +589,8 @@
           "name": "Galerkin Weak Form, Element Stiffness & Equivalent Nodal Loads",
           "formula": "∫ w' EA u' dx = ∫ w b dx + w(L)P, ke = ∫ Bᵀ D B dV",
           "tex": "\\mathbf{k}_e = \\int_{\\Omega_e} \\mathbf{B}^\\top \\mathbf{D} \\mathbf{B}\\,dV,\\qquad \\mathbf{f}_e = \\int_{\\Omega_e} \\mathbf{N}^\\top \\mathbf{b}\\,dV",
-          "meaning": "Integration by parts forms the weak virtual-work equation, yielding element stiffness and consistent nodal force vectors from shape functions N and strain matrix B.",
-          "meaningMath": "Integration by parts forms the weak virtual-work equation, yielding element stiffness and consistent nodal force vectors from shape functions $\\mathbf{N}$ and strain matrix $\\mathbf{B}$."
+          "meaning": "Integration by parts forms the weak virtual-work equation, yielding element stiffness and consistent nodal force vectors (body force only; surface traction term omitted) from shape functions N and strain matrix B.",
+          "meaningMath": "Integration by parts forms the weak virtual-work equation, yielding element stiffness and consistent nodal force vectors (body force only; surface traction term omitted) from shape functions $\\mathbf{N}$ and strain matrix $\\mathbf{B}$."
         },
         {
           "name": "2D CST Plane Stress & Plane Strain Constitutive Matrix D",
