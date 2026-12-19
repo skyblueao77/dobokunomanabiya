@@ -63,7 +63,6 @@ function routePathToDistFile(routePath) {
 function buildDescriptorsForLocale(locale, catalog, buildRouteSeoData) {
   const routes = [];
   const allUnits = Object.entries(catalog.units);
-  const allSubjects = Object.entries(catalog.subjects);
   const isEn = locale === 'en';
   const homeHref = isEn ? '/en' : '/';
   const homeLabel = isEn ? 'Home' : 'ホーム';
@@ -76,104 +75,26 @@ function buildDescriptorsForLocale(locale, catalog, buildRouteSeoData) {
 
   // 1. Home ("/" or "/en")
   {
-    const meta = catalog.routes.home;
     const seo = buildRouteSeoData('home', 'all', siteUrl, locale);
-
-    const navLinks = allSubjects
-      .map(([, s]) => `<a href="${escapeHtml(s.path)}">${escapeHtml(s.name)}</a>`)
-      .join(' / ');
-    const unitLinks = allUnits
-      .map(
-        ([, u]) =>
-          `<li><a href="${escapeHtml(u.path)}">${escapeHtml(u.shortTitle)}</a> — ${escapeHtml(u.description)}</li>`
-      )
-      .join('\n        ');
-
-    const rootHtml = `
-      <header class="mx-auto max-w-7xl px-4 py-4 border-b">
-        <nav aria-label="${isEn ? 'Primary navigation' : '主要ナビゲーション'}">
-          <a href="${homeHref}"><strong>${escapeHtml(catalog.siteName)}</strong></a> ｜ ${navLinks} ｜ <a href="${refHref}">${refLabel}</a> ｜ <a href="${legalHref}">${legalLabel}</a>
-        </nav>
-      </header>
-      <main id="main-content" class="mx-auto max-w-7xl px-4 py-6 space-y-6">
-        <aside aria-label="${isEn ? 'Work-in-progress and accuracy notice' : '開発中および内容の正確性に関する重要なお知らせ'}">
-          <p><strong>${isEn ? 'Work in Progress (WIP)' : '開発中（WIP）'}</strong>：${isEn ? 'Educational use only — never use for practical engineering design; verify against textbooks.' : '教育・学習補助専用（実務設計への利用禁止・教科書との照合必須）'}</p>
-        </aside>
-        <section>
-          <h1>${escapeHtml(meta.h1)}</h1>
-          <p>${escapeHtml(meta.lead)}</p>
-        </section>
-        <section>
-          <h2>${isEn ? 'Interactive Learning Units' : '収録単元シミュレーター一覧'}</h2>
-          <ul>
-        ${unitLinks}
-          </ul>
-        </section>
-        <section>
-          <p><a href="${refHref}">${refLabel}</a></p>
-        </section>
-      </main>`;
 
     routes.push({
       ...seo,
       outputFile: routePathToDistFile(seo.path),
       priority: '1.0',
       changefreq: 'weekly',
-      rootHtml,
       useReactSsr: true,
     });
   }
 
   // 2. Subject pages ("/subject/<id>" or "/en/subject/<id>")
-  for (const [subjectId, sMeta] of allSubjects) {
+  for (const subjectId of Object.keys(catalog.subjects)) {
     const seo = buildRouteSeoData('home', subjectId, siteUrl, locale);
-    const subjectUnits = allUnits.filter(([, u]) => u.subjectId === subjectId);
-
-    const unitItems = subjectUnits
-      .map(
-        ([, u]) =>
-          `<li><a href="${escapeHtml(u.path)}">${escapeHtml(u.shortTitle)}</a> (${escapeHtml(u.educationalLevel)}) — ${escapeHtml(u.description)}</li>`
-      )
-      .join('\n        ');
-    const formulaItems = sMeta.keyFormulas
-      .map(
-        (f) =>
-          `<div><dt>${escapeHtml(f.name)}</dt><dd><code>${escapeHtml(f.formula)}</code> — ${escapeHtml(f.meaning)}</dd></div>`
-      )
-      .join('\n        ');
-
-    const rootHtml = `
-      <header class="mx-auto max-w-7xl px-4 py-4 border-b">
-        <nav aria-label="${isEn ? 'Breadcrumb' : 'パンくずリスト'}"><a href="${homeHref}">${homeLabel}</a> &gt; <span>${escapeHtml(sMeta.name)}</span></nav>
-      </header>
-      <main id="main-content" class="mx-auto max-w-7xl px-4 py-6 space-y-6">
-        <aside aria-label="${isEn ? 'Work-in-progress and accuracy notice' : '開発中および内容の正確性に関する重要なお知らせ'}">
-          <p><strong>${isEn ? 'Work in Progress (WIP)' : '開発中（WIP）'}</strong>：${isEn ? 'Educational prototype for learning support only. Verify with textbooks and codes.' : '本サイトは学習補助目的の試作アプリです。実務設計・試験解答等には使用せず、教科書・公的基準と照合してください。'}</p>
-        </aside>
-        <section>
-          <h1>${escapeHtml(sMeta.h1)}</h1>
-          <p>${escapeHtml(sMeta.lead)}</p>
-        </section>
-        <section>
-          <h2>${isEn ? `Units in ${escapeHtml(sMeta.name)}` : `${escapeHtml(sMeta.name)}の収録単元`}</h2>
-          <ul>
-        ${unitItems}
-          </ul>
-        </section>
-        <section>
-          <h2>${isEn ? 'Key Formulas' : '主要公式'}</h2>
-          <dl>
-        ${formulaItems}
-          </dl>
-        </section>
-      </main>`;
 
     routes.push({
       ...seo,
       outputFile: routePathToDistFile(seo.path),
       priority: '0.8',
       changefreq: 'weekly',
-      rootHtml,
       useReactSsr: true,
     });
   }
@@ -819,9 +740,72 @@ function getAllowedInlineScriptSha256Set() {
   return hashes;
 }
 
-function verifyGeneratedOutputs(routes) {
-  const seenTitles = new Set();
-  const seenCanonicals = new Set();
+function walkHtmlFiles(dir) {
+  const out = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walkHtmlFiles(full));
+    else if (entry.name.endsWith('.html')) out.push(full);
+  }
+  return out;
+}
+
+const REQUIRED_DIST_ARTIFACTS = [
+  'index.html',
+  '404.html',
+  '_headers',
+  'manifest.webmanifest',
+  'sw.js',
+  'registerSW.js',
+  'robots.txt',
+  'sitemap.xml',
+  'llms.txt',
+  'llms-full.txt',
+  'og-image.png',
+  'favicon.ico',
+  'favicon.png',
+  'favicon.svg',
+  'icon-192.png',
+  'icon-512.png',
+  'reference/index.html',
+  'legal/index.html',
+  'en/index.html',
+  'en/404.html',
+  'en/llms.txt',
+  'en/llms-full.txt',
+  'en/reference/index.html',
+  'en/legal/index.html',
+];
+
+function verifyGeneratedOutputs(routes, notFoundDescriptors) {
+  for (const relPath of REQUIRED_DIST_ARTIFACTS) {
+    const fullPath = path.join(distDir, relPath);
+    if (!fs.existsSync(fullPath)) {
+      throw new Error(`Missing required artifact: dist/${relPath}`);
+    }
+  }
+
+  for (const locale of ['ja', 'en']) {
+    const catalog = catalogs[locale];
+    const prefix = locale === 'en' ? path.join(distDir, 'en') : distDir;
+    for (const id of Object.keys(catalog.subjects)) {
+      const subjectHtml = path.join(prefix, 'subject', id, 'index.html');
+      if (!fs.existsSync(subjectHtml)) {
+        throw new Error(`Missing subject artifact: ${subjectHtml}`);
+      }
+    }
+    for (const id of Object.keys(catalog.units)) {
+      const unitHtml = path.join(prefix, 'unit', id, 'index.html');
+      const unitMd = path.join(prefix, 'unit', `${id}.md`);
+      if (!fs.existsSync(unitHtml)) {
+        throw new Error(`Missing unit HTML artifact: ${unitHtml}`);
+      }
+      if (!fs.existsSync(unitMd)) {
+        throw new Error(`Missing unit Markdown artifact: ${unitMd}`);
+      }
+    }
+  }
+
   const cspValue = getCspHeaderLine();
   if (!/\bbase-uri\s+'none'/i.test(cspValue)) {
     throw new Error("Missing base-uri 'none' in Content-Security-Policy");
@@ -832,48 +816,87 @@ function verifyGeneratedOutputs(routes) {
   if (!/\btrusted-types\b[^;]*\bapp-jsonld\b[^;]*\bapp-sw\b/i.test(cspValue)) {
     throw new Error('Missing trusted-types app-jsonld app-sw in Content-Security-Policy');
   }
-  const regSwPath = path.join(distDir, 'registerSW.js');
-  if (fs.existsSync(regSwPath)) {
-    const regSw = fs.readFileSync(regSwPath, 'utf8');
-    if (!regSw.includes('app-sw') || !regSw.includes('createScriptURL')) {
-      throw new Error('dist/registerSW.js must enforce Trusted Types policy app-sw');
-    }
+  const regSw = fs.readFileSync(path.join(distDir, 'registerSW.js'), 'utf8');
+  if (!regSw.includes('app-sw') || !regSw.includes('createScriptURL')) {
+    throw new Error('dist/registerSW.js must enforce Trusted Types policy app-sw');
   }
-  const swPath = path.join(distDir, 'sw.js');
-  if (fs.existsSync(swPath)) {
-    const swText = fs.readFileSync(swPath, 'utf8');
-    if (
-      !swText.includes('skipWaiting') ||
-      !swText.includes('clientsClaim') ||
-      !swText.includes('NetworkFirst') ||
-      !swText.includes('html-pages-cache') ||
-      !swText.includes('cacheWillUpdate') ||
-      !swText.includes('beacon')
-    ) {
-      throw new Error(
-        'dist/sw.js must configure skipWaiting, clientsClaim, NetworkFirst html-pages-cache, and cacheWillUpdate analytics stripping'
-      );
-    }
-    if (
-      swText.includes('createHandlerBoundToURL("index.html")') ||
-      swText.includes("createHandlerBoundToURL('index.html')")
-    ) {
-      throw new Error('dist/sw.js must not use Cache-First createHandlerBoundToURL("index.html")');
-    }
+  const swText = fs.readFileSync(path.join(distDir, 'sw.js'), 'utf8');
+  if (
+    !swText.includes('skipWaiting') ||
+    !swText.includes('clientsClaim') ||
+    !swText.includes('NetworkFirst') ||
+    !swText.includes('html-pages-cache') ||
+    !swText.includes('cacheWillUpdate') ||
+    !swText.includes('beacon')
+  ) {
+    throw new Error(
+      'dist/sw.js must configure skipWaiting, clientsClaim, NetworkFirst html-pages-cache, and cacheWillUpdate analytics stripping'
+    );
   }
-  const allowedScriptHashes = getAllowedInlineScriptSha256Set();
+  if (
+    swText.includes('createHandlerBoundToURL("index.html")') ||
+    swText.includes("createHandlerBoundToURL('index.html')")
+  ) {
+    throw new Error('dist/sw.js must not use Cache-First createHandlerBoundToURL("index.html")');
+  }
 
+  const allowedScriptHashes = getAllowedInlineScriptSha256Set();
+  const brokenHost = ['dobokunomanabiya', 'workers', 'dev'].join('.');
+
+  // 1. Scan every generated HTML file under dist/ (including 404.html, en/404.html, and verification files)
+  const allHtmlFiles = walkHtmlFiles(distDir);
+  for (const filePath of allHtmlFiles) {
+    const html = fs.readFileSync(filePath, 'utf8');
+    const isGscFile = path.basename(filePath) === 'googlee9c930fab0503349.html';
+    if (/<link\b[^>]*rel=["']stylesheet["']/i.test(html)) {
+      throw new Error(`Render-blocking external stylesheet link remains in ${filePath}`);
+    }
+    if (!isGscFile && !/<style\b[^>]*id=["']app-styles["']/i.test(html)) {
+      throw new Error(`Missing inlined <style id="app-styles"> in ${filePath}`);
+    }
+    for (const [rawUrl] of html.matchAll(/\bhttps?:\/\/[^\s"'<>]+/gi)) {
+      let parsedHost = '';
+      try {
+        parsedHost = new URL(rawUrl).hostname.toLowerCase();
+      } catch {
+        continue;
+      }
+      if (parsedHost === 'fonts.googleapis.com' || parsedHost === 'fonts.gstatic.com') {
+        throw new Error(`External Google Fonts reference still present in ${filePath}`);
+      }
+    }
+    const scripts = extractScriptElements(html);
+    for (const { attrs, body } of scripts) {
+      const hasSrc = /\bsrc\s*=/.test(attrs);
+      const isJsonLd = /type\s*=\s*["']application\/ld\+json["']/i.test(attrs);
+      if (hasSrc && /registerSW\.js/i.test(attrs) && !/\bdefer\b/i.test(attrs)) {
+        throw new Error(`Render-blocking registerSW.js without defer in ${filePath}`);
+      }
+      if (!hasSrc && !isJsonLd) {
+        const digest = `sha256-${crypto.createHash('sha256').update(body, 'utf8').digest('base64')}`;
+        if (!allowedScriptHashes.has(digest)) {
+          throw new Error(
+            `CSP violation (inline script hash ${digest} not in script-src) in ${filePath}: ${attrs}`
+          );
+        }
+      }
+      if (isJsonLd) {
+        JSON.parse(body);
+      }
+    }
+    if (html.includes(`://${brokenHost}`)) {
+      throw new Error(`Broken legacy domain found in ${filePath}`);
+    }
+  }
+
+  // 2. Route-level SEO/SSR/JSON-LD invariants (JA + EN)
+  const seenTitles = new Set();
+  const seenCanonicals = new Set();
   for (const r of routes) {
     const html = fs.readFileSync(r.outputFile, 'utf8');
     const catalog = catalogs[r.locale];
     if (!html.includes(`<html lang="${r.locale}">`)) {
       throw new Error(`Expected <html lang="${r.locale}"> in ${r.outputFile}`);
-    }
-    if (/<link\b[^>]*rel=["']stylesheet["']/i.test(html)) {
-      throw new Error(`Render-blocking external stylesheet link remains in ${r.outputFile}`);
-    }
-    if (!/<style\b[^>]*id=["']app-styles["']/i.test(html)) {
-      throw new Error(`Missing inlined <style id="app-styles"> in ${r.outputFile}`);
     }
     if (
       !html.includes('rel="alternate" hreflang="ja"') ||
@@ -894,34 +917,8 @@ function verifyGeneratedOutputs(routes) {
         throw new Error(`Missing site name or 96x96 favicon signal in ${r.outputFile}`);
       }
     }
-    for (const [rawUrl] of html.matchAll(/\bhttps?:\/\/[^\s"'<>]+/gi)) {
-      let parsedHost = '';
-      try {
-        parsedHost = new URL(rawUrl).hostname.toLowerCase();
-      } catch {
-        continue;
-      }
-      if (parsedHost === 'fonts.googleapis.com' || parsedHost === 'fonts.gstatic.com') {
-        throw new Error(`External Google Fonts reference still present in ${r.outputFile}`);
-      }
-    }
-    const scripts = extractScriptElements(html);
-    for (const scriptEl of scripts) {
-      const { attrs, body } = scriptEl;
-      const hasSrc = /\bsrc\s*=/.test(attrs);
-      const isJsonLd = /type\s*=\s*["']application\/ld\+json["']/i.test(attrs);
-      if (hasSrc && /registerSW\.js/i.test(attrs) && !/\bdefer\b/i.test(attrs)) {
-        throw new Error(`Render-blocking registerSW.js without defer in ${r.outputFile}`);
-      }
-      if (!hasSrc && !isJsonLd) {
-        const digest = `sha256-${crypto.createHash('sha256').update(body, 'utf8').digest('base64')}`;
-        if (!allowedScriptHashes.has(digest)) {
-          throw new Error(
-            `CSP violation (inline script hash ${digest} not in script-src) in ${r.outputFile}: ${attrs}`
-          );
-        }
-      }
-      if (isJsonLd) {
+    for (const { attrs, body } of extractScriptElements(html)) {
+      if (/type\s*=\s*["']application\/ld\+json["']/i.test(attrs)) {
         const parsedLd = JSON.parse(body);
         const graph = Array.isArray(parsedLd['@graph']) ? parsedLd['@graph'] : [parsedLd];
         const webSiteNodes = graph.filter((node) => node && node['@type'] === 'WebSite');
@@ -948,11 +945,23 @@ function verifyGeneratedOutputs(routes) {
       throw new Error(`Duplicate canonical URL detected: ${r.canonicalUrl}`);
     }
     seenCanonicals.add(r.canonicalUrl);
-    const brokenHost = ['dobokunomanabiya', 'workers', 'dev'].join('.');
-    if (html.includes(`://${brokenHost}`)) {
-      throw new Error(`Broken legacy domain found in ${r.outputFile}`);
+  }
+
+  // 3. Localized 404 invariants (JA + EN)
+  for (const notFoundDesc of notFoundDescriptors) {
+    const notFoundHtml = fs.readFileSync(notFoundDesc.outputFile, 'utf8');
+    if (!notFoundHtml.includes('content="noindex, nofollow"')) {
+      throw new Error(`${notFoundDesc.outputFile} must include meta robots noindex, nofollow`);
+    }
+    if (!notFoundHtml.includes(`<html lang="${notFoundDesc.locale}">`)) {
+      throw new Error(`${notFoundDesc.outputFile} must declare lang="${notFoundDesc.locale}"`);
+    }
+    if (notFoundHtml.includes('hreflang=')) {
+      throw new Error(`${notFoundDesc.outputFile} must not include hreflang alternate links`);
     }
   }
+
+  return allHtmlFiles.length;
 }
 
 function buildNotFoundDescriptor(buildRouteSeoData, locale) {
@@ -1037,19 +1046,7 @@ writeUtf8Lf(path.join(distDir, 'llms-full.txt'), llmsFullTxtJa);
 writeUtf8Lf(path.join(distDir, 'en', 'llms.txt'), llmsTxtEn);
 writeUtf8Lf(path.join(distDir, 'en', 'llms-full.txt'), llmsFullTxtEn);
 
-verifyGeneratedOutputs(routes);
-for (const notFoundDesc of notFoundDescriptors) {
-  const notFoundHtml = fs.readFileSync(notFoundDesc.outputFile, 'utf8');
-  if (!notFoundHtml.includes('content="noindex, nofollow"')) {
-    throw new Error(`${notFoundDesc.outputFile} must include meta robots noindex, nofollow`);
-  }
-  if (!notFoundHtml.includes(`<html lang="${notFoundDesc.locale}">`)) {
-    throw new Error(`${notFoundDesc.outputFile} must declare lang="${notFoundDesc.locale}"`);
-  }
-  if (notFoundHtml.includes('hreflang=')) {
-    throw new Error(`${notFoundDesc.outputFile} must not include hreflang alternate links`);
-  }
-}
+const verifiedHtmlCount = verifyGeneratedOutputs(routes, notFoundDescriptors);
 console.log(
-  `[prerender-seo] Generated ${routes.length} HTML routes + 2x 404.html (with React SSR & inline CSS), ${Object.keys(catalogs.ja.units).length * 2} unit .md guides, sitemap.xml, robots.txt, llms.txt, llms-full.txt, en/llms.txt, en/llms-full.txt for ${siteUrl}`
+  `[prerender-seo] Generated & verified ${routes.length} HTML routes + 2x 404.html (${verifiedHtmlCount} HTML files total, strict CSP & valid JSON-LD), ${Object.keys(catalogs.ja.subjects).length * 2} subjects, ${Object.keys(catalogs.ja.units).length * 2} units + .md guides, sitemap.xml, robots.txt, llms.txt, llms-full.txt, en/llms.txt, en/llms-full.txt for ${siteUrl}`
 );
