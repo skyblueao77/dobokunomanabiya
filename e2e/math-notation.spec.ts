@@ -83,14 +83,7 @@ test.describe('KaTeX / SVG math notation consistency across all routes', () => {
       await page.goto(route, { waitUntil: 'networkidle' });
       await expect(page.locator('h1#main-content')).toBeVisible();
 
-      if (
-        route === '/' ||
-        route === '/en' ||
-        route.startsWith('/subject/') ||
-        route.startsWith('/en/subject/')
-      ) {
-        const refHeading = page.locator('#formula-reference-heading');
-        await refHeading.scrollIntoViewIfNeeded();
+      if (route === '/reference' || route === '/en/reference') {
         await expect(page.locator('.katex').first()).toBeVisible({ timeout: 10_000 });
       }
 

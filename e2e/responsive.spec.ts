@@ -66,14 +66,7 @@ test.describe('Responsive layout verification across mobile, tablet, and desktop
     await expect(spanInput).toHaveAttribute('inputmode', 'decimal');
     await expect(page.locator('input[type="range"].app-range-input').first()).toBeVisible();
 
-    // Check stacked card table on PortalHome and ReferencePage
-    await page.goto('/', { waitUntil: 'networkidle' });
-    const homeTheadDisplay = await page
-      .locator('.responsive-data-table thead')
-      .first()
-      .evaluate((el) => getComputedStyle(el).display);
-    expect(homeTheadDisplay).toBe('none');
-
+    // Check stacked card table on ReferencePage
     await page.goto('/reference', { waitUntil: 'networkidle' });
     const refTheadDisplay = await page
       .locator('.responsive-data-table thead')
@@ -115,12 +108,13 @@ test.describe('Responsive layout verification across mobile, tablet, and desktop
       .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
     expect(gridCols).toBe(3);
 
-    // Table headers visible on desktop
-    const homeTheadDisplay = await page
+    // Table headers visible on desktop (/reference)
+    await page.goto('/reference', { waitUntil: 'networkidle' });
+    const refTheadDisplay = await page
       .locator('.responsive-data-table thead')
       .first()
       .evaluate((el) => getComputedStyle(el).display);
-    expect(homeTheadDisplay).not.toBe('none');
+    expect(refTheadDisplay).not.toBe('none');
 
     // Sticky simulator controls on unit page
     await page.goto('/en/unit/mohr-circle', { waitUntil: 'networkidle' });
