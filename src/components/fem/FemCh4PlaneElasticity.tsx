@@ -148,8 +148,8 @@ export const FemCh4PlaneElasticity: React.FC<FemCh4Props> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
-              '第4章（トピック14）：有限要素法による平面弾性問題（平面応力・平面ひずみ・CST要素）',
-              'Ch. 4 (Topic 14): 2D Plane Elasticity FEM (Plane Stress/Strain & CST Elements)'
+              '第4章：有限要素法による平面弾性問題（平面応力・平面ひずみ・CST要素）',
+              'Ch. 4: 2D Plane Elasticity FEM (Plane Stress/Strain & CST Elements)'
             )}
           </h2>
           <span className="rounded-md bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-300 border border-blue-500/30">

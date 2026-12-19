@@ -121,8 +121,8 @@ export const FemCh1Formulation: React.FC<FemCh1Props> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
-              '第1章（トピック10）：有限要素法 定式化（弱形式・ガラーキン法・形状関数）',
-              'Ch. 1 (Topic 10): FEM Formulation — Weak Form, Galerkin Method & Shape Functions'
+              '第1章：有限要素法 定式化（弱形式・ガラーキン法・形状関数）',
+              'Ch. 1: FEM Formulation — Weak Form, Galerkin Method & Shape Functions'
             )}
           </h2>
           <span className="rounded-md bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-300 border border-blue-500/30">
