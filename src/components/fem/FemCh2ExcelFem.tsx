@@ -54,7 +54,7 @@ export const FemCh2ExcelFem: React.FC<FemCh2Props> = ({
   const [showFormulas, setShowFormulas] = useState(false);
   const [selectedRef, setSelectedRef] = useState('G16');
 
-  // 1D bar inputs (default matches topic 12 textbook example)
+  // 1D bar inputs (default example)
   const [ea1, setEa1] = useState(200);
   const [ea2, setEa2] = useState(200);
   const [f2, setF2] = useState(30);
@@ -141,8 +141,8 @@ export const FemCh2ExcelFem: React.FC<FemCh2Props> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
-              '第2章（トピック12）：エクセルを用いた有限要素法（MINVERSE・MMULT・数式連動）',
-              'Ch. 2 (Topic 12): Spreadsheet FEM in Excel (MINVERSE, MMULT & Formula Tracing)'
+              '第2章：エクセルを用いた有限要素法（MINVERSE・MMULT・数式連動）',
+              'Ch. 2: Spreadsheet FEM in Excel (MINVERSE, MMULT & Formula Tracing)'
             )}
           </h2>
           <span className="rounded-md bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-300 border border-blue-500/30">

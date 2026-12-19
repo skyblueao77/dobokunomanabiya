@@ -120,8 +120,8 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
         </p>
         <p className="text-xs app-text-muted font-mono-num">
           {t(
-            '制定日：2026年11月16日 ／ 最終改定日：2026年12月11日',
-            'Established: Nov 16, 2026 / Last Updated: Dec 11, 2026'
+            '制定日：2026年11月16日 ／ 最終改定日：2026年12月18日',
+            'Established: Nov 16, 2026 / Last Updated: Dec 18, 2026'
           )}
         </p>
       </header>
@@ -139,7 +139,7 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
           <div className="app-notice-banner rounded-lg p-4 space-y-1.5">
             <p className="font-bold app-notice-accent">
               {t(
-                '開発中（WIP）のお知らせ：本サイトには多くの間違いが存在します',
+                '開発中（WIP）のお知らせ：本サイトには多くの誤りが含まれる可能性があります',
                 'Work in Progress (WIP): This site may contain significant errors'
               )}
             </p>
@@ -157,7 +157,7 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
                 <>
                   本サイトは現在開発中の試作・学習支援サイトであり、掲載されている解説文、数式、計算ロジック、数値結果、グラフ・図解および演習問題の解答には
                   <strong>多くの誤りや未検証の記述</strong>
-                  が含まれています。必ず大学・高専の教科書や公的基準と照合のうえ、補助的な参考資料としてのみご利用ください。
+                  が含まれる可能性があります。必ず大学・高専の教科書や公的基準と照合のうえ、補助的な参考資料としてのみご利用ください。
                 </>
               )}
             </p>
@@ -284,11 +284,30 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
           </li>
           <li>
             <strong className="text-[var(--text-primary)]">
+              {t('運営者・連絡窓口：', 'Maintainer & contact: ')}
+            </strong>
+            {t(
+              '本サイトは個人（ハンドルネーム：skyblueao77）が教育・学習支援を目的として非営利で開発・運営しています。お問い合わせ・誤りの指摘等は、',
+              'This site is developed and maintained non-commercially by an individual (handle: skyblueao77) for educational purposes. For inquiries or corrections, please reach out via '
+            )}
+            <a
+              href="https://github.com/skyblueao77/dobokunomanabiya/issues"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline inline-flex items-center gap-0.5 text-[var(--text-primary)] hover:text-blue-700 dark:hover:text-blue-400"
+            >
+              {t('GitHub Issues', 'GitHub Issues')}
+              <ExternalLink className="h-3 w-3" aria-hidden="true" />
+            </a>
+            {t(' よりご連絡ください（本サイト内での特定商取引法に基づく有償販売等は行っておりません）。', ' (no paid goods or services are sold on this site).')}
+          </li>
+          <li>
+            <strong className="text-[var(--text-primary)]">
               {t('準拠法・管轄：', 'Governing law & jurisdiction: ')}
             </strong>
             {t(
-              '本規約の解釈にあたっては日本法を準拠法とし、本サイトに関して紛争が生じた場合には、運営者の所在地を管轄する裁判所を第一審の専属的合意管轄裁判所とします。',
-              'These terms are governed by the laws of Japan, and any dispute shall be subject to the exclusive jurisdiction of the court having jurisdiction over the maintainer’s location in the first instance.'
+              '本規約の解釈にあたっては日本法を準拠法とし、本サイトに関して紛争が生じた場合には、運営者の住所地を管轄する日本の裁判所を第一審の専属的合意管轄裁判所とします。',
+              'These terms are governed by the laws of Japan, and any dispute shall be subject to the exclusive jurisdiction of the Japanese court having jurisdiction over the maintainer’s residence in the first instance.'
             )}
           </li>
         </ul>
@@ -315,8 +334,8 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
               )}
             </strong>
             {t(
-              '本サイトは通常の閲覧・学習においてブラウザ上で完結する静的ウェブアプリケーションであり、氏名、メールアドレス、アカウント情報などの個人情報をサーバー側で収集・保存することはありません。ただし、利用者が任意で「誤りの報告・改善リクエスト」フォームを送信した場合に限り、入力された報告内容および再現確認用の対象ページURL（個人情報を除いた技術情報）が本サイトのサーバー（Cloudflare Workers）へ送信・記録されます。報告フォームには氏名や連絡先などの個人情報を入力しないでください。',
-              'This site runs client-side in your browser during normal browsing and study and collects no names, emails, or account credentials on a server. Only when you voluntarily submit the "Report Error / Feedback" form are the report text and target route/parameters (with automated email/phone masking) sent to our Cloudflare Workers backend. Please do not enter personal contact information in feedback submissions.'
+              '本サイトは通常の閲覧・学習においてブラウザ上で完結する静的ウェブアプリケーションであり、氏名、メールアドレス、アカウント情報などの個人情報をサーバー側で収集・保存することはありません。ただし、利用者が任意で「誤りの報告・改善リクエスト」フォームを送信した場合に限り、入力された報告内容および再現確認用の対象ページURL（個人情報を除いた技術情報）が本サイトのサーバー（Cloudflare Workers）へ送信・記録されます。送信されたデータは内容の確認および教材・機能の改善目的のみに使用し、対応完了等により不要になり次第速やかに削除します。報告フォームには氏名や連絡先などの個人情報を入力しないでください。',
+              'This site runs client-side in your browser during normal browsing and study and collects no names, emails, or account credentials on a server. Only when you voluntarily submit the "Report Error / Feedback" form are the report text and target route/parameters (with automated email/phone masking) sent to our Cloudflare Workers backend. Submitted data is used solely to verify and improve the site and is promptly deleted once no longer needed. Please do not enter personal contact information in feedback submissions.'
             )}
           </li>
           <li>
@@ -494,6 +513,24 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
                 'Content on this site is authored independently from standard engineering theory and public mathematical methods. We do not reproduce third-party university slides or LMS materials and ask learners to respect institutional policies as well.'
               )}
             </li>
+            <li>
+              <strong className="text-[var(--text-primary)]">
+                {t('カリキュラム編成方針：', 'Curriculum design policy: ')}
+              </strong>
+              {t(
+                '本サイトの科目・単元構成は、公的な教育参照基準および一般的な土木工学・数理計画のカリキュラム体系を参考に独自に編成しています。特定の大学・高専の講義シラバスや教科書と同一の構成を意図するものではありません。',
+                'The subject and unit structure is independently organized with reference to public educational standards and general civil engineering / optimization curriculum frameworks, rather than any single university syllabus or textbook.'
+              )}
+            </li>
+            <li>
+              <strong className="text-[var(--text-primary)]">
+                {t('生成AIの利用について：', 'Use of generative AI: ')}
+              </strong>
+              {t(
+                '本サイトのプログラム実装、解説文・演習問題の下書き作成、翻訳および検証作業の一部において生成AIを活用しています。生成AIの出力には誤りや不適切な表現が含まれる可能性があるため、必ず教科書・公的基準と照合のうえ学習補助としてご利用ください。',
+                'Generative AI tools are used to assist with parts of software implementation, drafting explanations and exercises, translation, and verification. Because AI-generated output may contain errors, always verify formulas and explanations against standard textbooks and official design codes.'
+              )}
+            </li>
           </ul>
         </div>
       </section>
@@ -520,8 +557,8 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
                 {t('対象範囲と目標とする達成基準：', 'Scope & target conformance: ')}
               </strong>
               {t(
-                '本サイト全体（ポータル一覧、各単元シミュレーター、法務・方針ページ）において、WCAG 2.2 レベル AA（および JIS X 8341-3:2016 適合レベル AA）への準拠を目標として設計・改善を行っています。',
-                'All pages—portal, interactive unit simulators, reference, and legal pages—are designed and audited against WCAG 2.2 Level AA (and JIS X 8341-3:2016 AA).'
+                '本サイト全体（ポータル一覧、各単元シミュレーター、公式・単位換算ページ /reference、法務・方針ページ /legal、および英語版 /en）において、WCAG 2.2 レベル AA（および JIS X 8341-3:2016 適合レベル AA）への準拠を目標として設計・改善を行っています。',
+                'All pages—portal, interactive unit simulators, formula reference (/reference), legal policies (/legal), and the English edition (/en)—are designed and audited against WCAG 2.2 Level AA (and JIS X 8341-3:2016 AA).'
               )}
             </li>
             <li>
