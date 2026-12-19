@@ -256,26 +256,13 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     }
   });
 
-  it('handles POST /api/feedback with validation, PII masking, structured logs, security headers, and optional D1', async () => {
+  it('handles POST /api/feedback with validation, PII masking, structured logs, and security headers', async () => {
     const logs: string[] = [];
     const origLog = console.log;
     console.log = (...args: unknown[]) => {
       logs.push(args.map(String).join(' '));
     };
 
-    const boundArgs: unknown[][] = [];
-    const mockDb = {
-      prepare: (sql: string) => ({
-        bind: (...args: unknown[]) => {
-          if (sql.trimStart().toUpperCase().startsWith('INSERT')) {
-            boundArgs.push(args);
-          }
-          return {
-            run: async () => ({ success: true }),
-          };
-        },
-      }),
-    };
     const rateLimiter = createMockRateLimiter(5);
 
     try {
@@ -299,7 +286,6 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
         {
           ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
           FEEDBACK_RATE_LIMITER: rateLimiter.binding,
-          FEEDBACK_DB: mockDb,
         },
         undefined
       );
@@ -314,10 +300,6 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
       expect(logged.event).toBe('feedback_report');
       expect(logged.message).toContain('[メール非表示]');
       expect(logged.targetPath).toBe('/unit/mohr-circle?s1=250');
-
-      expect(boundArgs.length).toBe(1);
-      expect(boundArgs[0][2]).toBe('formula');
-      expect(boundArgs[0][4]).toBe('mohr-circle');
     } finally {
       console.log = origLog;
     }
@@ -591,7 +573,7 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     expect(localOriginRes.status).toBe(201);
   });
 
-  it('rate-limits repeated submissions via Rate Limiting Binding and D1 burst traffic with HTTP 429', async () => {
+  it('rate-limits repeated submissions via Rate Limiting Binding with HTTP 429', async () => {
     const rateLimiter = createMockRateLimiter(5);
     const dummyEnv = {
       ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
@@ -687,46 +669,20 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
       failingLimiterEnv
     );
     expect(failOpenRes.status).toBe(201);
-
-    // D1 burst guard triggers 429 when recent DB writes exceed threshold
-    const burstEnv = {
-      ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
-      FEEDBACK_RATE_LIMITER: createMockRateLimiter(5).binding,
-      FEEDBACK_DB: {
-        prepare: () => ({
-          bind: () => ({
-            first: async () => ({ cnt: 30 }),
-            run: async () => ({ success: true }),
-          }),
-        }),
-      },
-    };
-    const burstBlocked = await worker.fetch(
-      new Request(PROD_FEEDBACK_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Origin: PROD_ORIGIN,
-          'CF-Connecting-IP': '198.51.100.42',
-        },
-        body: JSON.stringify({
-          category: 'request',
-          message: 'D1バースト上限超過テストです',
-          targetPath: '/',
-        }),
-      }),
-      burstEnv
-    );
-    expect(burstBlocked.status).toBe(429);
   });
 
-  it('logs feedback_webhook_error on HTTP 500 or network failure, attaches timeout signal, salts IP hashes, and skips D1 on honeypot spam', async () => {
-    const errors: string[] = [];
-    const origError = console.error;
+  it('salts IP hashes deterministically and returns 202 without logging or calling fetch on honeypot spam', async () => {
+    const logs: string[] = [];
+    const fetchCalls: string[] = [];
+    const origLog = console.log;
     const origFetch = globalThis.fetch;
-    console.error = (...args: unknown[]) => {
-      errors.push(args.map(String).join(' '));
+    console.log = (...args: unknown[]) => {
+      logs.push(args.map(String).join(' '));
     };
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      fetchCalls.push(String(input));
+      return new Response('{}', { status: 201 });
+    }) as typeof fetch;
 
     try {
       // 1. IP_HASH_SALT alters hash deterministically while preserving unsalted backward compatibility
@@ -743,24 +699,7 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
       expect(saltedA).not.toBe(unsaltedA);
       expect(saltedA).not.toBe(saltedOther);
 
-      // 2. Honeypot spam returns 202 without invoking D1 COUNT(*) or INSERT
-      let d1CountCalls = 0;
-      let d1InsertCalls = 0;
-      const trackingDb = {
-        prepare: (sql: string) => ({
-          bind: () => ({
-            first: async () => {
-              if (sql.includes('COUNT(*)')) d1CountCalls += 1;
-              return { cnt: 0 };
-            },
-            run: async () => {
-              if (sql.trimStart().toUpperCase().startsWith('INSERT')) d1InsertCalls += 1;
-              return { success: true };
-            },
-          }),
-        }),
-      };
-
+      // 2. Honeypot spam returns 202 without logging feedback_report or calling external APIs
       const spamRes = await worker.fetch(
         new Request(PROD_FEEDBACK_URL, {
           method: 'POST',
@@ -775,51 +714,14 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
         {
           ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
           FEEDBACK_RATE_LIMITER: createMockRateLimiter(10).binding,
-          FEEDBACK_DB: trackingDb,
+          GITHUB_TOKEN: 'ghp_should_not_be_called',
         }
       );
       expect(spamRes.status).toBe(202);
-      expect(d1CountCalls).toBe(0);
-      expect(d1InsertCalls).toBe(0);
-
-      // 3. Webhook HTTP 500 is captured and logged as feedback_webhook_error with AbortSignal
-      let seenSignal: AbortSignal | undefined;
-      globalThis.fetch = (async (_input: RequestInfo | URL, init?: RequestInit) => {
-        seenSignal = init?.signal ?? undefined;
-        return new Response('Internal Server Error', { status: 500 });
-      }) as typeof fetch;
-
-      const origLog = console.log;
-      console.log = () => {};
-      try {
-        const res = await worker.fetch(
-          new Request(PROD_FEEDBACK_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Origin: PROD_ORIGIN },
-            body: JSON.stringify({
-              category: 'formula',
-              message: 'Webhook 500 エラー検知テストです',
-              targetPath: '/unit/mohr-circle',
-            }),
-          }),
-          {
-            ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
-            FEEDBACK_RATE_LIMITER: createMockRateLimiter(10).binding,
-            FEEDBACK_WEBHOOK_URL: 'https://hooks.example.test/feedback',
-          }
-        );
-        expect(res.status).toBe(201);
-      } finally {
-        console.log = origLog;
-      }
-
-      expect(seenSignal).toBeDefined();
-      expect(errors.length).toBe(1);
-      const parsedError = JSON.parse(errors[0]) as { event: string; status?: number; error: string };
-      expect(parsedError.event).toBe('feedback_webhook_error');
-      expect(parsedError.status).toBe(500);
+      expect(logs).toHaveLength(0);
+      expect(fetchCalls).toHaveLength(0);
     } finally {
-      console.error = origError;
+      console.log = origLog;
       globalThis.fetch = origFetch;
     }
   });
