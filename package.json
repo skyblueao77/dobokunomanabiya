@@ -18,7 +18,9 @@
     "new:unit": "node scripts/new-unit.mjs",
     "preview": "vite preview",
     "test": "vitest run src worker",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "typecheck": "tsc -b",
+    "verify": "npm run lint && npm test && npm run build && npm run check:budgets"
   },
   "dependencies": {
     "@oddbird/popover-polyfill": "^0.7.3",

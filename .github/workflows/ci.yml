@@ -37,188 +37,30 @@ jobs:
       - name: Run unit tests (vitest)
         run: npm test
 
-      - name: Type-check, build & prerender SEO/AEO bundle
+      - name: Type-check, build, prerender & verify SEO/AEO/CSP artifacts
         run: npm run build
-
-      - name: Verify production artifacts, SEO/AEO & CSP safety
-        run: |
-          set -euo pipefail
-          for f in \
-            dist/index.html \
-            dist/404.html \
-            dist/_headers \
-            dist/manifest.webmanifest \
-            dist/sw.js \
-            dist/registerSW.js \
-            dist/robots.txt \
-            dist/sitemap.xml \
-            dist/llms.txt \
-            dist/llms-full.txt \
-            dist/og-image.png \
-            dist/favicon.ico \
-            dist/favicon.png \
-            dist/favicon.svg \
-            dist/icon-192.png \
-            dist/icon-512.png \
-            dist/reference/index.html \
-            dist/legal/index.html; do
-            test -f "$f" || { echo "Missing required artifact: $f"; exit 1; }
-          done
-
-          node -e '
-            const fs = require("node:fs");
-            const homeCat = JSON.parse(fs.readFileSync("src/data/seoHomeCatalog.json", "utf8"));
-            const unitsCat = JSON.parse(fs.readFileSync("src/data/seoUnitsCatalog.json", "utf8"));
-            for (const id of Object.keys(homeCat.subjects)) {
-              const p = `dist/subject/${id}/index.html`;
-              if (!fs.existsSync(p)) throw new Error(`Missing subject artifact: ${p}`);
-            }
-            for (const id of Object.keys(unitsCat.units)) {
-              const htmlPath = `dist/unit/${id}/index.html`;
-              const mdPath = `dist/unit/${id}.md`;
-              if (!fs.existsSync(htmlPath)) throw new Error(`Missing unit HTML artifact: ${htmlPath}`);
-              if (!fs.existsSync(mdPath)) throw new Error(`Missing unit Markdown artifact: ${mdPath}`);
-            }
-            console.log(`Verified ${Object.keys(homeCat.subjects).length} subjects and ${Object.keys(unitsCat.units).length} units`);
-          '
-
-          # Ensure every <script> tag in all generated HTML files satisfies strict CSP (hash-checked inline scripts) & valid JSON-LD
-          node -e '
-            const crypto = require("node:crypto");
-            const fs = require("node:fs");
-            const path = require("node:path");
-            const headersText = fs.readFileSync("dist/_headers", "utf8");
-            const cspMatch = headersText.match(/^\s*Content-Security-Policy:\s*(.+)$/im);
-            if (!cspMatch) throw new Error("Missing Content-Security-Policy in dist/_headers");
-            const cspValue = cspMatch[1];
-            if (!/\bbase-uri\s+\x27none\x27/i.test(cspValue)) {
-              throw new Error("Missing base-uri none in CSP");
-            }
-            if (!/\brequire-trusted-types-for\s+\x27script\x27/i.test(cspValue)) {
-              throw new Error("Missing require-trusted-types-for script in CSP");
-            }
-            if (!/\btrusted-types\b[^;]*\bapp-jsonld\b[^;]*\bapp-sw\b/i.test(cspValue)) {
-              throw new Error("Missing trusted-types app-jsonld app-sw in CSP");
-            }
-            const scriptSrcMatch = cspValue.match(/\bscript-src\s+([^;]+)/i);
-            if (!scriptSrcMatch) throw new Error("Missing script-src in CSP");
-            const allowedHashes = new Set();
-            for (const m of scriptSrcMatch[1].matchAll(/\x27(sha256-[A-Za-z0-9+/=]+)\x27/g)) {
-              allowedHashes.add(m[1]);
-            }
-            const regSw = fs.readFileSync("dist/registerSW.js", "utf8");
-            if (!regSw.includes("app-sw") || !regSw.includes("createScriptURL")) {
-              throw new Error("dist/registerSW.js must enforce Trusted Types policy app-sw");
-            }
-            const swText = fs.readFileSync("dist/sw.js", "utf8");
-            if (
-              !swText.includes("skipWaiting") ||
-              !swText.includes("clientsClaim") ||
-              !swText.includes("NetworkFirst") ||
-              !swText.includes("html-pages-cache")
-            ) {
-              throw new Error("dist/sw.js must configure skipWaiting, clientsClaim, and NetworkFirst html-pages-cache");
-            }
-            if (
-              swText.includes("createHandlerBoundToURL(\"index.html\")") ||
-              swText.includes("createHandlerBoundToURL(\x27index.html\x27)")
-            ) {
-              throw new Error("dist/sw.js must not use Cache-First createHandlerBoundToURL(index.html)");
-            }
-            function walkHtml(dir) {
-              const out = [];
-              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-                const full = path.join(dir, entry.name);
-                if (entry.isDirectory()) out.push(...walkHtml(full));
-                else if (entry.name.endsWith(".html")) out.push(full);
-              }
-              return out;
-            }
-            function scanScripts(html) {
-              const lower = html.toLowerCase();
-              const out = [];
-              let pos = 0;
-              while (pos < lower.length) {
-                const start = lower.indexOf("<script", pos);
-                if (start === -1) break;
-                const ch = lower[start + 7];
-                if (ch !== undefined && !/[\s>]/.test(ch)) {
-                  pos = start + 7;
-                  continue;
-                }
-                const openEnd = html.indexOf(">", start + 7);
-                if (openEnd === -1) throw new Error("Unterminated <script>");
-                let closeStart = lower.indexOf("</script", openEnd + 1);
-                while (closeStart !== -1) {
-                  const endCh = lower[closeStart + 8];
-                  if (endCh === ">" || (endCh !== undefined && /\s/.test(endCh))) break;
-                  closeStart = lower.indexOf("</script", closeStart + 8);
-                }
-                if (closeStart === -1) throw new Error("Missing </script>");
-                const closeEnd = html.indexOf(">", closeStart + 8);
-                if (closeEnd === -1) throw new Error("Unterminated </script>");
-                out.push({ attrs: html.slice(start + 7, openEnd), body: html.slice(openEnd + 1, closeStart) });
-                pos = closeEnd + 1;
-              }
-              return out;
-            }
-            const htmlFiles = walkHtml("dist");
-            for (const file of htmlFiles) {
-              const html = fs.readFileSync(file, "utf8");
-              const isGscFile = path.basename(file) === "googlee9c930fab0503349.html";
-              if (/<link\b[^>]*rel=["\x27]stylesheet["\x27]/i.test(html)) {
-                console.error("Render-blocking external stylesheet link remains in", file);
-                process.exit(1);
-              }
-              if (!isGscFile && !/<style\b[^>]*id=["\x27]app-styles["\x27]/i.test(html)) {
-                console.error("Missing inlined <style id=app-styles> in", file);
-                process.exit(1);
-              }
-              if (path.normalize(file) === path.normalize("dist/index.html")) {
-                if (!html.includes("data-ssr-path=\"/\"") || !html.includes("app-notice-banner")) {
-                  console.error("dist/index.html is missing SSR prerender markers");
-                  process.exit(1);
-                }
-              }
-              for (const [rawUrl] of html.matchAll(/\bhttps?:\/\/[^\s"\x27<>]+/gi)) {
-                let parsedHost = "";
-                try {
-                  parsedHost = new URL(rawUrl).hostname.toLowerCase();
-                } catch {
-                  continue;
-                }
-                if (parsedHost === "fonts.googleapis.com" || parsedHost === "fonts.gstatic.com") {
-                  console.error("External Google Fonts reference found in", file);
-                  process.exit(1);
-                }
-              }
-              for (const { attrs, body } of scanScripts(html)) {
-                const hasSrc = /\bsrc\s*=/.test(attrs);
-                const isJsonLd = /type\s*=\s*["\x27]application\/ld\+json["\x27]/i.test(attrs);
-                if (hasSrc && /registerSW\.js/i.test(attrs) && !/\bdefer\b/i.test(attrs)) {
-                  console.error("Render-blocking registerSW.js without defer in", file);
-                  process.exit(1);
-                }
-                if (!hasSrc && !isJsonLd) {
-                  const digest = "sha256-" + crypto.createHash("sha256").update(body, "utf8").digest("base64");
-                  if (!allowedHashes.has(digest)) {
-                    console.error("Inline executable <script> violates strict CSP in", file, digest, attrs);
-                    process.exit(1);
-                  }
-                }
-                if (isJsonLd) {
-                  JSON.parse(body);
-                }
-              }
-            }
-            console.log("Verified strict CSP & valid JSON-LD across", htmlFiles.length, "HTML files");
-          '
 
       - name: Check bundle & SW precache size budgets
         run: npm run check:budgets
 
+      - name: Get Playwright version
+        id: playwright-version
+        run: echo "version=$(node -p "require('./node_modules/@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright Chromium
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright-version.outputs.version }}
+
       - name: Install Playwright Chromium for E2E & Accessibility checks
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps chromium
+
+      - name: Install Playwright system dependencies
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
 
       - name: Run Playwright E2E & axe-core WCAG 2.2 AA tests
         run: npm run test:e2e
