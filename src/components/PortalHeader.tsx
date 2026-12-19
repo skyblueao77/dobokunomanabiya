@@ -5,6 +5,7 @@ import {
   Globe,
   HelpCircle,
   Menu,
+  MessageSquareWarning,
   SlidersHorizontal,
 } from 'lucide-react';
 import {
@@ -460,13 +461,13 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
               closeAllNavigationPopovers();
             }
           }}
-          className="site-logo flex items-center gap-1 min-[360px]:gap-1.5 sm:gap-2 rounded-lg px-0.5 min-[380px]:px-1 py-1 shrink-0"
+          className="site-logo flex items-center gap-1 min-[360px]:gap-1.5 sm:gap-2 rounded-lg px-0.5 min-[380px]:px-1 py-1 min-w-0"
         >
           <span className="flex h-7 w-7 min-[380px]:h-8 min-[380px]:w-8 shrink-0 items-center justify-center rounded-lg bg-blue-700 text-white shadow-sm">
             <Compass className="h-4 w-4" aria-hidden="true" />
           </span>
-          <span className="flex items-center gap-1.5">
-            <span className="text-[11px] min-[360px]:text-xs min-[420px]:text-sm sm:text-base font-bold leading-tight tracking-tight min-[360px]:tracking-normal whitespace-nowrap">
+          <span className="flex items-center gap-1.5 min-w-0">
+            <span className="text-[11px] min-[360px]:text-xs min-[420px]:text-sm sm:text-base font-bold leading-tight tracking-tight min-[360px]:tracking-normal whitespace-nowrap truncate">
               {t('土木の学び舎', 'Doboku no Manabiya')}
             </span>
             <span className="app-notice-badge hidden min-[480px]:inline-flex shrink-0 rounded px-1.5 py-0.5 text-xs font-bold leading-none">
@@ -705,7 +706,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
           </ul>
         </nav>
 
-        <div className="header-actions flex items-center gap-1 min-[380px]:gap-2 shrink-0">
+        <div className="header-actions flex items-center gap-1 min-[420px]:gap-2 shrink-0">
           <a
             href={altHref}
             hrefLang={altLocale}
@@ -718,13 +719,13 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                 closeAllNavigationPopovers();
               }
             }}
-            className="interactive-btn app-surface inline-flex items-center gap-1 rounded-lg px-1.5 min-[380px]:px-2 py-1.5 text-xs font-semibold cursor-pointer"
+            className="interactive-btn app-surface inline-flex items-center gap-1 rounded-lg px-1.5 min-[420px]:px-2 py-1.5 text-xs font-semibold cursor-pointer"
           >
             <Globe className="hidden min-[420px]:block h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             {isEn ? (
               <>
-                <span className="min-[360px]:hidden">JA</span>
-                <span className="hidden min-[360px]:inline">日本語</span>
+                <span className="min-[420px]:hidden">JA</span>
+                <span className="hidden min-[420px]:inline">日本語</span>
               </>
             ) : (
               <span>EN</span>
@@ -736,14 +737,35 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
               type="button"
               aria-haspopup="dialog"
               aria-label={t('ヘルプ・よくある質問を開く', 'Open help and FAQ')}
+              title={t('ヘルプ・FAQ', 'Help & FAQ')}
               onClick={() => {
                 closeAllNavigationPopovers();
                 onOpenHelp();
               }}
-              className="help-button interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-1.5 min-[380px]:px-2 sm:px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
+              className="help-button interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-1.5 min-[420px]:px-2 sm:px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
             >
               <HelpCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline">{t('ヘルプ', 'Help')}</span>
+            </button>
+          )}
+
+          {onOpenFeedback && (
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              aria-label={t('誤り報告・ご意見を開く', 'Open feedback and error report')}
+              title={t('誤り報告・ご意見', 'Report Error / Feedback')}
+              onClick={() => {
+                closeAllNavigationPopovers();
+                onOpenFeedback();
+              }}
+              className="feedback-button interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-1.5 min-[420px]:px-2 2xl:px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
+            >
+              <MessageSquareWarning
+                className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400"
+                aria-hidden="true"
+              />
+              <span className="hidden 2xl:inline">{t('フィードバック', 'Feedback')}</span>
             </button>
           )}
 
@@ -755,7 +777,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
             aria-controls={settingsId}
             aria-label={t('表示設定を開く', 'Open display settings')}
             onClick={() => setSettingsMounted(true)}
-            className="settings-button interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-1.5 min-[380px]:px-2 sm:px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
+            className="settings-button interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-1.5 min-[420px]:px-2 sm:px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
           >
             <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
             <span className="hidden sm:inline">{t('表示設定', 'Settings')}</span>

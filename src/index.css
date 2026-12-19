@@ -453,9 +453,14 @@
   padding-inline-end: env(safe-area-inset-right, 0px);
 }
 
-.header-inner > * {
+.header-inner > :not(.site-logo) {
   flex-shrink: 0;
   white-space: nowrap;
+}
+
+.header-inner > .site-logo {
+  flex-shrink: 1;
+  min-width: 0;
 }
 
 .site-header .menu-button {
