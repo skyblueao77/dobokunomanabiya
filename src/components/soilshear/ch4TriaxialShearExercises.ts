@@ -173,7 +173,7 @@ export function buildSoilShearCh4Exercises(
       expectedValue: 240,
       tolerance: 1.0,
       unit: 'kPa',
-      inputHint: t('例: 240', 'e.g. 240'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '$\\Delta\\sigma\'_3 = 0$ より $\\sigma\'_3 = 120$ kPa であり、モール・クーロンの破壊式から $q_f = \\frac{2\\sigma\'_c\\sin\\phi\'}{1 - \\sin\\phi\'}$ となります。',
         'With $\\sigma\'_3 = 120$ kPa constant, Mohr-Coulomb gives $q_f = \\frac{2\\sigma\'_c\\sin\\phi\'}{1 - \\sin\\phi\'}$.'
@@ -214,7 +214,7 @@ export function buildSoilShearCh4Exercises(
       expectedValue: 100,
       tolerance: 1.0,
       unit: 'kPa',
-      inputHint: t('例: 100', 'e.g. 100'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '有効最小主応力が $\\sigma\'_3 = \\sigma\'_c - B A_f q_f$ へ低下するため、$q_f = \\frac{2\\sigma\'_c\\sin\\phi\'}{1 + (2 B A_f - 1)\\sin\\phi\'}$ となります。',
         'Since $\\sigma\'_3 = \\sigma\'_c - B A_f q_f$, failure satisfies $q_f = \\frac{2\\sigma\'_c\\sin\\phi\'}{1 + (2 B A_f - 1)\\sin\\phi\'}$.'

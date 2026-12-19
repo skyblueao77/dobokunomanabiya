@@ -137,7 +137,7 @@ export function buildCh5ElasticGroundStressExercises(
       expectedValue: 16.88,
       tolerance: 0.4,
       unit: 'kPa',
-      inputHint: t('例: 16.88', 'e.g. 16.88'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '$r/z = 1$ のとき $[1 + (r/z)^2]^{-5/2} = 2^{-2.5} = 1/(4\\sqrt{2}) \\approx 0.17678$ となります。',
         'At $r/z = 1$, $[1 + (r/z)^2]^{-5/2} = 2^{-2.5} = 1/(4\\sqrt{2}) \\approx 0.17678$.'

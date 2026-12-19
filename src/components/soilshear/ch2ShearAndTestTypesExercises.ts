@@ -184,7 +184,7 @@ export function buildSoilShearCh2Exercises(
       expectedValue: 1.2,
       tolerance: 0.02,
       unit: '',
-      inputHint: t('例: 1.20', 'e.g. 1.20'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '$\\sin(30^\\circ) = 0.5$ を $M = \\frac{6\\sin\\phi\'}{3 - \\sin\\phi\'}$ に代入します。',
         'Substitute $\\sin(30^\\circ) = 0.5$ into $M = \\frac{6\\sin\\phi\'}{3 - \\sin\\phi\'}$.'
@@ -220,7 +220,7 @@ export function buildSoilShearCh2Exercises(
       expectedValue: 0.75,
       tolerance: 0.02,
       unit: '',
-      inputHint: t('例: 0.75', 'e.g. 0.75'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '$\\sigma\'_r = K_0 \\sigma\'_a$ を $q = \\sigma\'_a - \\sigma\'_r$、$p\' = (\\sigma\'_a + 2\\sigma\'_r)/3$ に代入して $K_0 = 0.5$ を評価します。',
         'Substitute $\\sigma\'_r = K_0\\sigma\'_a$ into $q = \\sigma\'_a - \\sigma\'_r$ and $p\' = (\\sigma\'_a + 2\\sigma\'_r)/3$ at $K_0 = 0.5$.'

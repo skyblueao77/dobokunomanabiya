@@ -127,7 +127,7 @@ export function buildLpCh2Exercises(
       expectedValue: 28,
       tolerance: 0.2,
       unit: '',
-      inputHint: t('例: 28', 'e.g. 28'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '原点は実行不可能なので人為変数 $a_1, a_2$ で第1段階 $a_1=a_2=0$ にした後、第2段階で最適解 $(x_1, x_2) = (2, 3)$ に到達します。',
         'Because the origin is infeasible, Phase I drives $a_1=a_2=0$ and Phase II reaches $(x_1, x_2) = (2, 3)$.'
@@ -163,7 +163,7 @@ export function buildLpCh2Exercises(
       expectedValue: 56,
       tolerance: 0.2,
       unit: '',
-      inputHint: t('例: 56', 'e.g. 56'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         'まず最大利益係数 $6$ の $x_1$ を第2行（$16/2 = 8$）から進入させ、残余容量 $12 - 8 = 4$ を使って $x_3$ を進入させます。',
         'Enter $x_1$ first into row 2 ($16/2 = 8$), then fill the remaining capacity ($12 - 8 = 4$) by entering $x_3$.'

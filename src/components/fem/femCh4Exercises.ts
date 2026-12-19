@@ -46,7 +46,7 @@ export function buildFemCh4Exercises(
       expectedValue: 25,
       tolerance: 0.2,
       unit: 'MPa',
-      inputHint: t('例: 25.0', 'e.g. 25.0'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '$P_x = 500\\text{ kN}$ を断面積 $A_c = 0.4\\times 0.05 = 0.02\\text{ m}^2$ で割ると $25{,}000\\text{ kPa} = 25\\text{ MPa}$ です。定ひずみ三角形要素は一定応力状態を厳密に再現する（パッチテスト合格）ことがわかります。',
         'Divide $P_x = 500\\text{ kN}$ by $A_c = 0.4\\times 0.05 = 0.02\\text{ m}^2$ to obtain $25{,}000\\text{ kPa} = 25\\text{ MPa}$. Constant-strain triangles pass the constant-stress patch test exactly.'
@@ -87,7 +87,7 @@ export function buildFemCh4Exercises(
       expectedValue: -0.25,
       tolerance: 0.01,
       unit: '',
-      inputHint: t('例: -0.25', 'e.g. -0.25'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '一軸引張では軸方向に伸びる（$\\varepsilon_x > 0$）と同時に横方向に縮む（$\\varepsilon_y < 0$）ため、比は負の値 $-\\nu$ になります。',
         'Axial elongation ($\\varepsilon_x > 0$) causes lateral Poisson contraction ($\\varepsilon_y < 0$), giving $-\\nu = -0.25$.'
@@ -126,7 +126,7 @@ export function buildFemCh4Exercises(
       expectedValue: 0.91,
       tolerance: 0.015,
       unit: 'mm',
-      inputHint: t('例: 0.91', 'e.g. 0.91'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '平面応力では $\\sigma_x/E \\times L = 1.00$ mm ですが、平面ひずみでは奥行き拘束により $1 - \\nu^2 = 1 - 0.09 = 0.91$ 倍に抑えられます。',
         'Under plane stress displacement would be $1.00$ mm; plane-strain out-of-plane restraint scales it by $(1 - \\nu^2) = 0.91$.'
@@ -166,7 +166,7 @@ export function buildFemCh4Exercises(
       expectedValue: 30,
       tolerance: 0.5,
       unit: 'MPa',
-      inputHint: t('例: 30.0', 'e.g. 30.0'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '$x$ 方向への引張に伴いポアソン効果で $z$ 方向に縮もうとするのを拘束壁が引っ張って止めるため、同じ引張符号の $\\sigma_z = \\nu\\sigma_x$ が発生します。',
         'Restraining Poisson contraction along $z$ generates tensile stress $\\sigma_z = \\nu(\\sigma_x + \\sigma_y)$.'
@@ -294,7 +294,7 @@ export function buildFemCh4ParametricTemplates(
           expectedValue: ans,
           tolerance: 0.02,
           unit: 'mm',
-          inputHint: t(`例: ${ans.toFixed(3)}`, `e.g. ${ans.toFixed(3)}`),
+          inputHint: t('数値を入力', 'Enter a number'),
           hint: t(
             `平面ひずみ（$\\varepsilon_z = 0$）では剛性が見かけ上増し、$\\varepsilon_x = (1 - \\nu^2)\\sigma_x / E$ となります。$E = 200{,}000$ MPa、$L = 2000$ mm で計算してください。`,
             `Under plane strain ($\\varepsilon_z = 0$), effective stiffness increases via $\\varepsilon_x = (1 - \\nu^2)\\sigma_x / E$. Use $E = 200{,}000$ MPa and $L = 2000$ mm.`

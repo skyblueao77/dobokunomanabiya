@@ -138,7 +138,7 @@ export function buildCh4MohrPoleExercises(
       expectedValue: 80,
       tolerance: 0.5,
       unit: 'kPa',
-      inputHint: t('例: 80', 'e.g. 80'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '中心 $C = (170 + 90)/2 = 130$ kPa、半径 $R = \\sqrt{((170 - 90)/2)^2 + 30^2} = \\sqrt{40^2 + 30^2} = 50$ kPa です。$\\sigma_3 = C - R$ で求まります。',
         'Center $C = (170 + 90)/2 = 130$ kPa and radius $R = \\sqrt{40^2 + 30^2} = 50$ kPa; then $\\sigma_3 = C - R$.'
@@ -176,7 +176,7 @@ export function buildCh4MohrPoleExercises(
       expectedValue: -30,
       tolerance: 0.5,
       unit: 'kPa',
-      inputHint: t('負号を含めて入力（例: -30）', 'Include sign (e.g. -30)'),
+      inputHint: t('負号を含めて入力', 'Include sign'),
       hint: t(
         '共役面同士（水平面と鉛直面）では、角運動量つり合いによりせん断応力の大きさが等しく符号が逆（$\\tau_V = -\\tau_H$）になります。',
         'On orthogonal planes ($\\theta = 0^\\circ$ vs. $90^\\circ$), moment equilibrium requires equal magnitude and opposite sign shear: $\\tau_V = -\\tau_H$.'
@@ -290,7 +290,7 @@ export function buildCh4MohrPoleParametricTemplates(
           expectedValue: ans,
           tolerance: 0.3,
           unit: 'kPa',
-          inputHint: t(`例: ${ans.toFixed(1)}`, `e.g. ${ans.toFixed(1)}`),
+          inputHint: t('数値を入力', 'Enter a number'),
           hint: t(
             `中心 $C = ${(sigmaZ + sigmaX) / 2}$ kPa、半差 ${(sigmaZ - sigmaX) / 2} kPa として $2\\theta = ${2 * theta}^\\circ$ を用います。`,
             `Use center $C = ${(sigmaZ + sigmaX) / 2}$ kPa, half-difference ${(sigmaZ - sigmaX) / 2} kPa, and $2\\theta = ${2 * theta}^\\circ$.`

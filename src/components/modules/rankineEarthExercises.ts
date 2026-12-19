@@ -161,7 +161,7 @@ export function buildRankineExercises(
       expectedValue: 243,
       tolerance: 1.0,
       unit: 'kN/m',
-      inputHint: t('例: 243', 'e.g. 243'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '受働土圧係数 $K_p = \\tan^2(45^\\circ + \\phi/2) = \\tan^2(60^\\circ) = 3$ より、$P_p = \\frac{1}{2}\\gamma H^2 K_p$ です。',
         'Passive coefficient $K_p = \\tan^2(45^\\circ + \\phi/2) = \\tan^2(60^\\circ) = 3$, giving $P_p = \\frac{1}{2}\\gamma H^2 K_p$.'
@@ -197,7 +197,7 @@ export function buildRankineExercises(
       expectedValue: 100,
       tolerance: 0.8,
       unit: 'kN/m',
-      inputHint: t('例: 100', 'e.g. 100'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '$K_a = 1/3$ より壁頂土圧 $p_a(0) = q K_a = 5$ kPa、壁底土圧 $p_a(5) = (q + \\gamma H)K_a = 35$ kPa です。台形面積 $\\frac{1}{2}(p_{\\text{top}} + p_{\\text{bot}})H$ を計算します。',
         'With $K_a = 1/3$, $p_a(0) = 5$ kPa and $p_a(5) = 35$ kPa. Take the trapezoid area $\\frac{1}{2}(p_{\\text{top}} + p_{\\text{bot}})H$.'
@@ -233,7 +233,7 @@ export function buildRankineExercises(
       expectedValue: 144,
       tolerance: 1.0,
       unit: 'kN/m',
-      inputHint: t('例: 144', 'e.g. 144'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         'まず $z_0 = 2c/\\gamma = 2.0$ m を求め、実効作用高さ $H - z_0 = 4.0$ m、壁底土圧 $p_a(6) = 18\\times 6 - 36 = 72$ kPa の三角形分布を積分します。',
         'Compute crack depth $z_0 = 2c/\\gamma = 2.0$ m, effective height $H - z_0 = 4.0$ m, and bottom pressure $p_a(6) = 72$ kPa.'
@@ -269,7 +269,7 @@ export function buildRankineExercises(
       expectedValue: 30,
       tolerance: 0.5,
       unit: 'kPa',
-      inputHint: t('例: 30', 'e.g. 30'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '壁頂主働土圧式 $p_a(0) = q K_a - 2c\\sqrt{K_a} = 0$ に $K_a = 1$ を代入します。',
         'Set top active pressure $p_a(0) = q K_a - 2c\\sqrt{K_a} = 0$ with $K_a = 1$.'
@@ -378,7 +378,7 @@ export function buildRankineParametricTemplates(
           expectedValue: ans,
           tolerance: Math.max(0.4, roundTo(ans * 0.015, 2)),
           unit: 'kN/m',
-          inputHint: t(`例: ${ans.toFixed(1)}`, `e.g. ${ans.toFixed(1)}`),
+          inputHint: t('数値を入力', 'Enter a number'),
           hint: t(
             `主働土圧係数 $K_a = ${roundTo(res.ka, 4)}$ を求め、等分布分 $K_a q H$ と三角形分 $\\frac{1}{2} K_a \\gamma H^2$ を合計します。`,
             `Compute $K_a = ${roundTo(res.ka, 4)}$ and sum the surcharge rectangle $K_a q H$ plus soil triangle $\\frac{1}{2} K_a \\gamma H^2$.`
@@ -431,7 +431,7 @@ export function buildRankineParametricTemplates(
           expectedValue: ans,
           tolerance: Math.max(1.5, roundTo(ans * 0.015, 2)),
           unit: 'kN/m',
-          inputHint: t(`例: ${ans.toFixed(1)}`, `e.g. ${ans.toFixed(1)}`),
+          inputHint: t('数値を入力', 'Enter a number'),
           hint: t(
             `受働土圧係数 $K_p = ${roundTo(res.kp, 3)}$ は $1/K_a$ に等しく、通常 $P_a$ より大幅に大きくなります。`,
             `Passive coefficient $K_p = ${roundTo(res.kp, 3)} = 1/K_a$ is much larger than $K_a$.`

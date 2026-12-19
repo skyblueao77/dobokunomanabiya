@@ -159,7 +159,7 @@ export function buildSoilShearCh1Exercises(
       expectedValue: 2.0,
       tolerance: 0.05,
       unit: '%',
-      inputHint: t('例: 2.0', 'e.g. 2.0'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '圧縮正より軸ひずみ $\\varepsilon_a = -\\Delta H / H_0 = +4.0\\%$、側方ひずみ $\\varepsilon_r = -\\Delta D / D_0 = -1.0\\%$ となります。体積ひずみは $\\varepsilon_v = \\varepsilon_a + 2\\varepsilon_r$ です。',
         'Compression-positive axial strain is $\\varepsilon_a = -\\Delta H / H_0 = +4.0\\%$ and radial strain is $\\varepsilon_r = -\\Delta D / D_0 = -1.0\\%$; add $\\varepsilon_a + 2\\varepsilon_r$.'
@@ -199,7 +199,7 @@ export function buildSoilShearCh1Exercises(
       expectedValue: 9.0,
       tolerance: 0.1,
       unit: '%',
-      inputHint: t('例: 9.0', 'e.g. 9.0'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '非排水（$\\nu = 0.5$）では $\\varepsilon_r = -\\varepsilon_a/2$ より $\\gamma_{\\max} = \\varepsilon_a - \\varepsilon_r = 1.5\\varepsilon_a$ となります。',
         'Under undrained $\\varepsilon_v = 0$, $\\varepsilon_r = -\\varepsilon_a/2$, so $\\gamma_{\\max} = \\varepsilon_a - \\varepsilon_r = 1.5\\varepsilon_a$.'
@@ -319,7 +319,7 @@ export function buildSoilShearCh1ParametricTemplates(
           expectedValue: ans,
           tolerance: 0.05,
           unit: '%',
-          inputHint: t(`例: ${ans.toFixed(2)}`, `e.g. ${ans.toFixed(2)}`),
+          inputHint: t('数値を入力', 'Enter a number'),
           hint: t(
             '土質力学では縮みを正とするため、高さ変化 $\\Delta H = H - H_0 < 0$ にマイナスを掛けて正値（%）にします。',
             'Soil mechanics takes shortening as positive, so negate $\\Delta H = H - H_0 < 0$ and convert to percent.'

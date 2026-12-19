@@ -144,7 +144,7 @@ export function buildCh2CauchyTransformExercises(
       expectedValue: 50,
       tolerance: 0.5,
       unit: 'kPa',
-      inputHint: t('例: 50', 'e.g. 50'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '変換式 $\\sigma_{x\'} = \\frac{\\sigma_x + \\sigma_y}{2} + \\frac{\\sigma_x - \\sigma_y}{2}\\cos 2\\theta + \\tau_{xy}\\sin 2\\theta$ に $\\sigma_x = \\sigma_y = 0, 2\\theta = 90^\\circ$ を代入します。',
         'Substitute $\\sigma_x = \\sigma_y = 0$ and $2\\theta = 90^\\circ$ into $\\sigma_{x\'} = \\frac{\\sigma_x + \\sigma_y}{2} + \\frac{\\sigma_x - \\sigma_y}{2}\\cos 2\\theta + \\tau_{xy}\\sin 2\\theta$.'
@@ -183,7 +183,7 @@ export function buildCh2CauchyTransformExercises(
       expectedValue: 22.5,
       tolerance: 0.3,
       unit: 'deg',
-      inputHint: t('例: 22.5', 'e.g. 22.5'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '$\\tau_{x\'y\'} = -\\frac{\\sigma_x - \\sigma_y}{2}\\sin 2\\theta + \\tau_{xy}\\cos 2\\theta = 0$ より $\\tan 2\\theta = \\frac{2\\tau_{xy}}{\\sigma_x - \\sigma_y}$ となります。',
         'Setting $\\tau_{x\'y\'} = 0$ yields $\\tan 2\\theta = \\frac{2\\tau_{xy}}{\\sigma_x - \\sigma_y}$.'
@@ -298,7 +298,7 @@ export function buildCh2CauchyParametricTemplates(
           expectedValue: ans,
           tolerance: 0.3,
           unit: 'kPa',
-          inputHint: t(`例: ${ans.toFixed(1)}`, `e.g. ${ans.toFixed(1)}`),
+          inputHint: t('数値を入力', 'Enter a number'),
           hint: t(
             `平均応力 $p = ${(sxx + syy) / 2}$ kPa と半差 ${(sxx - syy) / 2} kPa に角度 $2\\theta = ${2 * theta}^\\circ$ を代入します。`,
             `Use mean stress $p = ${(sxx + syy) / 2}$ kPa, half-difference ${(sxx - syy) / 2} kPa, and $2\\theta = ${2 * theta}^\\circ$.`

@@ -42,7 +42,7 @@ export function buildFemCh1Exercises(
       expectedValue: 0.75,
       tolerance: 0.01,
       unit: 'mm',
-      inputHint: t('例: 0.75', 'e.g. 0.75'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '線形1次元棒要素では集中先端荷重・等分布なしの場合、節点変位は厳密解 $PL/(EA)$ と一致します。単位換算 $80\\text{ MN} = 80{,}000\\text{ kN}$、$\\text{m} \\to \\text{mm}$ に注意してください。',
         'For constant $EA$ and $b = 0$, linear bar elements give exact nodal displacements $u_3 = PL/(EA)$. Watch units: $80\\text{ MN} = 80{,}000\\text{ kN}$ and convert meters to millimeters.'
@@ -87,7 +87,7 @@ export function buildFemCh1Exercises(
       expectedValue: 20,
       tolerance: 0.1,
       unit: 'MPa',
-      inputHint: t('例: 20.0', 'e.g. 20.0'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '第2要素からの等価節点力は節点2・節点3に各 $bL_e/2 = 8\\text{ kN}$。よって $f_3 = 8\\text{ kN}$ となり、第2要素の平均軸力は $N^{(2)} = 8\\text{ kN}$。$A = 4\\text{ cm}^2 = 400\\text{ mm}^2$ で割ります。',
         'Equivalent nodal load from Element 2 puts $bL_e/2 = 8\\text{ kN}$ at Node 3 ($f_3 = 8\\text{ kN}$). Divide $N^{(2)} = 8\\text{ kN} = 8000\\text{ N}$ by $A = 400\\text{ mm}^2$.'
@@ -131,7 +131,7 @@ export function buildFemCh1Exercises(
       expectedValue: 175,
       tolerance: 0.5,
       unit: 'MPa',
-      inputHint: t('例: 175', 'e.g. 175'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '第1要素が負担する軸力 $N^{(1)} = P + b\\times(1.5\\text{ m}) = 40 + 30 = 70\\text{ kN}$ を断面積 $A = 4.0\\text{ cm}^2 = 400\\text{ mm}^2$ で割ります（$1\\text{ kN/cm}^2 = 10\\text{ MPa}$）。',
         'Element 1 carries $N^{(1)} = P + b(1.5\\text{ m}) = 70\\text{ kN}$; divide by $A = 4.0\\text{ cm}^2 = 400\\text{ mm}^2$ ($1\\text{ kN/cm}^2 = 10\\text{ MPa}$).'
@@ -171,7 +171,7 @@ export function buildFemCh1Exercises(
       expectedValue: 0.4,
       tolerance: 0.01,
       unit: 'mm',
-      inputHint: t('例: 0.40', 'e.g. 0.40'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '節点 2 より右側の総荷重（節点 2 に作用する等価物体力 $12$ kN＋右要素分 $12$ kN＋$f_3 = 24$ kN）合計 $48$ kN がすべて第1要素 $k_1 = 120{,}000$ kN/m に伝わります。',
         'Total nodal load at and right of node 2 is $48$ kN passing through Element 1 stiffness $k_1 = 120{,}000$ kN/m.'
@@ -300,7 +300,7 @@ export function buildFemCh1ParametricTemplates(
           expectedValue: ans,
           tolerance: 0.02,
           unit: 'mm',
-          inputHint: t(`例: ${ans.toFixed(2)}`, `e.g. ${ans.toFixed(2)}`),
+          inputHint: t('数値を入力', 'Enter a number'),
           hint: t(
             `一様断面棒と整合等価節点力を用いる線形1D要素 FEM の節点変位は厳密解と一致します。$EA = ${roundTo(eaKn, 0)}$ kN です。`,
             `With constant $EA$ and consistent nodal body forces, linear 1D FEM matches exact nodal displacements. Here $EA = ${roundTo(eaKn, 0)}$ kN.`

@@ -133,7 +133,7 @@ export function buildNlpCh2Exercises(
       expectedValue: 4,
       tolerance: 0.05,
       unit: '',
-      inputHint: t('例: 4', 'e.g. 4'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '最適点では $\\nabla_\\mathbf{x} f = \\mathbf{0}$ となるため、間接項 $\\nabla_\\mathbf{x} f \\cdot (d\\mathbf{x}^*/d\\theta)$ が消え、偏微分 $\\partial f / \\partial\\theta = x_1^2$ に $x_1^* = 2$ を代入するだけで求まります。',
         'At optimality $\\nabla_\\mathbf{x} f = \\mathbf{0}$ cancels indirect derivative terms, leaving $\\partial f / \\partial\\theta = (x_1^*)^2$ evaluated at $x_1^* = 2$.'
@@ -165,7 +165,7 @@ export function buildNlpCh2Exercises(
       expectedValue: 16,
       tolerance: 0.1,
       unit: '',
-      inputHint: t('例: 16', 'e.g. 16'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '$x_1^* = x_2^* = 2$ では相互作用項 $(x_1 - x_2)^2 = 0$ になり、各単価項と逆数ペナルティ項がいずれも $4$ ずつ足されます。',
         'With $x_1^* = x_2^* = 2$, coupling term $(x_1 - x_2)^2 = 0$ and the four remaining terms each equal $4$.'
@@ -271,7 +271,7 @@ export function buildNlpCh2ParametricTemplates(
           expectedValue: ans,
           tolerance: 0.03,
           unit: '',
-          inputHint: t(`例: ${ans.toFixed(2)}`, `e.g. ${ans.toFixed(2)}`),
+          inputHint: t('数値を入力', 'Enter a number'),
           hint: t(
             '包絡線定理により間接微分項が消えるため、$f$ を $\\theta$ で偏微分した $x_1^2$ に $x_1^*$ を代入するだけで求まります。',
             'Because the Envelope Theorem eliminates the indirect chain-rule terms, simply square $x_1^*$ from $\\partial f / \\partial\\theta = x_1^2$.'

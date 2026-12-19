@@ -55,7 +55,7 @@ export function buildMatrixStructuralExercises(
       expectedValue: 0.6,
       tolerance: 0.01,
       unit: 'm',
-      inputHint: t('例: 0.60', 'e.g. 0.60'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '第1式 $300 u_2 - 100 u_3 = 0$ より $u_2 = u_3/3$。第2式へ代入して $(200/3) u_3 = 40$ を解くか、直列合成ばね $1/k_{\\text{eq}} = 1/200 + 1/100$ を用います。',
         'From row 1 ($300 u_2 - 100 u_3 = 0$), $u_2 = u_3 / 3$. Substitute into row 2 or sum series flexibilities $1/k_1 + 1/k_2$.'
@@ -99,7 +99,7 @@ export function buildMatrixStructuralExercises(
       expectedValue: 750,
       tolerance: 1,
       unit: 'kN/m',
-      inputHint: t('例: 750', 'e.g. 750'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '$\\cos^2 30^\\circ = (\\sqrt{3}/2)^2 = 3/4 = 0.75$ を $EA/L = 1000$ に掛けます。',
         'Multiply $EA/L = 1000$ by $\\cos^2 30^\\circ = (\\sqrt{3}/2)^2 = 3/4 = 0.75$.'
@@ -216,7 +216,7 @@ export function buildMatrixStructuralExercises(
       expectedValue: 0.25,
       tolerance: 0.005,
       unit: 'm',
-      inputHint: t('例: 0.25', 'e.g. 0.25'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '直列分枝 $(k_1, k_2)$ の合成剛性 $k_{12} = (100\\times 100)/(100+100) = 50$ kN/m が $k_3 = 150$ kN/m と並列に効くため、全体の等価剛性は $50 + 150 = 200$ kN/m となります。',
         'Series branch $(k_1, k_2)$ has $k_{12} = 50$ kN/m in parallel with $k_3 = 150$ kN/m, giving total stiffness $k_{\\text{eq}} = 200$ kN/m.'
@@ -255,7 +255,7 @@ export function buildMatrixStructuralExercises(
       expectedValue: -50,
       tolerance: 0.5,
       unit: 'kN',
-      inputHint: t('圧縮力には負号を付けて入力（例: -50）', 'Include minus sign for compression (e.g. -50)'),
+      inputHint: t('圧縮力には負号を付けて入力', 'Include minus sign for compression'),
       hint: t(
         '対称性と $F_x = 0$ より $N_1 = N_2 = N$ となり、頂点での鉛直つり合いは $2 N \\sin\\theta = 80$ kN（圧縮向き）です。$\\sin\\theta = 4/5$ を代入します。',
         'By symmetry ($F_x = 0$), $N_1 = N_2 = N$ and vertical equilibrium at node 3 gives $2N(4/5) = -80$ kN.'
@@ -300,7 +300,7 @@ export function buildMatrixStructuralExercises(
       expectedValue: 200,
       tolerance: 1,
       unit: 'kN/m',
-      inputHint: t('例: 200', 'e.g. 200'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         'ばね 1 の伸びは $60 / 300 = 0.20$ m なので、ばね 2 の伸びを $0.50 - 0.20 = 0.30$ m にすれば目標変位に一致します。',
         'Spring 1 stretches by $60/300 = 0.20$ m, leaving $0.30$ m elongation required from spring 2 under $60$ kN.'
@@ -339,7 +339,7 @@ export function buildMatrixStructuralExercises(
       expectedValue: 28,
       tolerance: 0.2,
       unit: 'mm',
-      inputHint: t('例: 28', 'e.g. 28'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '不静定境界でもエルミート梁要素は3次多項式を厳密に表現するため、理論式 $v_{\\text{mid}} = \\frac{7 P L^3}{768 EI}$ と完全に一致します。',
         'Cubic Hermitian beam elements match the exact analytical deflection $v_{\\text{mid}} = \\frac{7 P L^3}{768 EI}$ even for propped cantilevers.'
@@ -460,7 +460,7 @@ export function buildMatrixStructuralParametricTemplates(
           expectedValue: ans,
           tolerance: 0.006,
           unit: 'm',
-          inputHint: t(`例: ${ans.toFixed(3)}`, `e.g. ${ans.toFixed(3)}`),
+          inputHint: t('数値を入力', 'Enter a number'),
           hint: t(
             'ばね 1 には合力 $(F_2 + F_3)$ が、ばね 2 には $F_3$ が伝わるため、各ばねの伸び $u_2 = (F_2+F_3)/k_1$ と $(u_3-u_2) = F_3/k_2$ を足し合わせられます。',
             'Spring 1 carries $(F_2 + F_3)$ and spring 2 carries $F_3$, so sum extensions $u_2 = (F_2 + F_3)/k_1$ and $(u_3 - u_2) = F_3/k_2$.'
@@ -523,7 +523,7 @@ export function buildMatrixStructuralParametricTemplates(
           expectedValue: ans,
           tolerance: Math.max(0.15, roundTo(ans * 0.015, 2)),
           unit: 'mm',
-          inputHint: t(`例: ${ans.toFixed(1)}`, `e.g. ${ans.toFixed(1)}`),
+          inputHint: t('数値を入力', 'Enter a number'),
           hint: t(
             '3次エルミート形状関数を用いるため、中央集中荷重に対する2要素 FEM の節点たわみは厳密解 $PL^3/(48EI)$ と一致します。',
             'Because cubic Hermitian shape functions contain the exact deflected shape for piecewise point loads, the FEM midspan deflection matches $PL^3/(48EI)$ exactly.'

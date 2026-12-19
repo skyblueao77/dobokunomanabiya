@@ -140,14 +140,14 @@ export function buildCh1StressTensorExercises(
       difficulty: 'standard',
       intentTag: 'calculation',
       statement: t(
-        '圧縮正の応力テンソルで $\\sigma_x = 100$ kPa, $\\sigma_y = 100$ kPa, $\\sigma_z = 200$ kPa, $\\tau_{zx} = 40$ kPa, $\\tau_{xy} = \\tau_{yz} = 0$ が作用している。単位法線ベクトル $\\mathbf{n} = (0.6,\\; 0,\\; 0.8)^T$ を持つ斜面に作用する垂直応力 $\\sigma_n = \\mathbf{n}^T \\boldsymbol{\\sigma} \\mathbf{n}$（kPa）を求めよ。',
-        'A compression-positive stress tensor has $\\sigma_x = 100$ kPa, $\\sigma_y = 100$ kPa, $\\sigma_z = 200$ kPa, $\\tau_{zx} = 40$ kPa, and $\\tau_{xy} = \\tau_{yz} = 0$. Find the normal stress $\\sigma_n = \\mathbf{n}^T \\boldsymbol{\\sigma} \\mathbf{n}$ (kPa) on the plane with unit normal $\\mathbf{n} = (0.6,\\; 0,\\; 0.8)^T$.'
+        '圧縮正の応力テンソルで $\\sigma_x = 100$ kPa, $\\sigma_y = 100$ kPa, $\\sigma_z = 200$ kPa, $\\tau_{zx} = 40$ kPa, $\\tau_{xy} = \\tau_{yz} = 0$ が作用している。単位法線ベクトル $\\mathbf{n} = (0.6,\\; 0,\\; 0.8)^T$ を持つ斜面に作用する垂直応力 $\\sigma_n = \\mathbf{n}^T \\boldsymbol{\\sigma} \\mathbf{n}$（kPa）を求めよ（応力ベクトル $\\mathbf{t} = \\boldsymbol{\\sigma}\\mathbf{n}$ の導出詳細は第2章で学習）。',
+        'A compression-positive stress tensor has $\\sigma_x = 100$ kPa, $\\sigma_y = 100$ kPa, $\\sigma_z = 200$ kPa, $\\tau_{zx} = 40$ kPa, and $\\tau_{xy} = \\tau_{yz} = 0$. Find the normal stress $\\sigma_n = \\mathbf{n}^T \\boldsymbol{\\sigma} \\mathbf{n}$ (kPa) on the plane with unit normal $\\mathbf{n} = (0.6,\\; 0,\\; 0.8)^T$ (see Ch. 2 for the full derivation of Cauchy’s formula $\\mathbf{t} = \\boldsymbol{\\sigma}\\mathbf{n}$).'
       ),
       kind: 'numeric',
       expectedValue: 202.4,
       tolerance: 0.5,
       unit: 'kPa',
-      inputHint: t('例: 202.4', 'e.g. 202.4'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         'まず $\\mathbf{t} = \\boldsymbol{\\sigma}\\mathbf{n}$ の各成分 $(t_x, t_y, t_z)$ を計算し、さらに $\\sigma_n = t_x n_x + t_y n_y + t_z n_z$ の内積をとります。',
         'First compute $\\mathbf{t} = \\boldsymbol{\\sigma}\\mathbf{n}$, then evaluate the inner product $\\sigma_n = \\mathbf{t}\\cdot\\mathbf{n}$.'
@@ -186,7 +186,7 @@ export function buildCh1StressTensorExercises(
       expectedValue: 45,
       tolerance: 0.5,
       unit: 'kPa',
-      inputHint: t('例: 45', 'e.g. 45'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '座標軸の正方向を保ったまま圧縮正と引張正を切り替えると、垂直応力・せん断応力を含むテンソル全成分の符号が一斉に反転します。',
         'Switching between compression-positive and tension-positive signs multiplies the entire stress tensor by $-1$.'
@@ -214,8 +214,8 @@ export function buildCh1StressTensorExercises(
       difficulty: 'basic',
       intentTag: 'definition',
       statement: t(
-        '任意断面の単位外向き法線 $\\mathbf{n}$ に作用する応力ベクトル $\\mathbf{t} = \\boldsymbol{\\sigma}\\mathbf{n}$ とその成分分解に関する記述として正しいものはどれか。',
-        'Which statement accurately describes the Cauchy traction vector $\\mathbf{t} = \\boldsymbol{\\sigma}\\mathbf{n}$ on an inclined plane with unit normal $\\mathbf{n}$?'
+        '任意断面の単位外向き法線 $\\mathbf{n}$ に作用する応力ベクトル $\\mathbf{t} = \\boldsymbol{\\sigma}\\mathbf{n}$（コーシーの公式。導出詳細は第2章で学習）とその成分分解に関する記述として正しいものはどれか。',
+        'Which statement accurately describes the Cauchy traction vector $\\mathbf{t} = \\boldsymbol{\\sigma}\\mathbf{n}$ (full derivation in Ch. 2) on an inclined plane with unit normal $\\mathbf{n}$?'
       ),
       kind: 'choice',
       choices: [

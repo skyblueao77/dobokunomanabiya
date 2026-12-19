@@ -151,7 +151,7 @@ export function buildLpCh5Exercises(
       expectedValue: 235,
       tolerance: 0.5,
       unit: t('千円', 'kJPY'),
-      inputHint: t('例: 235', 'e.g. 235'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '最安ルート $c_{11}=4$ に $x_{11}=20$ を満載し、現場1の不足分 $5$ を $x_{21}=5$、現場2の $25$ を $x_{22}=25$ に割り当てます。',
         'Maximize shipment on cheapest edge $c_{11}=4$ ($x_{11}=20$), then assign $x_{21}=5$ and $x_{22}=25$.'
@@ -184,7 +184,7 @@ export function buildLpCh5Exercises(
       expectedValue: 8,
       tolerance: 0.1,
       unit: 'km',
-      inputHint: t('例: 8', 'e.g. 8'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '貪欲法合計は $1 + 3 + 12 = 16$ km ですが、全体最適解 $V_1\\to T_1\\,(2) + V_2\\to T_2\\,(2) + V_3\\to T_3\\,(4)$ は合計 $8$ km になります。',
         'Greedy assignment sums to $1 + 3 + 12 = 16$ km, whereas global optimum $V_1\\to T_1(2) + V_2\\to T_2(2) + V_3\\to T_3(4) = 8$ km.'

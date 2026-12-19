@@ -35,7 +35,7 @@ export function buildFemCh2Exercises(
       expectedValue: 0.35,
       tolerance: 0.005,
       unit: 'm',
-      inputHint: t('例: 0.35', 'e.g. 0.35'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         'セル D16:E16（逆行列の第2行）は $[0.005,\\; 0.010]$ です。外力ベクトル $[30;\\; 20]$ と内積（MMULT の第2行）を取ると $0.005\\times 30 + 0.010\\times 20$ になります。',
         'Row 2 of MINVERSE(B15:C16) in D16:E16 is $[0.005,\\; 0.010]$. Taking its dot product with $[30;\\; 20]$ gives $0.005\\times 30 + 0.010\\times 20$.'
@@ -133,7 +133,7 @@ export function buildFemCh2Exercises(
       expectedValue: 0.15,
       tolerance: 0.005,
       unit: 'm',
-      inputHint: t('例: 0.15', 'e.g. 0.15'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '2式を足し合わせると $k_1 u_2 = F_2 + F_3$ となり、第1要素が $F_2 + F_3 = 45$ kN をすべて受け持つため $u_2 = 45 / 300$ となります。',
         'Adding both reduced equations eliminates $u_3$ cleanly: $k_1 u_2 = F_2 + F_3 = 45$ kN, so $u_2 = 45/300$.'
@@ -173,7 +173,7 @@ export function buildFemCh2Exercises(
       expectedValue: -30,
       tolerance: 0.2,
       unit: 'kN',
-      inputHint: t('負号を含めて入力（例: -30）', 'Include sign (e.g. -30)'),
+      inputHint: t('負号を含めて入力', 'Include sign'),
       hint: t(
         '第1要素の軸力 $N_1$（セル B18）は $F_2 + F_3 = +30$ kN の引張となるため、固定壁が棒を左向きに引き留める反力 $R_1 = -N_1$ は負の値になります。',
         'Element 1 carries tension $N_1 = F_2 + F_3 = +30$ kN (cell B18), so the wall pulls leftward ($R_1 = -N_1 = -30$ kN).'

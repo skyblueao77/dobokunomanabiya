@@ -189,7 +189,7 @@ export function buildOpenChannelExercises(
       expectedValue: 0.727,
       tolerance: 0.015,
       unit: '',
-      inputHint: t('例: 0.727', 'e.g. 0.727'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '径深 $R = 4/6 = 0.6667$ m、平均流速 $v = (1/0.015)(2/3)^{2/3}\\sqrt{0.002} \\approx 2.275$ m/s を求め、$\\sqrt{9.80665 \\times 1.0} \\approx 3.132$ m/s で割ります。',
         'Compute hydraulic radius $R = 4/6$ m and velocity $v \\approx 2.275$ m/s, then divide by $\\sqrt{9.80665 \\times 1.0} \\approx 3.132$ m/s.'
@@ -232,7 +232,7 @@ export function buildOpenChannelExercises(
       expectedValue: 0.9,
       tolerance: 0.01,
       unit: 'm',
-      inputHint: t('例: 0.90', 'e.g. 0.90'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '有利長方形断面 $B = 2h$ では必ず $R = h / 2$ となります。',
         'Whenever $B = 2h$ in a rectangular channel, $R$ simplifies identically to $h / 2$.'
@@ -271,7 +271,7 @@ export function buildOpenChannelExercises(
       expectedValue: 5.8,
       tolerance: 0.08,
       unit: 'm³/s',
-      inputHint: t('例: 5.80', 'e.g. 5.80'),
+      inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
         '面積 $A = (2.0 + 1.5\\times 1.2)\\times 1.2 = 4.56$ m²、潤辺 $P = 2.0 + 2.4\\sqrt{3.25} \\approx 6.327$ m より $R \\approx 0.721$ m となります。',
         'Area $A = 4.56$ m² and perimeter $P = 2.0 + 2.4\\sqrt{3.25} \\approx 6.327$ m yield $R \\approx 0.721$ m.'
@@ -314,7 +314,7 @@ export function buildOpenChannelExercises(
       expectedValue: 0.0009,
       tolerance: 0.00005,
       unit: '',
-      inputHint: t('小数で入力（例: 0.0009）', 'Enter as decimal (e.g. 0.0009)'),
+      inputHint: t('小数で入力', 'Enter as decimal'),
       hint: t(
         '$R = 8/8 = 1.0$ m なので $R^{2/3} = 1.0$ です。$I = (n v)^2 = (0.015 \\times 2.0)^2$ を計算します。',
         'Since $R = 8/8 = 1.0$ m, $R^{2/3} = 1.0$ and $I = (n v)^2 = (0.015 \\times 2.0)^2$.'
@@ -437,7 +437,7 @@ export function buildOpenChannelParametricTemplates(
           expectedValue: ans,
           tolerance: 0.02,
           unit: 'm',
-          inputHint: t(`例: ${ans.toFixed(2)}`, `e.g. ${ans.toFixed(2)}`),
+          inputHint: t('数値を入力', 'Enter a number'),
           hint: t(
             `通水断面積 $A = ${roundTo(res.area, 3)}$ m²、潤辺 $P = ${roundTo(res.wettedPerimeter, 3)}$ m をそれぞれ求めて割ります。`,
             `Compute flow area $A = ${roundTo(res.area, 3)}$ m² and wetted perimeter $P = ${roundTo(res.wettedPerimeter, 3)}$ m, then divide.`
@@ -497,7 +497,7 @@ export function buildOpenChannelParametricTemplates(
           expectedValue: ans,
           tolerance: Math.max(0.06, roundTo(ans * 0.02, 2)),
           unit: 'm³/s',
-          inputHint: t(`例: ${ans.toFixed(2)}`, `e.g. ${ans.toFixed(2)}`),
+          inputHint: t('数値を入力', 'Enter a number'),
           hint: t(
             `断面積 $A = ${roundTo(res.area, 3)}$ m²、径深 $R = ${roundTo(res.hydraulicRadius, 3)}$ m、平均流速 $v = ${roundTo(res.velocity, 3)}$ m/s を順に算出します。`,
             `Find area $A = ${roundTo(res.area, 3)}$ m², hydraulic radius $R = ${roundTo(res.hydraulicRadius, 3)}$ m, and velocity $v = ${roundTo(res.velocity, 3)}$ m/s.`
