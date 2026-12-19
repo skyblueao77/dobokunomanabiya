@@ -729,8 +729,18 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await dialog.getByRole('button', { name: 'Close help' }).click();
     await expect(dialog).toBeHidden();
 
+    // Header feedback button beside Help opens FeedbackDialog (EN & JA)
+    await page.getByRole('button', { name: 'Open feedback and error report' }).click();
+    await expect(dialog.getByRole('heading', { level: 1, name: /Report Error/i })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+
     // JSON-LD on / omits FAQPage
     await page.goto('/');
+    await page.getByRole('button', { name: '誤り報告・ご意見を開く' }).click();
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
     const ldJson = await page.locator('script[type="application/ld+json"]').first().textContent();
     expect(ldJson).not.toContain('"@type":"FAQPage"');
     expect(ldJson).not.toContain('"@type": "FAQPage"');
