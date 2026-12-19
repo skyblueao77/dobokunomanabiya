@@ -15,6 +15,14 @@ test-results
 playwright-report
 *.local
 
+# Generated SEO/AEO artifacts (emitted to dist/ only)
+/public/sitemap.xml
+/public/robots.txt
+/public/llms.txt
+/public/llms-full.txt
+/public/en/llms.txt
+/public/en/llms-full.txt
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

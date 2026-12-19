@@ -6,110 +6,91 @@
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-origin
+  Cache-Control: no-cache
   Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-YQdwszUyjwVmrEvo6aSHUIfGX67FkEYYCuTlRds/PfU=' https://static.cloudflareinsights.com/beacon.min.js 'report-sample'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; require-trusted-types-for 'script'; trusted-types app-jsonld app-sw;
 
 /assets/*
+  ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 
 /sw.js
+  ! Cache-Control
   Cache-Control: no-cache, no-store, must-revalidate
-
-/index.html
-  Cache-Control: no-cache
-
-/
-  Cache-Control: no-cache
-
-/subject/*
-  Cache-Control: no-cache
-
-/unit/*
-  Cache-Control: no-cache
-
-/legal
-  Cache-Control: no-cache
-
-/reference
-  Cache-Control: no-cache
-
-/en
-  Cache-Control: no-cache
-
-/en/index.html
-  Cache-Control: no-cache
-
-/en/subject/*
-  Cache-Control: no-cache
-
-/en/unit/*
-  Cache-Control: no-cache
-
-/en/legal
-  Cache-Control: no-cache
-
-/en/reference
-  Cache-Control: no-cache
 
 /robots.txt
   ! Content-Type
   Content-Type: text/plain; charset=utf-8
+  ! Cache-Control
   Cache-Control: public, max-age=3600
 
 /sitemap.xml
   ! Content-Type
   Content-Type: application/xml; charset=utf-8
+  ! Cache-Control
   Cache-Control: public, max-age=3600
 
 /llms.txt
   ! Content-Type
   Content-Type: text/plain; charset=utf-8
+  ! Cache-Control
   Cache-Control: public, max-age=3600
 
 /llms-full.txt
   ! Content-Type
   Content-Type: text/plain; charset=utf-8
+  ! Cache-Control
   Cache-Control: public, max-age=3600
 
 /en/llms.txt
   ! Content-Type
   Content-Type: text/plain; charset=utf-8
+  ! Cache-Control
   Cache-Control: public, max-age=3600
 
 /en/llms-full.txt
   ! Content-Type
   Content-Type: text/plain; charset=utf-8
+  ! Cache-Control
   Cache-Control: public, max-age=3600
 
 /unit/*.md
   ! Content-Type
   Content-Type: text/markdown; charset=utf-8
+  ! Cache-Control
   Cache-Control: public, max-age=3600
 
 /en/unit/*.md
   ! Content-Type
   Content-Type: text/markdown; charset=utf-8
+  ! Cache-Control
   Cache-Control: public, max-age=3600
 
 /favicon.ico
   Cross-Origin-Resource-Policy: cross-origin
+  ! Cache-Control
   Cache-Control: public, max-age=86400
 
 /favicon.png
   Cross-Origin-Resource-Policy: cross-origin
+  ! Cache-Control
   Cache-Control: public, max-age=86400
 
 /favicon.svg
   Cross-Origin-Resource-Policy: cross-origin
+  ! Cache-Control
   Cache-Control: public, max-age=86400
 
 /icon-192.png
   Cross-Origin-Resource-Policy: cross-origin
+  ! Cache-Control
   Cache-Control: public, max-age=86400
 
 /icon-512.png
   Cross-Origin-Resource-Policy: cross-origin
+  ! Cache-Control
   Cache-Control: public, max-age=86400
 
 /og-image.png
   Cross-Origin-Resource-Policy: cross-origin
+  ! Cache-Control
   Cache-Control: public, max-age=86400

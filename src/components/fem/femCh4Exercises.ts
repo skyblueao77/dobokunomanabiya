@@ -158,7 +158,7 @@ export function buildFemCh4Exercises(
       difficulty: 'exam',
       intentTag: 'sign-boundary',
       statement: t(
-        'ポアソン比 $\\nu = 0.30$ の平面ひずみ状態（$\\varepsilon_z = 0$）において、面内応力が $\\sigma_x = 100\\text{ MPa},\\; \\sigma_y = 0$（引張正）であるとき、$\varepsilon_z = 0$ を保つために奥行き方向に発生する垂直応力 $\\sigma_z$ (MPa) を求めよ。',
+        'ポアソン比 $\\nu = 0.30$ の平面ひずみ状態（$\\varepsilon_z = 0$）において、面内応力が $\\sigma_x = 100\\text{ MPa},\\; \\sigma_y = 0$（引張正）であるとき、$\\varepsilon_z = 0$ を保つために奥行き方向に発生する垂直応力 $\\sigma_z$ (MPa) を求めよ。',
         'Under plane strain ($\\varepsilon_z = 0$) with $\\nu = 0.30$ and in-plane stresses $\\sigma_x = 100\\text{ MPa},\\; \\sigma_y = 0$ (tension positive), calculate the out-of-plane stress $\\sigma_z$ (MPa) needed to enforce zero out-of-plane strain.'
       ),
       mathContext: '\\varepsilon_z = \\frac{1}{E}\\left[\\sigma_z - \\nu(\\sigma_x + \\sigma_y)\\right] = 0 \\implies \\sigma_z = \\nu(\\sigma_x + \\sigma_y)',

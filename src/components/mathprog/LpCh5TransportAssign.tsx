@@ -668,7 +668,7 @@ export const LpCh5TransportAssign: React.FC<LpCh5Props> = ({
           <div className="lg:col-span-7 app-surface-subtle rounded-xl p-4 flex flex-col items-center">
             {(() => {
               const gw = 380;
-              const gh = 340;
+              const gh = 380;
               const pad = 34;
               const stepPx = (gw - pad * 2) / 8;
               const gx = (x: number) => pad + x * stepPx;

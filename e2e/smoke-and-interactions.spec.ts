@@ -1,11 +1,10 @@
 import { expect, test } from './fixtures';
-import { CORE_ROUTES, EN_CORE_ROUTES } from './routes';
+import { scanPageForJapaneseLeaks, waitForPageReady } from './auditHelpers';
 
 test.describe('Core routes & interactive simulators E2E', () => {
-  test(`all ${CORE_ROUTES.length} routes render cleanly with zero console, page, or CSP errors`, async ({
+  test('JA and EN roots reload cleanly with zero console/page/CSP errors and valid Cloudflare beacon', async ({
     page,
   }) => {
-    test.setTimeout(150_000);
     const errors: string[] = [];
     await page.addInitScript(() => {
       window.addEventListener('securitypolicyviolation', (e) => {
@@ -19,17 +18,11 @@ test.describe('Core routes & interactive simulators E2E', () => {
       errors.push(`[pageerror] ${err.message}`);
     });
 
-    for (const route of CORE_ROUTES) {
-      const expectedLang = route === '/en' || route.startsWith('/en/') ? 'en' : 'ja';
-      await page.goto(route, { waitUntil: 'networkidle' });
-      await expect(page.locator('html')).toHaveAttribute('lang', expectedLang);
-      await expect(page.locator('h1#main-content')).toBeVisible();
-    }
-    // Verify reload also runs cleanly with zero CSP/runtime errors in both JA and EN
     for (const root of ['/', '/en']) {
-      await page.goto(root, { waitUntil: 'networkidle' });
-      await page.reload({ waitUntil: 'networkidle' });
-      await expect(page.locator('h1#main-content')).toBeVisible();
+      await page.goto(root, { waitUntil: 'load' });
+      await waitForPageReady(page);
+      await page.reload({ waitUntil: 'load' });
+      await waitForPageReady(page);
       const beacon = page.locator('script[data-cf-beacon]');
       await expect(beacon).toHaveAttribute('type', 'module');
       await expect(beacon).toHaveAttribute(
@@ -444,126 +437,21 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await expect(dialog).toBeHidden();
   });
 
-  test(`zero Japanese text leaks across all ${EN_CORE_ROUTES.length} English routes, all chapter tabs, hints, steps, and dialogs`, async ({
+  test('zero Japanese text leaks in English Display Settings popover and FeedbackDialog', async ({
     page,
   }) => {
-    test.setTimeout(240_000);
     const leaks: string[] = [];
 
-    const scanPageForJapaneseLeaks = async (ctx: string) => {
-      const found = await page.evaluate((label) => {
-        const out: string[] = [];
-        const jpRe = /[\u3000-\u303F\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF\uFF00-\uFFEF]/;
-
-        const isHidden = (el: Element | null): boolean => {
-          let cur: Element | null = el;
-          while (cur && cur !== document.body) {
-            if (cur.hasAttribute('hidden')) return true;
-            const style = getComputedStyle(cur);
-            if (style.display === 'none' || style.visibility === 'hidden') return true;
-            cur = cur.parentElement;
-          }
-          return false;
-        };
-
-        if (jpRe.test(document.title)) {
-          out.push(`[${label}] <title>: ${document.title}`);
-        }
-        const metaDesc = document
-          .querySelector('meta[name="description"]')
-          ?.getAttribute('content');
-        if (metaDesc && jpRe.test(metaDesc)) {
-          out.push(`[${label}] meta[name=description]: ${metaDesc}`);
-        }
-
-        // Visible DOM text outside explicit [lang="ja"] switcher element
-        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-        let node: Node | null;
-        while ((node = walker.nextNode())) {
-          const text = (node.nodeValue ?? '').trim();
-          if (!text) continue;
-          const parent = node.parentElement;
-          if (!parent) continue;
-          if (parent.closest('[lang="ja"], script, style, noscript')) continue;
-          if (isHidden(parent)) continue;
-          if (jpRe.test(text)) {
-            out.push(`[${label}] text: "${text.slice(0, 120)}"`);
-          }
-        }
-
-        // Visible SVG <text> nodes
-        for (const svgText of document.querySelectorAll('svg text')) {
-          if (svgText.closest('[lang="ja"]')) continue;
-          if (isHidden(svgText)) continue;
-          const raw = (svgText.textContent ?? '').trim();
-          if (raw && jpRe.test(raw)) {
-            out.push(`[${label}] svg text: "${raw.slice(0, 120)}"`);
-          }
-        }
-
-        // Visible ARIA / form attributes (note language switcher link itself carries lang="ja")
-        for (const el of document.querySelectorAll('[aria-label], [placeholder], [title]')) {
-          if (el.closest('[lang="ja"]')) continue;
-          if (isHidden(el)) continue;
-          for (const attr of ['aria-label', 'placeholder', 'title'] as const) {
-            const val = el.getAttribute(attr);
-            if (val && jpRe.test(val)) {
-              out.push(`[${label}] ${attr}: "${val.slice(0, 120)}"`);
-            }
-          }
-        }
-
-        return out;
-      }, ctx);
-      leaks.push(...found);
-    };
-
-    const expandAllEnHintsAndSteps = async () => {
-      const hintButtons = page.locator('button:has-text("Show hint")');
-      while ((await hintButtons.count()) > 0) {
-        await hintButtons.first().click();
-      }
-      const stepButtons = page.locator('button:has-text("Show step-by-step")');
-      while ((await stepButtons.count()) > 0) {
-        await stepButtons.first().click();
-      }
-    };
-
-    for (const route of EN_CORE_ROUTES) {
-      await page.goto(route, { waitUntil: 'networkidle' });
-      await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-      await expect(page.locator('h1#main-content')).toBeVisible();
-
-      if (route.startsWith('/en/unit/')) {
-        const chapterTabs = page.locator('[role="tablist"] [role="tab"]');
-        const tabCount = await chapterTabs.count();
-        if (tabCount > 0) {
-          for (let i = 0; i < tabCount; i++) {
-            const tab = chapterTabs.nth(i);
-            const tabName = (await tab.innerText()).trim();
-            await tab.click();
-            await page.waitForTimeout(150);
-            await expandAllEnHintsAndSteps();
-            await scanPageForJapaneseLeaks(`${route} [${tabName}]`);
-          }
-          continue;
-        }
-      }
-
-      await expandAllEnHintsAndSteps();
-      await scanPageForJapaneseLeaks(route);
-    }
-
-    // Also inspect Display Settings popover & FeedbackDialog on /en
-    await page.goto('/en', { waitUntil: 'networkidle' });
+    await page.goto('/en', { waitUntil: 'load' });
+    await waitForPageReady(page);
     await page.getByRole('button', { name: 'Open display settings' }).click();
     await expect(page.getByText('Display & Data')).toBeVisible();
-    await scanPageForJapaneseLeaks('/en [settings popover]');
+    leaks.push(...(await scanPageForJapaneseLeaks(page, '/en [settings popover]')));
     await page.getByRole('button', { name: 'Open display settings' }).click();
 
     await page.getByRole('button', { name: 'Report Error', exact: true }).click();
     await expect(page.locator('dialog[open]')).toBeVisible();
-    await scanPageForJapaneseLeaks('/en [feedback dialog]');
+    leaks.push(...(await scanPageForJapaneseLeaks(page, '/en [feedback dialog]')));
 
     expect(leaks, `Japanese text leaked onto /en:\n${leaks.slice(0, 50).join('\n')}`).toEqual([]);
   });

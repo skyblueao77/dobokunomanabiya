@@ -1,52 +1,44 @@
 import { expect, test } from './fixtures';
 import AxeBuilder from '@axe-core/playwright';
+import { waitForLayout, waitForPageReady } from './auditHelpers';
 import { CORE_ROUTES } from './routes';
 
 const A11Y_ROUTES = CORE_ROUTES.filter(
   (r) => !r.startsWith('/subject/') && !r.startsWith('/en/subject/')
 );
 
+const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
 test.describe('WCAG 2.2 AA automated accessibility audit (axe-core)', () => {
   for (const route of A11Y_ROUTES) {
     const expectedLang = route === '/en' || route.startsWith('/en/') ? 'en' : 'ja';
 
-    test(`${route} has zero WCAG 2.2 AA violations (light mode)`, async ({ page }) => {
-      await page.goto(route, { waitUntil: 'networkidle' });
+    test(`${route} has zero WCAG 2.2 AA violations (light & dark mode)`, async ({ page }) => {
+      await page.goto(route, { waitUntil: 'load' });
       await expect(page.locator('html')).toHaveAttribute('lang', expectedLang);
-      await expect(page.locator('h1#main-content')).toBeVisible();
+      await waitForPageReady(page, route);
 
-      const results = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-        .analyze();
+      const lightResults = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+      expect(lightResults.violations, `${route} (light)`).toEqual([]);
 
-      expect(results.violations).toEqual([]);
-    });
-  }
-
-  for (const route of A11Y_ROUTES) {
-    const expectedLang = route === '/en' || route.startsWith('/en/') ? 'en' : 'ja';
-
-    test(`${route} has zero WCAG 2.2 AA violations (dark mode)`, async ({ page }) => {
-      await page.addInitScript(() => {
+      await page.evaluate(() => {
         window.localStorage.setItem('color-scheme', 'dark');
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.setAttribute('content', 'dark');
       });
-      await page.goto(route, { waitUntil: 'networkidle' });
-      await expect(page.locator('html')).toHaveAttribute('lang', expectedLang);
-      await expect(page.locator('h1#main-content')).toBeVisible();
       await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute('content', 'dark');
+      await waitForLayout(page);
 
-      const results = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-        .analyze();
-
-      expect(results.violations).toEqual([]);
+      const darkResults = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+      expect(darkResults.violations, `${route} (dark)`).toEqual([]);
     });
   }
 
   test('FeedbackDialog modal has zero WCAG 2.2 AA violations when open (JA & EN)', async ({
     page,
   }) => {
-    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.goto('/', { waitUntil: 'load' });
+    await waitForPageReady(page);
     await page.getByRole('button', { name: '誤りを報告', exact: true }).click();
     await expect(page.locator('dialog[open]')).toBeVisible();
 
@@ -55,7 +47,8 @@ test.describe('WCAG 2.2 AA automated accessibility audit (axe-core)', () => {
       .analyze();
     expect(jaResults.violations).toEqual([]);
 
-    await page.goto('/en', { waitUntil: 'networkidle' });
+    await page.goto('/en', { waitUntil: 'load' });
+    await waitForPageReady(page);
     await page.getByRole('button', { name: 'Report Error', exact: true }).click();
     await expect(page.locator('dialog[open]')).toBeVisible();
 
