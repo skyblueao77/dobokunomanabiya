@@ -1,7 +1,7 @@
 # 土木の学び舎｜土木工学・数理計画インタラクティブ学習ポータル
 
 日本の大学・高専の土木系学生向けのインタラクティブ学習 Web アプリケーション「土木の学び舎」です。
-React + TypeScript + Vite (PWA) の高速なフロントエンドと、Cloudflare Workers（厳格な CSP nonce / Trusted Types・静的アセット無料枠配信・フィードバック API のスパム/レート制限防御）および Cloudflare D1 によるフィードバック収集基盤（構造化ログ併用）で構成されています。
+React + TypeScript + Vite (PWA) の高速なフロントエンドと、Cloudflare Workers（厳格な CSP nonce / Trusted Types・静的アセット無料枠配信・フィードバック API のスパム/レート制限防御＋GitHub Issues 自動起票・Observability 構造化ログ）で構成されています。
 
 ## 収録単元（全4科目・10単元 / オリジナル演習54問）
 
@@ -40,25 +40,10 @@ npm run test:e2e                 # Playwright E2E テスト（アクセシビリ
 
 - **Workers 構成**: [wrangler.jsonc](./wrangler.jsonc)（`main: "worker/index.js"`, `assets.directory: "./dist"`）
   - `/assets/*` や画像・CSS・JS・`.md`・`sw.js` 等の静的アセットは `run_worker_first` 対象外として Cloudflare Assets から無料枠（リクエスト無制限）で配信されます。
-  - `/api/feedback` は入力長・型検証（本文上限 1,000 文字、余分なフィールド除外）、`Content-Type: application/json` 検証、厳格な `Origin` / `Referer` 検証（本番では `localhost` やヘッダ欠如を拒否）、および Cloudflare Workers Rate Limiting Binding（`FEEDBACK_RATE_LIMITER`：IP ハッシュ単位で 60 秒あたり 5 件超を `429 Too Many Requests` で制限、各 Cloudflare ロケーション内で共有される結果整合レート制限）を備えています。さらに、`FEEDBACK_DB` がバインドされ D1 読み取りが成功する環境では、D1 の直近 1 分間の総書き込み件数（30 件を目安とするベストエフォート上限であり、同時書き込みのタイミングにより超過する場合があります）によるバースト保護も動作します（デフォルトの D1 未バインド構成や D1 読み取り失敗時はスキップされます）。
+  - `/api/feedback` は入力長・型検証（本文上限 1,000 文字、余分なフィールド除外）、`Content-Type: application/json` 検証、厳格な `Origin` / `Referer` 検証（本番では `localhost` やヘッダ欠如を拒否）、および Cloudflare Workers Rate Limiting Binding（`FEEDBACK_RATE_LIMITER`：IP ハッシュ単位で 60 秒あたり 5 件超を `429 Too Many Requests` で制限、各 Cloudflare ロケーション内で共有される結果整合レート制限）を備えています。送信内容は Workers Observability 構造化ログ（`feedback_report`）へ常時出力され、`GITHUB_TOKEN` Secret 設定時は GitHub Issues へ自動起票されます。
 - **Build command**: `npm run build`
 - **Node.js version**: `20` 以上（CI は `24` を使用）
 - **依存関係更新**: [.github/dependabot.yml](./.github/dependabot.yml) により週1回パッチ/マイナー更新をグループ化して PR 作成し、CI 通過後に確認・マージする運用としています。
-
-## D1 データベースの本番作成・バインディング・マイグレーション
-
-`POST /api/feedback` は D1 未設定時でも Workers Observability 構造化ログのみで安全に動作します。D1 へ永続保存する場合は、`npx wrangler login` で認証済みの状態で以下の順に作成・バインディング・マイグレーションを行ってください：
-
-1. D1 データベースを作成します（`wrangler` は `npx` 経由で自動取得されます）。
-   ```bash
-   npm run db:create
-   ```
-2. 出力された `database_id` を [wrangler.jsonc](./wrangler.jsonc) の `d1_databases` ブロックに設定し、コメントを解除します。
-3. マイグレーションを適用します（`wrangler.jsonc` の `d1_databases` 設定を参照します）。
-   ```bash
-   npm run db:migrate:remote
-   ```
-4. Cloudflare Workers へデプロイしてください（ローカル検証時は `npm run db:migrate:local` を使用できます）。
 
 ## ライセンス・セキュリティ・コントリビューション
 

@@ -65,5 +65,5 @@
    - 配色は `src/index.css` の CSS 変数（`light-dark()` ＋明示的 `[content="dark"]`/`[content="light"]` 上書き＋`@media (forced-colors: active)`）を使い、WCAG 2.2 AA（文字 4.5:1、UI境界 3:1）を保つ。
    - モーダルはネイティブ `<dialog>`（`showModal()`、明示的閉じるボタン、iOSズーム防止の `font-size: max(1rem, 1em)`）を使用し、`role="dialog"` / `aria-modal` を二重付与しない。
 4. **Cloudflare Workers 自動デプロイ安全原則**:
-   - `wrangler.jsonc` に実在しない外部リソースID（未作成の D1 `database_id` 等）を有効状態で書かないこと。`POST /api/feedback` は構造化ログ出力を基本とし、任意バインディング（`env.FEEDBACK_DB`, `env.FEEDBACK_WEBHOOK_URL`）は存在時のみ動作させる。
+   - `wrangler.jsonc` に実在しない外部リソースIDを有効状態で書かないこと。`POST /api/feedback` は Workers Observability 構造化ログ出力を基本とし、Secret `GITHUB_TOKEN` 設定時は GitHub Issues を自動起票する。
 </technical_constraints>

@@ -131,8 +131,6 @@ async function readBoundedText(request, maxBytes) {
 }
 
 const PRODUCTION_FEEDBACK_ORIGIN = 'https://dobokunomanabiya.skyblueao77.workers.dev';
-const FEEDBACK_RATE_LIMIT_WINDOW_MS = 60_000;
-const FEEDBACK_D1_BURST_LIMIT_PER_MIN = 30;
 const DEFAULT_GITHUB_REPO = 'skyblueao77/dobokunomanabiya';
 const GITHUB_REPO_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
 const GITHUB_API_VERSION = '2022-11-28';
@@ -144,8 +142,6 @@ const GITHUB_ERROR_BODY_MAX_LENGTH = 500;
  * @typedef {object} Env
  * @property {{ fetch: typeof fetch }} [ASSETS]
  * @property {{ limit: (opts: { key: string }) => Promise<{ success?: boolean }> }} [FEEDBACK_RATE_LIMITER]
- * @property {{ prepare: (sql: string) => { bind: (...args: unknown[]) => { first?: () => Promise<{ cnt?: number } | null>, run: () => Promise<unknown> } } }} [FEEDBACK_DB]
- * @property {string} [FEEDBACK_WEBHOOK_URL]
  * @property {string} [IP_HASH_SALT]
  * @property {string} [GITHUB_TOKEN]
  * @property {string} [GITHUB_REPO]
@@ -368,29 +364,6 @@ async function checkIpRateLimit(request, env) {
   return { allowed: true };
 }
 
-async function checkD1BurstRateLimit(env, now = Date.now()) {
-  if (env && env.FEEDBACK_DB && typeof env.FEEDBACK_DB.prepare === 'function') {
-    try {
-      const cutoff = now - FEEDBACK_RATE_LIMIT_WINDOW_MS;
-      const windowStartIso = new Date(cutoff).toISOString();
-      const stmt = env.FEEDBACK_DB.prepare(
-        'SELECT COUNT(*) AS cnt FROM feedback_reports WHERE submitted_at >= ?'
-      ).bind(windowStartIso);
-      if (stmt && typeof stmt.first === 'function') {
-        const row = await stmt.first();
-        const cnt = Number(row?.cnt ?? 0);
-        if (Number.isFinite(cnt) && cnt >= FEEDBACK_D1_BURST_LIMIT_PER_MIN) {
-          return { allowed: false };
-        }
-      }
-    } catch {
-      // D1 参照失敗時はユーザー送信を止めない（フェイルオープン）
-    }
-  }
-
-  return { allowed: true };
-}
-
 /**
  * @param {Request} request
  * @param {Env} env
@@ -450,7 +423,7 @@ async function handleFeedbackSubmission(request, env, ctx) {
     );
   }
 
-  // ハニーポット・バリデーションを D1 COUNT(*) クエリより先に評価し、スパムで不要な D1 読み取りを走らせない
+  // ハニーポット・バリデーションをログ出力・Issue 起票より先に評価し、スパムで不要な処理を走らせない
   const validation = validateFeedbackPayload(parsedBody);
   if (!validation.ok) {
     if (validation.spam) {
@@ -459,18 +432,6 @@ async function handleFeedbackSubmission(request, env, ctx) {
     return jsonResponse(
       { ok: false, field: validation.field, error: validation.error },
       400
-    );
-  }
-
-  const d1Rate = await checkD1BurstRateLimit(env);
-  if (!d1Rate.allowed) {
-    return jsonResponse(
-      {
-        ok: false,
-        error: '送信回数が上限に達しました。しばらく時間をおいてから再度お試しください。',
-      },
-      429,
-      { 'Retry-After': '60' }
     );
   }
 
@@ -490,76 +451,12 @@ async function handleFeedbackSubmission(request, env, ctx) {
   // Cloudflare Workers Observability 構造化ログへ永続出力（バインディング不要の標準保存）
   console.log(JSON.stringify(record));
 
-  const backgroundTasks = [];
-
-  if (env && env.FEEDBACK_DB && typeof env.FEEDBACK_DB.prepare === 'function') {
-    const dbTask = env.FEEDBACK_DB.prepare(
-      'INSERT INTO feedback_reports (id, submitted_at, category, target_path, unit_id, location_hint, message) VALUES (?, ?, ?, ?, ?, ?, ?)'
-    )
-      .bind(
-        reportId,
-        submittedAt,
-        record.category,
-        record.targetPath,
-        record.unitId,
-        record.locationHint,
-        record.message
-      )
-      .run()
-      .catch((err) => {
-        console.error(
-          JSON.stringify({
-            event: 'feedback_db_error',
-            reportId,
-            error: err instanceof Error ? err.message : String(err),
-          })
-        );
-      });
-    backgroundTasks.push(dbTask);
-  }
-
-  if (env && typeof env.FEEDBACK_WEBHOOK_URL === 'string' && env.FEEDBACK_WEBHOOK_URL) {
-    const webhookTask = fetch(env.FEEDBACK_WEBHOOK_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(record),
-      signal: AbortSignal.timeout(5000),
-    })
-      .then(async (res) => {
-        await res.body?.cancel?.().catch(() => {});
-        if (!res.ok) {
-          console.error(
-            JSON.stringify({
-              event: 'feedback_webhook_error',
-              reportId,
-              status: res.status,
-              error: `Webhook responded with HTTP ${res.status}`,
-            })
-          );
-        }
-      })
-      .catch((err) => {
-        console.error(
-          JSON.stringify({
-            event: 'feedback_webhook_error',
-            reportId,
-            error: err instanceof Error ? err.message : String(err),
-          })
-        );
-      });
-    backgroundTasks.push(webhookTask);
-  }
-
   if (env && typeof env.GITHUB_TOKEN === 'string' && env.GITHUB_TOKEN.trim().length > 0) {
-    backgroundTasks.push(createGitHubFeedbackIssue(record, env));
-  }
-
-  if (backgroundTasks.length > 0) {
-    const combined = Promise.allSettled(backgroundTasks);
+    const issueTask = createGitHubFeedbackIssue(record, env);
     if (ctx && typeof ctx.waitUntil === 'function') {
-      ctx.waitUntil(combined);
+      ctx.waitUntil(issueTask);
     } else {
-      await combined;
+      await issueTask;
     }
   }
 
