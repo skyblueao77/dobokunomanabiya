@@ -62,7 +62,7 @@ export const StructuralEnergyCourseModule: React.FC<StandardUnitModuleProps> = (
       },
       {
         id: 4,
-        shortTitle: t('4. カステリアーノの定理など', "4. Castigliano's Theorems"),
+        shortTitle: t('4. カステリアーノの定理・最小仕事', "4. Castigliano's Theorems"),
         exerciseIds: unitExIds.filter((id) => id.startsWith('energy-ch4-')),
       },
     ],

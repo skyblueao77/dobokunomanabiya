@@ -1012,7 +1012,7 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
 
       {/* 3. 演習パート */}
       <ChapterExercisePanel
-        chapterTitle={t('演習問題（自動採点・ステップ解説）', 'Practice Exercises (Auto-Graded)')}
+        chapterTitle={t('自動採点・ステップ解説', 'Auto-Graded')}
         exercises={exercises}
         parametricTemplates={parametricTemplates}
         completedIds={completedExerciseIds}

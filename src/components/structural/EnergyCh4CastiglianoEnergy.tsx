@@ -118,7 +118,7 @@ export const EnergyCh4CastiglianoEnergy: React.FC<EnergyCh4Props> = ({
             )}
           </h2>
           <span className="rounded-md bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-300 border border-blue-500/30">
-            {t('第4章：カステリアーノの定理など', "Chapter 4: Castigliano's Theorems")}
+            {t('第4章：カステリアーノの定理・最小仕事', "Chapter 4: Castigliano's Theorems")}
           </span>
         </div>
 

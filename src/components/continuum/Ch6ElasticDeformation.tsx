@@ -118,7 +118,7 @@ export const Ch6ElasticDeformation: React.FC<Ch6Props> = ({
             )}
           </h2>
           <span className="rounded-md bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-300 border border-blue-500/30">
-            {t('第6章：弾性地盤内の応力と変形', 'Ch. 6: Elastic Ground Stress & Deformation')}
+            {t('第6章：弾性地盤の応力と変形', 'Ch. 6: Elastic Ground Stress & Deformation')}
           </span>
         </div>
 

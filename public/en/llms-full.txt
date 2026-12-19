@@ -109,7 +109,7 @@ Direct shear tests are compact and quick for measuring failure along a predeterm
 - Compute critical failure plane orientation θf = 45° + φ/2 from cohesion c and friction angle φ
 
 ## Key Formulas & Definitions
-- **Normal & Shear Stress on an Inclined Plane (Angle θ)**: `σn = (σ₁ + σ₃)/2 + ((σ₁ − σ₃)/2)cos2θ, τn = ((σ₁ − σ₃)/2)sin2θ` — Corresponds geometrically to a point rotated by 2θ on a circle with center C = (σ₁ + σ₃)/2 and radius R = (σ₁ − σ₃)/2.
+- **Normal & Shear Stress on an Inclined Plane (Angle θ)**: `σn = (σ₁ + σ₃)/2 + ((σ₁ − σ₃)/2)cos2θ, τn = ((σ₁ − σ₃)/2)sin2θ` — Corresponds geometrically to a point rotated by 2θ on a circle with center C = (σ₁ + σ₃)/2 and radius R = (σ₁ − σ₃)/2 (θ measured from the σ₁ plane; compression positive, clockwise shear positive).
 - **Effective Stress & Mohr–Coulomb Envelope**: `σ' = σ − u, τf = c + σ' tanφ, θf = 45° + φ/2` — Increasing pore pressure u shifts the effective stress circle leftward toward the failure envelope.
 
 ## Frequently Asked Questions (FAQ)
@@ -275,7 +275,7 @@ Although Newton converges quadratically near a strict minimum, starting far from
 - Apply superposition for point loads, distributed loads, and concentrated end moments
 
 ## Key Formulas & Definitions
-- **Cantilever Fixed-End Force & Moment Reactions**: `RA = P + wL, MA = −(Pa + wL²/2 + M₀)` — Under downward loads, a left-fixed cantilever develops maximum shear and negative bending moment (top tension) at the wall.
+- **Cantilever Fixed-End Force & Moment Reactions**: `RA = P + wL, MA = −(Pa + wL²/2 + M₀)` — Under downward loads (P, w > 0) and clockwise tip moment (M₀ > 0), a left-fixed cantilever develops maximum shear and negative bending moment (top tension) at the wall.
 - **Rectangular Moment of Inertia & Tip Deflection**: `I = bh³/12, δ_max = Pa²(3L−a)/(6EI) + wL⁴/(8EI) + M₀L²/(2EI)` — Integrates the elastic curve equation EI y″ = −M(x) and combines load cases by superposition.
 
 ## Frequently Asked Questions (FAQ)
@@ -361,7 +361,7 @@ A truss bar carries stiffness purely along its local longitudinal axis. When inc
 - Diagnose h-refinement stiff-side convergence, shear locking, minimal 3-DOF restraints, and 2D CST stresses
 
 ## Key Formulas & Definitions
-- **Galerkin Weak Form, Element Stiffness & Equivalent Nodal Loads**: `∫ w' EA u' dx = ∫ w b dx + w(L)P, ke = ∫ Bᵀ D B dV` — Integration by parts forms the weak virtual-work equation, yielding element stiffness and consistent nodal force vectors from shape functions N and strain matrix B.
+- **Galerkin Weak Form, Element Stiffness & Equivalent Nodal Loads**: `∫ w' EA u' dx = ∫ w b dx + w(L)P, ke = ∫ Bᵀ D B dV` — Integration by parts forms the weak virtual-work equation, yielding element stiffness and consistent nodal force vectors (body force only; surface traction term omitted) from shape functions N and strain matrix B.
 - **2D CST Plane Stress & Plane Strain Constitutive Matrix D**: `ke = t A Bᵀ D B, σ = [σx, σy, τxy]ᵀ = D B ue` — Selects plane stress (thin plates with zero out-of-plane stress) or plane strain (long dams/retaining walls with zero out-of-plane strain).
 
 ## Frequently Asked Questions (FAQ)

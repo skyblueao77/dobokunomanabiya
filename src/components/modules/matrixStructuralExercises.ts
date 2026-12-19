@@ -324,7 +324,7 @@ export function buildMatrixStructuralExercises(
     {
       id: 'matrix-q7',
       title: t(
-        '問7：左端固定・右端ローラー支持梁の中央たわみ（2要素エルミート FEM）',
+        '問7：左端固定・右端ローラー支持梁の中央たわみ（2要素 Hermite FEM）',
         'Q7: Propped Cantilever Midspan Deflection via 2-Element Hermitian Beam FEM'
       ),
       category: t('梁要素 FEM（不静定境界）', 'Beam FEM (Propped Cantilever)'),

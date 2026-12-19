@@ -31,7 +31,24 @@ export const PhraseText: React.FC<PhraseTextProps> = ({ text }) => {
             </span>
           );
         }
-        return <React.Fragment key={idx}>{part}</React.Fragment>;
+        const segments = part.split('｜');
+        if (segments.length <= 1) {
+          return <React.Fragment key={idx}>{part}</React.Fragment>;
+        }
+        return (
+          <React.Fragment key={idx}>
+            {segments.map((seg, sIdx) => (
+              <React.Fragment key={sIdx}>
+                {sIdx > 0 && (
+                  <>
+                    ｜<wbr />
+                  </>
+                )}
+                {seg}
+              </React.Fragment>
+            ))}
+          </React.Fragment>
+        );
       })}
     </>
   );

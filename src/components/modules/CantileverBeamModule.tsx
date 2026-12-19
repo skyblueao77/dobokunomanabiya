@@ -178,7 +178,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
         unitId={unitId}
         subjectTheme="structural"
         subjectName={t('構造力学', 'Structural Mechanics')}
-        title={t('片持ち梁の SFD・BMD とたわみ解析', 'Cantilever Beam: SFD, BMD & Deflection')}
+        title={t('構造力学｜片持ち梁の SFD・BMD とたわみ解析', 'Structural Mechanics | Cantilever Beam: SFD, BMD & Deflection')}
         description={
           <>
             {t('固定端反力 ', 'Inspect fixed-end reactions ')}

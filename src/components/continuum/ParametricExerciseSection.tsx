@@ -219,7 +219,7 @@ export const ParametricExerciseSection: React.FC<ParametricExerciseSectionProps>
           <h3 className="text-sm font-bold flex items-center gap-1.5">
             <Sparkles className="w-4 h-4 text-blue-700 dark:text-blue-400" aria-hidden="true" />
             {t(
-              '無限類題ドリル（物理ソルバー自動生成）',
+              '無限類題ドリル（ソルバー自動生成）',
               'Unlimited Parametric Variants (Solver-Backed)'
             )}
           </h3>
