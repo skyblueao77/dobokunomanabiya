@@ -823,4 +823,260 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
       globalThis.fetch = origFetch;
     }
   });
+
+  it('skips GitHub Issues API when GITHUB_TOKEN is unset and keeps 201 response and feedback_report log', async () => {
+    const logs: string[] = [];
+    const errors: string[] = [];
+    const fetchCalls: string[] = [];
+    const origLog = console.log;
+    const origError = console.error;
+    const origFetch = globalThis.fetch;
+    console.log = (...args: unknown[]) => {
+      logs.push(args.map(String).join(' '));
+    };
+    console.error = (...args: unknown[]) => {
+      errors.push(args.map(String).join(' '));
+    };
+    globalThis.fetch = (async (input: RequestInfo | URL) => {
+      fetchCalls.push(String(input));
+      return new Response('{}', { status: 201 });
+    }) as typeof fetch;
+
+    try {
+      const res = await worker.fetch(
+        new Request(PROD_FEEDBACK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Origin: PROD_ORIGIN },
+          body: JSON.stringify({
+            category: 'typo',
+            message: 'トークン未設定時は GitHub API を呼ばないこと',
+            locationHint: '第2章',
+            targetPath: '/unit/mohr-circle',
+          }),
+        }),
+        {
+          ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
+          FEEDBACK_RATE_LIMITER: createMockRateLimiter(10).binding,
+        }
+      );
+
+      expect(res.status).toBe(201);
+      expect(fetchCalls).toHaveLength(0);
+      expect(errors).toHaveLength(0);
+      expect(logs).toHaveLength(1);
+      expect(JSON.parse(logs[0]).event).toBe('feedback_report');
+    } finally {
+      console.log = origLog;
+      console.error = origError;
+      globalThis.fetch = origFetch;
+    }
+  });
+
+  it('creates a GitHub Issue with required headers, truncated title, safe fenced body, and waitUntil when GITHUB_TOKEN is set', async () => {
+    const logs: string[] = [];
+    const errors: string[] = [];
+    const calls: Array<{ url: string; init?: RequestInit }> = [];
+    const waitUntilPromises: Promise<unknown>[] = [];
+    const origLog = console.log;
+    const origError = console.error;
+    const origFetch = globalThis.fetch;
+    console.log = (...args: unknown[]) => {
+      logs.push(args.map(String).join(' '));
+    };
+    console.error = (...args: unknown[]) => {
+      errors.push(args.map(String).join(' '));
+    };
+    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      calls.push({ url: String(input), init });
+      return new Response(JSON.stringify({ number: 42 }), { status: 201 });
+    }) as typeof fetch;
+
+    try {
+      const longPath = `/unit/${'a'.repeat(290)}`;
+      const res = await worker.fetch(
+        new Request(PROD_FEEDBACK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Origin: PROD_ORIGIN },
+          body: JSON.stringify({
+            category: 'calculation',
+            message: '符号が逆では？ ```\n@octocat <b>html</b>\n```',
+            locationHint: '計算フォーム `x`',
+            targetPath: longPath,
+          }),
+        }),
+        {
+          ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
+          FEEDBACK_RATE_LIMITER: createMockRateLimiter(10).binding,
+          GITHUB_TOKEN: 'ghp_test_token_123456',
+        },
+        {
+          waitUntil: (p: Promise<unknown>) => {
+            waitUntilPromises.push(p);
+          },
+        }
+      );
+
+      expect(res.status).toBe(201);
+      const resBody = (await res.json()) as { ok: boolean; reportId: string; submittedAt: string };
+      expect(resBody.ok).toBe(true);
+      expect(waitUntilPromises).toHaveLength(1);
+      await Promise.all(waitUntilPromises);
+
+      expect(errors).toHaveLength(0);
+      expect(logs).toHaveLength(1);
+      expect(JSON.parse(logs[0]).event).toBe('feedback_report');
+
+      expect(calls).toHaveLength(1);
+      expect(calls[0].url).toBe('https://api.github.com/repos/skyblueao77/dobokunomanabiya/issues');
+      expect(calls[0].init?.method).toBe('POST');
+      expect(calls[0].init?.signal).toBeDefined();
+
+      const headers = calls[0].init?.headers as Record<string, string>;
+      expect(headers.Authorization).toBe('Bearer ghp_test_token_123456');
+      expect(headers.Accept).toBe('application/vnd.github+json');
+      expect(headers['X-GitHub-Api-Version']).toBe('2022-11-28');
+      expect(headers['User-Agent']).toBe('dobokunomanabiya-feedback-worker');
+      expect(headers['Content-Type']).toBe('application/json');
+
+      const sentPayload = JSON.parse(String(calls[0].init?.body)) as {
+        title: string;
+        body: string;
+        labels?: string[];
+      };
+      expect(sentPayload.labels).toBeUndefined();
+      expect(Array.from(sentPayload.title).length).toBeLessThanOrEqual(256);
+      expect(sentPayload.title.startsWith('[feedback][calculation] /unit/')).toBe(true);
+      expect(sentPayload.title.endsWith(`(${resBody.reportId.slice(0, 8)})`)).toBe(true);
+
+      expect(sentPayload.body).toContain(
+        'この Issue はサイト内「誤り報告」フォームから自動起票されました。'
+      );
+      expect(sentPayload.body).toContain(resBody.reportId);
+      expect(sentPayload.body).toContain(resBody.submittedAt);
+      expect(sentPayload.body).toContain('calculation');
+      expect(sentPayload.body).toContain(longPath);
+      expect(sentPayload.body).toContain('計算フォーム `x`');
+      // Message is wrapped in a 4-backtick fence because it contains triple backticks
+      expect(sentPayload.body).toContain('````text\n符号が逆では？ ```\n@octocat <b>html</b>\n```\n````');
+    } finally {
+      console.log = origLog;
+      console.error = origError;
+      globalThis.fetch = origFetch;
+    }
+  });
+
+  it('logs GitHub API non-2xx errors (redacting token), network failures, and invalid GITHUB_REPO without breaking 201 response', async () => {
+    const logs: string[] = [];
+    const errors: string[] = [];
+    const origLog = console.log;
+    const origError = console.error;
+    const origFetch = globalThis.fetch;
+    const secretToken = 'ghp_secret_value_should_not_leak';
+    console.log = (...args: unknown[]) => {
+      logs.push(args.map(String).join(' '));
+    };
+    console.error = (...args: unknown[]) => {
+      errors.push(args.map(String).join(' '));
+    };
+
+    try {
+      // 1. Non-2xx response with custom GITHUB_REPO and echoed token in body
+      let seenUrl = '';
+      globalThis.fetch = (async (input: RequestInfo | URL) => {
+        seenUrl = String(input);
+        return new Response(`Bad credentials: ${secretToken}`, { status: 401 });
+      }) as typeof fetch;
+
+      const res401 = await worker.fetch(
+        new Request(PROD_FEEDBACK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Origin: PROD_ORIGIN },
+          body: JSON.stringify({
+            category: 'formula',
+            message: 'GitHub API 401 エラーのフォールバック確認',
+            targetPath: '/unit/mohr-circle',
+          }),
+        }),
+        {
+          ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
+          FEEDBACK_RATE_LIMITER: createMockRateLimiter(10).binding,
+          GITHUB_TOKEN: secretToken,
+          GITHUB_REPO: 'example-org/custom-repo',
+        }
+      );
+      expect(res401.status).toBe(201);
+      expect(seenUrl).toBe('https://api.github.com/repos/example-org/custom-repo/issues');
+      expect(logs).toHaveLength(1);
+      expect(errors).toHaveLength(1);
+      expect(errors[0]).not.toContain(secretToken);
+      const parsed401 = JSON.parse(errors[0]) as {
+        event: string;
+        status: number;
+        body: string;
+      };
+      expect(parsed401.event).toBe('feedback_github_issue_error');
+      expect(parsed401.status).toBe(401);
+      expect(parsed401.body).toContain('[REDACTED]');
+
+      // 2. Invalid GITHUB_REPO is rejected before calling fetch
+      let invalidRepoFetched = false;
+      globalThis.fetch = (async () => {
+        invalidRepoFetched = true;
+        return new Response('{}', { status: 201 });
+      }) as typeof fetch;
+
+      const resBadRepo = await worker.fetch(
+        new Request(PROD_FEEDBACK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Origin: PROD_ORIGIN },
+          body: JSON.stringify({
+            category: 'request',
+            message: '不正な GITHUB_REPO 形式の拒否確認です',
+            targetPath: '/',
+          }),
+        }),
+        {
+          ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
+          FEEDBACK_RATE_LIMITER: createMockRateLimiter(10).binding,
+          GITHUB_TOKEN: secretToken,
+          GITHUB_REPO: 'invalid/repo/extra',
+        }
+      );
+      expect(resBadRepo.status).toBe(201);
+      expect(invalidRepoFetched).toBe(false);
+      expect(errors).toHaveLength(2);
+      expect(JSON.parse(errors[1]).event).toBe('feedback_github_issue_error');
+
+      // 3. Network failure is caught and logged without throwing
+      globalThis.fetch = (async () => {
+        throw new Error(`network down for ${secretToken}`);
+      }) as typeof fetch;
+
+      const resNetErr = await worker.fetch(
+        new Request(PROD_FEEDBACK_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Origin: PROD_ORIGIN },
+          body: JSON.stringify({
+            category: 'request',
+            message: 'ネットワーク例外時のフォールバック確認です',
+            targetPath: '/',
+          }),
+        }),
+        {
+          ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
+          FEEDBACK_RATE_LIMITER: createMockRateLimiter(10).binding,
+          GITHUB_TOKEN: secretToken,
+        }
+      );
+      expect(resNetErr.status).toBe(201);
+      expect(errors).toHaveLength(3);
+      expect(errors[2]).not.toContain(secretToken);
+      expect(JSON.parse(errors[2]).event).toBe('feedback_github_issue_error');
+      expect(JSON.parse(errors[2]).error).toContain('[REDACTED]');
+    } finally {
+      console.log = origLog;
+      console.error = origError;
+      globalThis.fetch = origFetch;
+    }
+  });
 });

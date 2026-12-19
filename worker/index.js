@@ -133,6 +133,154 @@ async function readBoundedText(request, maxBytes) {
 const PRODUCTION_FEEDBACK_ORIGIN = 'https://dobokunomanabiya.skyblueao77.workers.dev';
 const FEEDBACK_RATE_LIMIT_WINDOW_MS = 60_000;
 const FEEDBACK_D1_BURST_LIMIT_PER_MIN = 30;
+const DEFAULT_GITHUB_REPO = 'skyblueao77/dobokunomanabiya';
+const GITHUB_REPO_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+const GITHUB_API_VERSION = '2022-11-28';
+const GITHUB_USER_AGENT = 'dobokunomanabiya-feedback-worker';
+const GITHUB_ISSUE_TITLE_MAX_LENGTH = 256;
+const GITHUB_ERROR_BODY_MAX_LENGTH = 500;
+
+/**
+ * @typedef {object} Env
+ * @property {{ fetch: typeof fetch }} [ASSETS]
+ * @property {{ limit: (opts: { key: string }) => Promise<{ success?: boolean }> }} [FEEDBACK_RATE_LIMITER]
+ * @property {{ prepare: (sql: string) => { bind: (...args: unknown[]) => { first?: () => Promise<{ cnt?: number } | null>, run: () => Promise<unknown> } } }} [FEEDBACK_DB]
+ * @property {string} [FEEDBACK_WEBHOOK_URL]
+ * @property {string} [IP_HASH_SALT]
+ * @property {string} [GITHUB_TOKEN]
+ * @property {string} [GITHUB_REPO]
+ */
+
+function resolveGitHubRepo(env) {
+  const raw = env && typeof env.GITHUB_REPO === 'string' ? env.GITHUB_REPO.trim() : '';
+  if (!raw) return DEFAULT_GITHUB_REPO;
+  return GITHUB_REPO_RE.test(raw) ? raw : null;
+}
+
+function getMaxBacktickRun(text) {
+  const matches = text.match(/`+/g);
+  if (!matches) return 0;
+  let max = 0;
+  for (const run of matches) {
+    if (run.length > max) max = run.length;
+  }
+  return max;
+}
+
+function formatInlineCode(value) {
+  const singleLine = String(value ?? '').replace(/[\r\n]+/g, ' ').trim();
+  const content = singleLine || '（未入力）';
+  const fence = '`'.repeat(Math.max(1, getMaxBacktickRun(content) + 1));
+  const padded = content.startsWith('`') || content.endsWith('`') ? ` ${content} ` : content;
+  return `${fence}${padded}${fence}`;
+}
+
+function formatFencedCodeBlock(value) {
+  const text = String(value ?? '');
+  const fence = '`'.repeat(Math.max(3, getMaxBacktickRun(text) + 1));
+  return `${fence}text\n${text}\n${fence}`;
+}
+
+function buildFeedbackIssueTitle(record) {
+  const shortReportId = String(record.reportId ?? '').slice(0, 8);
+  const cleanPath = String(record.targetPath ?? '/').replace(/[\r\n]+/g, ' ').trim() || '/';
+  const prefix = `[feedback][${record.category}] `;
+  const suffix = ` (${shortReportId})`;
+  const maxPathChars = Math.max(0, GITHUB_ISSUE_TITLE_MAX_LENGTH - prefix.length - suffix.length);
+  const pathChars = Array.from(cleanPath);
+  const truncatedPath =
+    pathChars.length > maxPathChars
+      ? maxPathChars > 1
+        ? `${pathChars.slice(0, maxPathChars - 1).join('')}…`
+        : pathChars.slice(0, maxPathChars).join('')
+      : cleanPath;
+  const title = `${prefix}${truncatedPath}${suffix}`;
+  const titleChars = Array.from(title);
+  return titleChars.length > GITHUB_ISSUE_TITLE_MAX_LENGTH
+    ? titleChars.slice(0, GITHUB_ISSUE_TITLE_MAX_LENGTH).join('')
+    : title;
+}
+
+function buildFeedbackIssueBody(record) {
+  return [
+    'この Issue はサイト内「誤り報告」フォームから自動起票されました。',
+    '',
+    `- **reportId**: ${formatInlineCode(record.reportId)}`,
+    `- **submittedAt**: ${formatInlineCode(record.submittedAt)}`,
+    `- **category**: ${formatInlineCode(record.category)}`,
+    `- **targetPath**: ${formatInlineCode(record.targetPath)}`,
+    `- **locationHint**: ${formatInlineCode(record.locationHint)}`,
+    '',
+    '### 内容',
+    '',
+    formatFencedCodeBlock(record.message),
+  ].join('\n');
+}
+
+function redactToken(text, token) {
+  if (!text) return '';
+  const sanitized = token ? text.replaceAll(token, '[REDACTED]') : text;
+  return sanitized.slice(0, GITHUB_ERROR_BODY_MAX_LENGTH);
+}
+
+async function createGitHubFeedbackIssue(record, env) {
+  const token = env && typeof env.GITHUB_TOKEN === 'string' ? env.GITHUB_TOKEN.trim() : '';
+  if (!token) return;
+
+  const repo = resolveGitHubRepo(env);
+  if (!repo) {
+    console.error(
+      JSON.stringify({
+        event: 'feedback_github_issue_error',
+        reportId: record.reportId,
+        error: 'Invalid GITHUB_REPO format',
+      })
+    );
+    return;
+  }
+
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repo}/issues`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/vnd.github+json',
+        'X-GitHub-Api-Version': GITHUB_API_VERSION,
+        'User-Agent': GITHUB_USER_AGENT,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        title: buildFeedbackIssueTitle(record),
+        body: buildFeedbackIssueBody(record),
+      }),
+      signal: AbortSignal.timeout(5000),
+    });
+
+    if (!res.ok) {
+      const errorText = await res.text().catch(() => '');
+      console.error(
+        JSON.stringify({
+          event: 'feedback_github_issue_error',
+          reportId: record.reportId,
+          status: res.status,
+          body: redactToken(errorText, token),
+        })
+      );
+      return;
+    }
+
+    await res.body?.cancel?.().catch(() => {});
+  } catch (err) {
+    const rawMessage = err instanceof Error ? err.message : String(err);
+    console.error(
+      JSON.stringify({
+        event: 'feedback_github_issue_error',
+        reportId: record.reportId,
+        error: redactToken(rawMessage, token),
+      })
+    );
+  }
+}
 
 function isLoopbackOriginUrl(parsedUrl) {
   return (
@@ -243,6 +391,11 @@ async function checkD1BurstRateLimit(env, now = Date.now()) {
   return { allowed: true };
 }
 
+/**
+ * @param {Request} request
+ * @param {Env} env
+ * @param {{ waitUntil?: (promise: Promise<unknown>) => void }} [ctx]
+ */
 async function handleFeedbackSubmission(request, env, ctx) {
   if (request.method !== 'POST') {
     return jsonResponse(
@@ -395,6 +548,10 @@ async function handleFeedbackSubmission(request, env, ctx) {
         );
       });
     backgroundTasks.push(webhookTask);
+  }
+
+  if (env && typeof env.GITHUB_TOKEN === 'string' && env.GITHUB_TOKEN.trim().length > 0) {
+    backgroundTasks.push(createGitHubFeedbackIssue(record, env));
   }
 
   if (backgroundTasks.length > 0) {
