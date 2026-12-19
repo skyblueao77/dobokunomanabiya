@@ -443,7 +443,8 @@
           "name": "Cantilever Fixed-End Force & Moment Reactions",
           "formula": "RA = P + wL, MA = −(Pa + wL²/2 + M₀)",
           "tex": "R_A = P + wL,\\quad M_A = -\\left(Pa + \\frac{wL^2}{2} + M_0\\right)",
-          "meaning": "Under downward loads (P, w > 0) and clockwise tip moment (M₀ > 0), a left-fixed cantilever develops maximum shear and negative bending moment (top tension) at the wall."
+          "meaning": "Under downward loads (P, w > 0) and clockwise tip moment (M₀ > 0), a left-fixed cantilever develops maximum shear and negative bending moment (top tension) at the wall.",
+          "meaningMath": "Under downward loads ($P, w > 0$) and clockwise tip moment ($M_0 > 0$), a left-fixed cantilever develops maximum shear and negative bending moment (top tension) at the wall."
         },
         {
           "name": "Rectangular Moment of Inertia & Tip Deflection",

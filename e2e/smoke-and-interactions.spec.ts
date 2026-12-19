@@ -340,7 +340,7 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await expect(page.locator('#err-energy-ch3-q2')).toContainText('正解です！');
 
     // Ch4 tab + Q1: 36 kN
-    await page.getByRole('tab', { name: /4\. カステリアーノの定理など/ }).click();
+    await page.getByRole('tab', { name: /4\. カステリアーノの定理・最小仕事/ }).click();
     await expect(page).toHaveURL(/ch=4/);
     const ch4Q1 = page.locator('#ans-energy-ch4-q1');
     await ch4Q1.fill('36');
@@ -376,7 +376,7 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await ch1Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
     await expect(page.locator('#err-fem-ch1-q1')).toContainText('正解です！');
 
-    await page.getByRole('tab', { name: /2\. エクセル有限要素法/ }).click();
+    await page.getByRole('tab', { name: /2\. Excel 有限要素法/ }).click();
     await expect(page).toHaveURL(/ch=2/);
     await page.getByRole('button', { name: '数式表示 (=fx)' }).click();
     await expect(page.locator('table code').first()).toContainText('=');
