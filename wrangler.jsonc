@@ -15,6 +15,11 @@
       "head_sampling_rate": 0.05
     }
   },
+  // 任意拡張: 誤り報告 (/api/feedback) から GitHub Issues を自動起票する場合は
+  // 秘密値をこのファイルへ記載せず、Cloudflare Dashboard または `npx wrangler secret put GITHUB_TOKEN` で
+  // Secret `GITHUB_TOKEN`（対象リポジトリの Issues: Read and write 権限）を登録してください。
+  // 対象リポジトリを変更する場合のみ環境変数 `GITHUB_REPO`（デフォルト: skyblueao77/dobokunomanabiya）を設定します。
+  //
   // 任意拡張: D1 に保存したい場合は以下の順で設定してください（未作成のまま有効化するとデプロイが失敗します）:
   // 1) `npm run db:create` を実行
   // 2) 出力された database_id を下記に設定してコメントを解除
