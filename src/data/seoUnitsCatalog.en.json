@@ -771,6 +771,40 @@
         "Interpret energy correction coefficient α ≥ 1 for non-uniform velocity distributions",
         "Compare Horton–Einstein equivalent roughness ne with arithmetic averages"
       ]
+    },
+    "gradually-varied-flow": {
+      "path": "/en/unit/gradually-varied-flow",
+      "markdownPath": "/en/unit/gradually-varied-flow.md",
+      "subjectId": "hydraulics",
+      "title": "Gradually Varied Flow (Profile Classification & Direct Step) | Hydraulics | Doboku no Manabiya",
+      "shortTitle": "Gradually Varied Flow",
+      "description": "Analyze the GVF governing equation dh/dx = (I0 − Ie)/(1 − Fr²), classify M1–S3/C/H/A water-surface profiles, and compute longitudinal profiles with the direct step method and 9 practice problems.",
+      "h1": "Hydraulics | Gradually Varied Flow (Classification & Direct Step)",
+      "lead": "Classify water-surface profiles against normal depth h0 and critical depth hc, then track longitudinal curves using the direct step method.",
+      "keywords": ["Gradually Varied Flow", "GVF", "Water Surface Profile", "M1 Curve", "Direct Step Method", "Backwater Curve", "Hydraulics"],
+      "educationalLevel": "Undergraduate Year 2–3 / Applied",
+      "timeRequired": "PT30M",
+      "keyFormulas": [
+        {
+          "name": "GVF Governing Equation",
+          "formula": "dh/dx = (I0 − Ie) / (1 − Fr²)",
+          "tex": "\\frac{dh}{dx} = \\frac{I_0 - I_e}{1 - Fr^2}",
+          "meaning": "Determines water-surface slope sign and magnitude from bed slope, friction slope, and Froude number.",
+          "meaningMath": "Determines water-surface slope sign and magnitude from bed slope $I_0$, friction slope $I_e$, and Froude number $Fr$."
+        },
+        {
+          "name": "Direct Step Formula",
+          "formula": "Δx = (E2 − E1) / (I0 − Ie avg)",
+          "tex": "\\Delta x = \\frac{E_2 - E_1}{I_0 - \\bar{I}_e}",
+          "meaning": "Computes reach length Δx directly from prescribed depth steps in prismatic channels without iteration.",
+          "meaningMath": "Computes reach length $\\Delta x$ directly from prescribed depth steps in prismatic channels without iteration."
+        }
+      ],
+      "learningObjectives": [
+        "Interpret numerator and denominator signs in the GVF governing equation",
+        "Classify M, S, C, H, and A profiles and link them to physical controls",
+        "Apply upstream marching for subcritical flow and downstream marching for supercritical flow"
+      ]
     }
   },
   "unitFaqs": {
@@ -914,6 +948,16 @@
         "answer": "Derived by assuming equal mean velocity in each sub-zone, the exponent 3/2 gives greater weight to rougher segments so ne is always greater than or equal to the weighted arithmetic mean."
       }
     ],
+    "gradually-varied-flow": [
+      {
+        "question": "Why must subcritical and supercritical profiles be marched in opposite directions?",
+        "answer": "For subcritical flow (Fr < 1), surface waves travel upstream so depth is controlled downstream; marching upstream keeps numerical errors bounded. For supercritical flow (Fr > 1), waves cannot move upstream so computation must march downstream from an upstream control."
+      },
+      {
+        "question": "What happens in the GVF equation as water depth approaches critical depth?",
+        "answer": "The denominator 1 − Fr² approaches zero, driving |dh/dx| toward infinity. Physically, vertical accelerations become significant and the hydrostatic assumption of gradually varied flow breaks down."
+      }
+    ],
     "lp-optimization": [
       {
         "question": "Why are rows with coefficient a ≤ 0 excluded from the simplex minimum-ratio test (b/a)?",
@@ -1046,6 +1090,14 @@
       },
       {
         "answerMath": "Derived by assuming equal mean velocity in each sub-zone, the exponent $3/2$ gives greater weight to rougher segments so $n_e$ is always greater than or equal to the weighted arithmetic mean."
+      }
+    ],
+    "gradually-varied-flow": [
+      {
+        "answerMath": "For subcritical flow ($Fr < 1$), surface waves travel upstream so depth is controlled downstream; marching upstream keeps numerical errors bounded. For supercritical flow ($Fr > 1$), waves cannot move upstream so computation must march downstream from an upstream control."
+      },
+      {
+        "answerMath": "The denominator $1 - Fr^2$ approaches zero, driving $|dh/dx|$ toward infinity. Physically, vertical accelerations become significant and the hydrostatic assumption of gradually varied flow breaks down."
       }
     ],
     "lp-optimization": [

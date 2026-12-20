@@ -60,6 +60,14 @@ import {
   calculateCompoundChannelFlow,
   calculateEquivalentRoughness,
 } from './hydraulicsCompoundPhysics';
+import { buildGvfCh1Exercises } from '../components/hydraulics/gvf/gvfCh1Exercises';
+import { buildGvfCh2Exercises } from '../components/hydraulics/gvf/gvfCh2Exercises';
+import { buildGvfCh3Exercises } from '../components/hydraulics/gvf/gvfCh3Exercises';
+import {
+  classifyGvfProfile,
+  evalRectFrictionSlope,
+  evalRectSpecificEnergy,
+} from './hydraulicsGvfPhysics';
 import {
   STANDARD_GRAVITY,
   calculateCantileverBeam,
@@ -205,6 +213,14 @@ const LEGACY_73_IDS: Record<UnitId, readonly string[]> = {
     'compound-ch2-q2',
   ],
   'specific-energy-jump': ['energy-q1', 'energy-q2', 'energy-q3'],
+  'gradually-varied-flow': [
+    'gvf-ch1-q1',
+    'gvf-ch1-q2',
+    'gvf-ch2-q1',
+    'gvf-ch2-q2',
+    'gvf-ch3-q1',
+    'gvf-ch3-q2',
+  ],
   'lp-optimization': [
     'lp-ch1-q1',
     'lp-ch1-q2',
@@ -274,6 +290,11 @@ const ALL_UNIT_BUILDERS: Record<UnitId, (t: TranslateFn) => Exercise[]> = {
     ...buildCompoundCh2Exercises(noop, t),
   ],
   'specific-energy-jump': (t) => buildEnergyExercises(noop, t),
+  'gradually-varied-flow': (t) => [
+    ...buildGvfCh1Exercises(noop, t),
+    ...buildGvfCh2Exercises(noop, t),
+    ...buildGvfCh3Exercises(noop, t),
+  ],
   'lp-optimization': (t) => [
     ...buildLpCh1Exercises(noop, t),
     ...buildLpCh2Exercises(noop, t),
@@ -298,15 +319,15 @@ function getById(exercises: Exercise[], id: string): Exercise {
   return found!;
 }
 
-describe('all 16 units exercise integrity, i18n hygiene & solver verification', () => {
-  it('covers all 16 units, keeps IDs synchronized with UNIT_EXERCISE_IDS, and preserves all 87 key IDs', () => {
+describe('all 17 units exercise integrity, i18n hygiene & solver verification', () => {
+  it('covers all 17 units, keeps IDs synchronized with UNIT_EXERCISE_IDS, and preserves all 93 key IDs', () => {
     const metadataUnitIds = UNIT_METADATA_LIST.map((u) => u.id).sort();
     const builderUnitIds = Object.keys(ALL_UNIT_BUILDERS).sort();
     expect(builderUnitIds).toEqual(metadataUnitIds);
-    expect(metadataUnitIds.length).toBe(16);
+    expect(metadataUnitIds.length).toBe(17);
 
     const legacyCount = Object.values(LEGACY_73_IDS).reduce((sum, list) => sum + list.length, 0);
-    expect(legacyCount).toBe(87);
+    expect(legacyCount).toBe(93);
 
     for (const unitId of metadataUnitIds) {
       const expectedIds = [...UNIT_EXERCISE_IDS[unitId]];
@@ -1834,14 +1855,30 @@ describe('all 16 units exercise integrity, i18n hygiene & solver verification', 
     verifyNumeric(compEx, 'compound-ch2-q3', eq3.equivalentRoughness);
     verifyNumeric(compEx, 'compound-ch2-q4', eq2.discharge);
 
+    const gvfEx = unitExercises['gradually-varied-flow'];
+    const gvfCls = classifyGvfProfile({
+      discharge: 6,
+      width: 3,
+      roughness: 0.015,
+      bedSlope: 0.001,
+      depth: 1.8,
+    });
+    verifyNumeric(gvfEx, 'gvf-ch1-q1', gvfCls.criticalDepth);
+    const e1 = evalRectSpecificEnergy(2, 1.8);
+    const e2 = evalRectSpecificEnergy(2, 1.6);
+    const ieAvg =
+      0.5 *
+      (evalRectFrictionSlope(2, 3, 0.015, 1.8) + evalRectFrictionSlope(2, 3, 0.015, 1.6));
+    verifyNumeric(gvfEx, 'gvf-ch3-q2', Math.abs((e2 - e1) / (0.001 - ieAvg)));
+
     const totalFixedExercises = UNIT_METADATA_LIST.reduce(
       (sum, unit) => sum + unit.exerciseIds.length,
       0
     );
-    expect(totalFixedExercises).toBe(215);
+    expect(totalFixedExercises).toBe(224);
     expect(totalFixedExercises).toBeGreaterThanOrEqual(180);
 
-    // Exhaustiveness guarantee: every numeric exercise across all 16 units was checked
+    // Exhaustiveness guarantee: every numeric exercise across all 17 units was checked
     expect([...verifiedNumericIds].sort()).toEqual([...allNumericIds].sort());
   });
 });
