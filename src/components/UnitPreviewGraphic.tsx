@@ -66,6 +66,16 @@ export const UnitPreviewGraphic: React.FC<UnitPreviewGraphicProps> = ({
             <polygon points="172,12 172,44 100,44" fill="var(--diagram-blue)" fillOpacity="0.18" stroke="currentColor" strokeWidth="1.3" />
           </>
         );
+      case 'fluid-equations-laminar':
+        return (
+          <>
+            <line x1="22" y1="12" x2="178" y2="12" stroke="currentColor" strokeWidth="2.4" />
+            <line x1="22" y1="44" x2="178" y2="44" stroke="currentColor" strokeWidth="2.4" />
+            <line x1="56" y1="12" x2="56" y2="44" stroke="var(--diagram-muted)" strokeWidth="1.2" strokeDasharray="3 2" />
+            <path d="M 56,12 Q 168,28 56,44 Z" fill="var(--subj-accent)" fillOpacity="0.22" stroke="var(--subj-accent)" strokeWidth="2" />
+            <line x1="56" y1="28" x2="110" y2="28" stroke="var(--subj-text)" strokeWidth="1.6" />
+          </>
+        );
       case 'open-channel-flow':
         return (
           <>

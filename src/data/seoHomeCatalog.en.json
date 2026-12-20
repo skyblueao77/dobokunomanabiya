@@ -158,12 +158,16 @@
       "path": "/en/subject/hydraulics",
       "name": "Hydraulics",
       "englishName": "Hydraulics",
-      "title": "Hydraulics Units (Open-Channel Flow, Manning's Formula, Specific Energy, Hydraulic Jump) | Doboku no Manabiya",
-      "description": "Interactive Hydraulics simulators for uniform open-channel flow (Manning's formula, hydraulic radius, Froude classification) and specific energy curves, critical depth, and Belanger hydraulic jumps.",
+      "title": "Hydraulics Units (Fluid Equations, Laminar Flow, Open-Channel, Specific Energy, Hydraulic Jump) | Doboku no Manabiya",
+      "description": "Interactive Hydraulics simulators covering continuity, Euler/Navier–Stokes equations, Couette and Hagen–Poiseuille laminar flow, uniform open-channel flow (Manning's formula), specific energy curves, critical depth, and Belanger hydraulic jumps.",
       "h1": "Hydraulics | Interactive Learning Units",
-      "lead": "Analyze trapezoidal and rectangular open channels using Manning's formula, Froude regime classification, specific energy E-h curves, critical depth, and Belanger hydraulic jumps interactively.",
+      "lead": "Study civil engineering hydraulics systematically from fluid equations and laminar flow (parallel plates & circular pipes) to Manning's open-channel uniform flow, specific energy E-h curves, critical depth, and hydraulic jumps.",
       "keywords": [
         "Hydraulics",
+        "Navier-Stokes Equation",
+        "Laminar Flow",
+        "Couette Flow",
+        "Hagen-Poiseuille Flow",
         "Open-Channel Flow",
         "Manning's Formula",
         "Hydraulic Radius",
@@ -172,12 +176,18 @@
         "Critical Depth",
         "Hydraulic Jump",
         "Subcritical Flow",
-        "Supercritical Flow",
-        "Discharge"
+        "Supercritical Flow"
       ],
-      "educationalLevel": "Undergraduate Year 1–2 / KOSEN",
-      "timeRequired": "PT35M",
+      "educationalLevel": "Undergraduate Year 1–3 / KOSEN",
+      "timeRequired": "PT70M",
       "keyFormulas": [
+        {
+          "name": "Navier–Stokes & Laminar Pipe Flow",
+          "formula": "f = 64/Re, Q = π D⁴ Δp / (128 μ L)",
+          "tex": "f = \\frac{64}{Re},\\quad Q = \\frac{\\pi D^4 \\Delta p}{128\\mu L}",
+          "meaning": "Exact discharge and Darcy friction factor for fully developed laminar pipe flow (Re ≤ 2100).",
+          "meaningMath": "Exact discharge and Darcy friction factor for fully developed laminar pipe flow ($Re \\le 2100$)."
+        },
         {
           "name": "Manning's Uniform Flow Formula",
           "formula": "v = (1/n) · R^(2/3) · I^(1/2), R = A/P",
@@ -200,6 +210,7 @@
         }
       ],
       "learningObjectives": [
+        "Understand continuity, Euler, and Navier–Stokes equations and dimensionless groups (Re, Fr, Eu)",
         "Compute geometric properties A, P, R, T for trapezoidal (and rectangular m = 0) channels",
         "Understand how roughness n and slope I govern velocity, discharge, and Froude regime"
       ]
@@ -322,7 +333,7 @@
     },
     {
       "question": "Which subjects and units are included?",
-      "answer": "The portal covers 4 subjects and 13 units plus a formula cheat sheet & unit converter: Structural Mechanics (Simple Beam SFD/BMD, Cantilever Beam SFD/BMD & Deflection, Virtual Work / Energy Methods & Influence Lines, Matrix Structural Analysis, Finite Element Method), Hydraulics (Uniform Open-Channel Flow / Manning's Formula, Specific Energy & Hydraulic Jump), Soil Mechanics (Ground Continuum Stress & Deformation, Strain Definitions & Direct/Triaxial Shear, Mohr's Circle, Rankine Earth Pressure), and Mathematical Programming (Linear Programming, Nonlinear Programming)."
+      "answer": "The portal covers 4 subjects and 14 units plus a formula cheat sheet & unit converter: Structural Mechanics (Simple Beam SFD/BMD, Cantilever Beam SFD/BMD & Deflection, Virtual Work / Energy Methods & Influence Lines, Matrix Structural Analysis, Finite Element Method), Hydraulics (Fluid Equations & Laminar Flow, Uniform Open-Channel Flow / Manning's Formula, Specific Energy & Hydraulic Jump), Soil Mechanics (Ground Continuum Stress & Deformation, Strain Definitions & Direct/Triaxial Shear, Mohr's Circle, Rankine Earth Pressure), and Mathematical Programming (Linear Programming, Nonlinear Programming)."
     },
     {
       "question": "Which sign conventions are used in Soil Mechanics and Structural Mechanics?",
@@ -338,7 +349,7 @@
     },
     {
       "question": "Can I share configured parameters or chapter positions via URL?",
-      "answer": "Yes. All 13 units support the Copy Link button and URL query-parameter synchronization so you can share exact inputs or active chapters with classmates or instructors, as well as Print / PDF export."
+      "answer": "Yes. All 14 units support the Copy Link button and URL query-parameter synchronization so you can share exact inputs or active chapters with classmates or instructors, as well as Print / PDF export."
     },
     {
       "question": "Does the site support mobile devices, dark mode, and screen readers?",

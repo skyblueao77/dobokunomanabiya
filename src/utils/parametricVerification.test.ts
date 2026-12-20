@@ -100,6 +100,19 @@ import {
   buildNlpCh2ParametricTemplates,
   type NlpCh2Preset,
 } from '../components/mathprog/nlpCh2Exercises';
+import {
+  buildFluidCh1ParametricTemplates,
+  type FluidCh1Preset,
+} from '../components/hydraulics/fluid/fluidCh1Exercises';
+import { buildFluidCh2ParametricTemplates } from '../components/hydraulics/fluid/fluidCh2Exercises';
+import { buildFluidCh3ParametricTemplates } from '../components/hydraulics/fluid/fluidCh3Exercises';
+import {
+  calculateContinuity1D,
+  calculateHagenPoiseuillePipe,
+  calculateParallelPlateFlow,
+  type HagenPoiseuilleInputs,
+  type ParallelPlateInputs,
+} from './hydraulicsFluidPhysics';
 
 const jaT: TranslateFn = (ja) => ja;
 const enT: TranslateFn = (_ja, en) => en;
@@ -523,18 +536,60 @@ function collectAllTemplates(t: TranslateFn): TemplateEntry[] {
     });
   }
 
+  for (const template of buildFluidCh1ParametricTemplates((p: FluidCh1Preset) => {
+    capturedPreset = p;
+  }, t)) {
+    entries.push({
+      unitId: 'fluid-equations-laminar',
+      template,
+      verifyWithSolver: (_preset, expectedValue, tolerance) => {
+        const p = capturedPreset as FluidCh1Preset;
+        const res = calculateContinuity1D(p.diameter1!, p.diameter2!, p.pipeVel1!, 1000);
+        expect(Math.abs(res.dynamicPressureDelta / 1000 - expectedValue)).toBeLessThanOrEqual(tolerance);
+      },
+    });
+  }
+
+  for (const template of buildFluidCh2ParametricTemplates((p: ParallelPlateInputs) => {
+    capturedPreset = p;
+  }, t)) {
+    entries.push({
+      unitId: 'fluid-equations-laminar',
+      template,
+      verifyWithSolver: (_preset, expectedValue, tolerance) => {
+        const p = capturedPreset as ParallelPlateInputs;
+        const res = calculateParallelPlateFlow(p);
+        expect(Math.abs(res.flowRatePerWidth * 1000 - expectedValue)).toBeLessThanOrEqual(tolerance);
+      },
+    });
+  }
+
+  for (const template of buildFluidCh3ParametricTemplates((p: HagenPoiseuilleInputs) => {
+    capturedPreset = p;
+  }, t)) {
+    entries.push({
+      unitId: 'fluid-equations-laminar',
+      template,
+      verifyWithSolver: (_preset, expectedValue, tolerance) => {
+        const p = capturedPreset as HagenPoiseuilleInputs;
+        const res = calculateHagenPoiseuillePipe(p);
+        expect(Math.abs(res.wallShearStress - expectedValue)).toBeLessThanOrEqual(tolerance);
+      },
+    });
+  }
+
   return entries;
 }
 
-describe('Parametric exercise templates verification (120+ seeds across all 13 units)', () => {
+describe('Parametric exercise templates verification (120+ seeds across all 14 units)', () => {
   const jaEntries = collectAllTemplates(jaT);
   const enEntries = collectAllTemplates(enT);
 
-  it('registers all 26 parametric templates covering all 13 units with unique kebab IDs', () => {
-    expect(jaEntries).toHaveLength(26);
-    expect(enEntries).toHaveLength(26);
+  it('registers all 29 parametric templates covering all 14 units with unique kebab IDs', () => {
+    expect(jaEntries).toHaveLength(29);
+    expect(enEntries).toHaveLength(29);
     const uniqueUnits = new Set(jaEntries.map((e) => e.unitId));
-    expect(uniqueUnits.size).toBe(13);
+    expect(uniqueUnits.size).toBe(14);
 
     const ids = jaEntries.map((e) => e.template.id);
     expect(new Set(ids).size).toBe(ids.length);

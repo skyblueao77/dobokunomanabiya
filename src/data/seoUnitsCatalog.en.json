@@ -27,9 +27,9 @@
     "reference": {
       "path": "/en/reference",
       "title": "Formula Cheat Sheet, Unit Converter & Sign Conventions | Doboku no Manabiya",
-      "description": "All-in-one civil engineering & mathematical programming formula cheat sheet across 13 units, interactive stress/force/slope/discharge unit converter, and sign convention table.",
+      "description": "All-in-one civil engineering & mathematical programming formula cheat sheet across 14 units, interactive stress/force/slope/discharge unit converter, and sign convention table.",
       "h1": "Civil Engineering & Optimization Formula Cheat Sheet & Unit Converter",
-      "lead": "Convert stress (kPa, MPa, tf/m²), force, channel slope, and discharge units instantly, compare standard sign conventions, and jump directly to all 13 interactive unit simulators.",
+      "lead": "Convert stress (kPa, MPa, tf/m²), force, channel slope, and discharge units instantly, compare standard sign conventions, and jump directly to all 14 interactive unit simulators.",
       "keywords": [
         "Civil Engineering Formulas",
         "Unit Converter",
@@ -648,6 +648,50 @@
         "Verify Fr = 1 and E_min = 1.5 hc at critical depth hc",
         "Distinguish momentum-conserving sequent depth h₂ from energy-conserving alternate depth h_alt"
       ]
+    },
+    "fluid-equations-laminar": {
+      "path": "/en/unit/fluid-equations-laminar",
+      "markdownPath": "/en/unit/fluid-equations-laminar.md",
+      "subjectId": "hydraulics",
+      "title": "Fluid Equations of Motion & Laminar Flow (Couette & Hagen–Poiseuille) | Hydraulics | Doboku no Manabiya",
+      "shortTitle": "Fluid Equations of Motion & Laminar Flow",
+      "description": "Learn nondimensionalized continuity, Euler, and Navier–Stokes equations (Re, Fr, Eu), parallel-plate Couette–Poiseuille flow, and circular pipe Hagen–Poiseuille laminar flow (f = 64/Re) with interactive SVG profiles and 12 auto-graded problems.",
+      "h1": "Hydraulics | Fluid Equations of Motion & Laminar Flow (Couette & Hagen–Poiseuille)",
+      "lead": "Compare force-term scales in the Navier–Stokes equation and visualize velocity u, shear stress τ, and friction factor f = 64/Re across 3 interactive chapters.",
+      "keywords": [
+        "Navier-Stokes Equation",
+        "Euler Equation",
+        "Continuity Equation",
+        "Couette Flow",
+        "Poiseuille Flow",
+        "Hagen-Poiseuille",
+        "Laminar Flow",
+        "Reynolds Number",
+        "Hydraulics"
+      ],
+      "educationalLevel": "Undergraduate Year 1–2 / Fundamentals",
+      "timeRequired": "PT35M",
+      "keyFormulas": [
+        {
+          "name": "Parallel-Plate Laminar Flow (Couette–Poiseuille)",
+          "formula": "u(y) = U(y/h) + (h²/(2μ))(−dp/dx)(y/h)(1 − y/h), q = Uh/2 − h³(dp/dx)/(12μ)",
+          "tex": "u(y) = U\\frac{y}{h} + \\frac{h^2}{2\\mu}\\left(-\\frac{dp}{dx}\\right)\\frac{y}{h}\\left(1 - \\frac{y}{h}\\right),\\quad q = \\frac{Uh}{2} - \\frac{h^3}{12\\mu}\\frac{dp}{dx}",
+          "meaning": "Superposes linear Couette shear flow and parabolic pressure-driven Poiseuille flow between parallel plates.",
+          "meaningMath": "Superposes linear Couette shear flow and parabolic pressure-driven Poiseuille flow between parallel plates."
+        },
+        {
+          "name": "Hagen–Poiseuille Law & Friction Factor",
+          "formula": "Q = π D⁴ Δp / (128 μ L), τ₀ = Δp D / (4L), f = 64 / Re",
+          "tex": "Q = \\frac{\\pi D^4 \\Delta p}{128\\mu L},\\quad \\tau_0 = \\frac{\\Delta p\\,D}{4L},\\quad f = \\frac{64}{Re}",
+          "meaning": "In fully developed laminar pipe flow (Re ≤ 2100), discharge scales with D⁴ and friction factor equals 64/Re.",
+          "meaningMath": "In fully developed laminar pipe flow ($Re \\le 2100$), discharge scales with $D^4$ and friction factor equals $64/Re$."
+        }
+      ],
+      "learningObjectives": [
+        "Interpret nondimensionalized continuity, Euler, and Navier–Stokes equations via Re, Fr, and Eu",
+        "Analyze velocity and shear stress profiles for Couette, Poiseuille, and adverse-gradient backflow",
+        "Verify u_max/v_avg = 2, wall shear τ₀, and Darcy friction factor f = 64/Re for laminar pipe flow"
+      ]
     }
   },
   "unitFaqs": {
@@ -761,6 +805,16 @@
         "answer": "Discharging high-velocity supercritical flow directly into natural channels causes severe bed scour; forcing a hydraulic jump dissipates energy ΔE and transitions flow safely to subcritical conditions."
       }
     ],
+    "fluid-equations-laminar": [
+      {
+        "question": "How does Couette flow differ from plane Poiseuille flow?",
+        "answer": "Couette flow is shear-driven by a moving wall with zero pressure gradient (dp/dx = 0), producing a linear velocity profile. Plane Poiseuille flow is pressure-driven between fixed plates (U = 0), producing a parabolic profile. In laminar flow, both superpose linearly."
+      },
+      {
+        "question": "When is Hagen–Poiseuille flow (f = 64/Re) valid?",
+        "answer": "It holds strictly for steady, incompressible, fully developed laminar flow inside a circular pipe (Re ≤ 2100). For transitional or turbulent flow (Re > 2100), eddy mixing increases resistance and the friction factor also depends on relative roughness ε/D."
+      }
+    ],
     "lp-optimization": [
       {
         "question": "Why are rows with coefficient a ≤ 0 excluded from the simplex minimum-ratio test (b/a)?",
@@ -867,6 +921,15 @@
       },
       {
         "answerMath": "Discharging high-velocity supercritical flow directly into natural channels causes severe bed scour; forcing a hydraulic jump dissipates energy $\\Delta E$ and transitions flow safely to subcritical conditions."
+      }
+    ],
+    "fluid-equations-laminar": [
+      {
+        "answerMath": "Couette flow is shear-driven by a moving wall with zero pressure gradient ($dp/dx = 0$), producing a linear velocity profile. Plane Poiseuille flow is pressure-driven between fixed plates ($U = 0$), producing a parabolic profile. In laminar flow, both superpose linearly."
+      },
+      {
+        "questionMath": "When is Hagen–Poiseuille flow ($f = 64/Re$) valid?",
+        "answerMath": "It holds strictly for steady, incompressible, fully developed laminar flow inside a circular pipe ($Re \\le 2100$). For transitional or turbulent flow ($Re > 2100$), eddy mixing increases resistance and the friction factor also depends on relative roughness $\\varepsilon/D$."
       }
     ],
     "lp-optimization": [

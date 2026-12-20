@@ -39,6 +39,15 @@ import { buildLpCh5Exercises } from '../components/mathprog/lpCh5Exercises';
 import { buildNlpCh1Exercises } from '../components/mathprog/nlpCh1Exercises';
 import { buildNlpCh2Exercises } from '../components/mathprog/nlpCh2Exercises';
 import { buildNlpCh3Exercises } from '../components/mathprog/nlpCh3Exercises';
+import { buildFluidCh1Exercises } from '../components/hydraulics/fluid/fluidCh1Exercises';
+import { buildFluidCh2Exercises } from '../components/hydraulics/fluid/fluidCh2Exercises';
+import { buildFluidCh3Exercises } from '../components/hydraulics/fluid/fluidCh3Exercises';
+import {
+  calculateContinuity1D,
+  calculateHagenPoiseuillePipe,
+  calculateNavierStokesScales,
+  calculateParallelPlateFlow,
+} from './hydraulicsFluidPhysics';
 import {
   STANDARD_GRAVITY,
   calculateCantileverBeam,
@@ -162,6 +171,14 @@ const LEGACY_73_IDS: Record<UnitId, readonly string[]> = {
     'fem-ch4-q1',
     'fem-ch4-q2',
   ],
+  'fluid-equations-laminar': [
+    'fluid-ch1-q1',
+    'fluid-ch1-q2',
+    'fluid-ch2-q1',
+    'fluid-ch2-q2',
+    'fluid-ch3-q1',
+    'fluid-ch3-q2',
+  ],
   'open-channel-flow': ['channel-q1', 'channel-q2', 'channel-q3'],
   'specific-energy-jump': ['energy-q1', 'energy-q2', 'energy-q3'],
   'lp-optimization': [
@@ -218,6 +235,11 @@ const ALL_UNIT_BUILDERS: Record<UnitId, (t: TranslateFn) => Exercise[]> = {
     ...buildFemCh3Exercises(t),
     ...buildFemCh4Exercises(noop, t),
   ],
+  'fluid-equations-laminar': (t) => [
+    ...buildFluidCh1Exercises(noop, t),
+    ...buildFluidCh2Exercises(noop, t),
+    ...buildFluidCh3Exercises(noop, t),
+  ],
   'open-channel-flow': (t) => buildOpenChannelExercises(noop, t),
   'specific-energy-jump': (t) => buildEnergyExercises(noop, t),
   'lp-optimization': (t) => [
@@ -244,15 +266,15 @@ function getById(exercises: Exercise[], id: string): Exercise {
   return found!;
 }
 
-describe('all 13 units exercise integrity, i18n hygiene & solver verification', () => {
-  it('covers all 13 units, keeps IDs synchronized with UNIT_EXERCISE_IDS, and preserves all 73 legacy IDs', () => {
+describe('all 14 units exercise integrity, i18n hygiene & solver verification', () => {
+  it('covers all 14 units, keeps IDs synchronized with UNIT_EXERCISE_IDS, and preserves all 79 key IDs', () => {
     const metadataUnitIds = UNIT_METADATA_LIST.map((u) => u.id).sort();
     const builderUnitIds = Object.keys(ALL_UNIT_BUILDERS).sort();
     expect(builderUnitIds).toEqual(metadataUnitIds);
-    expect(metadataUnitIds.length).toBe(13);
+    expect(metadataUnitIds.length).toBe(14);
 
     const legacyCount = Object.values(LEGACY_73_IDS).reduce((sum, list) => sum + list.length, 0);
-    expect(legacyCount).toBe(73);
+    expect(legacyCount).toBe(79);
 
     for (const unitId of metadataUnitIds) {
       const expectedIds = [...UNIT_EXERCISE_IDS[unitId]];
@@ -354,6 +376,12 @@ describe('all 13 units exercise integrity, i18n hygiene & solver verification', 
   it('uses unified g = 9.80665 m/s^2 across hydraulics exercises without 9.81 or 9.807 drift', () => {
     expect(STANDARD_GRAVITY).toBe(9.80665);
     const channelAndEnergy = [
+      ...buildFluidCh1Exercises(noop, jaT),
+      ...buildFluidCh1Exercises(noop, enT),
+      ...buildFluidCh2Exercises(noop, jaT),
+      ...buildFluidCh2Exercises(noop, enT),
+      ...buildFluidCh3Exercises(noop, jaT),
+      ...buildFluidCh3Exercises(noop, enT),
       ...buildOpenChannelExercises(noop, jaT),
       ...buildOpenChannelExercises(noop, enT),
       ...buildEnergyExercises(noop, jaT),
@@ -1654,14 +1682,76 @@ describe('all 13 units exercise integrity, i18n hygiene & solver verification', 
     verifyNumeric(pr4Nlp, 'nlp-ch3-q3', runNewtonMethod('quad-convex', [0, 0], 2)[1].x[0]);
     verifyNumeric(pr4Nlp, 'nlp-ch3-q4', runNewtonMethod('infra-cost', [2, 2], 2, 5)[1].x[1]);
 
+    const fluidEx = unitExercises['fluid-equations-laminar'];
+    verifyNumeric(fluidEx, 'fluid-ch1-q1', calculateContinuity1D(0.2, 0.1, 1.0, 1000).velocity2);
+    verifyNumeric(
+      fluidEx,
+      'fluid-ch1-q2',
+      calculateNavierStokesScales({
+        velocity: 0.04,
+        length: 0.05,
+        kinematicViscosity: 1.0e-6,
+        density: 1000,
+        pressureDiff: 10,
+      }).reynoldsNumber
+    );
+    verifyNumeric(
+      fluidEx,
+      'fluid-ch1-q4',
+      calculateContinuity1D(0.2, 0.1, 1.0, 1000).dynamicPressureDelta / 1000
+    );
+    verifyNumeric(
+      fluidEx,
+      'fluid-ch2-q1',
+      calculateParallelPlateFlow({
+        gapHeight: 0.01,
+        upperVelocity: 0.2,
+        pressureGradient: 0,
+        kinematicViscosity: 1.0e-4,
+        density: 900,
+      }).tauBottom
+    );
+    verifyNumeric(
+      fluidEx,
+      'fluid-ch2-q2',
+      calculateParallelPlateFlow({
+        gapHeight: 0.02,
+        upperVelocity: 0,
+        pressureGradient: -60,
+        kinematicViscosity: 1.0e-5,
+        density: 1000,
+      }).uMax
+    );
+    verifyNumeric(
+      fluidEx,
+      'fluid-ch2-q4',
+      calculateParallelPlateFlow({
+        gapHeight: 0.02,
+        upperVelocity: 0.1,
+        pressureGradient: -60,
+        kinematicViscosity: 1.0e-5,
+        density: 1000,
+      }).flowRatePerWidth * 1000
+    );
+    const pipeRef = calculateHagenPoiseuillePipe({
+      diameter: 0.02,
+      length: 10,
+      pressureDrop: 500,
+      kinematicViscosity: 1.0e-5,
+      density: 1000,
+    });
+    verifyNumeric(fluidEx, 'fluid-ch3-q1', pipeRef.velocityRatio);
+    verifyNumeric(fluidEx, 'fluid-ch3-q2', pipeRef.wallShearStress);
+    verifyNumeric(fluidEx, 'fluid-ch3-q3', pipeRef.frictionFactor!);
+
     const totalFixedExercises = UNIT_METADATA_LIST.reduce(
       (sum, unit) => sum + unit.exerciseIds.length,
       0
     );
-    expect(totalFixedExercises).toBe(186);
+    expect(totalFixedExercises).toBe(198);
     expect(totalFixedExercises).toBeGreaterThanOrEqual(180);
 
-    // Exhaustiveness guarantee: every numeric exercise across all 13 units was checked
+    // Exhaustiveness guarantee: every numeric exercise across all 14 units was checked
     expect([...verifiedNumericIds].sort()).toEqual([...allNumericIds].sort());
   });
 });

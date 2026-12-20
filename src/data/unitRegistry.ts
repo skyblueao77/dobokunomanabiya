@@ -380,13 +380,49 @@ export const UNIT_METADATA_LIST = [
     budgetKind: 'course-shell',
   },
   {
+    id: 'fluid-equations-laminar',
+    subjectId: 'hydraulics',
+    title: '流体の運動方程式と層流（クエット・ハーゲン・ポアズイユ）',
+    subtitle:
+      '連続の式・オイラー／ナビエ・ストークス方程式の無次元化、平行平板間流れ（クエット／平板間ポアズイユ）、円管層流（f = 64/Re）（全3章）',
+    level: '基礎',
+    stepLabel: 'Step 1・基礎方程式',
+    recommendedOrder: 3,
+    chapterCount: 3,
+    estimatedMinutes: 35,
+    tags: ['ナビエ・ストークス', 'クエット流れ', 'ハーゲン・ポアズイユ', '層流'],
+    en: {
+      title: 'Fluid Equations of Motion & Laminar Flow (Couette & Hagen–Poiseuille)',
+      subtitle:
+        'Nondimensionalized continuity, Euler & Navier–Stokes equations, parallel-plate Couette/Poiseuille flow, and circular pipe laminar flow (f = 64/Re) (3 chapters)',
+      stepLabel: 'Step 1 · Equations & Laminar',
+      tags: ['Navier–Stokes', 'Couette Flow', 'Hagen–Poiseuille', 'Laminar'],
+    },
+    exerciseIds: [
+      'fluid-ch1-q1',
+      'fluid-ch1-q2',
+      'fluid-ch1-q3',
+      'fluid-ch1-q4',
+      'fluid-ch2-q1',
+      'fluid-ch2-q2',
+      'fluid-ch2-q3',
+      'fluid-ch2-q4',
+      'fluid-ch3-q1',
+      'fluid-ch3-q2',
+      'fluid-ch3-q3',
+      'fluid-ch3-q4',
+    ],
+    previewKind: 'fluid-equations-laminar',
+    budgetKind: 'course-shell',
+  },
+  {
     id: 'open-channel-flow',
     subjectId: 'hydraulics',
     title: '開水路等流・マニングの公式',
     subtitle: '台形・長方形断面の径深 R、平均流速 v、流量 Q、常流・射流の判定',
     level: '基礎',
-    stepLabel: 'Step 1・入門',
-    recommendedOrder: 3,
+    stepLabel: 'Step 3・開水路等流',
+    recommendedOrder: 4,
     chapterCount: 1,
     estimatedMinutes: 15,
     tags: ['マニング式', 'フルード数', '常流/射流'],
@@ -394,7 +430,7 @@ export const UNIT_METADATA_LIST = [
       title: "Uniform Open-Channel Flow & Manning's Formula",
       subtitle:
         'Hydraulic radius R, mean velocity v, discharge Q, and Froude regime in trapezoidal & rectangular channels',
-      stepLabel: 'Step 1 · Intro',
+      stepLabel: 'Step 3 · Uniform Flow',
       tags: ["Manning's Formula", 'Froude Number', 'Subcritical / Supercritical'],
     },
     exerciseIds: [
@@ -416,8 +452,8 @@ export const UNIT_METADATA_LIST = [
     title: '比エネルギー曲線・限界水深・跳水（Hydraulic Jump）',
     subtitle: '比エネルギー E-h 曲線、限界水深 hc・交代水深、ベランジェ式による共役水深と減勢損失 ΔE',
     level: '応用',
-    stepLabel: 'Step 2・応用',
-    recommendedOrder: 4,
+    stepLabel: 'Step 5・急変流と跳水',
+    recommendedOrder: 5,
     chapterCount: 1,
     estimatedMinutes: 20,
     tags: ['比エネルギー', '限界水深', '跳水', 'エネルギー損失'],
@@ -425,7 +461,7 @@ export const UNIT_METADATA_LIST = [
       title: 'Specific Energy Curve, Critical Depth & Hydraulic Jump',
       subtitle:
         'E-h curve, critical depth hc, alternate depths, Belanger sequent depth h2, and energy loss ΔE',
-      stepLabel: 'Step 2 · Applied',
+      stepLabel: 'Step 5 · Rapidly Varied Flow',
       tags: ['Specific Energy', 'Critical Depth', 'Hydraulic Jump', 'Energy Loss'],
     },
     exerciseIds: [
@@ -584,6 +620,10 @@ export const UNIT_LOADERS: Record<UnitId, UnitModuleLoader> = {
     }>,
   'finite-element-method': () =>
     import('../components/modules/FiniteElementCourseModule') as Promise<{
+      default: React.ComponentType<StandardUnitModuleProps>;
+    }>,
+  'fluid-equations-laminar': () =>
+    import('../components/modules/FluidEquationsCourseModule') as Promise<{
       default: React.ComponentType<StandardUnitModuleProps>;
     }>,
   'open-channel-flow': () =>
