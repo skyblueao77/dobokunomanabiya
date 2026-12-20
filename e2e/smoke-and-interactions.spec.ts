@@ -163,6 +163,26 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await expect(page.locator('#err-energy-q2')).toContainText('0.20');
   });
 
+  test('FluidEquationsCourseModule switches chapters, auto-grades, and renders EN cleanly', async ({
+    page,
+  }) => {
+    await page.goto('/unit/fluid-equations-laminar');
+    await expect(page.locator('h1#main-content')).toContainText('流体の運動方程式と層流');
+
+    const ch1Input = page.locator('#ans-fluid-ch1-q1');
+    await ch1Input.fill('4');
+    await ch1Input.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await expect(page.locator('#err-fluid-ch1-q1')).toContainText('正解です！');
+
+    await page.getByRole('tab', { name: /3\. 円管内の層流/ }).click();
+    await expect(page).toHaveURL(/ch=3/);
+    await expect(page.getByText('ハーゲン・ポアズイユ放物線速度分布')).toBeVisible();
+
+    await page.goto('/en/unit/fluid-equations-laminar?ch=2');
+    await expect(page.locator('h1#main-content')).toContainText('Fluid Equations of Motion');
+    await expect(page.getByText('Velocity Profile u(y)')).toBeVisible();
+  });
+
   test('ReferencePage converts civil engineering units accurately (JA & EN)', async ({ page }) => {
     await page.goto('/reference');
     await expect(page.locator('h1#main-content')).toContainText('公式チートシート');
@@ -420,7 +440,7 @@ test.describe('Core routes & interactive simulators E2E', () => {
 
   test('English PortalHome search, tabs, and FeedbackDialog submission work', async ({ page }) => {
     await page.goto('/en', { waitUntil: 'networkidle' });
-    await page.getByRole('tab', { name: /All \(13\)/ }).click();
+    await page.getByRole('tab', { name: /All \(14\)/ }).click();
     const search = page.getByLabel('Search units and keywords');
     await search.fill('Rankine');
     await expect(page.getByText(/Showing\s+1\s+unit/)).toBeVisible();

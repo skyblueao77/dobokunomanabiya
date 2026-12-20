@@ -51,9 +51,9 @@ export const SUBJECT_CATALOG = [
     name: '水理学',
     englishName: 'Hydraulics',
     enShortName: 'Hydraulics',
-    description: '開水路等流・マニングの公式・比エネルギー曲線・限界水深・跳水解析',
+    description: '流体の運動方程式・層流（クエット／ハーゲン・ポアズイユ）、開水路等流・マニングの公式・比エネルギー曲線・限界水深・跳水解析',
     descriptionEn:
-      "Open-channel uniform flow, Manning's formula, specific energy curves, critical depth, and hydraulic jumps",
+      "Fluid equations of motion & laminar flow (Couette/Hagen–Poiseuille), open-channel uniform flow, Manning's formula, specific energy curves, critical depth, and hydraulic jumps",
     themeKey: 'hydraulics',
     iconKey: 'waves',
   },

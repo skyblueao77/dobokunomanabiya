@@ -19,6 +19,7 @@ import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { UnitHeaderShell } from '../UnitHeaderShell';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
+import { HydraulicsNavStrip } from '../hydraulics/HydraulicsNavStrip';
 import { buildOpenChannelExercises, buildOpenChannelParametricTemplates } from './openChannelExercises';
 
 const DEFAULT_CHANNEL: ChannelInputs = {
@@ -75,6 +76,7 @@ export const OpenChannelModule: React.FC<StandardUnitModuleProps> = ({
   onToggleExerciseDone,
   onMarkExerciseDone,
   onBackToPortal,
+  onNavigateUnit,
   onOpenFeedback,
 }) => {
   const { locale, isEn, t } = useI18n();
@@ -433,6 +435,7 @@ export const OpenChannelModule: React.FC<StandardUnitModuleProps> = ({
         onToggleDone={onToggleExerciseDone}
         onMarkDone={onMarkExerciseDone}
       />
+      <HydraulicsNavStrip currentUnitId={unitId} onNavigateUnit={onNavigateUnit} />
     </div>
   );
 };

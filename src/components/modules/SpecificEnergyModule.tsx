@@ -13,6 +13,7 @@ import { MathText } from '../MathText';
 import { SvgMathText } from '../svg/SvgMathText';
 import { UnitHeaderShell } from '../UnitHeaderShell';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
+import { HydraulicsNavStrip } from '../hydraulics/HydraulicsNavStrip';
 import {
   buildRoutePath,
   getSearchParamFromLocation,
@@ -58,6 +59,7 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
   onToggleExerciseDone,
   onMarkExerciseDone,
   onBackToPortal,
+  onNavigateUnit,
   onOpenFeedback,
 }) => {
   const { locale, isEn, t } = useI18n();
@@ -845,6 +847,7 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
         onToggleDone={onToggleExerciseDone}
         onMarkDone={onMarkExerciseDone}
       />
+      <HydraulicsNavStrip currentUnitId={unitId} onNavigateUnit={onNavigateUnit} />
     </div>
   );
 };

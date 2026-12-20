@@ -48,6 +48,7 @@ describe('curriculum', () => {
       'finite-element-method',
     ]);
     expect(getUnitsBySubject('hydraulics').map((u) => u.id)).toEqual([
+      'fluid-equations-laminar',
       'open-channel-flow',
       'specific-energy-jump',
     ]);
@@ -92,8 +93,8 @@ describe('curriculum', () => {
     }
   });
 
-  it('enables practice sets on all 13 units and aggregates 186 total exercises accurately', () => {
-    expect(LEARNING_UNITS).toHaveLength(13);
+  it('enables practice sets on all 14 units and aggregates 198 total exercises accurately', () => {
+    expect(LEARNING_UNITS).toHaveLength(14);
     for (const unit of LEARNING_UNITS) {
       expect(unit.hasPracticeSet).toBe(true);
       expect(unit.exerciseCount).toBe(UNIT_EXERCISE_IDS[unit.id].length);
@@ -110,6 +111,7 @@ describe('curriculum', () => {
         'structural-energy-influence': ['energy-ch1-q1'],
         'matrix-structural-analysis': ['matrix-q1'],
         'finite-element-method': ['fem-ch1-q1'],
+        'fluid-equations-laminar': ['fluid-ch1-q1'],
         'open-channel-flow': ['channel-q1'],
         'specific-energy-jump': ['energy-q1'],
         'rankine-earth-pressure': ['rankine-q1'],
@@ -129,10 +131,14 @@ describe('curriculum', () => {
       solved: 1,
       total: 20,
     });
+    expect(getUnitExerciseProgress('fluid-equations-laminar', snapshot)).toEqual({
+      solved: 1,
+      total: 12,
+    });
     expect(getUnitExerciseProgress('specific-energy-jump', snapshot)).toEqual({ solved: 1, total: 8 });
     expect(getUnitExerciseProgress('soil-strain-shear', snapshot)).toEqual({ solved: 1, total: 20 });
     expect(getUnitExerciseProgress('mohr-circle', snapshot)).toEqual({ solved: 2, total: 8 });
-    expect(getTotalExerciseProgress(snapshot)).toEqual({ solved: 15, total: 186 });
+    expect(getTotalExerciseProgress(snapshot)).toEqual({ solved: 16, total: 198 });
     expect(getUnitCompletedExerciseIds('mohr-circle', snapshot)).toEqual(['mohr-q1', 'mohr-q3']);
     expect(getUnifiedCompletedExerciseIds(snapshot)).toContain('mohr-q1');
     expect(getUnifiedCompletedExerciseIds(snapshot)).toContain('mohr-q3');
