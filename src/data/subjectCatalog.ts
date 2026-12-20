@@ -51,9 +51,9 @@ export const SUBJECT_CATALOG = [
     name: '水理学',
     englishName: 'Hydraulics',
     enShortName: 'Hydraulics',
-    description: '流体の運動方程式・層流、乱流と管路摩擦損失（ムーディ線図）、開水路等流・マニングの公式・比エネルギー曲線・限界水深・跳水解析',
+    description: '流体の運動方程式・層流、乱流と管路摩擦損失、開水路等流・複断面水路・比エネルギーと跳水・不等流（水面形分類と直接ステップ法）',
     descriptionEn:
-      "Fluid equations & laminar flow, turbulence & pipe friction loss (Moody chart), open-channel uniform flow, Manning's formula, specific energy curves, critical depth, and hydraulic jumps",
+      "Fluid equations & laminar flow, turbulence & pipe friction loss, open-channel uniform & compound flow, specific energy & hydraulic jumps, and gradually varied flow",
     themeKey: 'hydraulics',
     iconKey: 'waves',
   },

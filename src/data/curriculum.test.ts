@@ -53,6 +53,7 @@ describe('curriculum', () => {
       'open-channel-flow',
       'compound-channel-roughness',
       'specific-energy-jump',
+      'gradually-varied-flow',
     ]);
     expect(getUnitsBySubject('soil').map((u) => u.id)).toEqual([
       'mohr-circle',
@@ -95,8 +96,8 @@ describe('curriculum', () => {
     }
   });
 
-  it('enables practice sets on all 16 units and aggregates 215 total exercises accurately', () => {
-    expect(LEARNING_UNITS).toHaveLength(16);
+  it('enables practice sets on all 17 units and aggregates 224 total exercises accurately', () => {
+    expect(LEARNING_UNITS).toHaveLength(17);
     for (const unit of LEARNING_UNITS) {
       expect(unit.hasPracticeSet).toBe(true);
       expect(unit.exerciseCount).toBe(UNIT_EXERCISE_IDS[unit.id].length);
@@ -118,6 +119,7 @@ describe('curriculum', () => {
         'open-channel-flow': ['channel-q1'],
         'compound-channel-roughness': ['compound-ch1-q1'],
         'specific-energy-jump': ['energy-q1'],
+        'gradually-varied-flow': ['gvf-ch1-q1'],
         'rankine-earth-pressure': ['rankine-q1'],
       },
     };
@@ -148,9 +150,10 @@ describe('curriculum', () => {
       total: 8,
     });
     expect(getUnitExerciseProgress('specific-energy-jump', snapshot)).toEqual({ solved: 1, total: 8 });
+    expect(getUnitExerciseProgress('gradually-varied-flow', snapshot)).toEqual({ solved: 1, total: 9 });
     expect(getUnitExerciseProgress('soil-strain-shear', snapshot)).toEqual({ solved: 1, total: 20 });
     expect(getUnitExerciseProgress('mohr-circle', snapshot)).toEqual({ solved: 2, total: 8 });
-    expect(getTotalExerciseProgress(snapshot)).toEqual({ solved: 18, total: 215 });
+    expect(getTotalExerciseProgress(snapshot)).toEqual({ solved: 19, total: 224 });
     expect(getUnitCompletedExerciseIds('mohr-circle', snapshot)).toEqual(['mohr-q1', 'mohr-q3']);
     expect(getUnifiedCompletedExerciseIds(snapshot)).toContain('mohr-q1');
     expect(getUnifiedCompletedExerciseIds(snapshot)).toContain('mohr-q3');

@@ -543,6 +543,39 @@ export const UNIT_METADATA_LIST = [
     budgetKind: 'standalone',
   },
   {
+    id: 'gradually-varied-flow',
+    subjectId: 'hydraulics',
+    title: '開水路の不等流（漸変流・水面形分類と直接ステップ法）',
+    subtitle:
+      '漸変流基礎方程式の符号解析、M1〜S3・C・H・A 水面形分類、直接ステップ法による縦断水面追跡（全3章）',
+    level: '応用',
+    stepLabel: 'Step 6・不等流と水面形',
+    recommendedOrder: 7,
+    chapterCount: 3,
+    estimatedMinutes: 30,
+    tags: ['不等流', '漸変流', '水面形分類', '直接ステップ法', '背水曲線'],
+    en: {
+      title: 'Gradually Varied Flow (Profile Classification & Direct Step)',
+      subtitle:
+        'GVF governing equation sign analysis, M1–S3/C/H/A water-surface profiles, and direct-step longitudinal tracking (3 chapters)',
+      stepLabel: 'Step 6 · Gradually Varied Flow',
+      tags: ['Gradually Varied Flow', 'Water Surface Profile', 'Direct Step Method', 'Backwater'],
+    },
+    exerciseIds: [
+      'gvf-ch1-q1',
+      'gvf-ch1-q2',
+      'gvf-ch1-q3',
+      'gvf-ch2-q1',
+      'gvf-ch2-q2',
+      'gvf-ch2-q3',
+      'gvf-ch3-q1',
+      'gvf-ch3-q2',
+      'gvf-ch3-q3',
+    ],
+    previewKind: 'gradually-varied-flow',
+    budgetKind: 'course-shell',
+  },
+  {
     id: 'lp-optimization',
     subjectId: 'math-programming',
     title: '線形計画法（図解法〜シンプレックス・双対・輸送計画）',
@@ -705,6 +738,10 @@ export const UNIT_LOADERS: Record<UnitId, UnitModuleLoader> = {
     }>,
   'specific-energy-jump': () =>
     import('../components/modules/SpecificEnergyModule') as Promise<{
+      default: React.ComponentType<StandardUnitModuleProps>;
+    }>,
+  'gradually-varied-flow': () =>
+    import('../components/modules/GraduallyVariedFlowCourseModule') as Promise<{
       default: React.ComponentType<StandardUnitModuleProps>;
     }>,
   'lp-optimization': () =>

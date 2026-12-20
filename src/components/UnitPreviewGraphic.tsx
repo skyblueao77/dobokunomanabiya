@@ -116,6 +116,16 @@ export const UnitPreviewGraphic: React.FC<UnitPreviewGraphicProps> = ({
             <circle cx="92" cy="28" r="5" fill="none" stroke="var(--subj-text)" strokeWidth="1.4" strokeDasharray="4 2" />
           </>
         );
+      case 'gradually-varied-flow':
+        return (
+          <>
+            <line x1="20" y1="38" x2="180" y2="48" stroke="currentColor" strokeWidth="2.2" />
+            <line x1="20" y1="22" x2="180" y2="32" stroke="var(--diagram-teal)" strokeWidth="1.2" strokeDasharray="4 3" />
+            <line x1="20" y1="30" x2="180" y2="40" stroke="var(--diagram-red)" strokeWidth="1.2" strokeDasharray="2 2" />
+            <path d="M 20,21 Q 112,24 180,14 L 180,48 L 20,38 Z" fill="var(--subj-accent)" fillOpacity="0.22" />
+            <path d="M 20,21 Q 112,24 180,14" fill="none" stroke="var(--subj-accent)" strokeWidth="2.2" />
+          </>
+        );
       case 'mohr-circle':
         return (
           <>
