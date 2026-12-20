@@ -121,6 +121,14 @@ import {
   type PipeFrictionInputs,
   type ReynoldsStressInputs,
 } from './hydraulicsPipePhysics';
+import { buildCompoundCh1ParametricTemplates } from '../components/hydraulics/compound/compoundCh1Exercises';
+import { buildCompoundCh2ParametricTemplates } from '../components/hydraulics/compound/compoundCh2Exercises';
+import {
+  calculateCompoundChannelFlow,
+  calculateEquivalentRoughness,
+  type CompoundChannelInputs,
+  type EquivalentRoughnessInputs,
+} from './hydraulicsCompoundPhysics';
 
 const jaT: TranslateFn = (ja) => ja;
 const enT: TranslateFn = (_ja, en) => en;
@@ -614,18 +622,46 @@ function collectAllTemplates(t: TranslateFn): TemplateEntry[] {
     });
   }
 
+  for (const template of buildCompoundCh1ParametricTemplates((p: CompoundChannelInputs) => {
+    capturedPreset = p;
+  }, t)) {
+    entries.push({
+      unitId: 'compound-channel-roughness',
+      template,
+      verifyWithSolver: (_preset, expectedValue, tolerance) => {
+        const p = capturedPreset as CompoundChannelInputs;
+        const res = calculateCompoundChannelFlow(p);
+        expect(Math.abs(res.totalDischarge - expectedValue)).toBeLessThanOrEqual(tolerance);
+      },
+    });
+  }
+
+  for (const template of buildCompoundCh2ParametricTemplates((p: EquivalentRoughnessInputs) => {
+    capturedPreset = p;
+  }, t)) {
+    entries.push({
+      unitId: 'compound-channel-roughness',
+      template,
+      verifyWithSolver: (_preset, expectedValue, tolerance) => {
+        const p = capturedPreset as EquivalentRoughnessInputs;
+        const res = calculateEquivalentRoughness(p);
+        expect(Math.abs(res.equivalentRoughness - expectedValue)).toBeLessThanOrEqual(tolerance);
+      },
+    });
+  }
+
   return entries;
 }
 
-describe('Parametric exercise templates verification (120+ seeds across all 15 units)', () => {
+describe('Parametric exercise templates verification (120+ seeds across all 16 units)', () => {
   const jaEntries = collectAllTemplates(jaT);
   const enEntries = collectAllTemplates(enT);
 
-  it('registers all 31 parametric templates covering all 15 units with unique kebab IDs', () => {
-    expect(jaEntries).toHaveLength(31);
-    expect(enEntries).toHaveLength(31);
+  it('registers all 33 parametric templates covering all 16 units with unique kebab IDs', () => {
+    expect(jaEntries).toHaveLength(33);
+    expect(enEntries).toHaveLength(33);
     const uniqueUnits = new Set(jaEntries.map((e) => e.unitId));
-    expect(uniqueUnits.size).toBe(15);
+    expect(uniqueUnits.size).toBe(16);
 
     const ids = jaEntries.map((e) => e.template.id);
     expect(new Set(ids).size).toBe(ids.length);

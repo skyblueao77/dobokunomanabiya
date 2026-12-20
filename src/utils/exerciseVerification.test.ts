@@ -54,6 +54,12 @@ import {
   calculatePipeFrictionLoss,
   calculateReynoldsStress,
 } from './hydraulicsPipePhysics';
+import { buildCompoundCh1Exercises } from '../components/hydraulics/compound/compoundCh1Exercises';
+import { buildCompoundCh2Exercises } from '../components/hydraulics/compound/compoundCh2Exercises';
+import {
+  calculateCompoundChannelFlow,
+  calculateEquivalentRoughness,
+} from './hydraulicsCompoundPhysics';
 import {
   STANDARD_GRAVITY,
   calculateCantileverBeam,
@@ -192,6 +198,12 @@ const LEGACY_73_IDS: Record<UnitId, readonly string[]> = {
     'pipe-ch2-q2',
   ],
   'open-channel-flow': ['channel-q1', 'channel-q2', 'channel-q3'],
+  'compound-channel-roughness': [
+    'compound-ch1-q1',
+    'compound-ch1-q2',
+    'compound-ch2-q1',
+    'compound-ch2-q2',
+  ],
   'specific-energy-jump': ['energy-q1', 'energy-q2', 'energy-q3'],
   'lp-optimization': [
     'lp-ch1-q1',
@@ -257,6 +269,10 @@ const ALL_UNIT_BUILDERS: Record<UnitId, (t: TranslateFn) => Exercise[]> = {
     ...buildPipeCh2Exercises(noop, t),
   ],
   'open-channel-flow': (t) => buildOpenChannelExercises(noop, t),
+  'compound-channel-roughness': (t) => [
+    ...buildCompoundCh1Exercises(noop, t),
+    ...buildCompoundCh2Exercises(noop, t),
+  ],
   'specific-energy-jump': (t) => buildEnergyExercises(noop, t),
   'lp-optimization': (t) => [
     ...buildLpCh1Exercises(noop, t),
@@ -282,15 +298,15 @@ function getById(exercises: Exercise[], id: string): Exercise {
   return found!;
 }
 
-describe('all 15 units exercise integrity, i18n hygiene & solver verification', () => {
-  it('covers all 15 units, keeps IDs synchronized with UNIT_EXERCISE_IDS, and preserves all 83 key IDs', () => {
+describe('all 16 units exercise integrity, i18n hygiene & solver verification', () => {
+  it('covers all 16 units, keeps IDs synchronized with UNIT_EXERCISE_IDS, and preserves all 87 key IDs', () => {
     const metadataUnitIds = UNIT_METADATA_LIST.map((u) => u.id).sort();
     const builderUnitIds = Object.keys(ALL_UNIT_BUILDERS).sort();
     expect(builderUnitIds).toEqual(metadataUnitIds);
-    expect(metadataUnitIds.length).toBe(15);
+    expect(metadataUnitIds.length).toBe(16);
 
     const legacyCount = Object.values(LEGACY_73_IDS).reduce((sum, list) => sum + list.length, 0);
-    expect(legacyCount).toBe(83);
+    expect(legacyCount).toBe(87);
 
     for (const unitId of metadataUnitIds) {
       const expectedIds = [...UNIT_EXERCISE_IDS[unitId]];
@@ -1784,14 +1800,48 @@ describe('all 15 units exercise integrity, i18n hygiene & solver verification', 
     verifyNumeric(pipeEx, 'pipe-ch2-q2', pLossRef.headLoss);
     verifyNumeric(pipeEx, 'pipe-ch2-q5', 32);
 
+    const compEx = unitExercises['compound-channel-roughness'];
+    const compRef = calculateCompoundChannelFlow({
+      mainWidth: 4,
+      bankHeight: 1.5,
+      floodWidthLeft: 6,
+      floodWidthRight: 6,
+      depth: 2.5,
+      slope: 0.001,
+      mainRoughness: 0.025,
+      floodRoughness: 0.04,
+    });
+    verifyNumeric(compEx, 'compound-ch1-q1', compRef.main.wettedPerimeter);
+    verifyNumeric(compEx, 'compound-ch1-q2', compRef.totalDischarge);
+    const eq2 = calculateEquivalentRoughness({
+      segments: [
+        { perimeter: 4, roughness: 0.015 },
+        { perimeter: 4, roughness: 0.04 },
+      ],
+      area: 8,
+      slope: 0.001,
+    });
+    const eq3 = calculateEquivalentRoughness({
+      segments: [
+        { perimeter: 5, roughness: 0.015 },
+        { perimeter: 2, roughness: 0.025 },
+        { perimeter: 3, roughness: 0.035 },
+      ],
+      area: 10,
+      slope: 0.001,
+    });
+    verifyNumeric(compEx, 'compound-ch2-q1', eq2.equivalentRoughness);
+    verifyNumeric(compEx, 'compound-ch2-q3', eq3.equivalentRoughness);
+    verifyNumeric(compEx, 'compound-ch2-q4', eq2.discharge);
+
     const totalFixedExercises = UNIT_METADATA_LIST.reduce(
       (sum, unit) => sum + unit.exerciseIds.length,
       0
     );
-    expect(totalFixedExercises).toBe(207);
+    expect(totalFixedExercises).toBe(215);
     expect(totalFixedExercises).toBeGreaterThanOrEqual(180);
 
-    // Exhaustiveness guarantee: every numeric exercise across all 15 units was checked
+    // Exhaustiveness guarantee: every numeric exercise across all 16 units was checked
     expect([...verifiedNumericIds].sort()).toEqual([...allNumericIds].sort());
   });
 });

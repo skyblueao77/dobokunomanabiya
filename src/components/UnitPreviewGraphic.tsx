@@ -96,6 +96,17 @@ export const UnitPreviewGraphic: React.FC<UnitPreviewGraphicProps> = ({
             <path d="M 80,35 H 118 M 114,32 L 120,35 L 114,38" fill="none" stroke="var(--subj-text)" strokeWidth="1.6" />
           </>
         );
+      case 'compound-channel-roughness':
+        return (
+          <>
+            <polyline points="20,16 20,28 68,28 68,46 132,46 132,28 180,28 180,16" fill="none" stroke="currentColor" strokeWidth="2.2" />
+            <rect x="21" y="18" width="46" height="10" fill="var(--diagram-teal)" fillOpacity="0.24" />
+            <rect x="133" y="18" width="46" height="10" fill="var(--diagram-teal)" fillOpacity="0.24" />
+            <rect x="69" y="18" width="62" height="28" fill="var(--subj-accent)" fillOpacity="0.26" />
+            <line x1="68" y1="18" x2="68" y2="28" stroke="var(--diagram-amber)" strokeWidth="1.4" strokeDasharray="2 2" />
+            <line x1="132" y1="18" x2="132" y2="28" stroke="var(--diagram-amber)" strokeWidth="1.4" strokeDasharray="2 2" />
+          </>
+        );
       case 'specific-energy-jump':
         return (
           <>
