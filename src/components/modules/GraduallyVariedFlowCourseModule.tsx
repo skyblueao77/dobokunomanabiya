@@ -69,7 +69,7 @@ export const GraduallyVariedFlowCourseModule: React.FC<StandardUnitModuleProps> 
         subjectName={getSubjectName(getSubjectMeta('hydraulics'), locale)}
         unitPath={buildRoutePath('gradually-varied-flow', 'all', '', locale)}
         title={t(
-          '水理学｜開水路の不等流（水面形分類・直接ステップ法）',
+          '水理学｜開水路の不等流（水面形・計算）',
           'Hydraulics | Gradually Varied Flow (Classification & Direct Step)'
         )}
         description={t(
