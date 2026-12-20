@@ -76,6 +76,17 @@ export const UnitPreviewGraphic: React.FC<UnitPreviewGraphicProps> = ({
             <line x1="56" y1="28" x2="110" y2="28" stroke="var(--subj-text)" strokeWidth="1.6" />
           </>
         );
+      case 'turbulence-pipe-loss':
+        return (
+          <>
+            <line x1="24" y1="44" x2="178" y2="44" stroke="currentColor" strokeWidth="1.5" opacity="0.6" />
+            <line x1="28" y1="8" x2="28" y2="46" stroke="currentColor" strokeWidth="1.5" opacity="0.6" />
+            <line x1="34" y1="12" x2="58" y2="40" stroke="var(--diagram-teal)" strokeWidth="2" />
+            <path d="M 68,26 Q 112,34 176,36" fill="none" stroke="var(--subj-accent)" strokeWidth="2.2" />
+            <path d="M 68,14 Q 112,20 176,22" fill="none" stroke="var(--subj-accent)" strokeWidth="1.4" opacity="0.55" />
+            <circle cx="118" cy="31" r="3.4" fill="var(--diagram-red)" />
+          </>
+        );
       case 'open-channel-flow':
         return (
           <>

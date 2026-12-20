@@ -702,6 +702,7 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                                 name={`choice-${ex.id}`}
                                 value={ch.id}
                                 checked={checked}
+                                aria-label={ch.label.includes('$') ? mathMarkupToPlain(ch.label) : undefined}
                                 onChange={() => {
                                   setChoiceInputs((prev) => ({ ...prev, [ex.id]: ch.id }));
                                   if (sub.status !== 'idle') {

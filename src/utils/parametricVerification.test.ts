@@ -113,6 +113,14 @@ import {
   type HagenPoiseuilleInputs,
   type ParallelPlateInputs,
 } from './hydraulicsFluidPhysics';
+import { buildPipeCh1ParametricTemplates } from '../components/hydraulics/pipe/pipeCh1Exercises';
+import { buildPipeCh2ParametricTemplates } from '../components/hydraulics/pipe/pipeCh2Exercises';
+import {
+  calculatePipeFrictionLoss,
+  calculateReynoldsStress,
+  type PipeFrictionInputs,
+  type ReynoldsStressInputs,
+} from './hydraulicsPipePhysics';
 
 const jaT: TranslateFn = (ja) => ja;
 const enT: TranslateFn = (_ja, en) => en;
@@ -578,18 +586,46 @@ function collectAllTemplates(t: TranslateFn): TemplateEntry[] {
     });
   }
 
+  for (const template of buildPipeCh1ParametricTemplates((p: ReynoldsStressInputs) => {
+    capturedPreset = p;
+  }, t)) {
+    entries.push({
+      unitId: 'turbulence-pipe-loss',
+      template,
+      verifyWithSolver: (_preset, expectedValue, tolerance) => {
+        const p = capturedPreset as ReynoldsStressInputs;
+        const res = calculateReynoldsStress(p);
+        expect(Math.abs(res.reynoldsStress - expectedValue)).toBeLessThanOrEqual(tolerance);
+      },
+    });
+  }
+
+  for (const template of buildPipeCh2ParametricTemplates((p: PipeFrictionInputs) => {
+    capturedPreset = p;
+  }, t)) {
+    entries.push({
+      unitId: 'turbulence-pipe-loss',
+      template,
+      verifyWithSolver: (_preset, expectedValue, tolerance) => {
+        const p = capturedPreset as PipeFrictionInputs;
+        const res = calculatePipeFrictionLoss(p);
+        expect(Math.abs(res.headLoss - expectedValue)).toBeLessThanOrEqual(tolerance);
+      },
+    });
+  }
+
   return entries;
 }
 
-describe('Parametric exercise templates verification (120+ seeds across all 14 units)', () => {
+describe('Parametric exercise templates verification (120+ seeds across all 15 units)', () => {
   const jaEntries = collectAllTemplates(jaT);
   const enEntries = collectAllTemplates(enT);
 
-  it('registers all 29 parametric templates covering all 14 units with unique kebab IDs', () => {
-    expect(jaEntries).toHaveLength(29);
-    expect(enEntries).toHaveLength(29);
+  it('registers all 31 parametric templates covering all 15 units with unique kebab IDs', () => {
+    expect(jaEntries).toHaveLength(31);
+    expect(enEntries).toHaveLength(31);
     const uniqueUnits = new Set(jaEntries.map((e) => e.unitId));
-    expect(uniqueUnits.size).toBe(14);
+    expect(uniqueUnits.size).toBe(15);
 
     const ids = jaEntries.map((e) => e.template.id);
     expect(new Set(ids).size).toBe(ids.length);
