@@ -73,7 +73,7 @@ export const GraduallyVariedFlowCourseModule: React.FC<StandardUnitModuleProps> 
           'Hydraulics | Gradually Varied Flow (Classification & Direct Step)'
         )}
         description={t(
-          '漸変流の基礎方程式 dh/dx = (I0 − Ie)/(1 − Fr²) の符号解析、M1〜S3・C・H・A 水面形の分類、直接ステップ法による縦断水面追跡を3章構成で対話学習します。',
+          '漸変流の基礎方程式の符号解析、M1〜S3・C・H・A 水面形の分類、直接ステップ法による縦断水面追跡を3章構成で対話学習します。',
           'Explore gradually varied flow via the governing equation, M1–S3/C/H/A water-surface profile classification, and direct-step longitudinal computation across 3 chapters.'
         )}
         tablistAriaLabel={t(
