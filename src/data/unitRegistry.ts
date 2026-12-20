@@ -480,6 +480,38 @@ export const UNIT_METADATA_LIST = [
     budgetKind: 'standalone',
   },
   {
+    id: 'compound-channel-roughness',
+    subjectId: 'hydraulics',
+    title: '複断面水路と等価粗度（複合開水路の等流）',
+    subtitle:
+      '低水路・高水敷の領域分割（仮想境界面除外）、合成流量とエネルギー補正係数 α、Horton–Einstein の等価粗度式（全2章）',
+    level: '応用',
+    stepLabel: 'Step 4・複断面と等価粗度',
+    recommendedOrder: 6,
+    chapterCount: 2,
+    estimatedMinutes: 25,
+    tags: ['複断面水路', '等価粗度', 'Horton–Einstein', 'エネルギー補正係数'],
+    en: {
+      title: 'Compound Open Channels & Equivalent Roughness',
+      subtitle:
+        'Sub-section division excluding vertical interfaces, Coriolis coefficient α, and Horton–Einstein composite roughness (2 chapters)',
+      stepLabel: 'Step 4 · Compound Channels',
+      tags: ['Compound Channel', 'Equivalent Roughness', 'Horton–Einstein', 'Coriolis α'],
+    },
+    exerciseIds: [
+      'compound-ch1-q1',
+      'compound-ch1-q2',
+      'compound-ch1-q3',
+      'compound-ch1-q4',
+      'compound-ch2-q1',
+      'compound-ch2-q2',
+      'compound-ch2-q3',
+      'compound-ch2-q4',
+    ],
+    previewKind: 'compound-channel-roughness',
+    budgetKind: 'course-shell',
+  },
+  {
     id: 'specific-energy-jump',
     subjectId: 'hydraulics',
     title: '比エネルギー曲線・限界水深・跳水（Hydraulic Jump）',
@@ -665,6 +697,10 @@ export const UNIT_LOADERS: Record<UnitId, UnitModuleLoader> = {
     }>,
   'open-channel-flow': () =>
     import('../components/modules/OpenChannelModule') as Promise<{
+      default: React.ComponentType<StandardUnitModuleProps>;
+    }>,
+  'compound-channel-roughness': () =>
+    import('../components/modules/CompoundChannelCourseModule') as Promise<{
       default: React.ComponentType<StandardUnitModuleProps>;
     }>,
   'specific-energy-jump': () =>

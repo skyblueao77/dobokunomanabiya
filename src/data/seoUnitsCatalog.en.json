@@ -27,9 +27,9 @@
     "reference": {
       "path": "/en/reference",
       "title": "Formula Cheat Sheet, Unit Converter & Sign Conventions | Doboku no Manabiya",
-      "description": "All-in-one civil engineering & mathematical programming formula cheat sheet across 15 units, interactive stress/force/slope/discharge unit converter, and sign convention table.",
+      "description": "All-in-one civil engineering & mathematical programming formula cheat sheet across 16 units, interactive stress/force/slope/discharge unit converter, and sign convention table.",
       "h1": "Civil Engineering & Optimization Formula Cheat Sheet & Unit Converter",
-      "lead": "Convert stress (kPa, MPa, tf/m²), force, channel slope, and discharge units instantly, compare standard sign conventions, and jump directly to all 15 interactive unit simulators.",
+      "lead": "Convert stress (kPa, MPa, tf/m²), force, channel slope, and discharge units instantly, compare standard sign conventions, and jump directly to all 16 interactive unit simulators.",
       "keywords": [
         "Civil Engineering Formulas",
         "Unit Converter",
@@ -737,6 +737,40 @@
         "Read Moody diagram regimes governed by Reynolds number Re and relative roughness ε/D",
         "Compute Darcy–Weisbach head loss, Colebrook–White friction factor, and EGL/HGL lines"
       ]
+    },
+    "compound-channel-roughness": {
+      "path": "/en/unit/compound-channel-roughness",
+      "markdownPath": "/en/unit/compound-channel-roughness.md",
+      "subjectId": "hydraulics",
+      "title": "Compound Open Channels & Equivalent Roughness | Hydraulics | Doboku no Manabiya",
+      "shortTitle": "Compound Channels & Equivalent Roughness",
+      "description": "Compute divided-channel discharge (excluding vertical fluid interfaces), Coriolis energy coefficient α, and Horton–Einstein equivalent roughness ne with interactive cross sections and 8 practice problems.",
+      "h1": "Hydraulics | Compound Open Channels & Equivalent Roughness",
+      "lead": "Explore overbank flow distribution between main channel and floodplains, Coriolis coefficient α, and composite roughness ne in real time.",
+      "keywords": ["Compound Channel", "Floodplain", "Equivalent Roughness", "Horton-Einstein", "Coriolis Coefficient", "Hydraulics"],
+      "educationalLevel": "Undergraduate Year 2–3 / Applied",
+      "timeRequired": "PT25M",
+      "keyFormulas": [
+        {
+          "name": "Divided-Channel Discharge & Coriolis Coefficient",
+          "formula": "Q = Σ Qi, α = (Σ Qi vi²) / (Q v_mean²)",
+          "tex": "Q = \\sum Q_i,\\quad \\alpha = \\frac{\\sum Q_i v_i^2}{Q\\bar{v}^2}",
+          "meaning": "Sums sub-section discharges with imaginary vertical dividing interfaces excluded from wetted perimeters.",
+          "meaningMath": "Sums sub-section discharges with imaginary vertical dividing interfaces excluded from wetted perimeters."
+        },
+        {
+          "name": "Horton–Einstein Equivalent Roughness",
+          "formula": "ne = (Σ Pi ni^(3/2) / P)^(2/3)",
+          "tex": "n_e = \\left(\\frac{\\sum P_i n_i^{3/2}}{P}\\right)^{2/3}",
+          "meaning": "Converts varying perimeter roughness values into a single equivalent Manning coefficient.",
+          "meaningMath": "Converts varying perimeter roughness values into a single equivalent Manning coefficient."
+        }
+      ],
+      "learningObjectives": [
+        "Apply the rule of excluding vertical dividing interfaces from wetted perimeters",
+        "Interpret energy correction coefficient α ≥ 1 for non-uniform velocity distributions",
+        "Compare Horton–Einstein equivalent roughness ne with arithmetic averages"
+      ]
     }
   },
   "unitFaqs": {
@@ -870,6 +904,16 @@
         "answer": "Once the viscous sublayer becomes thinner than wall roughness projections ε, form drag dominates over viscous shear so friction factor f depends solely on relative roughness ε/D."
       }
     ],
+    "compound-channel-roughness": [
+      {
+        "question": "Why are imaginary vertical dividing interfaces excluded from wetted perimeter?",
+        "answer": "Because they separate water from water rather than water from a solid boundary, so only solid-water contact lengths (such as P₁ = B₁ + 2hb) contribute to wetted perimeter."
+      },
+      {
+        "question": "How does Horton–Einstein roughness differ from a simple weighted average?",
+        "answer": "Derived by assuming equal mean velocity in each sub-zone, the exponent 3/2 gives greater weight to rougher segments so ne is always greater than or equal to the weighted arithmetic mean."
+      }
+    ],
     "lp-optimization": [
       {
         "question": "Why are rows with coefficient a ≤ 0 excluded from the simplex minimum-ratio test (b/a)?",
@@ -994,6 +1038,14 @@
       {
         "questionMath": "Why does $f$ become independent of $Re$ in the fully rough turbulent zone?",
         "answerMath": "Once the viscous sublayer becomes thinner than wall roughness projections $\\varepsilon$, form drag dominates over viscous shear so friction factor $f$ depends solely on relative roughness $\\varepsilon/D$."
+      }
+    ],
+    "compound-channel-roughness": [
+      {
+        "answerMath": "Because they separate water from water rather than water from a solid boundary, so only solid-water contact lengths (such as $P_1 = B_1 + 2h_b$) contribute to wetted perimeter."
+      },
+      {
+        "answerMath": "Derived by assuming equal mean velocity in each sub-zone, the exponent $3/2$ gives greater weight to rougher segments so $n_e$ is always greater than or equal to the weighted arithmetic mean."
       }
     ],
     "lp-optimization": [
