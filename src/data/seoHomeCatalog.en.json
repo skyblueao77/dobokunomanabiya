@@ -158,28 +158,30 @@
       "path": "/en/subject/hydraulics",
       "name": "Hydraulics",
       "englishName": "Hydraulics",
-      "title": "Hydraulics Units (Fluid Equations, Laminar Flow, Open-Channel, Specific Energy, Hydraulic Jump) | Doboku no Manabiya",
-      "description": "Interactive Hydraulics simulators covering continuity, Euler/Navier–Stokes equations, Couette and Hagen–Poiseuille laminar flow, uniform open-channel flow (Manning's formula), specific energy curves, critical depth, and Belanger hydraulic jumps.",
+      "title": "Hydraulics Units (Fluid Equations, Pipe Flow, Open Channel, Compound, Specific Energy, GVF) | Doboku no Manabiya",
+      "description": "Interactive Hydraulics simulators spanning continuity, Euler/Navier–Stokes & laminar flow, turbulence & Darcy–Weisbach Moody charts, uniform & compound open-channel flow, specific energy, momentum M–h, bed steps/contractions, hydraulic jumps, and gradually varied flow across 6 units.",
       "h1": "Hydraulics | Interactive Learning Units",
-      "lead": "Study civil engineering hydraulics systematically from fluid equations and laminar flow (parallel plates & circular pipes) to Manning's open-channel uniform flow, specific energy E-h curves, critical depth, and hydraulic jumps.",
+      "lead": "Study civil engineering hydraulics across 6 structured units: fluid equations & laminar flow, turbulent pipe loss & Moody chart, Manning uniform flow, compound channels & equivalent roughness, specific energy / momentum / transitions / hydraulic jumps, and gradually varied flow.",
       "keywords": [
         "Hydraulics",
         "Navier-Stokes Equation",
         "Laminar Flow",
-        "Couette Flow",
         "Hagen-Poiseuille Flow",
+        "Moody Chart",
+        "Darcy-Weisbach",
         "Open-Channel Flow",
         "Manning's Formula",
-        "Hydraulic Radius",
-        "Froude Number",
+        "Compound Channel",
+        "Equivalent Roughness",
         "Specific Energy",
         "Critical Depth",
         "Hydraulic Jump",
-        "Subcritical Flow",
-        "Supercritical Flow"
+        "Gradually Varied Flow",
+        "Water Surface Profile",
+        "Direct Step Method"
       ],
       "educationalLevel": "Undergraduate Year 1–3 / KOSEN",
-      "timeRequired": "PT70M",
+      "timeRequired": "PT140M",
       "keyFormulas": [
         {
           "name": "Navier–Stokes & Laminar Pipe Flow",
@@ -196,23 +198,24 @@
           "meaningMath": "Computes mean velocity using hydraulic radius $R = A/P$ from flow area $A$ and wetted perimeter $P$."
         },
         {
-          "name": "Froude Number & Flow Regime",
-          "formula": "Fr = v / √(g · (A / T))",
-          "tex": "Fr = \\frac{v}{\\sqrt{g\\,(A / T)}}",
-          "meaning": "Fr < 1 indicates subcritical flow, Fr = 1 critical flow, and Fr > 1 supercritical flow.",
-          "meaningMath": "$Fr < 1$ indicates subcritical flow, $Fr = 1$ critical flow, and $Fr > 1$ supercritical flow."
+          "name": "GVF Governing Equation",
+          "formula": "dh/dx = (I0 − Ie) / (1 − Fr²)",
+          "tex": "\\frac{dh}{dx} = \\frac{I_0 - I_e}{1 - Fr^2}",
+          "meaning": "Determines water-surface slope sign and M/S/C/H/A profile classification from bed slope, friction slope, and Froude number.",
+          "meaningMath": "Determines water-surface slope sign and M/S/C/H/A profile classification from bed slope $I_0$, friction slope $I_e$, and Froude number $Fr$."
         },
         {
-          "name": "Specific Energy & Belanger Hydraulic Jump",
+          "name": "Specific Energy, Momentum & Belanger Jump",
           "formula": "E = h + q²/(2gh²), h₂ = (h₁/2)(√(1 + 8Fr₁²) − 1)",
           "tex": "E = h + \\frac{q^2}{2gh^2},\\quad h_2 = \\frac{h_1}{2}\\left(\\sqrt{1 + 8\\mathrm{Fr}_1^2} - 1\\right)",
-          "meaning": "Finds critical depth at minimum specific energy and sequent depth across a hydraulic jump."
+          "meaning": "Finds critical depth at minimum specific energy and sequent depth across a hydraulic jump.",
+          "meaningMath": "Finds critical depth $h_c$ at minimum specific energy and sequent depth $h_2$ across a hydraulic jump."
         }
       ],
       "learningObjectives": [
-        "Understand continuity, Euler, and Navier–Stokes equations and dimensionless groups (Re, Fr, Eu)",
-        "Compute geometric properties A, P, R, T for trapezoidal (and rectangular m = 0) channels",
-        "Understand how roughness n and slope I govern velocity, discharge, and Froude regime"
+        "Connect continuity, Euler/Navier–Stokes laminar solutions, and Colebrook–White Moody pipe friction",
+        "Apply Manning's formula, compound channel division, and Horton–Einstein equivalent roughness",
+        "Analyze specific energy, momentum M–h conservation, choking transitions, hydraulic jumps, and direct-step GVF"
       ]
     },
     "soil": {

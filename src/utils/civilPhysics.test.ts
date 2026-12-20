@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   STANDARD_GRAVITY,
   calculateCantileverBeam,
+  calculateChannelTransition,
+  calculateMomentumFunction,
   calculateOpenChannelFlow,
   calculateRankineEarthPressure,
   calculateSimplySupportedBeam,
@@ -286,5 +288,59 @@ describe('civilPhysics', () => {
     expect(formatJumpType('oscillating', 'en')).toBe('Oscillating Jump');
     expect(formatJumpType('steady', 'en')).toBe('Steady Jump');
     expect(formatJumpType('strong', 'en')).toBe('Strong Jump');
+  });
+
+  it('conserves momentum function M(h) across a hydraulic jump', () => {
+    const res = calculateSpecificEnergyAndJump({ discharge: 6, width: 3, depth1: 0.4 });
+    expect(res.canJump).toBe(true);
+    const m1 = calculateMomentumFunction(res.unitDischarge, 0.4);
+    const m2 = calculateMomentumFunction(res.unitDischarge, res.sequentDepth!);
+    expect(Math.abs(m1 - m2)).toBeLessThan(0.02);
+  });
+
+  it('computes subcritical/supercritical bed steps, contractions, and choking limits', () => {
+    // Subcritical flow (Q=6, B=3, h1=1.5 -> E1=1.59, Emin=1.11, dzMax≈0.48)
+    const subStep = calculateChannelTransition({
+      discharge: 6,
+      width1: 3,
+      depth1: 1.5,
+      bedStepDz: 0.2,
+      width2: 3,
+    });
+    expect(subStep.isChoked).toBe(false);
+    expect(subStep.waterSurfaceShift!).toBeLessThan(0); // subcritical drops over a bed rise
+    expect(subStep.maxBedStep).toBeCloseTo(subStep.specificEnergy1 - subStep.minEnergy1, 1);
+
+    // Choked by excessive bed step
+    const chokedStep = calculateChannelTransition({
+      discharge: 6,
+      width1: 3,
+      depth1: 1.5,
+      bedStepDz: 0.7,
+      width2: 3,
+    });
+    expect(chokedStep.isChoked).toBe(true);
+    expect(chokedStep.depth2).toBeNull();
+
+    // Supercritical flow rises over a bed step
+    const supStep = calculateChannelTransition({
+      discharge: 6,
+      width1: 3,
+      depth1: 0.4,
+      bedStepDz: 0.2,
+      width2: 3,
+    });
+    expect(supStep.isChoked).toBe(false);
+    expect(supStep.waterSurfaceShift!).toBeGreaterThan(0);
+
+    // Contraction choking when B2 < minWidth
+    const chokedWidth = calculateChannelTransition({
+      discharge: 6,
+      width1: 3,
+      depth1: 1.5,
+      bedStepDz: 0,
+      width2: subStep.minWidth - 0.3,
+    });
+    expect(chokedWidth.isChoked).toBe(true);
   });
 });

@@ -14,6 +14,7 @@ import { SvgMathText } from '../svg/SvgMathText';
 import { UnitHeaderShell } from '../UnitHeaderShell';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
 import { HydraulicsNavStrip } from '../hydraulics/HydraulicsNavStrip';
+import { SpecificEnergyTransitionCard } from '../hydraulics/SpecificEnergyTransitionCard';
 import {
   buildRoutePath,
   getSearchParamFromLocation,
@@ -749,6 +750,13 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
           </section>
         </div>
       </div>
+
+      <SpecificEnergyTransitionCard
+        discharge={inputs.discharge}
+        width={inputs.width}
+        depth1={inputs.depth1}
+        energyResult={res}
+      />
 
       {/* 途中式・検算パネル */}
       <section className="app-surface rounded-xl shadow-sm overflow-hidden">

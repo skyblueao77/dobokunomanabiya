@@ -577,3 +577,148 @@ export function calculateSpecificEnergyAndJump(
     curvePoints,
   };
 }
+
+/**
+ * Specific force (momentum function) per unit width divided by γ:
+ * M(h) = q^2 / (g h) + h^2 / 2  (m^2)
+ */
+export function calculateMomentumFunction(unitDischarge: number, depth: number): number {
+  const q = Math.max(0, Number.isFinite(unitDischarge) ? unitDischarge : 0);
+  const h = Math.max(1e-4, Number.isFinite(depth) ? depth : 0.1);
+  return (q * q) / (STANDARD_GRAVITY * h) + 0.5 * h * h;
+}
+
+export interface ChannelTransitionInputs {
+  discharge: number; // Q (m^3/s)
+  width1: number; // Upstream width B1 (m)
+  depth1: number; // Upstream depth h1 (m)
+  bedStepDz: number; // Bed elevation change Δz (m, positive = rise)
+  width2: number; // Downstream width B2 (m)
+}
+
+export interface ChannelTransitionResult {
+  unitDischarge1: number;
+  unitDischarge2: number;
+  criticalDepth1: number;
+  criticalDepth2: number;
+  minEnergy1: number;
+  minEnergy2: number;
+  specificEnergy1: number;
+  availableEnergy2: number;
+  upstreamRegime: 'subcritical' | 'critical' | 'supercritical';
+  maxBedStep: number; // Δz_max at constant width B1 (m)
+  minWidth: number; // B2_min at Δz = 0 (m)
+  isChoked: boolean;
+  depth2: number | null; // null when choked
+  froude2: number | null;
+  waterSurfaceShift: number | null; // (h2 + Δz) - h1 (m)
+  upstreamEnergyRequired: number; // Δz + E_min2 (m)
+}
+
+function solveDepthForEnergy(
+  q: number,
+  targetE: number,
+  branch: 'subcritical' | 'supercritical'
+): number {
+  const hc = Math.cbrt((q * q) / STANDARD_GRAVITY);
+  const eMin = 1.5 * hc;
+  if (targetE <= eMin * (1 + 1e-7)) return hc;
+
+  const evalE = (h: number) => h + (q * q) / (2 * STANDARD_GRAVITY * h * h);
+  let lo: number;
+  let hi: number;
+  if (branch === 'subcritical') {
+    lo = hc;
+    hi = Math.max(targetE * 1.1, hc * 2);
+    while (evalE(hi) < targetE && hi < 500) hi *= 2;
+  } else {
+    lo = 1e-4;
+    hi = hc;
+    while (evalE(lo) < targetE && lo > 1e-7) lo *= 0.5;
+  }
+
+  for (let i = 0; i < 80; i++) {
+    const mid = 0.5 * (lo + hi);
+    const val = evalE(mid);
+    if (Math.abs(val - targetE) <= Math.max(1e-8, targetE * 1e-8) || hi - lo < 1e-7) {
+      return mid;
+    }
+    if (branch === 'subcritical') {
+      if (val < targetE) lo = mid;
+      else hi = mid;
+    } else {
+      if (val > targetE) lo = mid;
+      else hi = mid;
+    }
+  }
+  return 0.5 * (lo + hi);
+}
+
+/**
+ * Computes rectangular open-channel flow across a frictionless bed step Δz and width change B1 -> B2,
+ * including choking thresholds (Δz_max at constant width, B2_min at Δz = 0).
+ */
+export function calculateChannelTransition(
+  inputs: ChannelTransitionInputs
+): ChannelTransitionResult {
+  const Q = Math.max(0.2, Number.isFinite(inputs.discharge) ? inputs.discharge : 6);
+  const B1 = Math.max(0.5, Number.isFinite(inputs.width1) ? inputs.width1 : 3);
+  const h1 = Math.max(0.05, Number.isFinite(inputs.depth1) ? inputs.depth1 : 1.2);
+  const dz = Number.isFinite(inputs.bedStepDz) ? inputs.bedStepDz : 0;
+  const B2 = Math.max(0.3, Number.isFinite(inputs.width2) ? inputs.width2 : B1);
+
+  const q1 = Q / B1;
+  const q2 = Q / B2;
+  const hc1 = Math.cbrt((q1 * q1) / STANDARD_GRAVITY);
+  const hc2 = Math.cbrt((q2 * q2) / STANDARD_GRAVITY);
+  const eMin1 = 1.5 * hc1;
+  const eMin2 = 1.5 * hc2;
+
+  const v1 = q1 / h1;
+  const fr1 = v1 / Math.sqrt(STANDARD_GRAVITY * h1);
+  const e1 = h1 + (v1 * v1) / (2 * STANDARD_GRAVITY);
+
+  const upstreamRegime: ChannelTransitionResult['upstreamRegime'] =
+    Math.abs(fr1 - 1) <= 0.02 ? 'critical' : fr1 < 1 ? 'subcritical' : 'supercritical';
+
+  const maxBedStep = Math.max(0, e1 - eMin1);
+  const qCritMax = Math.sqrt(STANDARD_GRAVITY * Math.pow((2 * e1) / 3, 3));
+  const minWidth = qCritMax > 1e-9 ? Q / qCritMax : B1;
+
+  const availableEnergy2 = e1 - dz;
+  const isChoked = availableEnergy2 < eMin2 - 1e-6;
+  const upstreamEnergyRequired = dz + eMin2;
+
+  let depth2: number | null = null;
+  let froude2: number | null = null;
+  let waterSurfaceShift: number | null = null;
+
+  if (!isChoked) {
+    const branch = upstreamRegime === 'supercritical' ? 'supercritical' : 'subcritical';
+    const h2Raw = solveDepthForEnergy(q2, availableEnergy2, branch);
+    const v2Raw = q2 / h2Raw;
+    depth2 = round2(h2Raw);
+    froude2 = round2(v2Raw / Math.sqrt(STANDARD_GRAVITY * h2Raw));
+    waterSurfaceShift = round2(h2Raw + dz - h1);
+  }
+
+  return {
+    unitDischarge1: round2(q1),
+    unitDischarge2: round2(q2),
+    criticalDepth1: round2(hc1),
+    criticalDepth2: round2(hc2),
+    minEnergy1: round2(eMin1),
+    minEnergy2: round2(eMin2),
+    specificEnergy1: round2(e1),
+    availableEnergy2: round2(availableEnergy2),
+    upstreamRegime,
+    maxBedStep: round2(maxBedStep),
+    minWidth: round2(minWidth),
+    isChoked,
+    depth2,
+    froude2,
+    waterSurfaceShift,
+    upstreamEnergyRequired: round2(upstreamEnergyRequired),
+  };
+}
+
