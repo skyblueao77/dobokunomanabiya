@@ -48,6 +48,12 @@ import {
   calculateNavierStokesScales,
   calculateParallelPlateFlow,
 } from './hydraulicsFluidPhysics';
+import { buildPipeCh1Exercises } from '../components/hydraulics/pipe/pipeCh1Exercises';
+import { buildPipeCh2Exercises } from '../components/hydraulics/pipe/pipeCh2Exercises';
+import {
+  calculatePipeFrictionLoss,
+  calculateReynoldsStress,
+} from './hydraulicsPipePhysics';
 import {
   STANDARD_GRAVITY,
   calculateCantileverBeam,
@@ -179,6 +185,12 @@ const LEGACY_73_IDS: Record<UnitId, readonly string[]> = {
     'fluid-ch3-q1',
     'fluid-ch3-q2',
   ],
+  'turbulence-pipe-loss': [
+    'pipe-ch1-q1',
+    'pipe-ch1-q2',
+    'pipe-ch2-q1',
+    'pipe-ch2-q2',
+  ],
   'open-channel-flow': ['channel-q1', 'channel-q2', 'channel-q3'],
   'specific-energy-jump': ['energy-q1', 'energy-q2', 'energy-q3'],
   'lp-optimization': [
@@ -240,6 +252,10 @@ const ALL_UNIT_BUILDERS: Record<UnitId, (t: TranslateFn) => Exercise[]> = {
     ...buildFluidCh2Exercises(noop, t),
     ...buildFluidCh3Exercises(noop, t),
   ],
+  'turbulence-pipe-loss': (t) => [
+    ...buildPipeCh1Exercises(noop, t),
+    ...buildPipeCh2Exercises(noop, t),
+  ],
   'open-channel-flow': (t) => buildOpenChannelExercises(noop, t),
   'specific-energy-jump': (t) => buildEnergyExercises(noop, t),
   'lp-optimization': (t) => [
@@ -266,15 +282,15 @@ function getById(exercises: Exercise[], id: string): Exercise {
   return found!;
 }
 
-describe('all 14 units exercise integrity, i18n hygiene & solver verification', () => {
-  it('covers all 14 units, keeps IDs synchronized with UNIT_EXERCISE_IDS, and preserves all 79 key IDs', () => {
+describe('all 15 units exercise integrity, i18n hygiene & solver verification', () => {
+  it('covers all 15 units, keeps IDs synchronized with UNIT_EXERCISE_IDS, and preserves all 83 key IDs', () => {
     const metadataUnitIds = UNIT_METADATA_LIST.map((u) => u.id).sort();
     const builderUnitIds = Object.keys(ALL_UNIT_BUILDERS).sort();
     expect(builderUnitIds).toEqual(metadataUnitIds);
-    expect(metadataUnitIds.length).toBe(14);
+    expect(metadataUnitIds.length).toBe(15);
 
     const legacyCount = Object.values(LEGACY_73_IDS).reduce((sum, list) => sum + list.length, 0);
-    expect(legacyCount).toBe(79);
+    expect(legacyCount).toBe(83);
 
     for (const unitId of metadataUnitIds) {
       const expectedIds = [...UNIT_EXERCISE_IDS[unitId]];
@@ -1744,14 +1760,38 @@ describe('all 14 units exercise integrity, i18n hygiene & solver verification', 
     verifyNumeric(fluidEx, 'fluid-ch3-q2', pipeRef.wallShearStress);
     verifyNumeric(fluidEx, 'fluid-ch3-q3', pipeRef.frictionFactor!);
 
+    const pipeEx = unitExercises['turbulence-pipe-loss'];
+    const rStressRef = calculateReynoldsStress({
+      density: 1000,
+      meanVelocity: 1.0,
+      uPrimeRms: 0.1,
+      vPrimeRms: 0.05,
+      correlationCoeff: -0.4,
+      kinematicViscosity: 1.0e-6,
+      meanShearRate: 20,
+    });
+    verifyNumeric(pipeEx, 'pipe-ch1-q1', rStressRef.reynoldsStress);
+    verifyNumeric(pipeEx, 'pipe-ch1-q2', rStressRef.turbulenceIntensity * 100);
+    const pLossRef = calculatePipeFrictionLoss({
+      diameter: 0.2,
+      length: 100,
+      discharge: 0.05,
+      kinematicViscosity: 1.0e-6,
+      roughnessMm: 0.2,
+      upstreamEgl: 20,
+    });
+    verifyNumeric(pipeEx, 'pipe-ch2-q1', pLossRef.relativeRoughness);
+    verifyNumeric(pipeEx, 'pipe-ch2-q2', pLossRef.headLoss);
+    verifyNumeric(pipeEx, 'pipe-ch2-q5', 32);
+
     const totalFixedExercises = UNIT_METADATA_LIST.reduce(
       (sum, unit) => sum + unit.exerciseIds.length,
       0
     );
-    expect(totalFixedExercises).toBe(198);
+    expect(totalFixedExercises).toBe(207);
     expect(totalFixedExercises).toBeGreaterThanOrEqual(180);
 
-    // Exhaustiveness guarantee: every numeric exercise across all 14 units was checked
+    // Exhaustiveness guarantee: every numeric exercise across all 15 units was checked
     expect([...verifiedNumericIds].sort()).toEqual([...allNumericIds].sort());
   });
 });

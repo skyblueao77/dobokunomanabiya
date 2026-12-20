@@ -27,9 +27,9 @@
     "reference": {
       "path": "/en/reference",
       "title": "Formula Cheat Sheet, Unit Converter & Sign Conventions | Doboku no Manabiya",
-      "description": "All-in-one civil engineering & mathematical programming formula cheat sheet across 14 units, interactive stress/force/slope/discharge unit converter, and sign convention table.",
+      "description": "All-in-one civil engineering & mathematical programming formula cheat sheet across 15 units, interactive stress/force/slope/discharge unit converter, and sign convention table.",
       "h1": "Civil Engineering & Optimization Formula Cheat Sheet & Unit Converter",
-      "lead": "Convert stress (kPa, MPa, tf/m²), force, channel slope, and discharge units instantly, compare standard sign conventions, and jump directly to all 14 interactive unit simulators.",
+      "lead": "Convert stress (kPa, MPa, tf/m²), force, channel slope, and discharge units instantly, compare standard sign conventions, and jump directly to all 15 interactive unit simulators.",
       "keywords": [
         "Civil Engineering Formulas",
         "Unit Converter",
@@ -692,6 +692,51 @@
         "Analyze velocity and shear stress profiles for Couette, Poiseuille, and adverse-gradient backflow",
         "Verify u_max/v_avg = 2, wall shear τ₀, and Darcy friction factor f = 64/Re for laminar pipe flow"
       ]
+    },
+    "turbulence-pipe-loss": {
+      "path": "/en/unit/turbulence-pipe-loss",
+      "markdownPath": "/en/unit/turbulence-pipe-loss.md",
+      "subjectId": "hydraulics",
+      "title": "Turbulence & Pipe Friction Loss (Reynolds, Darcy–Weisbach & Moody) | Hydraulics | Doboku no Manabiya",
+      "shortTitle": "Turbulence & Pipe Friction Loss",
+      "description": "Learn Reynolds decomposition and turbulent shear stress, Darcy–Weisbach head loss, implicit Colebrook–White friction factor solving, the Moody diagram, and EGL/HGL profiles with 9 practice problems.",
+      "h1": "Hydraulics | Turbulence & Pipe Friction Loss (Reynolds, Darcy–Weisbach & Moody)",
+      "lead": "Visualize Reynolds stresses and solve pipe friction factor f, head loss hf, Moody chart location, and EGL/HGL profiles in real time.",
+      "keywords": [
+        "Turbulence",
+        "Reynolds Equation",
+        "Reynolds Stress",
+        "Darcy-Weisbach",
+        "Colebrook-White",
+        "Moody Chart",
+        "Friction Factor",
+        "EGL",
+        "HGL",
+        "Hydraulics"
+      ],
+      "educationalLevel": "Undergraduate Year 2 / Applied",
+      "timeRequired": "PT30M",
+      "keyFormulas": [
+        {
+          "name": "Reynolds Shear Stress",
+          "formula": "τt = −ρ u'v'_bar",
+          "tex": "\\tau_t = -\\rho\\overline{u'v'}",
+          "meaning": "Apparent turbulent shear stress arising from correlated velocity fluctuations.",
+          "meaningMath": "Apparent turbulent shear stress arising from correlated velocity fluctuations."
+        },
+        {
+          "name": "Darcy–Weisbach & Colebrook–White Equations",
+          "formula": "hf = f (L/D) v²/(2g), 1/√f = −2 log₁₀((ε/D)/3.7 + 2.51/(Re√f))",
+          "tex": "h_f = f\\frac{L}{D}\\frac{v^2}{2g},\\quad \\frac{1}{\\sqrt{f}} = -2\\log_{10}\\left(\\frac{\\varepsilon/D}{3.7} + \\frac{2.51}{Re\\sqrt{f}}\\right)",
+          "meaning": "Determines circular pipe friction factor and head loss from diameter, discharge, and relative roughness.",
+          "meaningMath": "Determines circular pipe friction factor and head loss from diameter, discharge, and relative roughness."
+        }
+      ],
+      "learningObjectives": [
+        "Understand Reynolds decomposition, time averaging, and turbulent shear stress generation",
+        "Read Moody diagram regimes governed by Reynolds number Re and relative roughness ε/D",
+        "Compute Darcy–Weisbach head loss, Colebrook–White friction factor, and EGL/HGL lines"
+      ]
     }
   },
   "unitFaqs": {
@@ -815,6 +860,16 @@
         "answer": "It holds strictly for steady, incompressible, fully developed laminar flow inside a circular pipe (Re ≤ 2100). For transitional or turbulent flow (Re > 2100), eddy mixing increases resistance and the friction factor also depends on relative roughness ε/D."
       }
     ],
+    "turbulence-pipe-loss": [
+      {
+        "question": "Why cannot the Colebrook–White equation be solved directly for f?",
+        "answer": "Because the unknown friction factor f appears implicitly on both sides (inside the logarithm term). It requires iterative numerical root finding such as bisection, or explicit approximations like Swamee–Jain."
+      },
+      {
+        "question": "Why does f become independent of Re in the fully rough turbulent zone?",
+        "answer": "Once the viscous sublayer becomes thinner than wall roughness projections ε, form drag dominates over viscous shear so friction factor f depends solely on relative roughness ε/D."
+      }
+    ],
     "lp-optimization": [
       {
         "question": "Why are rows with coefficient a ≤ 0 excluded from the simplex minimum-ratio test (b/a)?",
@@ -930,6 +985,15 @@
       {
         "questionMath": "When is Hagen–Poiseuille flow ($f = 64/Re$) valid?",
         "answerMath": "It holds strictly for steady, incompressible, fully developed laminar flow inside a circular pipe ($Re \\le 2100$). For transitional or turbulent flow ($Re > 2100$), eddy mixing increases resistance and the friction factor also depends on relative roughness $\\varepsilon/D$."
+      }
+    ],
+    "turbulence-pipe-loss": [
+      {
+        "answerMath": "Because the unknown friction factor $f$ appears implicitly on both sides (inside the logarithm term). It requires iterative numerical root finding such as bisection, or explicit approximations like Swamee–Jain."
+      },
+      {
+        "questionMath": "Why does $f$ become independent of $Re$ in the fully rough turbulent zone?",
+        "answerMath": "Once the viscous sublayer becomes thinner than wall roughness projections $\\varepsilon$, form drag dominates over viscous shear so friction factor $f$ depends solely on relative roughness $\\varepsilon/D$."
       }
     ],
     "lp-optimization": [

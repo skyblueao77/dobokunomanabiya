@@ -416,6 +416,39 @@ export const UNIT_METADATA_LIST = [
     budgetKind: 'course-shell',
   },
   {
+    id: 'turbulence-pipe-loss',
+    subjectId: 'hydraulics',
+    title: '乱流と管路の摩擦損失（レイノルズ方程式・ダルシー・ワイズバッハ）',
+    subtitle:
+      'レイノルズ分解・レイノルズ応力、ダルシー・ワイズバッハ式、コールブルック・ホワイト式、ムーディ線図、EGL/HGL（全2章）',
+    level: '応用',
+    stepLabel: 'Step 2・乱流と管路',
+    recommendedOrder: 4,
+    chapterCount: 2,
+    estimatedMinutes: 30,
+    tags: ['レイノルズ応力', 'ダルシー・ワイズバッハ', 'コールブルック式', 'ムーディ線図'],
+    en: {
+      title: 'Turbulence & Pipe Friction Loss (Reynolds, Darcy–Weisbach & Moody)',
+      subtitle:
+        'Reynolds decomposition & turbulent shear stress, Darcy–Weisbach head loss, Colebrook–White solver, Moody diagram, and EGL/HGL (2 chapters)',
+      stepLabel: 'Step 2 · Turbulence & Pipes',
+      tags: ['Reynolds Stress', 'Darcy–Weisbach', 'Colebrook–White', 'Moody Chart'],
+    },
+    exerciseIds: [
+      'pipe-ch1-q1',
+      'pipe-ch1-q2',
+      'pipe-ch1-q3',
+      'pipe-ch1-q4',
+      'pipe-ch2-q1',
+      'pipe-ch2-q2',
+      'pipe-ch2-q3',
+      'pipe-ch2-q4',
+      'pipe-ch2-q5',
+    ],
+    previewKind: 'turbulence-pipe-loss',
+    budgetKind: 'course-shell',
+  },
+  {
     id: 'open-channel-flow',
     subjectId: 'hydraulics',
     title: '開水路等流・マニングの公式',
@@ -624,6 +657,10 @@ export const UNIT_LOADERS: Record<UnitId, UnitModuleLoader> = {
     }>,
   'fluid-equations-laminar': () =>
     import('../components/modules/FluidEquationsCourseModule') as Promise<{
+      default: React.ComponentType<StandardUnitModuleProps>;
+    }>,
+  'turbulence-pipe-loss': () =>
+    import('../components/modules/TurbulencePipeCourseModule') as Promise<{
       default: React.ComponentType<StandardUnitModuleProps>;
     }>,
   'open-channel-flow': () =>
