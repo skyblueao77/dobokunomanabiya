@@ -13,6 +13,9 @@ import {
 } from '../data/curriculum';
 import type { Locale } from './i18n';
 import { buildRoutePath, type AppRoute } from './router';
+import { buildSeoCatalogCounts, interpolateSeoCounts } from './seoCountTokens';
+
+declare const __APP_LAST_MODIFIED__: string | undefined;
 
 export interface RouteSeoData {
   locale: Locale;
@@ -33,6 +36,31 @@ export interface RouteSeoData {
 }
 
 const DEFAULT_ROBOTS = 'index, follow, max-image-preview:large, max-snippet:-1';
+const SEO_COUNTS = buildSeoCatalogCounts(SUBJECTS, LEARNING_UNITS);
+
+function resolveDefaultLastModified(): string {
+  if (
+    typeof __APP_LAST_MODIFIED__ === 'string' &&
+    /^\d{4}-\d{2}-\d{2}$/.test(__APP_LAST_MODIFIED__)
+  ) {
+    return __APP_LAST_MODIFIED__;
+  }
+  return new Date().toISOString().slice(0, 10);
+}
+
+function fmt(text: string): string {
+  return interpolateSeoCounts(text, SEO_COUNTS);
+}
+
+function sumEstimatedMinutes(subject?: SubjectId): number {
+  return LEARNING_UNITS.reduce(
+    (sum, unit) =>
+      !subject || subject === 'all' || unit.subjectId === subject
+        ? sum + unit.estimatedMinutes
+        : sum,
+    0
+  );
+}
 
 interface FaqItem {
   question: string;
@@ -70,9 +98,14 @@ export function buildRouteSeoData(
   route: AppRoute,
   subject: SubjectId,
   siteUrl = getSiteUrl(),
-  locale: Locale = 'ja'
+  locale: Locale = 'ja',
+  lastModifiedOverride?: string
 ): RouteSeoData {
   const cleanSiteUrl = siteUrl.replace(/\/+$/, '');
+  const resolvedLastModified =
+    lastModifiedOverride && /^\d{4}-\d{2}-\d{2}$/.test(lastModifiedOverride)
+      ? lastModifiedOverride
+      : resolveDefaultLastModified();
   const seoHomeCatalog = getSeoHomeCatalog(locale);
   const seoUnitsCatalog = getSeoUnitsCatalog(locale);
   const ogImageUrl = `${cleanSiteUrl}${seoHomeCatalog.ogImagePath}`;
@@ -163,8 +196,8 @@ export function buildRouteSeoData(
     return {
       locale,
       path: meta.path,
-      title: meta.title,
-      description: meta.description,
+      title: fmt(meta.title),
+      description: fmt(meta.description),
       canonicalUrl,
       ogLocale,
       ogLocaleAlternate,
@@ -184,9 +217,9 @@ export function buildRouteSeoData(
             '@id': canonicalUrl,
             url: canonicalUrl,
             name: meta.h1,
-            description: meta.description,
+            description: fmt(meta.description),
             inLanguage: locale,
-            dateModified: seoHomeCatalog.lastModified,
+            dateModified: resolvedLastModified,
             isPartOf: { '@id': `${cleanSiteUrl}/#website` },
             keywords: meta.keywords.join(', '),
             ...(isReference
@@ -272,8 +305,8 @@ export function buildRouteSeoData(
       return {
         locale,
         path: sMeta.path,
-        title: sMeta.title,
-        description: sMeta.description,
+        title: fmt(sMeta.title),
+        description: fmt(sMeta.description),
         canonicalUrl,
         ogLocale,
         ogLocaleAlternate,
@@ -293,14 +326,14 @@ export function buildRouteSeoData(
               '@id': canonicalUrl,
               url: canonicalUrl,
               name: sMeta.h1,
-              description: sMeta.description,
+              description: fmt(sMeta.description),
               inLanguage: locale,
-              dateModified: seoHomeCatalog.lastModified,
+              dateModified: resolvedLastModified,
               isPartOf: { '@id': `${cleanSiteUrl}/#website` },
               publisher: { '@id': `${cleanSiteUrl}/#organization` },
               keywords: sMeta.keywords.join(', '),
               educationalLevel: sMeta.educationalLevel,
-              timeRequired: sMeta.timeRequired,
+              timeRequired: `PT${sumEstimatedMinutes(sKey)}M`,
               about: {
                 '@type': 'Thing',
                 name:
@@ -337,8 +370,8 @@ export function buildRouteSeoData(
     return {
       locale,
       path: homePath,
-      title: homeMeta.title,
-      description: homeMeta.description,
+      title: fmt(homeMeta.title),
+      description: fmt(homeMeta.description),
       canonicalUrl,
       ogLocale,
       ogLocaleAlternate,
@@ -363,7 +396,7 @@ export function buildRouteSeoData(
             ],
             url: canonicalUrl,
             inLanguage: locale,
-            description: homeMeta.description,
+            description: fmt(homeMeta.description),
             publisher: { '@id': `${cleanSiteUrl}/#organization` },
           },
           providerOrg,
@@ -373,12 +406,12 @@ export function buildRouteSeoData(
             name: seoHomeCatalog.siteName,
             url: canonicalUrl,
             image: ogImageUrl,
-            description: homeMeta.description,
+            description: fmt(homeMeta.description),
             applicationCategory: 'EducationalApplication',
             operatingSystem: 'Web',
             browserRequirements: 'Requires JavaScript',
             inLanguage: locale,
-            dateModified: seoHomeCatalog.lastModified,
+            dateModified: resolvedLastModified,
             keywords: homeMeta.keywords.join(', '),
             isAccessibleForFree: true,
             publisher: { '@id': `${cleanSiteUrl}/#organization` },
@@ -471,8 +504,8 @@ export function buildRouteSeoData(
   return {
     locale,
     path: uMeta.path,
-    title: uMeta.title,
-    description: uMeta.description,
+    title: fmt(uMeta.title),
+    description: fmt(uMeta.description),
     canonicalUrl,
     ogLocale,
     ogLocaleAlternate,
@@ -494,13 +527,13 @@ export function buildRouteSeoData(
           image: ogImageUrl,
           name: uMeta.shortTitle,
           headline: uMeta.h1,
-          description: uMeta.description,
+          description: fmt(uMeta.description),
           inLanguage: locale,
           isAccessibleForFree: true,
           learningResourceType: 'Interactive Simulation',
           educationalLevel: uMeta.educationalLevel,
           timeRequired: uMeta.timeRequired,
-          dateModified: seoHomeCatalog.lastModified,
+          dateModified: resolvedLastModified,
           teaches: uMeta.learningObjectives,
           keywords: uMeta.keywords.join(', '),
           provider: { '@id': `${cleanSiteUrl}/#organization` },

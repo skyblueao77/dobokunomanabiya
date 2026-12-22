@@ -104,12 +104,12 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     expect(normalized?.search).toBe('?s1=200');
   });
 
-  it('returns 308 Permanent Redirect with security headers for trailing slash paths including /en/', async () => {
+  it('returns 301 Moved Permanently for GET/HEAD trailing slash paths (including /en/) and 308 for non-idempotent methods', async () => {
     const req = new Request(`${PROD_ORIGIN}/unit/mohr-circle/?s1=200`);
     const res = await worker.fetch(req, {
       ASSETS: { fetch: async () => new Response('unexpected', { status: 500 }) },
     });
-    expect(res.status).toBe(308);
+    expect(res.status).toBe(301);
     expect(res.headers.get('Location')).toBe('/unit/mohr-circle?s1=200');
     expectBaseSecurityHeaders(res);
     expect(res.headers.get('Content-Security-Policy')).toContain("default-src 'none'");
@@ -118,9 +118,16 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     const enRes = await worker.fetch(enReq, {
       ASSETS: { fetch: async () => new Response('unexpected', { status: 500 }) },
     });
-    expect(enRes.status).toBe(308);
+    expect(enRes.status).toBe(301);
     expect(enRes.headers.get('Location')).toBe('/en');
     expectBaseSecurityHeaders(enRes);
+
+    const postReq = new Request(`${PROD_ORIGIN}/en/`, { method: 'POST' });
+    const postRes = await worker.fetch(postReq, {
+      ASSETS: { fetch: async () => new Response('unexpected', { status: 500 }) },
+    });
+    expect(postRes.status).toBe(308);
+    expect(postRes.headers.get('Location')).toBe('/en');
   });
 
   it('attaches security headers to Worker-generated GSC verification, /.well-known/*, and fallback 404 responses', async () => {

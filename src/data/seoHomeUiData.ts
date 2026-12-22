@@ -1,6 +1,9 @@
 import type { Locale } from '../utils/i18n';
 import seoHomeCatalogJa from './seoHomeCatalog.json';
 import seoHomeCatalogEn from './seoHomeCatalog.en.json';
+import { SUBJECT_CATALOG } from './subjectCatalog';
+import { UNIT_METADATA_LIST } from './unitRegistry';
+import { buildSeoCatalogCounts, interpolateSeoCounts } from '../utils/seoCountTokens';
 import {
   projectPortalHomeUi,
   type PortalHomeUiCatalog,
@@ -16,8 +19,34 @@ export type {
   PortalHomeUiSubject,
 };
 
-const PORTAL_HOME_UI_JA: PortalHomeUiCatalog = projectPortalHomeUi(seoHomeCatalogJa);
-const PORTAL_HOME_UI_EN: PortalHomeUiCatalog = projectPortalHomeUi(seoHomeCatalogEn);
+const SEO_COUNTS = buildSeoCatalogCounts(SUBJECT_CATALOG, UNIT_METADATA_LIST);
+
+function resolveUiCounts(ui: PortalHomeUiCatalog): PortalHomeUiCatalog {
+  return {
+    ...ui,
+    home: {
+      ...ui.home,
+      lead: interpolateSeoCounts(ui.home.lead, SEO_COUNTS),
+    },
+    subjects: Object.fromEntries(
+      Object.entries(ui.subjects).map(([k, v]) => [
+        k,
+        v ? { ...v, lead: interpolateSeoCounts(v.lead, SEO_COUNTS) } : v,
+      ])
+    ),
+    portalFaqs: ui.portalFaqs.map((faq) => ({
+      question: interpolateSeoCounts(faq.question, SEO_COUNTS),
+      answer: interpolateSeoCounts(faq.answer, SEO_COUNTS),
+    })),
+  };
+}
+
+const PORTAL_HOME_UI_JA: PortalHomeUiCatalog = resolveUiCounts(
+  projectPortalHomeUi(seoHomeCatalogJa)
+);
+const PORTAL_HOME_UI_EN: PortalHomeUiCatalog = resolveUiCounts(
+  projectPortalHomeUi(seoHomeCatalogEn)
+);
 
 /**
  * PortalHome が描画に使うフィールドだけを返す軽量アクセサ。

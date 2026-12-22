@@ -75,7 +75,8 @@ test.describe('Responsive layout verification across mobile and desktop', () => 
 
     // 3-column unit grid at xl (1280px)
     const gridCols = await page
-      .locator('[role="tabpanel"] > div.grid')
+      .locator('[role="tabpanel"] .unit-grid')
+      .first()
       .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
     expect(gridCols).toBe(3);
 

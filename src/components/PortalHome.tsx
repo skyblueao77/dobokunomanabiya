@@ -412,7 +412,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
           </p>
         </div>
 
-        {/* 単元カードグリッド */}
+        {/* 単元カードグリッド（科目別 h2 → 単元 h3 の論理見出し階層） */}
         <div role="tabpanel" aria-labelledby={`${tabBaseId}-tab-${selectedSubject}`}>
           {filteredUnits.length === 0 ? (
             <div className="app-surface rounded-xl p-8 text-center text-sm app-text-muted space-y-3">
@@ -433,126 +433,204 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                 {t('絞り込みをリセット', 'Reset Filters')}
               </button>
             </div>
-          ) : (
-            <div className="unit-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
-              {filteredUnits.map((unit) => {
-                const subject = getSubjectMeta(unit.subjectId);
-                const isDone = progress.completedUnits.includes(unit.id);
-                const unitEx = getUnitExerciseProgress(unit.id, progress);
-                const allExSolved = unitEx.total > 0 && unitEx.solved === unitEx.total;
-                const unitHref = buildRoutePath(unit.id, 'all', '', locale);
-                const unitTitle = getUnitTitle(unit, locale);
-                const unitSubtitle = getUnitSubtitle(unit, locale);
-                const unitTags = getUnitTags(unit, locale);
-                const unitStepLabel = getUnitStepLabel(unit, locale);
+          ) : (() => {
+            const renderUnitCard = (unit: (typeof filteredUnits)[number]) => {
+              const subject = getSubjectMeta(unit.subjectId);
+              const isDone = progress.completedUnits.includes(unit.id);
+              const unitEx = getUnitExerciseProgress(unit.id, progress);
+              const allExSolved = unitEx.total > 0 && unitEx.solved === unitEx.total;
+              const unitHref = buildRoutePath(unit.id, 'all', '', locale);
+              const unitTitle = getUnitTitle(unit, locale);
+              const unitSubtitle = getUnitSubtitle(unit, locale);
+              const unitTags = getUnitTags(unit, locale);
+              const unitStepLabel = getUnitStepLabel(unit, locale);
 
-                return (
-                  <article
-                    key={unit.id}
-                    data-subject-theme={subject.themeKey}
-                    className="unit-card-wrapper app-surface rounded-xl p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-3"
-                  >
-                    {/* 領域1: 概念図解プレビュー & 科目/進捗メタ */}
-                    <header className="space-y-2.5">
-                      <UnitPreviewGraphic
-                        previewKind={unit.previewKind}
-                        themeKey={subject.themeKey}
-                      />
-                      <div className="unit-card-meta-row text-xs">
-                        <a
-                          href={buildRoutePath('home', subject.id, '', locale)}
-                          onClick={(e) => {
-                            if (isPlainLeftClick(e)) {
-                              e.preventDefault();
-                              onSelectSubject(subject.id);
-                            }
-                          }}
-                          className="subject-pill inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-semibold hover:underline truncate"
-                        >
-                          <SubjectBadgeIcon iconKey={subject.iconKey} className="h-3 w-3 shrink-0" />
-                          <span>{getSubjectName(subject, locale)}</span>
-                        </a>
-
-                        <div className="flex items-center gap-1.5 shrink-0 flex-nowrap">
-                          <span className="app-surface-subtle rounded-md px-2 py-0.5 text-xs font-medium whitespace-nowrap">
-                            {getUnitLevelLabel(unit.level, locale)}
-                          </span>
-                          <span
-                            className={`rounded-md px-2 py-0.5 text-xs font-mono-num font-semibold whitespace-nowrap ${
-                              allExSolved
-                                ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/35'
-                                : 'app-surface-subtle app-text-muted'
-                            }`}
-                          >
-                            {t('演習', 'Ex.')} {unitEx.solved}/{unitEx.total}
-                          </span>
-                          {isDone && (
-                            <span
-                              className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-semibold whitespace-nowrap"
-                              title={t('単元完了済み', 'Unit completed')}
-                            >
-                              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span className="visually-hidden">{t('学習済み', 'Completed')}</span>
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </header>
-
-                    {/* 領域2: 見出し（Stretched Link によりカード全面クリック対応） */}
-                    <h2 className="text-base sm:text-lg font-bold leading-snug">
+              return (
+                <article
+                  key={unit.id}
+                  data-subject-theme={subject.themeKey}
+                  className="unit-card-wrapper app-surface rounded-xl p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-3"
+                >
+                  {/* 領域1: 概念図解プレビュー & 科目/進捗メタ */}
+                  <header className="space-y-2.5">
+                    <UnitPreviewGraphic
+                      previewKind={unit.previewKind}
+                      themeKey={subject.themeKey}
+                    />
+                    <div className="unit-card-meta-row text-xs">
                       <a
-                        href={unitHref}
+                        href={buildRoutePath('home', subject.id, '', locale)}
                         onClick={(e) => {
                           if (isPlainLeftClick(e)) {
                             e.preventDefault();
-                            onOpenUnit(unit.id);
+                            onSelectSubject(subject.id);
                           }
                         }}
-                        className="card-link hover:underline"
+                        className="subject-pill inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-semibold hover:underline truncate"
                       >
-                        <PhraseText text={unitTitle} />
+                        <SubjectBadgeIcon iconKey={subject.iconKey} className="h-3 w-3 shrink-0" />
+                        <span>{getSubjectName(subject, locale)}</span>
                       </a>
-                    </h2>
 
-                    {/* 領域3: 説明文 & タグ */}
-                    <div className="space-y-2.5">
-                      <p className="text-sm app-text-muted leading-relaxed">{unitSubtitle}</p>
-                      <div className="flex flex-wrap gap-1.5">
-                        <span className="subject-pill rounded px-2 py-0.5 text-xs font-medium">
-                          {unitStepLabel}
+                      <div className="flex items-center gap-1.5 shrink-0 flex-nowrap">
+                        <span className="app-surface-subtle rounded-md px-2 py-0.5 text-xs font-medium whitespace-nowrap">
+                          {getUnitLevelLabel(unit.level, locale)}
                         </span>
-                        {unitTags.map((tag) => (
+                        <span
+                          className={`rounded-md px-2 py-0.5 text-xs font-mono-num font-semibold whitespace-nowrap ${
+                            allExSolved
+                              ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/35'
+                              : 'app-surface-subtle app-text-muted'
+                          }`}
+                        >
+                          {t('演習', 'Ex.')} {unitEx.solved}/{unitEx.total}
+                        </span>
+                        {isDone && (
                           <span
-                            key={tag}
-                            className="app-surface-subtle rounded px-2 py-0.5 text-xs"
+                            className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400 font-semibold whitespace-nowrap"
+                            title={t('単元完了済み', 'Unit completed')}
                           >
-                            {tag}
+                            <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span className="visually-hidden">{t('学習済み', 'Completed')}</span>
                           </span>
-                        ))}
+                        )}
                       </div>
                     </div>
+                  </header>
 
-                    {/* 領域4: フッター（所要時間 + 視覚的CTA） */}
-                    <footer className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[var(--border-subtle)] self-end">
-                      <span className="inline-flex items-center gap-1 text-xs app-text-muted font-mono-num">
-                        <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>
-                          {isEn
-                            ? `Est. ${unit.estimatedMinutes} min${unit.chapterCount > 1 ? ` · ${unit.chapterCount} chapters` : ''}`
-                            : `目安 ${unit.estimatedMinutes}分${unit.chapterCount > 1 ? `・全${unit.chapterCount}章` : ''}`}
+                  {/* 領域2: 見出し（Stretched Link によりカード全面クリック対応） */}
+                  <h3 className="text-base sm:text-lg font-bold leading-snug">
+                    <a
+                      href={unitHref}
+                      onClick={(e) => {
+                        if (isPlainLeftClick(e)) {
+                          e.preventDefault();
+                          onOpenUnit(unit.id);
+                        }
+                      }}
+                      className="card-link hover:underline"
+                    >
+                      <PhraseText text={unitTitle} />
+                    </a>
+                  </h3>
+
+                  {/* 領域3: 説明文 & タグ */}
+                  <div className="space-y-2.5">
+                    <p className="text-sm app-text-muted leading-relaxed">{unitSubtitle}</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      <span className="subject-pill rounded px-2 py-0.5 text-xs font-medium">
+                        {unitStepLabel}
+                      </span>
+                      {unitTags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="app-surface-subtle rounded px-2 py-0.5 text-xs"
+                        >
+                          {tag}
                         </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* 領域4: フッター（所要時間 + 視覚的CTA） */}
+                  <footer className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[var(--border-subtle)] self-end">
+                    <span className="inline-flex items-center gap-1 text-xs app-text-muted font-mono-num">
+                      <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>
+                        {isEn
+                          ? `Est. ${unit.estimatedMinutes} min${unit.chapterCount > 1 ? ` · ${unit.chapterCount} chapters` : ''}`
+                          : `目安 ${unit.estimatedMinutes}分${unit.chapterCount > 1 ? `・全${unit.chapterCount}章` : ''}`}
                       </span>
-                      <span className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 text-white px-3.5 py-1.5 text-xs sm:text-sm font-semibold">
-                        <span>{t('シミュレーターを開く', 'Open Simulator')}</span>
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                      </span>
-                    </footer>
-                  </article>
-                );
-              })}
-            </div>
-          )}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 text-white px-3.5 py-1.5 text-xs sm:text-sm font-semibold">
+                      <span>{t('シミュレーターを開く', 'Open Simulator')}</span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                  </footer>
+                </article>
+              );
+            };
+
+            if (selectedSubject === 'all' && sortMode === 'catalog') {
+              return (
+                <div className="space-y-7 sm:space-y-9">
+                  {SUBJECTS.map((subject) => {
+                    const groupUnits = filteredUnits.filter((u) => u.subjectId === subject.id);
+                    if (groupUnits.length === 0) return null;
+                    const headingId = `${tabBaseId}-subject-heading-${subject.id}`;
+                    const subjectHref = buildRoutePath('home', subject.id, '', locale);
+                    return (
+                      <section
+                        key={subject.id}
+                        aria-labelledby={headingId}
+                        data-subject-theme={subject.themeKey}
+                        className="space-y-3.5"
+                      >
+                        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
+                          <h2
+                            id={headingId}
+                            className="text-lg sm:text-xl font-bold inline-flex items-center gap-2 text-[var(--text-primary)]"
+                          >
+                            <SubjectBadgeIcon
+                              iconKey={subject.iconKey}
+                              className="h-4 w-4 shrink-0 text-[var(--subj-text,var(--accent-color))]"
+                            />
+                            <span>{getSubjectName(subject, locale)}</span>
+                            <span className="text-xs font-mono-num font-semibold app-text-muted">
+                              ({isEn ? `${groupUnits.length} units` : `${groupUnits.length}単元`})
+                            </span>
+                          </h2>
+                          <a
+                            href={subjectHref}
+                            onClick={(e) => {
+                              if (isPlainLeftClick(e)) {
+                                e.preventDefault();
+                                onSelectSubject(subject.id);
+                              }
+                            }}
+                            className="text-xs font-semibold text-[var(--subj-text,var(--accent-color))] hover:underline inline-flex items-center gap-1"
+                          >
+                            <span>
+                              {isEn
+                                ? `View ${subject.enShortName} overview`
+                                : `${subject.name}一覧を見る`}
+                            </span>
+                            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          </a>
+                        </div>
+                        <div className="unit-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+                          {groupUnits.map(renderUnitCard)}
+                        </div>
+                      </section>
+                    );
+                  })}
+                </div>
+              );
+            }
+
+            const sectionHeading =
+              selectedSubjectInfo
+                ? isEn
+                  ? `${selectedSubjectInfo.englishName} Learning Units (${filteredUnits.length})`
+                  : `${selectedSubjectInfo.name}の収録単元（${filteredUnits.length}単元）`
+                : isEn
+                  ? `Recommended Learning Path (${filteredUnits.length} units)`
+                  : `初学者おすすめ順の単元一覧（${filteredUnits.length}単元）`;
+
+            return (
+              <section aria-labelledby={`${tabBaseId}-active-grid-heading`} className="space-y-3.5">
+                <h2
+                  id={`${tabBaseId}-active-grid-heading`}
+                  className="text-lg sm:text-xl font-bold text-[var(--text-primary)]"
+                >
+                  {sectionHeading}
+                </h2>
+                <div className="unit-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+                  {filteredUnits.map(renderUnitCard)}
+                </div>
+              </section>
+            );
+          })()}
         </div>
       </section>
 
