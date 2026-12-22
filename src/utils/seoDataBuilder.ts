@@ -227,11 +227,65 @@ export function buildRouteSeoData(
                   isAccessibleForFree: true,
                   educationalLevel: meta.educationalLevel,
                   timeRequired: meta.timeRequired,
+                  educationalUse: ['self study', 'reference'],
+                  audience: {
+                    '@type': 'EducationalAudience',
+                    educationalRole: 'student',
+                  },
                   teaches: meta.learningObjectives,
                   provider: { '@id': `${cleanSiteUrl}/#organization` },
                 }
               : {}),
           },
+          ...(isReference
+            ? [
+                {
+                  '@type': 'DefinedTermSet',
+                  '@id': `${canonicalUrl}#sign-conventions`,
+                  name:
+                    locale === 'en'
+                      ? 'Japanese Civil Engineering Sign Conventions'
+                      : '日本の土木工学標準 符号規約集',
+                  inLanguage: locale,
+                  hasDefinedTerm:
+                    locale === 'en'
+                      ? [
+                          {
+                            '@type': 'DefinedTerm',
+                            name: 'Soil Mechanics Sign Convention',
+                            description: 'Compression positive (+) and tension negative (−), following standard Japanese civil engineering textbooks.',
+                          },
+                          {
+                            '@type': 'DefinedTerm',
+                            name: 'Structural Mechanics BMD Convention',
+                            description: 'Bending moment diagram (BMD) drawn on the tension side (positive downward); downward vertical deflection is positive.',
+                          },
+                          {
+                            '@type': 'DefinedTerm',
+                            name: 'Hydraulics Standard Gravity & Slope',
+                            description: 'Standard gravitational acceleration g = 9.80665 m/s² and downward channel bed slope I > 0 positive.',
+                          },
+                        ]
+                      : [
+                          {
+                            '@type': 'DefinedTerm',
+                            name: '土質力学の符号規約（圧縮正）',
+                            description: '日本の標準教科書に基づき、圧縮を正（＋）・引張を負（−）と定義します。',
+                          },
+                          {
+                            '@type': 'DefinedTerm',
+                            name: '構造力学 BMD の符号規約（下側引張正）',
+                            description: '曲げモーメント図 (BMD) は引張側（正値は下側、負値は上側）に描画し、鉛直たわみは下向きを正とします。',
+                          },
+                          {
+                            '@type': 'DefinedTerm',
+                            name: '水理学の標準重力加速度・勾配規約',
+                            description: '標準重力加速度 g = 9.80665 m/s²、下り勾配 I > 0 を正として計算します。',
+                          },
+                        ],
+                },
+              ]
+            : []),
           {
             '@type': 'BreadcrumbList',
             itemListElement: [
@@ -352,6 +406,26 @@ export function buildRouteSeoData(
               },
             },
             {
+              '@type': 'Course',
+              '@id': `${canonicalUrl}#course`,
+              name: locale === 'en' ? sMeta.englishName : `${sMeta.name}（${sMeta.englishName}）`,
+              description: fmt(sMeta.description),
+              provider: { '@id': `${cleanSiteUrl}/#organization` },
+              inLanguage: locale,
+              isAccessibleForFree: true,
+              educationalLevel: sMeta.educationalLevel,
+              timeRequired: `PT${sumEstimatedMinutes(sKey)}M`,
+              audience: {
+                '@type': 'EducationalAudience',
+                educationalRole: 'student',
+              },
+              hasCourseInstance: {
+                '@type': 'CourseInstance',
+                courseMode: 'online',
+                inLanguage: locale,
+              },
+            },
+            {
               '@type': 'BreadcrumbList',
               itemListElement: [
                 { '@type': 'ListItem', position: 1, name: homeLabel, item: homeUrl },
@@ -412,6 +486,12 @@ export function buildRouteSeoData(
             browserRequirements: 'Requires JavaScript',
             inLanguage: locale,
             dateModified: resolvedLastModified,
+            timeRequired: `PT${sumEstimatedMinutes()}M`,
+            educationalUse: ['self study', 'interactive simulation'],
+            audience: {
+              '@type': 'EducationalAudience',
+              educationalRole: 'student',
+            },
             keywords: homeMeta.keywords.join(', '),
             isAccessibleForFree: true,
             publisher: { '@id': `${cleanSiteUrl}/#organization` },
@@ -532,6 +612,11 @@ export function buildRouteSeoData(
           isAccessibleForFree: true,
           learningResourceType: 'Interactive Simulation',
           educationalLevel: uMeta.educationalLevel,
+          educationalUse: ['self study', 'interactive simulation'],
+          audience: {
+            '@type': 'EducationalAudience',
+            educationalRole: 'student',
+          },
           timeRequired: uMeta.timeRequired,
           dateModified: resolvedLastModified,
           teaches: uMeta.learningObjectives,
@@ -539,13 +624,19 @@ export function buildRouteSeoData(
           provider: { '@id': `${cleanSiteUrl}/#organization` },
           publisher: { '@id': `${cleanSiteUrl}/#organization` },
           isPartOf: { '@id': `${cleanSiteUrl}/#website` },
-          about: {
-            '@type': 'Thing',
-            name:
-              locale === 'en'
-                ? sMeta.englishName
-                : `${sMeta.name} (${sMeta.englishName})`,
-          },
+          about: [
+            {
+              '@type': 'Thing',
+              name:
+                locale === 'en'
+                  ? sMeta.englishName
+                  : `${sMeta.name} (${sMeta.englishName})`,
+            },
+            ...uMeta.keywords.slice(0, 5).map((kw) => ({
+              '@type': 'DefinedTerm',
+              name: kw,
+            })),
+          ],
           hasCourseInstance: {
             '@type': 'CourseInstance',
             courseMode: 'online',

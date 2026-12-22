@@ -1,8 +1,16 @@
 import React from 'react';
-import { HelpCircle, MessageSquareWarning } from 'lucide-react';
+import { ArrowRight, BookOpen, HelpCircle, MessageSquareWarning } from 'lucide-react';
 import { getSeoUnitsCatalog } from '../data/seoUnitsData';
-import { LEARNING_UNITS, getUnitTitle, type UnitId } from '../data/curriculum';
+import {
+  LEARNING_UNITS,
+  getSubjectMeta,
+  getSubjectName,
+  getUnitTitle,
+  getUnitsBySubject,
+  type UnitId,
+} from '../data/curriculum';
 import type { FeedbackContext } from '../utils/feedback';
+import { buildRoutePath, isPlainLeftClick } from '../utils/router';
 import { useI18n } from '../utils/i18n';
 import { MathFormula } from './MathFormula';
 import { MathText } from './MathText';
@@ -10,6 +18,8 @@ import { MathText } from './MathText';
 interface UnitFaqSectionProps {
   unitId: UnitId;
   onOpenFeedback?: (contextOverride?: Partial<FeedbackContext>) => void;
+  onNavigateUnit?: (unitId: UnitId) => void;
+  onOpenReference?: () => void;
 }
 
 type RichKeyFormula = {
@@ -30,7 +40,12 @@ interface RichFaqMath {
   answerMath?: string;
 }
 
-export const UnitFaqSection: React.FC<UnitFaqSectionProps> = ({ unitId, onOpenFeedback }) => {
+export const UnitFaqSection: React.FC<UnitFaqSectionProps> = ({
+  unitId,
+  onOpenFeedback,
+  onNavigateUnit,
+  onOpenReference,
+}) => {
   const { locale, t } = useI18n();
   const seoUnitsCatalog = getSeoUnitsCatalog(locale);
 
@@ -47,6 +62,10 @@ export const UnitFaqSection: React.FC<UnitFaqSectionProps> = ({ unitId, onOpenFe
   const faqsMath =
     (seoUnitsCatalog.unitFaqsMath as Record<string, RichFaqMath[] | undefined>)[unitId] ?? [];
   const unitInfo = LEARNING_UNITS.find((u) => u.id === unitId);
+  const subjectInfo = unitInfo ? getSubjectMeta(unitInfo.subjectId) : undefined;
+  const siblingUnits = unitInfo
+    ? getUnitsBySubject(unitInfo.subjectId).filter((u) => u.id !== unitId)
+    : [];
 
   if ((!unitMeta || (faqs.length === 0 && unitMeta.keyFormulas.length === 0)) && !onOpenFeedback) {
     return null;
@@ -117,6 +136,56 @@ export const UnitFaqSection: React.FC<UnitFaqSectionProps> = ({ unitId, onOpenFe
             })}
           </div>
         </div>
+      )}
+
+      {unitInfo && (
+        <nav
+          aria-label={t('関連単元とリファレンス', 'Related units and reference')}
+          className="border-t border-[var(--border-subtle)] pt-3 space-y-2 no-print"
+        >
+          <h3 className="text-xs sm:text-sm font-bold">
+            {t(
+              `関連単元（${subjectInfo ? getSubjectName(subjectInfo, locale) : ''}）・リファレンス`,
+              `Related ${subjectInfo ? getSubjectName(subjectInfo, locale) : ''} Units & Reference`
+            )}
+          </h3>
+          <ul className="flex flex-wrap gap-2 text-xs">
+            {siblingUnits.map((rel) => (
+              <li key={rel.id}>
+                <a
+                  href={buildRoutePath(rel.id, 'all', '', locale)}
+                  onClick={(e) => {
+                    if (onNavigateUnit && isPlainLeftClick(e)) {
+                      e.preventDefault();
+                      onNavigateUnit(rel.id);
+                    }
+                  }}
+                  className="interactive-btn app-surface-subtle inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-medium hover:underline"
+                >
+                  <span>{getUnitTitle(rel, locale)}</span>
+                  <ArrowRight className="h-3 w-3 shrink-0" aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+            <li>
+              <a
+                href={buildRoutePath('reference', 'all', '', locale)}
+                onClick={(e) => {
+                  if (onOpenReference && isPlainLeftClick(e)) {
+                    e.preventDefault();
+                    onOpenReference();
+                  }
+                }}
+                className="interactive-btn app-surface inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-semibold text-[var(--accent-color)] hover:underline"
+              >
+                <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>
+                  {t('公式チートシート・単位換算', 'Formula Cheat Sheet & Unit Converter')}
+                </span>
+              </a>
+            </li>
+          </ul>
+        </nav>
       )}
 
       {onOpenFeedback && (

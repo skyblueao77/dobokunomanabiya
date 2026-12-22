@@ -11,6 +11,7 @@
     "dev": "vite",
     "build": "node scripts/build.mjs",
     "check:budgets": "node scripts/check-budgets.mjs",
+    "indexnow:notify": "node scripts/notify-indexnow.mjs",
     "lint": "oxlint",
     "new:unit": "node scripts/new-unit.mjs",
     "preview": "vite preview",
