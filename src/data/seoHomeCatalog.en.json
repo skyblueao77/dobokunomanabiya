@@ -2,16 +2,15 @@
   "siteName": "Doboku no Manabiya",
   "siteSubtitle": "Interactive Civil Engineering & Optimization Portal",
   "defaultSiteUrl": "https://dobokunomanabiya.skyblueao77.workers.dev",
-  "lastModified": "2026-12-05",
   "ogImagePath": "/og-image.png",
   "repositoryUrl": "https://github.com/skyblueao77/dobokunomanabiya",
   "routes": {
     "home": {
       "path": "/en",
-      "title": "Doboku no Manabiya | Interactive Civil Engineering & Optimization Portal",
-      "description": "Doboku no Manabiya is an interactive civil engineering and mathematical optimization learning portal aligned with Japanese university/KOSEN standards: Soil Mechanics (compression positive), Structural Mechanics (SFD/BMD, Virtual Work, Influence Lines, Castigliano, Matrix Structural Analysis & FEM), Hydraulics (Manning's formula), and Linear/Nonlinear Programming.",
+      "title": "Doboku no Manabiya | Civil Engineering Learning Portal",
+      "description": "Free interactive civil engineering portal: Structural, Hydraulics ({{SUBJECT_UNITS:hydraulics}} units), Soil Mechanics (compression+), and Optimization ({{UNIT_COUNT}} units).",
       "h1": "Doboku no Manabiya",
-      "lead": "Free, zero-login, browser-based interactive simulators and step-by-step calculations aligned with Japanese civil engineering textbooks (compression-positive soil mechanics, tension-side BMD, hydraulics, and optimization).",
+      "lead": "Free, zero-login, browser-based interactive simulators across {{SUBJECT_COUNT}} subjects and {{UNIT_COUNT}} units aligned with Japanese civil engineering textbooks (compression-positive soil mechanics, tension-side BMD, hydraulics, and optimization).",
       "keywords": [
         "Civil Engineering",
         "Soil Mechanics",
@@ -90,8 +89,8 @@
       "path": "/en/subject/structural",
       "name": "Structural Mechanics",
       "englishName": "Structural Mechanics",
-      "title": "Structural Mechanics Units (SFD/BMD, Virtual Work, Matrix Analysis & FEM) | Doboku no Manabiya",
-      "description": "Interactive Structural Mechanics modules covering simple/cantilever beam SFD, BMD, elastic deflection, virtual work, Maxwell-Betti reciprocity, influence lines, Castigliano's theorems, direct stiffness matrix analysis, and 4-chapter FEM including Excel implementation and 2D CST plane elasticity.",
+      "title": "Structural Mechanics Simulators | Doboku no Manabiya",
+      "description": "Explore {{SUBJECT_UNITS:structural}} interactive structural mechanics units: beam SFD/BMD & deflection, virtual work, influence lines, matrix stiffness, and 2D CST FEM.",
       "h1": "Structural Mechanics | Interactive Learning Units",
       "lead": "Explore beam reactions, SFD/BMD, elastic deflection, virtual work, influence lines, Castigliano energy methods, direct stiffness matrix structural analysis, and finite element analysis (Excel FEM & 2D CST) interactively.",
       "keywords": [
@@ -158,8 +157,8 @@
       "path": "/en/subject/hydraulics",
       "name": "Hydraulics",
       "englishName": "Hydraulics",
-      "title": "Hydraulics Units (Fluid Equations, Pipe Flow, Open Channel, Compound, Specific Energy, GVF) | Doboku no Manabiya",
-      "description": "Interactive Hydraulics simulators spanning continuity, Euler/Navier–Stokes & laminar flow, turbulence & Darcy–Weisbach Moody charts, uniform & compound open-channel flow, specific energy, momentum M–h, bed steps/contractions, hydraulic jumps, and gradually varied flow across 6 units.",
+      "title": "Hydraulics Simulators ({{SUBJECT_UNITS:hydraulics}} Units) | Doboku no Manabiya",
+      "description": "Explore {{SUBJECT_UNITS:hydraulics}} hydraulics units: Navier-Stokes laminar flow, Moody pipe loss, Manning uniform flow, compound channels, hydraulic jumps, and GVF profiles.",
       "h1": "Hydraulics | Interactive Learning Units",
       "lead": "Study civil engineering hydraulics across 6 structured units: fluid equations & laminar flow, turbulent pipe loss & Moody chart, Manning uniform flow, compound channels & equivalent roughness, specific energy / momentum / transitions / hydraulic jumps, and gradually varied flow.",
       "keywords": [
@@ -222,8 +221,8 @@
       "path": "/en/subject/soil",
       "name": "Soil Mechanics",
       "englishName": "Soil Mechanics",
-      "title": "Soil Mechanics Units (Continuum Stress, Shear Testing, Mohr's Circle, Rankine Earth Pressure) | Doboku no Manabiya",
-      "description": "Soil Mechanics simulators under compression-positive textbook conventions: ground continuum stress tensors, Cauchy formula & pole method, strain definitions & direct/triaxial shear tests, Mohr's circle, effective stress, and Rankine earth pressure.",
+      "title": "Soil Mechanics Simulators | Doboku no Manabiya",
+      "description": "Explore {{SUBJECT_UNITS:soil}} compression-positive soil mechanics units: continuum stress tensors, direct/triaxial shear testing, Mohr circle, and Rankine earth pressure.",
       "h1": "Soil Mechanics | Interactive Learning Units",
       "lead": "Study compression-positive (+) soil mechanics across 4 structured units: Mohr's circle & failure criterion, Rankine active/passive earth pressure, strain definitions & direct/triaxial shear tests, and continuum stress tensors, Cauchy formula, pole method & Boussinesq ground stresses.",
       "keywords": [
@@ -282,8 +281,8 @@
       "path": "/en/subject/math-programming",
       "name": "Mathematical Programming",
       "englishName": "Mathematical Programming",
-      "title": "Mathematical Programming Units (Linear & Nonlinear Optimization) | Doboku no Manabiya",
-      "description": "Interactive Mathematical Programming courses for infrastructure and civil planning: Linear Programming (graphical solver, simplex method, duality, sensitivity, transportation/assignment) and Nonlinear Programming (optimality, Hessian, Envelope Theorem, Newton's method).",
+      "title": "Mathematical Programming | Doboku no Manabiya",
+      "description": "Master Linear Programming (graphical, simplex, duality, sensitivity, transportation) and Nonlinear Programming (Hessian, Envelope, Newton) in {{SUBJECT_UNITS:math-programming}} units.",
       "h1": "Mathematical Programming | Interactive Learning Units",
       "lead": "Master Linear Programming (5 chapters, 25 exercises) and Nonlinear Programming (3 chapters, 15 exercises) through structured Understand, Imagine, and Exercise workflows.",
       "keywords": [
@@ -336,7 +335,7 @@
     },
     {
       "question": "Which subjects and units are included?",
-      "answer": "The portal covers 4 subjects and 16 units plus a formula cheat sheet & unit converter: Structural Mechanics (Simple Beam SFD/BMD, Cantilever Beam SFD/BMD & Deflection, Virtual Work / Energy Methods & Influence Lines, Matrix Structural Analysis, Finite Element Method), Hydraulics (Fluid Equations & Laminar Flow, Turbulence & Pipe Friction Loss, Uniform Open-Channel Flow / Manning's Formula, Compound Channels & Equivalent Roughness, Specific Energy & Hydraulic Jump), Soil Mechanics (Ground Continuum Stress & Deformation, Strain Definitions & Direct/Triaxial Shear, Mohr's Circle, Rankine Earth Pressure), and Mathematical Programming (Linear Programming, Nonlinear Programming)."
+      "answer": "The portal covers {{SUBJECT_COUNT}} subjects and {{UNIT_COUNT}} units plus a formula cheat sheet & unit converter: Structural Mechanics (Simple Beam SFD/BMD, Cantilever Beam SFD/BMD & Deflection, Virtual Work / Energy Methods & Influence Lines, Matrix Structural Analysis, Finite Element Method), Hydraulics (Fluid Equations & Laminar Flow, Turbulence & Pipe Friction Loss, Uniform Open-Channel Flow / Manning's Formula, Compound Channels & Equivalent Roughness, Specific Energy & Hydraulic Jump, Gradually Varied Flow), Soil Mechanics (Ground Continuum Stress & Deformation, Strain Definitions & Direct/Triaxial Shear, Mohr's Circle, Rankine Earth Pressure), and Mathematical Programming (Linear Programming, Nonlinear Programming)."
     },
     {
       "question": "Which sign conventions are used in Soil Mechanics and Structural Mechanics?",
@@ -352,7 +351,7 @@
     },
     {
       "question": "Can I share configured parameters or chapter positions via URL?",
-      "answer": "Yes. All 16 units support the Copy Link button and URL query-parameter synchronization so you can share exact inputs or active chapters with classmates or instructors, as well as Print / PDF export."
+      "answer": "Yes. All {{UNIT_COUNT}} units support the Copy Link button and URL query-parameter synchronization so you can share exact inputs or active chapters with classmates or instructors, as well as Print / PDF export."
     },
     {
       "question": "Does the site support mobile devices, dark mode, and screen readers?",

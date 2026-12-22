@@ -224,22 +224,30 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
   const [settingsRetryKey, setSettingsRetryKey] = useState(0);
   const [progressNotice, setProgressNotice] = useState<ProgressNotice>(null);
 
+  const [resetDialogOpen, setResetDialogOpen] = useState(false);
   const resetDialogRef = useRef<HTMLDialogElement | null>(null);
 
-  const handleOpenResetDialog = () => {
-    hidePopoverSafe(settingsPopRef.current);
+  useEffect(() => {
+    if (!resetDialogOpen) return;
     const dialog = resetDialogRef.current;
     if (dialog && !dialog.open) {
       dialog.returnValue = '';
       dialog.showModal();
     }
+  }, [resetDialogOpen]);
+
+  const handleOpenResetDialog = () => {
+    hidePopoverSafe(settingsPopRef.current);
+    setResetDialogOpen(true);
   };
 
   const handleResetDialogClose = () => {
     const dialog = resetDialogRef.current;
-    if (!dialog) return;
-    const choice = dialog.returnValue;
-    dialog.returnValue = '';
+    const choice = dialog?.returnValue ?? '';
+    if (dialog) {
+      dialog.returnValue = '';
+    }
+    setResetDialogOpen(false);
     if (choice === 'reset') {
       onResetProgress();
       setProgressNotice({
@@ -825,40 +833,42 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
         </div>
       </div>
 
-      {/* Native modal <dialog> for destructive reset confirmation (no role="dialog"/aria-modal per HTML standard) */}
-      <dialog
-        ref={resetDialogRef}
-        aria-labelledby={resetDialogTitleId}
-        onClose={handleResetDialogClose}
-        className="rounded-2xl p-6 shadow-2xl w-[min(92dvw,24rem)] space-y-4"
-      >
-        <h2 id={resetDialogTitleId} className="text-base font-bold">
-          {t('学習進捗をリセットしますか？', 'Reset study progress?')}
-        </h2>
-        <p className="text-xs sm:text-sm app-text-muted leading-relaxed">
-          {t(
-            '完了済みの単元および全演習問題の記録がこのブラウザから消去されます。必要に応じて先に「JSON保存」でバックアップしてください（配色テーマ設定は保持されます）。',
-            'This will clear all completed units and exercise records from this browser. Use "Export JSON" beforehand to back up your data (color theme preference will be kept).'
-          )}
-        </p>
-        <form method="dialog" className="flex flex-wrap justify-end gap-2 pt-2">
-          <button
-            type="submit"
-            value="cancel"
-            autoFocus
-            className="interactive-btn app-surface rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold cursor-pointer"
-          >
-            {t('キャンセル', 'Cancel')}
-          </button>
-          <button
-            type="submit"
-            value="reset"
-            className="interactive-btn rounded-lg bg-red-700 text-white px-4 py-2 text-xs sm:text-sm font-semibold cursor-pointer"
-          >
-            {t('進捗をリセットする', 'Reset progress')}
-          </button>
-        </form>
-      </dialog>
+      {/* Native modal <dialog> for destructive reset confirmation (mounted only when open so its heading never precedes <h1>) */}
+      {resetDialogOpen && (
+        <dialog
+          ref={resetDialogRef}
+          aria-labelledby={resetDialogTitleId}
+          onClose={handleResetDialogClose}
+          className="rounded-2xl p-6 shadow-2xl w-[min(92dvw,24rem)] space-y-4"
+        >
+          <h2 id={resetDialogTitleId} className="text-base font-bold">
+            {t('学習進捗をリセットしますか？', 'Reset study progress?')}
+          </h2>
+          <p className="text-xs sm:text-sm app-text-muted leading-relaxed">
+            {t(
+              '完了済みの単元および全演習問題の記録がこのブラウザから消去されます。必要に応じて先に「JSON保存」でバックアップしてください（配色テーマ設定は保持されます）。',
+              'This will clear all completed units and exercise records from this browser. Use "Export JSON" beforehand to back up your data (color theme preference will be kept).'
+            )}
+          </p>
+          <form method="dialog" className="flex flex-wrap justify-end gap-2 pt-2">
+            <button
+              type="submit"
+              value="cancel"
+              autoFocus
+              className="interactive-btn app-surface rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold cursor-pointer"
+            >
+              {t('キャンセル', 'Cancel')}
+            </button>
+            <button
+              type="submit"
+              value="reset"
+              className="interactive-btn rounded-lg bg-red-700 text-white px-4 py-2 text-xs sm:text-sm font-semibold cursor-pointer"
+            >
+              {t('進捗をリセットする', 'Reset progress')}
+            </button>
+          </form>
+        </dialog>
+      )}
     </header>
   );
 };

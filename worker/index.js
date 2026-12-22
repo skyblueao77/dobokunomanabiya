@@ -537,8 +537,9 @@ export default {
 
     const redirectUrl = normalizeTrailingSlashUrl(url);
     if (redirectUrl) {
+      const redirectStatus = request.method === 'GET' || request.method === 'HEAD' ? 301 : 308;
       return new Response(null, {
-        status: 308,
+        status: redirectStatus,
         headers: buildWorkerHeaders({
           Location: redirectUrl.pathname + redirectUrl.search,
           'Cache-Control': 'public, max-age=3600',

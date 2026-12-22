@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,6 +9,76 @@ const distDir = path.join(rootDir, 'dist');
 const publicDir = path.join(rootDir, 'public');
 const ssrEntryPath = path.join(rootDir, '.ssr-tmp', 'entry-server.js');
 
+function resolveGitLastModForPaths(relPaths, fallbackDate) {
+  const existing = relPaths.filter((p) => fs.existsSync(path.join(rootDir, p)));
+  const args =
+    existing.length > 0
+      ? ['log', '-1', '--format=%cs', '--', ...existing]
+      : ['log', '-1', '--format=%cs'];
+  try {
+    const out = execFileSync('git', args, { cwd: rootDir, encoding: 'utf8' }).trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(out)) return out;
+  } catch {
+    // Fall back when git history is unavailable
+  }
+  return fallbackDate;
+}
+
+const repoLatestDate = resolveGitLastModForPaths([], new Date().toISOString().slice(0, 10));
+
+function collectUnitSourcePaths() {
+  const regPath = path.join(rootDir, 'src', 'data', 'unitRegistry.ts');
+  const regText = fs.readFileSync(regPath, 'utf8');
+  const unitPaths = new Map();
+  const matches = regText.matchAll(
+    /'([a-z0-9-]+)':\s*\(\)\s*=>\s*import\('\.\.\/components\/modules\/([^']+)'\)/g
+  );
+  for (const [, unitId, moduleName] of matches) {
+    const moduleRel = path.posix.join('src/components/modules', `${moduleName}.tsx`);
+    const paths = [moduleRel];
+    const moduleAbs = path.join(rootDir, moduleRel);
+    if (fs.existsSync(moduleAbs)) {
+      const moduleSrc = fs.readFileSync(moduleAbs, 'utf8');
+      const dirMatches = moduleSrc.matchAll(/import\(['"]\.\.\/([^/'"]+)\/([^'"]+)['"]\)/g);
+      for (const [, dirName, subPath] of dirMatches) {
+        if (dirName === 'modules') continue;
+        const candidateDir = path.posix.join('src/components', dirName, path.posix.dirname(subPath));
+        const normalizedDir = candidateDir.endsWith('/.') ? candidateDir.slice(0, -2) : candidateDir;
+        if (!paths.includes(normalizedDir) && fs.existsSync(path.join(rootDir, normalizedDir))) {
+          paths.push(normalizedDir);
+        }
+      }
+    }
+    unitPaths.set(unitId, paths);
+  }
+  return unitPaths;
+}
+
+const unitSourcePathsMap = collectUnitSourcePaths();
+
+function interpolateStringsDeep(value, counts) {
+  if (typeof value === 'string') {
+    return value
+      .replace(/\{\{UNIT_COUNT\}\}/g, String(counts.unitCount))
+      .replace(/\{\{SUBJECT_COUNT\}\}/g, String(counts.subjectCount))
+      .replace(/\{\{EXERCISE_COUNT\}\}/g, String(counts.exerciseCount))
+      .replace(/\{\{SUBJECT_UNITS:([a-z0-9-]+)\}\}/g, (_m, id) =>
+        String(counts.subjectUnitCounts[id] ?? 0)
+      );
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => interpolateStringsDeep(item, counts));
+  }
+  if (value && typeof value === 'object') {
+    const out = {};
+    for (const [k, v] of Object.entries(value)) {
+      out[k] = interpolateStringsDeep(v, counts);
+    }
+    return out;
+  }
+  return value;
+}
+
 function loadCatalogForLocale(locale) {
   const homeFile = locale === 'en' ? 'seoHomeCatalog.en.json' : 'seoHomeCatalog.json';
   const unitsFile = locale === 'en' ? 'seoUnitsCatalog.en.json' : 'seoUnitsCatalog.json';
@@ -17,15 +88,33 @@ function loadCatalogForLocale(locale) {
   const unitsCatalog = JSON.parse(
     fs.readFileSync(path.join(rootDir, 'src', 'data', unitsFile), 'utf8')
   );
-  return {
-    ...homeCatalog,
-    routes: {
-      ...homeCatalog.routes,
-      ...unitsCatalog.routes,
-    },
-    units: unitsCatalog.units,
-    unitFaqs: unitsCatalog.unitFaqs,
+  const subjectIds = Object.keys(homeCatalog.subjects);
+  const unitEntries = Object.entries(unitsCatalog.units);
+  const subjectUnitCounts = {};
+  for (const sid of subjectIds) subjectUnitCounts[sid] = 0;
+  for (const [, u] of unitEntries) {
+    subjectUnitCounts[u.subjectId] = (subjectUnitCounts[u.subjectId] ?? 0) + 1;
+  }
+  const counts = {
+    subjectCount: subjectIds.length,
+    unitCount: unitEntries.length,
+    exerciseCount: 0,
+    subjectUnitCounts,
   };
+  const merged = interpolateStringsDeep(
+    {
+      ...homeCatalog,
+      lastModified: repoLatestDate,
+      routes: {
+        ...homeCatalog.routes,
+        ...unitsCatalog.routes,
+      },
+      units: unitsCatalog.units,
+      unitFaqs: unitsCatalog.unitFaqs,
+    },
+    counts
+  );
+  return merged;
 }
 
 const catalogs = {
@@ -66,35 +155,53 @@ function buildDescriptorsForLocale(locale, catalog, buildRouteSeoData) {
   const isEn = locale === 'en';
   const homeHref = isEn ? '/en' : '/';
   const homeLabel = isEn ? 'Home' : 'ホーム';
-  const refHref = isEn ? '/en/reference' : '/reference';
   const refLabel = isEn ? 'Formulas & Unit Converter' : '公式チートシート・単位換算';
-  const legalHref = isEn ? '/en/legal' : '/legal';
   const legalLabel = isEn
     ? 'Terms, Disclaimer, Privacy, Ethics & Accessibility'
     : '利用規約・免責事項・プライバシーポリシー・技術者倫理・アクセシビリティ方針';
 
+  const maxDate = (dates) => dates.filter(Boolean).sort().at(-1) || repoLatestDate;
+  const unitLastModMap = new Map();
+  for (const [unitId] of allUnits) {
+    const srcPaths = unitSourcePathsMap.get(unitId) ?? [];
+    unitLastModMap.set(unitId, resolveGitLastModForPaths(srcPaths, repoLatestDate));
+  }
+  const subjectLastModMap = new Map();
+  for (const subjectId of Object.keys(catalog.subjects)) {
+    const subjUnitDates = allUnits
+      .filter(([, uMeta]) => uMeta.subjectId === subjectId)
+      .map(([unitId]) => unitLastModMap.get(unitId));
+    const catalogDate = resolveGitLastModForPaths(['src/data/subjectCatalog.ts'], repoLatestDate);
+    subjectLastModMap.set(subjectId, maxDate([...subjUnitDates, catalogDate]));
+  }
+  const homeLastMod = maxDate([
+    ...Array.from(unitLastModMap.values()),
+    resolveGitLastModForPaths(['src/components/PortalHome.tsx', 'src/components/PortalHeader.tsx'], repoLatestDate),
+  ]);
+  const legalLastMod = resolveGitLastModForPaths(['src/components/LegalPage.tsx'], repoLatestDate);
+  const refLastMod = resolveGitLastModForPaths(['src/components/ReferencePage.tsx'], repoLatestDate);
+
   // 1. Home ("/" or "/en")
   {
-    const seo = buildRouteSeoData('home', 'all', siteUrl, locale);
+    const seo = buildRouteSeoData('home', 'all', siteUrl, locale, homeLastMod);
 
     routes.push({
       ...seo,
       outputFile: routePathToDistFile(seo.path),
-      priority: '1.0',
-      changefreq: 'weekly',
+      lastmod: homeLastMod,
       useReactSsr: true,
     });
   }
 
   // 2. Subject pages ("/subject/<id>" or "/en/subject/<id>")
   for (const subjectId of Object.keys(catalog.subjects)) {
-    const seo = buildRouteSeoData('home', subjectId, siteUrl, locale);
+    const subjectLastMod = subjectLastModMap.get(subjectId) ?? repoLatestDate;
+    const seo = buildRouteSeoData('home', subjectId, siteUrl, locale, subjectLastMod);
 
     routes.push({
       ...seo,
       outputFile: routePathToDistFile(seo.path),
-      priority: '0.8',
-      changefreq: 'weekly',
+      lastmod: subjectLastMod,
       useReactSsr: true,
     });
   }
@@ -103,7 +210,8 @@ function buildDescriptorsForLocale(locale, catalog, buildRouteSeoData) {
   for (const [unitId, uMeta] of allUnits) {
     const sMeta = catalog.subjects[uMeta.subjectId];
     const faqs = catalog.unitFaqs[unitId] ?? [];
-    const seo = buildRouteSeoData(unitId, uMeta.subjectId, siteUrl, locale);
+    const unitLastMod = unitLastModMap.get(unitId) ?? repoLatestDate;
+    const seo = buildRouteSeoData(unitId, uMeta.subjectId, siteUrl, locale, unitLastMod);
 
     const formulaItems = uMeta.keyFormulas
       .map(
@@ -157,8 +265,7 @@ function buildDescriptorsForLocale(locale, catalog, buildRouteSeoData) {
     routes.push({
       ...seo,
       outputFile: routePathToDistFile(seo.path),
-      priority: '0.9',
-      changefreq: 'weekly',
+      lastmod: unitLastMod,
       rootHtml,
       useReactSsr: false,
     });
@@ -167,7 +274,7 @@ function buildDescriptorsForLocale(locale, catalog, buildRouteSeoData) {
   // 4. Legal page ("/legal" or "/en/legal")
   {
     const meta = catalog.routes.legal;
-    const seo = buildRouteSeoData('legal', 'all', siteUrl, locale);
+    const seo = buildRouteSeoData('legal', 'all', siteUrl, locale, legalLastMod);
 
     const objItems = meta.learningObjectives
       .map((obj) => `<li>${escapeHtml(obj)}</li>`)
@@ -192,8 +299,7 @@ function buildDescriptorsForLocale(locale, catalog, buildRouteSeoData) {
     routes.push({
       ...seo,
       outputFile: routePathToDistFile(seo.path),
-      priority: '0.4',
-      changefreq: 'monthly',
+      lastmod: legalLastMod,
       rootHtml,
       useReactSsr: false,
     });
@@ -202,7 +308,7 @@ function buildDescriptorsForLocale(locale, catalog, buildRouteSeoData) {
   // 5. Reference page ("/reference" or "/en/reference")
   {
     const meta = catalog.routes.reference;
-    const seo = buildRouteSeoData('reference', 'all', siteUrl, locale);
+    const seo = buildRouteSeoData('reference', 'all', siteUrl, locale, refLastMod);
 
     const objItems = meta.learningObjectives
       .map((obj) => `<li>${escapeHtml(obj)}</li>`)
@@ -227,8 +333,7 @@ function buildDescriptorsForLocale(locale, catalog, buildRouteSeoData) {
     routes.push({
       ...seo,
       outputFile: routePathToDistFile(seo.path),
-      priority: '0.7',
-      changefreq: 'monthly',
+      lastmod: refLastMod,
       rootHtml,
       useReactSsr: false,
     });
@@ -458,12 +563,10 @@ function generateSitemapXml(routes) {
     <xhtml:link rel="alternate" hreflang="en" href="${escapeHtml(r.alternateUrls.en)}" />
     <xhtml:link rel="alternate" hreflang="x-default" href="${escapeHtml(r.alternateUrls.ja)}" />`
         : '';
-      const lastmod = catalogs[r.locale]?.lastModified || catalogs.ja.lastModified;
+      const lastmod = r.lastmod || repoLatestDate;
       return `  <url>
     <loc>${escapeHtml(r.canonicalUrl)}</loc>${altLinks}
     <lastmod>${lastmod}</lastmod>
-    <changefreq>${r.changefreq}</changefreq>
-    <priority>${r.priority}</priority>
   </url>`;
     })
     .join('\n');
@@ -478,21 +581,39 @@ ${entries}
 function generateRobotsTxt() {
   return `User-agent: *
 Allow: /
+Disallow: /api/
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /api/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /api/
 
 User-agent: GPTBot
 Allow: /
+Disallow: /api/
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /api/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /api/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /api/
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /api/
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /api/
 
 Sitemap: ${siteUrl}/sitemap.xml
 `;
@@ -889,12 +1010,20 @@ function verifyGeneratedOutputs(routes, notFoundDescriptors) {
     }
   }
 
-  // 2. Route-level SEO/SSR/JSON-LD invariants (JA + EN)
+  // 2. Route-level SEO/SSR/JSON-LD/Heading invariants (JA + EN)
   const seenTitles = new Set();
+  const seenDescriptions = new Set();
   const seenCanonicals = new Set();
+  const expectedSitemapUrls = new Set();
+  const expectedDateByUrl = new Map();
+  const staleHardcodedDate = '2026-12-05';
+
   for (const r of routes) {
     const html = fs.readFileSync(r.outputFile, 'utf8');
     const catalog = catalogs[r.locale];
+    expectedSitemapUrls.add(r.canonicalUrl);
+    expectedDateByUrl.set(r.canonicalUrl, r.lastmod);
+
     if (!html.includes(`<html lang="${r.locale}">`)) {
       throw new Error(`Expected <html lang="${r.locale}"> in ${r.outputFile}`);
     }
@@ -905,6 +1034,85 @@ function verifyGeneratedOutputs(routes, notFoundDescriptors) {
     ) {
       throw new Error(`Missing hreflang alternate links in ${r.outputFile}`);
     }
+    if (r.title.includes('{{') || r.description.includes('{{')) {
+      throw new Error(`Uninterpolated count token in title/description for ${r.outputFile}`);
+    }
+
+    // Heading outline check: parse heading tags directly while skipping <script>/<style> blocks
+    // (avoids regex-based HTML stripping flagged by CodeQL).
+    const lowerHtml = html.toLowerCase();
+    const bodyStart = lowerHtml.indexOf('<body');
+    const bodyOpenEnd = bodyStart === -1 ? -1 : html.indexOf('>', bodyStart);
+    const bodyEnd = lowerHtml.lastIndexOf('</body>');
+    const scanStart = bodyOpenEnd === -1 ? 0 : bodyOpenEnd + 1;
+    const scanEnd = bodyEnd === -1 || bodyEnd < scanStart ? html.length : bodyEnd;
+    const headings = [];
+    let cursor = scanStart;
+    while (cursor < scanEnd) {
+      const lt = html.indexOf('<', cursor);
+      if (lt === -1 || lt >= scanEnd) break;
+      if (html.startsWith('<!--', lt)) {
+        const cEnd = html.indexOf('-->', lt + 4);
+        cursor = cEnd === -1 ? scanEnd : cEnd + 3;
+        continue;
+      }
+      if (
+        lowerHtml.startsWith('<script', lt) &&
+        (lowerHtml[lt + 7] === '>' || /\s/.test(lowerHtml[lt + 7] ?? ''))
+      ) {
+        const closeTag = lowerHtml.indexOf('</script', lt + 7);
+        const closeEnd = closeTag === -1 ? -1 : html.indexOf('>', closeTag + 8);
+        cursor = closeEnd === -1 ? scanEnd : closeEnd + 1;
+        continue;
+      }
+      if (
+        lowerHtml.startsWith('<style', lt) &&
+        (lowerHtml[lt + 6] === '>' || /\s/.test(lowerHtml[lt + 6] ?? ''))
+      ) {
+        const closeTag = lowerHtml.indexOf('</style', lt + 6);
+        const closeEnd = closeTag === -1 ? -1 : html.indexOf('>', closeTag + 7);
+        cursor = closeEnd === -1 ? scanEnd : closeEnd + 1;
+        continue;
+      }
+      const ch1 = lowerHtml[lt + 1];
+      const ch2 = lowerHtml[lt + 2];
+      const ch3 = lowerHtml[lt + 3];
+      if (ch1 === 'h' && ch2 >= '1' && ch2 <= '6' && (ch3 === '>' || /\s/.test(ch3 ?? ''))) {
+        headings.push(Number(ch2));
+      }
+      cursor = lt + 1;
+    }
+    const h1Count = headings.filter((lvl) => lvl === 1).length;
+    if (h1Count !== 1) {
+      throw new Error(`Expected exactly 1 <h1> in ${r.outputFile}, found ${h1Count}`);
+    }
+    if (headings[0] !== 1) {
+      throw new Error(
+        `Heading <h${headings[0]}> appears before <h1> in ${r.outputFile} (outline: ${headings.join(',')})`
+      );
+    }
+    for (let i = 1; i < headings.length; i += 1) {
+      if (headings[i] > headings[i - 1] + 1) {
+        throw new Error(
+          `Skipped heading level <h${headings[i - 1]}> -> <h${headings[i]}> in ${r.outputFile}`
+        );
+      }
+    }
+
+    // Metadata length bounds (JA vs EN)
+    const isEn = r.locale === 'en';
+    const maxTitleLen = isEn ? 65 : 45;
+    const minDescLen = isEn ? 115 : 65;
+    const maxDescLen = isEn ? 160 : 125;
+    if (r.title.length > maxTitleLen) {
+      throw new Error(`<title> too long (${r.title.length} > ${maxTitleLen}) in ${r.outputFile}: ${r.title}`);
+    }
+    if (r.description.length < minDescLen || r.description.length > maxDescLen) {
+      throw new Error(
+        `<meta description> length out of range (${r.description.length}, expected ${minDescLen}-${maxDescLen}) in ${r.outputFile}: ${r.description}`
+      );
+    }
+
     const isHome = r.path === '/' || r.path === '/en';
     if (isHome) {
       if (!html.includes(`data-ssr-path="${r.path}"`) || !html.includes('app-notice-banner')) {
@@ -917,11 +1125,35 @@ function verifyGeneratedOutputs(routes, notFoundDescriptors) {
         throw new Error(`Missing site name or 96x96 favicon signal in ${r.outputFile}`);
       }
     }
+    if (r.path.startsWith('/unit/') || r.path.startsWith('/en/unit/')) {
+      const mdLinkMatch = html.match(
+        /<link\b[^>]*rel="alternate"[^>]*type="text\/markdown"[^>]*href="([^"]+)"/i
+      );
+      if (!mdLinkMatch || !mdLinkMatch[1].endsWith(`${r.path}.md`)) {
+        throw new Error(
+          `Unit page ${r.outputFile} must link alternate text/markdown to ${r.path}.md (found ${mdLinkMatch?.[1]})`
+        );
+      }
+    }
     for (const { attrs, body } of extractScriptElements(html)) {
       if (/type\s*=\s*["']application\/ld\+json["']/i.test(attrs)) {
+        if (body.includes(staleHardcodedDate)) {
+          throw new Error(`Stale hardcoded date ${staleHardcodedDate} in JSON-LD of ${r.outputFile}`);
+        }
         const parsedLd = JSON.parse(body);
         const graph = Array.isArray(parsedLd['@graph']) ? parsedLd['@graph'] : [parsedLd];
         const webSiteNodes = graph.filter((node) => node && node['@type'] === 'WebSite');
+        const datedNodes = graph.filter((node) => node && typeof node.dateModified === 'string');
+        if (datedNodes.length === 0) {
+          throw new Error(`Missing dateModified in JSON-LD of ${r.outputFile}`);
+        }
+        for (const dn of datedNodes) {
+          if (dn.dateModified !== r.lastmod) {
+            throw new Error(
+              `JSON-LD dateModified (${dn.dateModified}) != route lastmod (${r.lastmod}) in ${r.outputFile}`
+            );
+          }
+        }
         if (isHome) {
           if (
             webSiteNodes.length !== 1 ||
@@ -941,13 +1173,82 @@ function verifyGeneratedOutputs(routes, notFoundDescriptors) {
       throw new Error(`Duplicate <title> detected: ${r.title}`);
     }
     seenTitles.add(r.title);
+    if (seenDescriptions.has(r.description)) {
+      throw new Error(`Duplicate <meta name="description"> detected: ${r.description}`);
+    }
+    seenDescriptions.add(r.description);
     if (seenCanonicals.has(r.canonicalUrl)) {
       throw new Error(`Duplicate canonical URL detected: ${r.canonicalUrl}`);
     }
     seenCanonicals.add(r.canonicalUrl);
   }
 
-  // 3. Localized 404 invariants (JA + EN)
+  // 3. sitemap.xml invariants (no changefreq/priority, no stale date, exact 1:1 URL & lastmod parity)
+  const sitemapText = fs.readFileSync(path.join(distDir, 'sitemap.xml'), 'utf8');
+  if (sitemapText.includes('<changefreq>') || sitemapText.includes('<priority>')) {
+    throw new Error('dist/sitemap.xml must not include deprecated <changefreq> or <priority> tags');
+  }
+  if (sitemapText.includes(staleHardcodedDate)) {
+    throw new Error(`dist/sitemap.xml must not contain stale hardcoded date ${staleHardcodedDate}`);
+  }
+  const urlBlocks = [...sitemapText.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((m) => m[1]);
+  if (urlBlocks.length !== expectedSitemapUrls.size) {
+    throw new Error(
+      `dist/sitemap.xml URL count (${urlBlocks.length}) != prerendered routes (${expectedSitemapUrls.size})`
+    );
+  }
+  for (const block of urlBlocks) {
+    const loc = block.match(/<loc>([^<]+)<\/loc>/)?.[1];
+    const lastmod = block.match(/<lastmod>([^<]+)<\/lastmod>/)?.[1];
+    if (!loc || !expectedSitemapUrls.has(loc)) {
+      throw new Error(`Unexpected <loc> in dist/sitemap.xml: ${loc}`);
+    }
+    if (!lastmod || lastmod !== expectedDateByUrl.get(loc)) {
+      throw new Error(
+        `Mismatched <lastmod> for ${loc}: sitemap=${lastmod}, expected=${expectedDateByUrl.get(loc)}`
+      );
+    }
+  }
+
+  // 4. robots.txt invariants
+  const robotsText = fs.readFileSync(path.join(distDir, 'robots.txt'), 'utf8');
+  if (!robotsText.includes('Disallow: /api/')) {
+    throw new Error('dist/robots.txt must include Disallow: /api/');
+  }
+  for (const bot of [
+    'OAI-SearchBot',
+    'ChatGPT-User',
+    'GPTBot',
+    'ClaudeBot',
+    'Claude-SearchBot',
+    'PerplexityBot',
+    'Google-Extended',
+    'Applebot-Extended',
+  ]) {
+    if (!robotsText.includes(`User-agent: ${bot}`)) {
+      throw new Error(`dist/robots.txt missing User-agent: ${bot}`);
+    }
+  }
+
+  // 5. llms.txt & llms-full.txt drift invariants
+  const expectedUnitCount = Object.keys(catalogs.ja.units).length;
+  for (const rel of ['llms.txt', 'llms-full.txt', 'en/llms.txt', 'en/llms-full.txt']) {
+    const text = fs.readFileSync(path.join(distDir, rel), 'utf8');
+    if (text.includes('{{')) {
+      throw new Error(`Uninterpolated count token remains in dist/${rel}`);
+    }
+    if (/全16単元|計16単元|\b16 units\b/i.test(text)) {
+      throw new Error(`Stale 16-unit count detected in dist/${rel}`);
+    }
+    if (rel === 'llms.txt' && !text.includes(`全${expectedUnitCount}単元`)) {
+      throw new Error(`dist/${rel} missing expected unit count 全${expectedUnitCount}単元`);
+    }
+    if (rel === 'en/llms.txt' && !text.includes(`${expectedUnitCount} units`)) {
+      throw new Error(`dist/${rel} missing expected unit count ${expectedUnitCount} units`);
+    }
+  }
+
+  // 6. Localized 404 invariants (JA + EN)
   for (const notFoundDesc of notFoundDescriptors) {
     const notFoundHtml = fs.readFileSync(notFoundDesc.outputFile, 'utf8');
     if (!notFoundHtml.includes('content="noindex, nofollow"')) {

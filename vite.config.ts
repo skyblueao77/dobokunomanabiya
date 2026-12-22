@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import type { IncomingMessage, ServerResponse } from 'node:http'
@@ -15,6 +16,35 @@ import {
   projectPortalHomeUi,
   type RawPortalHomeCatalog,
 } from './src/data/seoHomeUiProjection.ts'
+import { SUBJECT_CATALOG } from './src/data/subjectCatalog.ts'
+import { buildSeoCatalogCounts, interpolateSeoCounts } from './src/utils/seoCountTokens.ts'
+
+function resolveGitLastModifiedDate(): string {
+  try {
+    const out = execFileSync('git', ['log', '-1', '--format=%cs'], {
+      cwd: path.dirname(fileURLToPath(import.meta.url)),
+      encoding: 'utf8',
+    }).trim()
+    if (/^\d{4}-\d{2}-\d{2}$/.test(out)) return out
+  } catch {
+    // Fallback to current UTC date when git metadata is unavailable
+  }
+  return new Date().toISOString().slice(0, 10)
+}
+
+function readSeoCountsFromRegistry() {
+  const regPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'src/data/unitRegistry.ts')
+  const regText = fs.readFileSync(regPath, 'utf8')
+  const listSection = regText.split('export const UNIT_LOADERS')[0] ?? regText
+  const units = Array.from(listSection.matchAll(/subjectId:\s*'([a-z0-9-]+)'/g)).map((m) => ({
+    subjectId: m[1],
+    exerciseCount: 0,
+  }))
+  return buildSeoCatalogCounts(SUBJECT_CATALOG, units)
+}
+
+const APP_LAST_MODIFIED = resolveGitLastModifiedDate()
+const SEO_COUNTS = readSeoCountsFromRegistry()
 
 function feedbackApiMockPlugin(): Plugin {
   const attachMiddleware = (middlewares: {
@@ -140,6 +170,26 @@ function katexFontDisplaySwapPlugin(): Plugin {
   }
 }
 
+function interpolateProjectedHomeUi(ui: ReturnType<typeof projectPortalHomeUi>) {
+  return {
+    ...ui,
+    home: {
+      ...ui.home,
+      lead: interpolateSeoCounts(ui.home.lead, SEO_COUNTS),
+    },
+    subjects: Object.fromEntries(
+      Object.entries(ui.subjects).map(([k, v]) => [
+        k,
+        v ? { ...v, lead: interpolateSeoCounts(v.lead, SEO_COUNTS) } : v,
+      ])
+    ),
+    portalFaqs: ui.portalFaqs.map((faq) => ({
+      question: interpolateSeoCounts(faq.question, SEO_COUNTS),
+      answer: interpolateSeoCounts(faq.answer, SEO_COUNTS),
+    })),
+  }
+}
+
 function pruneSeoHomeUiPlugin(): Plugin {
   const rootDir = path.dirname(fileURLToPath(import.meta.url))
   const jaPath = path.resolve(rootDir, 'src/data/seoHomeCatalog.json')
@@ -157,8 +207,8 @@ function pruneSeoHomeUiPlugin(): Plugin {
       this.addWatchFile(enPath)
       const jaRaw = JSON.parse(fs.readFileSync(jaPath, 'utf8')) as RawPortalHomeCatalog
       const enRaw = JSON.parse(fs.readFileSync(enPath, 'utf8')) as RawPortalHomeCatalog
-      const jaUi = projectPortalHomeUi(jaRaw)
-      const enUi = projectPortalHomeUi(enRaw)
+      const jaUi = interpolateProjectedHomeUi(projectPortalHomeUi(jaRaw))
+      const enUi = interpolateProjectedHomeUi(projectPortalHomeUi(enRaw))
       return {
         code: [
           `const PORTAL_HOME_UI_JA = ${JSON.stringify(jaUi)};`,
@@ -176,6 +226,9 @@ function pruneSeoHomeUiPlugin(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig({
+  define: {
+    __APP_LAST_MODIFIED__: JSON.stringify(APP_LAST_MODIFIED),
+  },
   plugins: [
     pruneSeoHomeUiPlugin(),
     feedbackApiMockPlugin(),
