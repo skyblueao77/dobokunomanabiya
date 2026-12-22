@@ -534,10 +534,12 @@ export function App({ initialLocation }: AppProps = {}) {
                 />
               )}
               {activeUnit && (
-                <div className="mt-6 deferred-section">
+                <div className="mt-6">
                   <UnitFaqSection
                     unitId={activeUnit.id}
                     onOpenFeedback={(override) => openFeedback(override)}
+                    onNavigateUnit={(targetId) => navigate(targetId)}
+                    onOpenReference={() => navigate('reference')}
                   />
                 </div>
               )}
