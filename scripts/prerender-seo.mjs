@@ -1038,12 +1038,50 @@ function verifyGeneratedOutputs(routes, notFoundDescriptors) {
       throw new Error(`Uninterpolated count token in title/description for ${r.outputFile}`);
     }
 
-    // Heading outline check: exactly one <h1>, no <h2>-<h6> before <h1>, no skipped levels
-    const bodyMatch = html.match(/<body[^>]*>([\s\S]*)<\/body>/i);
-    const bodyNoScripts = (bodyMatch ? bodyMatch[1] : html)
-      .replace(/<script[\s\S]*?<\/script>/gi, '')
-      .replace(/<style[\s\S]*?<\/style>/gi, '');
-    const headings = [...bodyNoScripts.matchAll(/<h([1-6])\b[^>]*>/gi)].map((m) => Number(m[1]));
+    // Heading outline check: parse heading tags directly while skipping <script>/<style> blocks
+    // (avoids regex-based HTML stripping flagged by CodeQL).
+    const lowerHtml = html.toLowerCase();
+    const bodyStart = lowerHtml.indexOf('<body');
+    const bodyOpenEnd = bodyStart === -1 ? -1 : html.indexOf('>', bodyStart);
+    const bodyEnd = lowerHtml.lastIndexOf('</body>');
+    const scanStart = bodyOpenEnd === -1 ? 0 : bodyOpenEnd + 1;
+    const scanEnd = bodyEnd === -1 || bodyEnd < scanStart ? html.length : bodyEnd;
+    const headings = [];
+    let cursor = scanStart;
+    while (cursor < scanEnd) {
+      const lt = html.indexOf('<', cursor);
+      if (lt === -1 || lt >= scanEnd) break;
+      if (html.startsWith('<!--', lt)) {
+        const cEnd = html.indexOf('-->', lt + 4);
+        cursor = cEnd === -1 ? scanEnd : cEnd + 3;
+        continue;
+      }
+      if (
+        lowerHtml.startsWith('<script', lt) &&
+        (lowerHtml[lt + 7] === '>' || /\s/.test(lowerHtml[lt + 7] ?? ''))
+      ) {
+        const closeTag = lowerHtml.indexOf('</script', lt + 7);
+        const closeEnd = closeTag === -1 ? -1 : html.indexOf('>', closeTag + 8);
+        cursor = closeEnd === -1 ? scanEnd : closeEnd + 1;
+        continue;
+      }
+      if (
+        lowerHtml.startsWith('<style', lt) &&
+        (lowerHtml[lt + 6] === '>' || /\s/.test(lowerHtml[lt + 6] ?? ''))
+      ) {
+        const closeTag = lowerHtml.indexOf('</style', lt + 6);
+        const closeEnd = closeTag === -1 ? -1 : html.indexOf('>', closeTag + 7);
+        cursor = closeEnd === -1 ? scanEnd : closeEnd + 1;
+        continue;
+      }
+      const ch1 = lowerHtml[lt + 1];
+      const ch2 = lowerHtml[lt + 2];
+      const ch3 = lowerHtml[lt + 3];
+      if (ch1 === 'h' && ch2 >= '1' && ch2 <= '6' && (ch3 === '>' || /\s/.test(ch3 ?? ''))) {
+        headings.push(Number(ch2));
+      }
+      cursor = lt + 1;
+    }
     const h1Count = headings.filter((lvl) => lvl === 1).length;
     if (h1Count !== 1) {
       throw new Error(`Expected exactly 1 <h1> in ${r.outputFile}, found ${h1Count}`);
