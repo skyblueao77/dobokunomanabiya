@@ -263,6 +263,107 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     }
   });
 
+  it('negotiates Markdown responses for Accept: text/markdown with Vary: Accept and canonical Link header', async () => {
+    const originalRewriter = (globalThis as { HTMLRewriter?: unknown }).HTMLRewriter;
+    class MockHTMLRewriter {
+      on() {
+        return this;
+      }
+      transform(res: Response) {
+        return res;
+      }
+    }
+    (globalThis as { HTMLRewriter?: unknown }).HTMLRewriter = MockHTMLRewriter;
+    try {
+      const mockAssets = {
+        ASSETS: {
+          fetch: async (req: Request) => {
+            const p = new URL(req.url).pathname;
+            if (p === '/llms-full.txt') {
+              return new Response('# 土木の学び舎', {
+                status: 200,
+                headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+              });
+            }
+            if (p === '/en/unit/mohr-circle.md') {
+              return new Response("# Mohr's Circle", {
+                status: 200,
+                headers: { 'Content-Type': 'text/markdown; charset=utf-8' },
+              });
+            }
+            if (p === '/unit/mohr-circle') {
+              return new Response('<!doctype html><html lang="ja"><body>HTML</body></html>', {
+                status: 200,
+                headers: { 'Content-Type': 'text/html; charset=utf-8' },
+              });
+            }
+            if (p === '/404.html') {
+              return new Response('<!doctype html><html lang="ja"><body>404</body></html>', {
+                status: 200,
+                headers: { 'Content-Type': 'text/html; charset=utf-8' },
+              });
+            }
+            return new Response('Not Found', { status: 404 });
+          },
+        },
+      };
+
+      // Explicit Markdown preference on home
+      const mdHome = await worker.fetch(
+        new Request(`${PROD_ORIGIN}/`, { headers: { Accept: 'text/markdown' } }),
+        mockAssets
+      );
+      expect(mdHome.status).toBe(200);
+      expect(mdHome.headers.get('Content-Type')).toBe('text/markdown; charset=utf-8');
+      expect(mdHome.headers.get('Vary')).toContain('Accept');
+      expect(mdHome.headers.get('Link')).toBe(`<${PROD_ORIGIN}/>; rel="canonical"`);
+      expect(await mdHome.text()).toContain('# 土木の学び舎');
+
+      // Explicit Markdown preference on EN unit
+      const mdUnit = await worker.fetch(
+        new Request(`${PROD_ORIGIN}/en/unit/mohr-circle`, {
+          headers: { Accept: 'text/markdown;q=1.0, text/html;q=0.5' },
+        }),
+        mockAssets
+      );
+      expect(mdUnit.status).toBe(200);
+      expect(mdUnit.headers.get('Content-Type')).toBe('text/markdown; charset=utf-8');
+      expect(mdUnit.headers.get('Link')).toBe(
+        `<${PROD_ORIGIN}/en/unit/mohr-circle>; rel="canonical"`
+      );
+
+      // Browser Accept preferring HTML still returns HTML with Vary: Accept and nonce CSP
+      const htmlUnit = await worker.fetch(
+        new Request(`${PROD_ORIGIN}/unit/mohr-circle`, {
+          headers: { Accept: 'text/html,application/xhtml+xml,text/markdown;q=0.5,*/*;q=0.8' },
+        }),
+        mockAssets
+      );
+      expect(htmlUnit.status).toBe(200);
+      expect(htmlUnit.headers.get('Content-Type')).toBe('text/html; charset=utf-8');
+      expect(htmlUnit.headers.get('Vary')).toContain('Accept');
+      expect(htmlUnit.headers.get('Cache-Control')).toBe('private, no-cache, must-revalidate');
+
+      // Non-existent unit slug under Accept: text/markdown returns 404 (not soft-404)
+      const missingMd = await worker.fetch(
+        new Request(`${PROD_ORIGIN}/unit/does-not-exist`, {
+          headers: { Accept: 'text/markdown' },
+        }),
+        mockAssets
+      );
+      expect(missingMd.status).toBe(404);
+
+      // Missing /manifest.json returns 404 (not soft-404)
+      const missingManifest = await worker.fetch(
+        new Request(`${PROD_ORIGIN}/manifest.json`),
+        mockAssets
+      );
+      expect(missingManifest.status).toBe(404);
+    } finally {
+      (globalThis as { HTMLRewriter?: unknown }).HTMLRewriter = originalRewriter;
+    }
+  });
+
   it('handles POST /api/feedback with validation, PII masking, structured logs, and security headers', async () => {
     const logs: string[] = [];
     const origLog = console.log;

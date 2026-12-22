@@ -477,7 +477,59 @@ function stripConditionalRequestHeaders(request) {
   });
 }
 
-function rewriteHtmlWithNonce(response, statusOverride) {
+function parseAcceptQuality(acceptHeader, targetType) {
+  if (!acceptHeader) return 0;
+  let best = 0;
+  for (const rawPart of acceptHeader.split(',')) {
+    const part = rawPart.trim();
+    if (!part) continue;
+    const [rawType, ...params] = part.split(';');
+    const type = rawType.trim().toLowerCase();
+    if (type !== targetType) continue;
+    let q = 1;
+    for (const p of params) {
+      const m = p.trim().match(/^q\s*=\s*([0-9.]+)$/i);
+      if (m) {
+        const parsed = Number(m[1]);
+        if (Number.isFinite(parsed)) q = Math.max(0, Math.min(1, parsed));
+      }
+    }
+    if (q > best) best = q;
+  }
+  return best;
+}
+
+export function prefersMarkdownResponse(request) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') return false;
+  const accept = request.headers.get('Accept');
+  if (!accept || !accept.toLowerCase().includes('text/markdown')) return false;
+  const mdQ = parseAcceptQuality(accept, 'text/markdown');
+  if (mdQ <= 0) return false;
+  const htmlQ = parseAcceptQuality(accept, 'text/html');
+  return mdQ >= htmlQ;
+}
+
+export function resolveMarkdownAlternatePath(pathname) {
+  if (pathname === '/') return '/llms-full.txt';
+  if (pathname === '/en') return '/en/llms-full.txt';
+  if (/^\/unit\/[a-z0-9-]+$/.test(pathname)) return `${pathname}.md`;
+  if (/^\/en\/unit\/[a-z0-9-]+$/.test(pathname)) return `${pathname}.md`;
+  return null;
+}
+
+function appendVaryAccept(headers) {
+  const existing = headers.get('Vary');
+  if (!existing) {
+    headers.set('Vary', 'Accept');
+    return;
+  }
+  const tokens = existing.split(',').map((t) => t.trim().toLowerCase());
+  if (!tokens.includes('accept')) {
+    headers.set('Vary', `${existing}, Accept`);
+  }
+}
+
+function rewriteHtmlWithNonce(response, statusOverride, varyAccept = false) {
   const nonce = generateNonce();
   const headers = new Headers(response.headers);
   for (const [key, value] of Object.entries(BASE_SECURITY_HEADERS)) {
@@ -492,6 +544,9 @@ function rewriteHtmlWithNonce(response, statusOverride) {
   headers.set('Cache-Control', 'private, no-cache, must-revalidate');
   headers.delete('ETag');
   headers.delete('Last-Modified');
+  if (varyAccept) {
+    appendVaryAccept(headers);
+  }
 
   const rewritten = new HTMLRewriter()
     .on('script', {
@@ -547,6 +602,52 @@ export default {
       });
     }
 
+    const mdAlternatePath = resolveMarkdownAlternatePath(url.pathname);
+    if (mdAlternatePath && prefersMarkdownResponse(request)) {
+      const mdReq = new Request(new URL(mdAlternatePath, url.origin), {
+        method: request.method === 'HEAD' ? 'HEAD' : 'GET',
+        headers: request.headers,
+      });
+      const mdRes = await env.ASSETS.fetch(mdReq);
+      if (mdRes.ok) {
+        const canonicalHtmlUrl = `${url.origin}${url.pathname}`;
+        const mdHeaders = new Headers(mdRes.headers);
+        for (const [key, value] of Object.entries(BASE_SECURITY_HEADERS)) {
+          if (!mdHeaders.has(key)) {
+            mdHeaders.set(key, value);
+          }
+        }
+        mdHeaders.set('Content-Type', 'text/markdown; charset=utf-8');
+        mdHeaders.set('Link', `<${canonicalHtmlUrl}>; rel="canonical"`);
+        mdHeaders.set('Cache-Control', 'public, max-age=3600');
+        appendVaryAccept(mdHeaders);
+        return new Response(request.method === 'HEAD' ? null : mdRes.body, {
+          status: mdRes.status,
+          headers: mdHeaders,
+        });
+      }
+      const notFoundPath =
+        url.pathname === '/en' || url.pathname.startsWith('/en/') ? '/en/404.html' : '/404.html';
+      const notFoundRes = await env.ASSETS.fetch(
+        stripConditionalRequestHeaders(
+          new Request(new URL(notFoundPath, url.origin), {
+            method: request.method === 'HEAD' ? 'HEAD' : 'GET',
+            headers: request.headers,
+          })
+        )
+      );
+      if (notFoundRes.ok) {
+        return rewriteHtmlWithNonce(notFoundRes, 404, true);
+      }
+      return new Response('Not Found', {
+        status: 404,
+        headers: buildWorkerHeaders({
+          'Content-Type': 'text/plain; charset=utf-8',
+          'Cache-Control': 'no-store',
+        }),
+      });
+    }
+
     // Markdown guides allow conditional caching; HTML documents must bypass 304 so
     // per-request CSP nonces in HTTP headers and <script> attributes always match.
     const isMarkdownAsset = url.pathname.endsWith('.md');
@@ -587,6 +688,6 @@ export default {
       );
     }
 
-    return rewriteHtmlWithNonce(assetRes);
+    return rewriteHtmlWithNonce(assetRes, undefined, mdAlternatePath !== null);
   },
 };

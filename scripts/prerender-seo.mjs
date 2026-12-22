@@ -206,12 +206,42 @@ function buildDescriptorsForLocale(locale, catalog, buildRouteSeoData) {
     });
   }
 
+  const getSignConventionText = (subjectId) => {
+    switch (subjectId) {
+      case 'soil':
+        return isEn
+          ? 'Japanese textbook standard: Compression positive (+), tension negative (−). Effective stress σ\' = σ − u.'
+          : '日本の標準教科書規約：圧縮正（＋）・引張負（−）。有効応力 σ\' = σ − u。';
+      case 'structural':
+        return isEn
+          ? 'Japanese textbook standard: Bending Moment Diagram (BMD) drawn on the tension side (positive downward); downward vertical deflection is positive.'
+          : '日本の標準教科書規約：曲げモーメント図 (BMD) は下側引張正（正値は下側・負値は上側に描画）、鉛直たわみは下向き正。';
+      case 'hydraulics':
+        return isEn
+          ? 'Standard gravity g = 9.80665 m/s²; downward channel bed slope I > 0 is positive.'
+          : '標準重力加速度 g = 9.80665 m/s²、下り勾配 I > 0 を正。';
+      case 'math-programming':
+        return isEn
+          ? 'Standard primal–dual optimality (cᵀx* = bᵀy*) and Hessian definiteness conventions (H ≻ 0 for strict local minimum).'
+          : '標準形主問題・双対問題の強双対性（cᵀx* = bᵀy*）およびヘッセ行列の正定値判定（H ≻ 0 で狭義極小）。';
+      default:
+        return isEn
+          ? 'Follows Japanese university/KOSEN civil engineering textbook conventions.'
+          : '日本の大学・高専の標準教科書規約に準拠しています。';
+    }
+  };
+
   // 3. Unit pages ("/unit/<id>" or "/en/unit/<id>")
   for (const [unitId, uMeta] of allUnits) {
     const sMeta = catalog.subjects[uMeta.subjectId];
     const faqs = catalog.unitFaqs[unitId] ?? [];
     const unitLastMod = unitLastModMap.get(unitId) ?? repoLatestDate;
     const seo = buildRouteSeoData(unitId, uMeta.subjectId, siteUrl, locale, unitLastMod);
+    const signConvention = getSignConventionText(uMeta.subjectId);
+    const siblingUnits = allUnits.filter(
+      ([id, meta]) => id !== unitId && meta.subjectId === uMeta.subjectId
+    );
+    const refPath = isEn ? '/en/reference' : '/reference';
 
     const formulaItems = uMeta.keyFormulas
       .map(
@@ -228,6 +258,13 @@ function buildDescriptorsForLocale(locale, catalog, buildRouteSeoData) {
           `<article class="app-surface-subtle rounded-lg p-3.5 space-y-1"><h3 class="text-sm font-bold">${escapeHtml(faq.question)}</h3><p class="text-xs sm:text-sm app-text-muted">${escapeHtml(faq.answer)}</p></article>`
       )
       .join('\n        ');
+    const relatedItems = [
+      ...siblingUnits.map(
+        ([, rel]) =>
+          `<li><a href="${escapeHtml(rel.path)}" class="underline">${escapeHtml(rel.shortTitle)}</a></li>`
+      ),
+      `<li><a href="${refPath}" class="underline font-semibold">${isEn ? 'Formula Cheat Sheet & Unit Converter' : '公式チートシート・単位換算'}</a></li>`,
+    ].join('\n        ');
 
     const rootHtml = `
       <header class="site-header border-b border-[var(--border-subtle)] bg-[var(--surface-card)]">
@@ -241,8 +278,13 @@ function buildDescriptorsForLocale(locale, catalog, buildRouteSeoData) {
         </aside>
         <article class="app-surface rounded-xl p-6 space-y-4">
           <h1 class="text-xl sm:text-2xl font-bold">${escapeHtml(uMeta.h1)}</h1>
+          <section aria-label="${isEn ? 'Summary (TL;DR)' : '概要（直接回答）'}" class="app-surface-subtle rounded-lg p-4 space-y-1">
+            <h2 class="text-sm font-bold">${isEn ? 'Summary (TL;DR)' : '概要（TL;DR）'}</h2>
+            <p class="text-sm app-text-muted">${escapeHtml(seo.description)}</p>
+          </section>
           <p class="text-sm app-text-muted">${escapeHtml(uMeta.lead)}</p>
-          <p class="text-xs app-text-muted">${isEn ? 'Level' : '対象水準'}：${escapeHtml(uMeta.educationalLevel)} ｜ Markdown：<a href="${escapeHtml(uMeta.markdownPath)}">${escapeHtml(uMeta.markdownPath)}</a></p>
+          <p class="text-xs app-text-muted"><strong>${isEn ? 'Sign Convention' : '採用符号規約'}</strong>：${escapeHtml(signConvention)}</p>
+          <p class="text-xs app-text-muted">${isEn ? 'Level' : '対象水準'}：${escapeHtml(uMeta.educationalLevel)} ｜ ${isEn ? 'Est. Time' : '所要目安'}：${escapeHtml(uMeta.timeRequired)} ｜ Markdown：<a href="${escapeHtml(uMeta.markdownPath)}">${escapeHtml(uMeta.markdownPath)}</a></p>
           <section class="space-y-2">
             <h2 class="text-base font-bold">${isEn ? 'Learning Objectives' : '学習目標'}</h2>
             <ul class="list-disc pl-5 space-y-1 text-sm app-text-muted">
@@ -259,6 +301,12 @@ function buildDescriptorsForLocale(locale, catalog, buildRouteSeoData) {
             <h2 class="text-base font-bold">${isEn ? 'Frequently Asked Questions (FAQ)' : 'よくある質問（FAQ）'}</h2>
         ${faqItems}
           </section>
+          <nav aria-label="${isEn ? 'Related units and reference' : '関連単元・リファレンス'}" class="space-y-2 border-t border-[var(--border-subtle)] pt-4">
+            <h2 class="text-base font-bold">${isEn ? 'Related Units & Reference' : '関連単元・公式チートシート'}</h2>
+            <ul class="list-disc pl-5 space-y-1 text-sm app-text-muted">
+        ${relatedItems}
+            </ul>
+          </nav>
         </article>
       </main>`;
 
@@ -313,6 +361,25 @@ function buildDescriptorsForLocale(locale, catalog, buildRouteSeoData) {
     const objItems = meta.learningObjectives
       .map((obj) => `<li>${escapeHtml(obj)}</li>`)
       .join('\n        ');
+    const signRows = Object.entries(catalog.subjects)
+      .map(
+        ([sid, sMeta]) =>
+          `<tr><th scope="row" class="text-left p-2">${escapeHtml(sMeta.name)}</th><td class="p-2">${escapeHtml(getSignConventionText(sid))}</td></tr>`
+      )
+      .join('\n        ');
+    const subjectLinks = Object.entries(catalog.subjects)
+      .map(([sid, sMeta]) => {
+        const sUnits = allUnits
+          .filter(([, u]) => u.subjectId === sid)
+          .map(([, u]) => `<li><a href="${escapeHtml(u.path)}" class="underline">${escapeHtml(u.shortTitle)}</a></li>`)
+          .join('\n        ');
+        return `<section class="space-y-1">
+          <h3 class="text-sm font-bold"><a href="${escapeHtml(sMeta.path)}" class="underline">${escapeHtml(sMeta.name)}</a></h3>
+          <ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm app-text-muted">${sUnits}</ul>
+        </section>`;
+      })
+      .join('\n        ');
+
     const rootHtml = `
       <header class="site-header border-b border-[var(--border-subtle)] bg-[var(--surface-card)]">
         <div class="mx-auto max-w-7xl px-4 py-3 text-xs app-text-muted">
@@ -322,10 +389,26 @@ function buildDescriptorsForLocale(locale, catalog, buildRouteSeoData) {
       <main id="main-content" class="mx-auto max-w-4xl px-4 sm:px-6 py-6 space-y-6">
         <article class="app-surface rounded-xl p-6 space-y-4">
           <h1 class="text-xl sm:text-2xl font-bold">${escapeHtml(meta.h1)}</h1>
-          <p class="text-sm app-text-muted">${escapeHtml(meta.lead)}</p>
-          <ul class="list-disc pl-5 space-y-1 text-sm app-text-muted">
+          <p class="text-sm app-text-muted">${escapeHtml(seo.description)}</p>
+          <section class="space-y-2">
+            <h2 class="text-base font-bold">${isEn ? 'Learning Objectives' : '収録内容'}</h2>
+            <ul class="list-disc pl-5 space-y-1 text-sm app-text-muted">
         ${objItems}
-          </ul>
+            </ul>
+          </section>
+          <section class="space-y-2">
+            <h2 class="text-base font-bold">${isEn ? 'Standard Sign Conventions' : '日本の土木工学標準 符号規約'}</h2>
+            <table class="w-full text-xs sm:text-sm border-collapse">
+              <thead><tr><th scope="col" class="text-left p-2">${isEn ? 'Subject' : '科目'}</th><th scope="col" class="text-left p-2">${isEn ? 'Convention' : '規約・定数'}</th></tr></thead>
+              <tbody>
+        ${signRows}
+              </tbody>
+            </table>
+          </section>
+          <section class="space-y-3">
+            <h2 class="text-base font-bold">${isEn ? 'All Units Index' : '収録単元一覧'}</h2>
+        ${subjectLinks}
+          </section>
           <p class="text-sm"><a href="${homeHref}" class="underline">${isEn ? 'Back to Portal' : 'ポータル一覧へ戻る'}</a></p>
         </article>
       </main>`;
@@ -619,17 +702,50 @@ Sitemap: ${siteUrl}/sitemap.xml
 `;
 }
 
+function getSignConventionMarkdown(subjectId, isEn) {
+  switch (subjectId) {
+    case 'soil':
+      return isEn
+        ? 'Compression positive (+), tension negative (−) per standard Japanese civil engineering textbooks.'
+        : '日本の標準教科書規約に基づき圧縮正（＋）・引張負（−）を採用。';
+    case 'structural':
+      return isEn
+        ? 'Bending Moment Diagram (BMD) drawn on the tension side (positive downward); downward vertical deflection is positive.'
+        : '曲げモーメント図 (BMD) は下側引張正、鉛直たわみは下向き正を採用。';
+    case 'hydraulics':
+      return isEn
+        ? 'Standard gravity g = 9.80665 m/s²; downward channel slope I > 0 is positive.'
+        : '標準重力加速度 g = 9.80665 m/s²、下り勾配 I > 0 を正として採用。';
+    case 'math-programming':
+      return isEn
+        ? 'Standard primal–dual optimality (cᵀx* = bᵀy*) and Hessian definiteness (H ≻ 0 for strict local minimum).'
+        : '標準形主問題・双対問題の強双対性（cᵀx* = bᵀy*）およびヘッセ行列の正定値判定（H ≻ 0 で狭義極小）を採用。';
+    default:
+      return isEn
+        ? 'Follows standard Japanese civil engineering textbook conventions.'
+        : '日本の標準教科書規約に準拠。';
+  }
+}
+
 function generateUnitMarkdown(locale, unitId, uMeta) {
   const catalog = catalogs[locale];
   const sMeta = catalog.subjects[uMeta.subjectId];
   const faqs = catalog.unitFaqs[unitId] ?? [];
   const isEn = locale === 'en';
   const homeUrl = isEn ? `${siteUrl}/en` : `${siteUrl}/`;
+  const refUrl = isEn ? `${siteUrl}/en/reference` : `${siteUrl}/reference`;
+  const signConvention = getSignConventionMarkdown(uMeta.subjectId, isEn);
   const formulasMd = uMeta.keyFormulas
     .map((f) => `- **${f.name}**: \`${f.formula}\` — ${f.meaning}`)
     .join('\n');
   const objectivesMd = uMeta.learningObjectives.map((o) => `- ${o}`).join('\n');
   const faqsMd = faqs.map((q) => `### ${q.question}\n${q.answer}`).join('\n\n');
+  const relatedMd = [
+    ...Object.entries(catalog.units)
+      .filter(([id, u]) => id !== unitId && u.subjectId === uMeta.subjectId)
+      .map(([, u]) => `- [${u.shortTitle}](${siteUrl}${u.path})`),
+    `- [${isEn ? 'Formula Cheat Sheet & Unit Converter' : '公式チートシート・単位換算'}](${refUrl})`,
+  ].join('\n');
 
   if (isEn) {
     return `# ${uMeta.h1}
@@ -640,7 +756,8 @@ function generateUnitMarkdown(locale, unitId, uMeta) {
 - Subject: [${sMeta.name}](${siteUrl}${sMeta.path})
 - Interactive Simulator: ${siteUrl}${uMeta.path}
 - Level: ${uMeta.educationalLevel} / Est. Time: ${uMeta.timeRequired}
-- Convention & Disclaimer: Work-in-progress (WIP) educational simulator. Soil mechanics follows compression positive (+). Never use for practical engineering design, construction, or operational decisions.
+- Sign Convention: ${signConvention}
+- Disclaimer: Work-in-progress (WIP) educational simulator. Never use for practical engineering design, construction, or operational decisions.
 
 ## Learning Objectives
 ${objectivesMd}
@@ -650,6 +767,9 @@ ${formulasMd}
 
 ## Frequently Asked Questions (FAQ)
 ${faqsMd}
+
+## Related Units & Reference
+${relatedMd}
 `;
   }
 
@@ -661,7 +781,8 @@ ${faqsMd}
 - 科目: [${sMeta.name}（${sMeta.englishName}）](${siteUrl}${sMeta.path})
 - インタラクティブ画面: ${siteUrl}${uMeta.path}
 - 対象水準: ${uMeta.educationalLevel} / 所要目安: ${uMeta.timeRequired}
-- 規約・注記: 現在開発中（WIP）の教育補助ツールです。土質力学は圧縮正（＋）規約を採用しています。実務設計・施工・意思決定への利用は禁止しています。
+- 採用符号規約: ${signConvention}
+- 注記: 現在開発中（WIP）の教育補助ツールです。実務設計・施工・意思決定への利用は禁止しています。
 
 ## 学習目標
 ${objectivesMd}
@@ -671,6 +792,9 @@ ${formulasMd}
 
 ## よくある質問（FAQ）
 ${faqsMd}
+
+## 関連単元・リファレンス
+${relatedMd}
 `;
 }
 
@@ -879,6 +1003,7 @@ const REQUIRED_DIST_ARTIFACTS = [
   'sw.js',
   'registerSW.js',
   'robots.txt',
+  '1ec4909f94471c30934ae3cd04c67f92.txt',
   'sitemap.xml',
   'llms.txt',
   'llms-full.txt',
@@ -1164,8 +1289,48 @@ function verifyGeneratedOutputs(routes, notFoundDescriptors) {
           ) {
             throw new Error(`Invalid or missing WebSite JSON-LD on home route ${r.outputFile}`);
           }
+          const webApp = graph.find((n) => n && n['@type'] === 'WebApplication');
+          if (!webApp || webApp.audience?.['@type'] !== 'EducationalAudience' || !webApp.timeRequired) {
+            throw new Error(`Home WebApplication missing EducationalAudience/timeRequired in ${r.outputFile}`);
+          }
+          if (!graph.some((n) => n && n['@type'] === 'ItemList')) {
+            throw new Error(`Home JSON-LD missing ItemList in ${r.outputFile}`);
+          }
         } else if (webSiteNodes.length > 0) {
           throw new Error(`Unexpected WebSite JSON-LD on non-home route ${r.outputFile}`);
+        } else if (r.path.startsWith('/subject/') || r.path.startsWith('/en/subject/')) {
+          if (
+            !graph.some((n) => n && n['@type'] === 'CollectionPage') ||
+            !graph.some((n) => n && n['@type'] === 'Course') ||
+            !graph.some((n) => n && n['@type'] === 'BreadcrumbList')
+          ) {
+            throw new Error(`Subject JSON-LD missing CollectionPage/Course/BreadcrumbList in ${r.outputFile}`);
+          }
+        } else if (r.path.startsWith('/unit/') || r.path.startsWith('/en/unit/')) {
+          const lr = graph.find(
+            (n) => n && Array.isArray(n['@type']) && n['@type'].includes('LearningResource')
+          );
+          if (
+            !lr ||
+            lr.audience?.['@type'] !== 'EducationalAudience' ||
+            !Array.isArray(lr.about) ||
+            !lr.about.some((a) => a && a['@type'] === 'DefinedTerm')
+          ) {
+            throw new Error(`Unit JSON-LD missing enriched LearningResource/DefinedTerm in ${r.outputFile}`);
+          }
+          if (!graph.some((n) => n && n['@type'] === 'BreadcrumbList')) {
+            throw new Error(`Unit JSON-LD missing BreadcrumbList in ${r.outputFile}`);
+          }
+          if (!graph.some((n) => n && n['@type'] === 'FAQPage')) {
+            throw new Error(`Unit JSON-LD missing FAQPage in ${r.outputFile}`);
+          }
+        } else if (r.path === '/reference' || r.path === '/en/reference') {
+          if (
+            !graph.some((n) => n && n['@type'] === 'DefinedTermSet') ||
+            !graph.some((n) => n && n['@type'] === 'BreadcrumbList')
+          ) {
+            throw new Error(`Reference JSON-LD missing DefinedTermSet/BreadcrumbList in ${r.outputFile}`);
+          }
         }
       }
     }
@@ -1230,7 +1395,7 @@ function verifyGeneratedOutputs(routes, notFoundDescriptors) {
     }
   }
 
-  // 5. llms.txt & llms-full.txt drift invariants
+  // 5. llms.txt & llms-full.txt drift + link resolution invariants
   const expectedUnitCount = Object.keys(catalogs.ja.units).length;
   for (const rel of ['llms.txt', 'llms-full.txt', 'en/llms.txt', 'en/llms-full.txt']) {
     const text = fs.readFileSync(path.join(distDir, rel), 'utf8');
@@ -1246,9 +1411,27 @@ function verifyGeneratedOutputs(routes, notFoundDescriptors) {
     if (rel === 'en/llms.txt' && !text.includes(`${expectedUnitCount} units`)) {
       throw new Error(`dist/${rel} missing expected unit count ${expectedUnitCount} units`);
     }
+    for (const [, rawHref] of text.matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)) {
+      if (!rawHref.startsWith(siteUrl)) continue;
+      const pathname = new URL(rawHref).pathname;
+      const cleanRel = pathname.replace(/^\/+/, '');
+      const candidates = cleanRel
+        ? [path.join(distDir, cleanRel), path.join(distDir, cleanRel, 'index.html')]
+        : [path.join(distDir, 'index.html')];
+      if (!candidates.some((p) => fs.existsSync(p))) {
+        throw new Error(`Broken internal link in dist/${rel}: ${rawHref}`);
+      }
+    }
   }
 
-  // 6. Localized 404 invariants (JA + EN)
+  // 6. IndexNow verification key file check
+  const indexNowKey = '1ec4909f94471c30934ae3cd04c67f92';
+  const indexNowBody = fs.readFileSync(path.join(distDir, `${indexNowKey}.txt`), 'utf8').trim();
+  if (indexNowBody !== indexNowKey) {
+    throw new Error('dist IndexNow verification file content mismatch');
+  }
+
+  // 7. Localized 404 invariants (JA + EN)
   for (const notFoundDesc of notFoundDescriptors) {
     const notFoundHtml = fs.readFileSync(notFoundDesc.outputFile, 'utf8');
     if (!notFoundHtml.includes('content="noindex, nofollow"')) {
