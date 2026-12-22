@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, RotateCcw } from 'lucide-react';
+import { RotateCcw } from 'lucide-react';
 import type { StandardUnitModuleProps } from '../../data/unitRegistry';
 import {
   calculateSpecificEnergyAndJump,
@@ -14,6 +14,7 @@ import { SvgMathText } from '../svg/SvgMathText';
 import { UnitHeaderShell } from '../UnitHeaderShell';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
 import { HydraulicsNavStrip } from '../hydraulics/HydraulicsNavStrip';
+import { LongitudinalProfileGraphic } from '../hydraulics/LongitudinalProfileGraphic';
 import { SpecificEnergyTransitionCard } from '../hydraulics/SpecificEnergyTransitionCard';
 import {
   buildRoutePath,
@@ -149,18 +150,6 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
     .join(' ');
   const diagMax = Math.min(maxAxisE, maxAxisH);
 
-  // SVG 2: 跳水縦断図
-  const jpW = 420;
-  const jpH = 250;
-  const bedY = 205;
-  const topPad = 36;
-  const maxProfileY = Math.max(
-    res.specificEnergy1 * 1.15,
-    (res.sequentDepth ?? inputs.depth1) * 1.4,
-    1.5
-  );
-  const toProfY = (val: number) => bedY - (val / maxProfileY) * (bedY - topPad);
-
   // SVG ラベル位置（重複・見切れ防止）
   const hcY = toEhY(res.criticalDepth);
   const state1X = toEhX(res.specificEnergy1);
@@ -172,11 +161,6 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
       ? Math.min(ehH - padB - 8, state1Y + 15)
       : Math.max(padT + 14, state1Y - 12)
     : Math.min(ehH - padB - 6, state1Y + 4);
-
-  const h1ProfY = toProfY(inputs.depth1);
-  const h2ProfY = res.sequentDepth !== null ? toProfY(res.sequentDepth) : bedY;
-  const h1LabelY = bedY - h1ProfY >= 24 ? bedY - 8 : Math.max(topPad + 14, h1ProfY - 6);
-  const h2LabelY = bedY - h2ProfY >= 24 ? bedY - 8 : Math.max(topPad + 14, h2ProfY - 6);
 
   const regimeBadgeClass =
     res.regime1 === '射流 (Supercritical)'
@@ -564,190 +548,12 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
             </div>
           </section>
 
-          {/* SVG 2: 跳水縦断プロファイル */}
-          <section className="app-surface rounded-xl shadow-sm overflow-hidden flex flex-col">
-            <div className="app-surface-subtle border-x-0 border-t-0 px-3.5 py-2 flex items-center justify-between gap-2">
-              <h2 className="text-xs sm:text-sm font-semibold">
-                {t('縦断プロファイル・エネルギー線 (EGL)', 'Longitudinal Profile & EGL')}
-              </h2>
-              <span className="text-xs app-text-muted font-mono-num">
-                <MathText text={res.canJump ? `$\\Delta E = ${res.energyLoss}$ m` : t('跳水なし', 'No Jump')} />
-              </span>
-            </div>
-            <div className="p-2.5 flex-1 flex flex-col justify-between">
-              <svg
-                viewBox={`0 0 ${jpW} ${jpH}`}
-                className="w-full h-auto block select-none"
-                role="img"
-                aria-label={
-                  res.canJump && res.sequentDepth !== null
-                    ? t(
-                        `上流射流水深${inputs.depth1}mから共役水深${res.sequentDepth}mへ跳水し、比エネルギー損失${res.energyLoss}mが発生する縦断図`,
-                        `Hydraulic jump longitudinal profile from upstream supercritical depth ${inputs.depth1} m to sequent depth ${res.sequentDepth} m with energy loss ${res.energyLoss} m`
-                      )
-                    : t(
-                        `水深${inputs.depth1}mの常流・限界流の縦断図（跳水は発生しない）`,
-                        `Longitudinal profile at depth ${inputs.depth1} m (subcritical/critical flow, no jump)`
-                      )
-                }
-              >
-                {/* 水路底面 */}
-                <rect x="20" y={bedY} width={jpW - 40} height="16" fill="currentColor" fillOpacity="0.12" />
-                <line x1="20" y1={bedY} x2={jpW - 20} y2={bedY} stroke="currentColor" strokeWidth="2.5" />
-
-                {res.canJump && res.sequentDepth !== null && res.specificEnergy2 !== null ? (
-                  <>
-                    {/* 水塊ポリゴン（上流 h1 → 跳水ローラー → 下流 h2） */}
-                    <path
-                      d={`M 24 ${bedY} L 24 ${toProfY(inputs.depth1)} L 155 ${toProfY(inputs.depth1)} C 185 ${toProfY(inputs.depth1)}, 205 ${toProfY(res.sequentDepth) - 6}, 235 ${toProfY(res.sequentDepth)} L ${jpW - 24} ${toProfY(res.sequentDepth)} L ${jpW - 24} ${bedY} Z`}
-                      fill="var(--diagram-blue-fill)"
-                      stroke="var(--diagram-blue)"
-                      strokeWidth="2.2"
-                    />
-                    {/* 跳水渦ロールの表現 */}
-                    <path
-                      d={`M 168 ${toProfY((inputs.depth1 + res.sequentDepth) * 0.48)} Q 192 ${toProfY(res.sequentDepth) - 10} 218 ${toProfY(res.sequentDepth) + 4}`}
-                      fill="none"
-                      stroke="var(--diagram-teal)"
-                      strokeWidth="2"
-                      strokeDasharray="4 3"
-                    />
-
-                    {/* EGL (エネルギー線 E1 -> E2) */}
-                    <polyline
-                      points={`24,${toProfY(res.specificEnergy1)} 165,${toProfY(res.specificEnergy1)} 230,${toProfY(res.specificEnergy2)} ${jpW - 24},${toProfY(res.specificEnergy2)}`}
-                      fill="none"
-                      stroke="var(--diagram-red)"
-                      strokeWidth="2"
-                      strokeDasharray="6 3"
-                    />
-                    <SvgMathText
-                      x="30"
-                      y={Math.max(16, toProfY(res.specificEnergy1) - 6)}
-                      paintOrder="stroke"
-                      stroke="var(--diagram-halo)"
-                      strokeWidth={3.5}
-                      className="text-[11px] font-bold fill-[var(--diagram-red)] font-mono-num"
-                      text={`E_1 = ${res.specificEnergy1} m`}
-                    />
-                    <SvgMathText
-                      x={jpW - 28}
-                      y={Math.max(16, toProfY(res.specificEnergy2) - 6)}
-                      textAnchor="end"
-                      paintOrder="stroke"
-                      stroke="var(--diagram-halo)"
-                      strokeWidth={3.5}
-                      className="text-[11px] font-bold fill-[var(--diagram-red)] font-mono-num"
-                      text={`E_2 = ${res.specificEnergy2} m (ΔE = ${res.energyLoss} m)`}
-                    />
-
-                    {/* 水深ラベル */}
-                    <SvgMathText
-                      x="88"
-                      y={h1LabelY}
-                      textAnchor="middle"
-                      paintOrder="stroke"
-                      stroke="var(--diagram-halo)"
-                      strokeWidth={3.5}
-                      className="text-xs font-bold fill-[var(--diagram-blue)] font-mono-num"
-                      text={t(
-                        `h_1 = ${inputs.depth1} m (射流)`,
-                        `h_1 = ${inputs.depth1} m (Super)`
-                      )}
-                    />
-                    <SvgMathText
-                      x="315"
-                      y={h2LabelY}
-                      textAnchor="middle"
-                      paintOrder="stroke"
-                      stroke="var(--diagram-halo)"
-                      strokeWidth={3.5}
-                      className="text-xs font-bold fill-[var(--diagram-teal)] font-mono-num"
-                      text={t(
-                        `h_2 = ${res.sequentDepth} m (常流)`,
-                        `h_2 = ${res.sequentDepth} m (Sub)`
-                      )}
-                    />
-                  </>
-                ) : (
-                  <>
-                    <rect
-                      x="24"
-                      y={toProfY(inputs.depth1)}
-                      width={jpW - 48}
-                      height={bedY - toProfY(inputs.depth1)}
-                      fill="var(--diagram-blue-fill)"
-                      stroke="var(--diagram-blue)"
-                      strokeWidth="2.2"
-                    />
-                    <line
-                      x1="24"
-                      y1={toProfY(res.specificEnergy1)}
-                      x2={jpW - 24}
-                      y2={toProfY(res.specificEnergy1)}
-                      stroke="var(--diagram-red)"
-                      strokeWidth="2"
-                      strokeDasharray="6 3"
-                    />
-                    <SvgMathText
-                      x={jpW / 2}
-                      y={Math.max(16, toProfY(res.specificEnergy1) - 6)}
-                      textAnchor="middle"
-                      paintOrder="stroke"
-                      stroke="var(--diagram-halo)"
-                      strokeWidth={3.5}
-                      className="text-xs font-bold fill-[var(--diagram-red)] font-mono-num"
-                      text={`EGL: E_1 = ${res.specificEnergy1} m`}
-                    />
-                    <SvgMathText
-                      x={jpW / 2}
-                      y={h1LabelY}
-                      textAnchor="middle"
-                      paintOrder="stroke"
-                      stroke="var(--diagram-halo)"
-                      strokeWidth={3.5}
-                      className="text-[11px] font-bold fill-[var(--diagram-blue)]"
-                      text={t(
-                        `h_1 = ${inputs.depth1} m（${res.regime1}：跳水は射流 Fr_1 > 1 のみ発生）`,
-                        `h_1 = ${inputs.depth1} m (${regimeLabel}: jump requires Fr_1 > 1)`
-                      )}
-                    />
-                  </>
-                )}
-              </svg>
-
-              <details className="mt-2 app-surface-subtle rounded-lg px-3 py-2 text-xs">
-                <summary className="diagram-summary flex items-center justify-between cursor-pointer font-semibold select-none">
-                  <span>
-                    {t(
-                      '水理計算値一覧（支援技術・検算用）',
-                      'Hydraulic Summary (Screen Reader & Verification)'
-                    )}
-                  </span>
-                  <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-                </summary>
-                <div className="mt-2 font-mono-num space-y-1">
-                  <div>
-                    <MathText
-                      text={`$q = ${res.unitDischarge}$ m²/s, $h_c = ${res.criticalDepth}$ m, $E_{\\min} = ${res.minSpecificEnergy}$ m`}
-                    />
-                  </div>
-                  <div>
-                    <MathText
-                      text={`$h_1 = ${inputs.depth1}$ m, $v_1 = ${res.velocity1}$ m/s, $Fr_1 = ${res.froude1}$, $E_1 = ${res.specificEnergy1}$ m, $h_{\\text{alt}} = ${res.alternateDepth}$ m`}
-                    />
-                  </div>
-                  {res.canJump && res.sequentDepth !== null && (
-                    <div>
-                      <MathText
-                        text={`$h_2 = ${res.sequentDepth}$ m, $v_2 = ${res.velocity2}$ m/s, $Fr_2 = ${res.froude2}$, $\\Delta E = ${res.energyLoss}$ m (${res.energyLossRatioPercent}%)`}
-                      />
-                    </div>
-                  )}
-                </div>
-              </details>
-            </div>
-          </section>
+          {/* Canvas + SVG: 跳水縦断プロファイル（流体アニメーション対応） */}
+          <LongitudinalProfileGraphic
+            inputs={inputs}
+            result={res}
+            regimeLabel={regimeLabel}
+          />
         </div>
       </div>
 

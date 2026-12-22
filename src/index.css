@@ -1066,6 +1066,12 @@
     border-color: ButtonBorder;
     background-image: none;
   }
+  .profile-flow-canvas {
+    display: none;
+  }
+  .profile-static-fallback {
+    display: block;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

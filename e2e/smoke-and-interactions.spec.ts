@@ -161,6 +161,29 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await q2Input.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
     await expect(page.locator('#err-energy-q2')).toContainText('正解です！');
     await expect(page.locator('#err-energy-q2')).toContainText('0.20');
+
+    // Verify flow animation canvas and play/pause toggle (label switches, no aria-pressed)
+    const profileCanvas = page.locator('canvas.profile-flow-canvas');
+    await expect(profileCanvas).toBeVisible();
+    const toggleBtn = page.getByRole('button', { name: /水流アニメーションを(一時停止|再生)/ });
+    await expect(toggleBtn).toBeVisible();
+    await expect(toggleBtn).not.toHaveAttribute('aria-pressed', /.*/);
+    const initialLabel = await toggleBtn.getAttribute('aria-label');
+    await toggleBtn.click();
+    await expect(toggleBtn).not.toHaveAttribute('aria-label', initialLabel ?? '');
+  });
+
+  test('SpecificEnergyModule defaults flow animation to paused under prefers-reduced-motion', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({ reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    try {
+      await page.goto('/unit/specific-energy-jump');
+      await expect(page.getByRole('button', { name: '水流アニメーションを再生' })).toBeVisible();
+    } finally {
+      await context.close();
+    }
   });
 
   test('FluidEquationsCourseModule switches chapters, auto-grades, and renders EN cleanly', async ({
