@@ -55,6 +55,9 @@ describe('feedback validation, PII masking & GitHub fallback URL', () => {
 
   it('masks PII in GitHub fallback issue URLs', () => {
     expect(maskPii('mail: foo@bar.co.jp')).toBe('mail: [メール非表示]');
+    expect(maskPii('03-1234-5678 090-1234-5678')).toBe('[電話番号非表示] [電話番号非表示]');
+    expect(maskPii('tel:03-1234-5678')).toBe('tel:[電話番号非表示]');
+    expect(maskPii('ID103-1234-5678')).toBe('ID103-1234-5678');
     const url = buildPrefilledGitHubIssueUrl({
       category: 'calculation',
       targetPath: '/unit/beam-sfd-bmd?L=8',

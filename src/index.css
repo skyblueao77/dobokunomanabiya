@@ -115,7 +115,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
+  :root {
     --surface-page: var(--surface-page-dark);
     --surface-card: var(--surface-card-dark);
     --surface-subtle: var(--surface-subtle-dark);
@@ -551,9 +551,12 @@
   inset-block-start: 4rem;
   inset-block-start: anchor(--menu-button bottom);
   inset-inline-end: 0.75rem;
+  inline-size: min(90vw, 22rem);
   inline-size: min(90dvw, 22rem);
+  max-inline-size: calc(100vw - 1.5rem);
   max-inline-size: calc(100dvw - 1.5rem);
   block-size: fit-content;
+  max-block-size: calc(100vh - 5.5rem);
   max-block-size: calc(100dvh - 5.5rem);
   margin-block-start: 0.5rem;
   overflow: auto;
@@ -1141,12 +1144,7 @@
   }
   .site-header:not(.is-wide) .nav-link-item[aria-current="page"],
   .site-header:not(.is-wide) .nav-link-item[data-active-subject="true"],
-  .dropdown-link {
-  text-align: start;
-  text-wrap: pretty;
-}
-
-.dropdown-link[aria-current="page"] {
+  .dropdown-link[aria-current="page"] {
     border-inline-start-color: Highlight;
     background-color: Canvas;
     color: Highlight;
@@ -1280,6 +1278,7 @@ dialog::backdrop {
 
   .simulator-stage:not(.is-unpinned) .simulator-stage-visual svg,
   .simulator-stage:not(.is-unpinned) .simulator-stage-visual canvas {
+    max-block-size: min(33vh, 240px);
     max-block-size: min(33dvh, 240px);
     inline-size: auto;
     max-inline-size: 100%;
@@ -1287,6 +1286,7 @@ dialog::backdrop {
   }
 
   .simulator-controls :is(input, button, select) {
+    scroll-margin-top: min(44vh, 340px);
     scroll-margin-top: min(44dvh, 340px);
   }
 }

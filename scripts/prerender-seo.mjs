@@ -925,7 +925,7 @@ function writeTrustedRegisterSw() {
     return;
   }
   const content =
-    "if('serviceWorker'in navigator){window.addEventListener('load',()=>{let u='/sw.js';const t=globalThis.trustedTypes;if(t&&typeof t.createPolicy==='function'){try{const p=t.createPolicy('app-sw',{createScriptURL:(v)=>{if(v!=='/sw.js')throw new TypeError('Disallowed SW URL');return v;}});u=p.createScriptURL('/sw.js');}catch{}}navigator.serviceWorker.register(u,{scope:'/'});});}\n";
+    "if('serviceWorker'in navigator){window.addEventListener('load',()=>{let u='/sw.js';const t=globalThis.trustedTypes;if(t&&typeof t.createPolicy==='function'){try{const p=t.createPolicy('app-sw',{createScriptURL:(v)=>{if(v!=='/sw.js')throw new TypeError('Disallowed SW URL');return v;}});u=p.createScriptURL('/sw.js');}catch{}}navigator.serviceWorker.register(u,{scope:'/'}).catch(()=>{});});}\n";
   writeUtf8Lf(regSwPath, content);
 
   const swPath = path.join(distDir, 'sw.js');

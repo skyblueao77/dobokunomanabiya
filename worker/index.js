@@ -19,7 +19,7 @@ export function generateNonce() {
 export function buildStrictCsp(nonce) {
   return [
     "default-src 'self'",
-    `script-src 'nonce-${nonce}' 'strict-dynamic' 'report-sample'`,
+    `script-src 'nonce-${nonce}' 'strict-dynamic' 'report-sample' 'self'`,
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self' data:",
     "img-src 'self' data:",

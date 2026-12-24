@@ -13,7 +13,7 @@ export const MAX_TARGET_PATH_LENGTH = 300;
 export const MAX_UNIT_ID_LENGTH = 64;
 
 const EMAIL_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
-const PHONE_RE = /(?<!\d)0\d{1,4}[-\s]?\d{1,4}[-\s]?\d{3,4}(?!\d)/g;
+const PHONE_RE = /(^|\D)(0\d{1,4}[-\s]?\d{1,4}[-\s]?\d{3,4})(?!\d)/g;
 
 /**
  * 万一入力されたメールアドレスや電話番号風の文字列を匿名マスクする。
@@ -23,7 +23,7 @@ const PHONE_RE = /(?<!\d)0\d{1,4}[-\s]?\d{1,4}[-\s]?\d{3,4}(?!\d)/g;
 export function maskPii(text) {
   return String(text ?? '')
     .replace(EMAIL_RE, '[メール非表示]')
-    .replace(PHONE_RE, '[電話番号非表示]');
+    .replace(PHONE_RE, '$1[電話番号非表示]');
 }
 
 /**

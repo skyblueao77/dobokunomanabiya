@@ -34,8 +34,11 @@ describe('pwaUpdater', () => {
   it('detects dynamic import and chunk loading errors', () => {
     expect(isChunkLoadError(new Error('Failed to fetch dynamically imported module: /assets/x.js'))).toBe(true);
     expect(isChunkLoadError(new TypeError('Importing a module script failed.'))).toBe(true);
+    expect(isChunkLoadError(new TypeError('Load failed'))).toBe(true);
+    expect(isChunkLoadError(new Error("'text/html' is not a valid JavaScript MIME type."))).toBe(true);
     expect(isChunkLoadError({ name: 'ChunkLoadError', message: 'Loading chunk 12 failed' })).toBe(true);
     expect(isChunkLoadError(new Error('Regular runtime error'))).toBe(false);
+    expect(isChunkLoadError(new Error('Load failed'))).toBe(false);
     expect(isChunkLoadError(null)).toBe(false);
   });
 
