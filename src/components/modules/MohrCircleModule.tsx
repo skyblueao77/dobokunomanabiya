@@ -16,6 +16,7 @@ import { CalculationSteps } from '../CalculationSteps';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
 import { buildMohrExercises, buildMohrParametricTemplates } from './mohrCircleExercises';
 import { UnitHeaderShell } from '../UnitHeaderShell';
+import { SimulatorStageCard } from '../SimulatorStageCard';
 import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { useI18n } from '../../utils/i18n';
@@ -156,185 +157,207 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
       />
 
       {/* シミュレーター本体 */}
-      <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-        <aside className="simulator-controls lg:col-span-4 space-y-4">
-          <div className="app-surface rounded-xl p-4 shadow-sm space-y-4">
-            <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
-              {t('応力状態・地盤定数の設定', 'Stress State & Soil Parameters')}
-            </h2>
+      <div className="simulator-grid simulator-workspace">
+        <SimulatorStageCard
+          title={
+            <span className="text-xs sm:text-sm font-semibold">
+              {t('モールの応力円（圧縮正・1:1 縮尺）', "Mohr's Circle (+Comp., 1:1)")}
+            </span>
+          }
+          statusBadge={
+            result.isFailure ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-red-500/15 px-2.5 py-0.5 text-[11px] sm:text-xs font-bold text-red-800 dark:text-red-300 border border-red-500/40">
+                <span className="h-2 w-2 rounded-full bg-[var(--diagram-red)]" aria-hidden="true" />
+                {t('破壊', 'Failure')}
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] sm:text-xs font-semibold text-emerald-800 dark:text-emerald-300 border border-emerald-500/30">
+                <span className="h-2 w-2 rounded-full bg-[var(--diagram-emerald)]" aria-hidden="true" />
+                {t('安定', 'Safe')}
+              </span>
+            )
+          }
+        >
+          <MohrCircleSVG inputs={inputs} result={result} hideHeader />
+        </SimulatorStageCard>
 
-            <div className="space-y-3.5">
-              <SliderInput
-                label={t('最大主応力', 'Major Principal Stress')}
-                symbol="σ₁"
-                symbolTex="\sigma_1"
-                unit="kPa"
-                value={inputs.sigma1}
-                min={0}
-                max={500}
-                step={5}
-                onChange={(v) => updateField('sigma1', v)}
-              />
-              <SliderInput
-                label={t('最小主応力', 'Minor Principal Stress')}
-                symbol="σ₃"
-                symbolTex="\sigma_3"
-                unit="kPa"
-                value={inputs.sigma3}
-                min={-50}
-                max={400}
-                step={5}
-                onChange={(v) => updateField('sigma3', v)}
-              />
-              <SliderInput
-                label={t('対象面の角度', 'Target Plane Angle')}
-                symbol="θ"
-                symbolTex="\theta"
-                unit="°"
-                value={inputs.theta}
-                min={0}
-                max={90}
-                step={1}
-                onChange={(v) => updateField('theta', v)}
-              />
-            </div>
+        <aside className="simulator-controls app-surface rounded-xl p-3 sm:p-4 shadow-sm space-y-3 sm:space-y-4">
+          <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-1.5 sm:pb-2">
+            {t('応力状態・地盤定数の設定', 'Stress State & Soil Parameters')}
+          </h2>
 
-            <div className="border-t border-[var(--border-subtle)] pt-3.5 space-y-3.5">
-              <div className="text-xs font-semibold text-amber-700 dark:text-amber-300">
-                {t('モール・クーロンの破壊規準', 'Mohr–Coulomb Failure Criterion')}
-              </div>
-              <SliderInput
-                label={t('粘着力', 'Cohesion')}
-                symbol="c"
-                symbolTex="c"
-                unit="kPa"
-                value={inputs.c}
-                min={0}
-                max={100}
-                step={1}
-                onChange={(v) => updateField('c', v)}
-              />
-              <SliderInput
-                label={t('内部摩擦角', 'Internal Friction Angle')}
-                symbol="φ"
-                symbolTex="\phi"
-                unit="°"
-                value={inputs.phi}
-                min={0}
-                max={45}
-                step={1}
-                onChange={(v) => updateField('phi', v)}
-              />
-            </div>
-
-            <div className="border-t border-[var(--border-subtle)] pt-3.5 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <label
-                  htmlFor="effective-stress-toggle"
-                  className="text-xs font-semibold text-indigo-700 dark:text-indigo-300 cursor-pointer"
-                >
-                  {t('有効応力モード（全応力と比較）', 'Effective Stress Mode (vs. Total)')}
-                </label>
-                <button
-                  id="effective-stress-toggle"
-                  type="button"
-                  role="switch"
-                  aria-checked={inputs.useEffectiveStress}
-                  onClick={() =>
-                    updateField('useEffectiveStress', !inputs.useEffectiveStress)
-                  }
-                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 transition-colors duration-200 ${
-                    inputs.useEffectiveStress
-                      ? 'bg-indigo-600 dark:bg-indigo-500 border-indigo-700 dark:border-indigo-300'
-                      : 'bg-slate-600 border-[var(--border-control)]'
-                  }`}
-                >
-                  <span
-                    className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 ${
-                      inputs.useEffectiveStress ? 'translate-x-5' : 'translate-x-0'
-                    }`}
-                  />
-                </button>
-              </div>
-
-              <SliderInput
-                label={t('間隙水圧', 'Pore Water Pressure')}
-                symbol="u"
-                symbolTex="u"
-                unit="kPa"
-                value={inputs.u}
-                min={0}
-                max={200}
-                step={5}
-                onChange={(v) => updateField('u', v)}
-              />
-            </div>
+          <div className="space-y-2 sm:space-y-3.5">
+            <SliderInput
+              label={t('最大主応力', 'Major Principal Stress')}
+              symbol="σ₁"
+              symbolTex="\sigma_1"
+              unit="kPa"
+              value={inputs.sigma1}
+              min={0}
+              max={500}
+              step={5}
+              onChange={(v) => updateField('sigma1', v)}
+            />
+            <SliderInput
+              label={t('最小主応力', 'Minor Principal Stress')}
+              symbol="σ₃"
+              symbolTex="\sigma_3"
+              unit="kPa"
+              value={inputs.sigma3}
+              min={-50}
+              max={400}
+              step={5}
+              onChange={(v) => updateField('sigma3', v)}
+            />
+            <SliderInput
+              label={t('対象面の角度', 'Target Plane Angle')}
+              symbol="θ"
+              symbolTex="\theta"
+              unit="°"
+              value={inputs.theta}
+              min={0}
+              max={90}
+              step={1}
+              onChange={(v) => updateField('theta', v)}
+            />
           </div>
 
-          <div
-            className={`rounded-xl border p-4 shadow-sm ${
-              result.isFailure
-                ? 'border-red-500/40 bg-red-500/10'
-                : 'border-emerald-500/35 bg-emerald-500/10'
-            }`}
-          >
-            <div className="flex items-start gap-2.5">
-              {result.isFailure ? (
-                <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400 shrink-0 mt-0.5" aria-hidden="true" />
-              ) : (
-                <CheckCircle2 className="h-5 w-5 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
-              )}
-              <div className="text-xs space-y-1">
-                <div
-                  className={`font-bold text-sm ${
-                    result.isFailure
-                      ? 'text-red-700 dark:text-red-300'
-                      : 'text-emerald-700 dark:text-emerald-300'
-                  }`}
-                >
-                  {result.isTensionLoss
-                    ? t('有効応力喪失・引張破壊域（液状化等）', 'Zero Effective Stress / Tensile Failure Region')
-                    : result.isFailure
-                      ? t('破壊状態（Failure）', 'Failure State')
-                      : t('安定状態（Safe）', 'Safe State')}
-                </div>
-                <p>
-                  {t('理論上のせん断面角度:', 'Theoretical shear plane angle:')}{' '}
-                  <span className="font-bold">
-                    <MathFormula math={`\\theta_f = ${result.thetaF}^\\circ`} />
-                  </span>
-                </p>
-                {result.isTensionLoss ? (
-                  <p className="text-red-700 dark:text-red-300">
-                    <MathText
-                      text={t(
-                        `$${inputs.useEffectiveStress ? "C'" : 'C'}\\sin\\phi + c\\cos\\phi \\le 0$ のためせん断強さを喪失しています（$R_f = 0$ kPa）。`,
-                        `$${inputs.useEffectiveStress ? "C'" : 'C'}\\sin\\phi + c\\cos\\phi \\le 0$, so shear strength is lost ($R_f = 0$ kPa).`
-                      )}
-                    />
-                  </p>
-                ) : (
-                  result.safetyFactor !== null && (
-                    <p>
-                      <MathText
-                        text={t(
-                          '破壊に対する余裕度 ($R_f / R$):',
-                          'Margin against failure ($R_f / R$):'
-                        )}
-                      />{' '}
-                      <span className="font-bold font-mono-num">{result.safetyFactor}</span>
-                    </p>
-                  )
-                )}
-              </div>
+          <div className="border-t border-[var(--border-subtle)] pt-2.5 sm:pt-3.5 space-y-2 sm:space-y-3.5">
+            <div className="text-xs font-semibold text-amber-700 dark:text-amber-300">
+              {t('モール・クーロンの破壊規準', 'Mohr–Coulomb Failure Criterion')}
             </div>
+            <SliderInput
+              label={t('粘着力', 'Cohesion')}
+              symbol="c"
+              symbolTex="c"
+              unit="kPa"
+              value={inputs.c}
+              min={0}
+              max={100}
+              step={1}
+              onChange={(v) => updateField('c', v)}
+            />
+            <SliderInput
+              label={t('内部摩擦角', 'Internal Friction Angle')}
+              symbol="φ"
+              symbolTex="\phi"
+              unit="°"
+              value={inputs.phi}
+              min={0}
+              max={45}
+              step={1}
+              onChange={(v) => updateField('phi', v)}
+            />
           </div>
 
-          <SoilElementSVG inputs={inputs} result={result} />
+          <div className="border-t border-[var(--border-subtle)] pt-2.5 sm:pt-3.5 space-y-2 sm:space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <label
+                htmlFor="effective-stress-toggle"
+                className="text-xs font-semibold text-indigo-700 dark:text-indigo-300 cursor-pointer"
+              >
+                {t('有効応力モード（全応力と比較）', 'Effective Stress Mode (vs. Total)')}
+              </label>
+              <button
+                id="effective-stress-toggle"
+                type="button"
+                role="switch"
+                aria-checked={inputs.useEffectiveStress}
+                onClick={() =>
+                  updateField('useEffectiveStress', !inputs.useEffectiveStress)
+                }
+                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 transition-colors duration-200 ${
+                  inputs.useEffectiveStress
+                    ? 'bg-indigo-600 dark:bg-indigo-500 border-indigo-700 dark:border-indigo-300'
+                    : 'bg-slate-600 border-[var(--border-control)]'
+                }`}
+              >
+                <span
+                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow transition duration-200 ${
+                    inputs.useEffectiveStress ? 'translate-x-5' : 'translate-x-0'
+                  }`}
+                />
+              </button>
+            </div>
+
+            <SliderInput
+              label={t('間隙水圧', 'Pore Water Pressure')}
+              symbol="u"
+              symbolTex="u"
+              unit="kPa"
+              value={inputs.u}
+              min={0}
+              max={200}
+              step={5}
+              onChange={(v) => updateField('u', v)}
+            />
+          </div>
         </aside>
 
-        <div className="lg:col-span-8 min-w-0 space-y-6">
-          <MohrCircleSVG inputs={inputs} result={result} />
+        <div className="simulator-details min-w-0 space-y-4 sm:space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div
+              className={`rounded-xl border p-4 shadow-sm ${
+                result.isFailure
+                  ? 'border-red-500/40 bg-red-500/10'
+                  : 'border-emerald-500/35 bg-emerald-500/10'
+              }`}
+            >
+              <div className="flex items-start gap-2.5">
+                {result.isFailure ? (
+                  <AlertTriangle className="h-5 w-5 text-red-600 dark:text-red-400 shrink-0 mt-0.5" aria-hidden="true" />
+                ) : (
+                  <CheckCircle2 className="h-5 w-5 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
+                )}
+                <div className="text-xs space-y-1">
+                  <div
+                    className={`font-bold text-sm ${
+                      result.isFailure
+                        ? 'text-red-700 dark:text-red-300'
+                        : 'text-emerald-700 dark:text-emerald-300'
+                    }`}
+                  >
+                    {result.isTensionLoss
+                      ? t('有効応力喪失・引張破壊域（液状化等）', 'Zero Effective Stress / Tensile Failure Region')
+                      : result.isFailure
+                        ? t('破壊状態（Failure）', 'Failure State')
+                        : t('安定状態（Safe）', 'Safe State')}
+                  </div>
+                  <p>
+                    {t('理論上のせん断面角度:', 'Theoretical shear plane angle:')}{' '}
+                    <span className="font-bold">
+                      <MathFormula math={`\\theta_f = ${result.thetaF}^\\circ`} />
+                    </span>
+                  </p>
+                  {result.isTensionLoss ? (
+                    <p className="text-red-700 dark:text-red-300">
+                      <MathText
+                        text={t(
+                          `$${inputs.useEffectiveStress ? "C'" : 'C'}\\sin\\phi + c\\cos\\phi \\le 0$ のためせん断強さを喪失しています（$R_f = 0$ kPa）。`,
+                          `$${inputs.useEffectiveStress ? "C'" : 'C'}\\sin\\phi + c\\cos\\phi \\le 0$, so shear strength is lost ($R_f = 0$ kPa).`
+                        )}
+                      />
+                    </p>
+                  ) : (
+                    result.safetyFactor !== null && (
+                      <p>
+                        <MathText
+                          text={t(
+                            '破壊に対する余裕度 ($R_f / R$):',
+                            'Margin against failure ($R_f / R$):'
+                          )}
+                        />{' '}
+                        <span className="font-bold font-mono-num">{result.safetyFactor}</span>
+                      </p>
+                    )
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <SoilElementSVG inputs={inputs} result={result} />
+          </div>
+
           <CalculationSteps inputs={inputs} result={result} />
         </div>
       </div>

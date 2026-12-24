@@ -18,6 +18,7 @@ import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { UnitHeaderShell } from '../UnitHeaderShell';
+import { SimulatorStageCard } from '../SimulatorStageCard';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
 import { HydraulicsNavStrip } from '../hydraulics/HydraulicsNavStrip';
 import { buildOpenChannelExercises, buildOpenChannelParametricTemplates } from './openChannelExercises';
@@ -178,104 +179,27 @@ export const OpenChannelModule: React.FC<StandardUnitModuleProps> = ({
         onOpenFeedback={onOpenFeedback}
       />
 
-      <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-        <aside className="simulator-controls lg:col-span-4 app-surface rounded-xl p-4 space-y-4">
-          <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
-            {t('水路断面・水理定数', 'Channel Geometry & Hydraulic Parameters')}
-          </h2>
-          <div className="space-y-1.5">
-            <p className="text-xs font-semibold app-text-muted">
-              {t('典型ケース（ワンクリック読込）', 'Typical Presets (1-Click Load)')}
-            </p>
-            <div className="flex flex-wrap gap-1.5">
-              {CHANNEL_PRESETS.map((preset) => (
-                <button
-                  key={preset.label}
-                  type="button"
-                  onClick={() => setInputs(preset.inputs)}
-                  className="interactive-btn app-surface-subtle rounded-md px-2.5 py-1 text-xs font-medium cursor-pointer"
-                >
-                  {isEn ? preset.labelEn : preset.label}
-                </button>
-              ))}
-            </div>
-          </div>
-          <SliderInput
-            label={t('底幅', 'Bottom Width')}
-            symbol="B"
-            symbolTex="B"
-            unit="m"
-            value={inputs.bottomWidth}
-            min={0.5}
-            max={6}
-            step={0.1}
-            onChange={(v) => setInputs((p) => ({ ...p, bottomWidth: v }))}
-          />
-          <SliderInput
-            label={t('水深', 'Flow Depth')}
-            symbol="h"
-            symbolTex="h"
-            unit="m"
-            value={inputs.depth}
-            min={0.2}
-            max={3}
-            step={0.05}
-            onChange={(v) => setInputs((p) => ({ ...p, depth: v }))}
-          />
-          <SliderInput
-            label={t('法面勾配 (1:m)', 'Side Slope (1V:mH)')}
-            symbol="m"
-            symbolTex="m"
-            unit="-"
-            value={inputs.sideSlope}
-            min={0}
-            max={2.5}
-            step={0.25}
-            onChange={(v) => setInputs((p) => ({ ...p, sideSlope: v }))}
-          />
-          <SliderInput
-            label={t('水路勾配', 'Downward Bed Slope')}
-            symbol="I"
-            symbolTex="I"
-            unit="-"
-            value={inputs.slopeRatio}
-            min={0.0005}
-            max={0.02}
-            step={0.0005}
-            onChange={(v) => setInputs((p) => ({ ...p, slopeRatio: v }))}
-          />
-          <SliderInput
-            label={t('粗度係数', "Manning's Roughness")}
-            symbol="n"
-            symbolTex="n"
-            unit="-"
-            value={inputs.roughness}
-            min={0.01}
-            max={0.04}
-            step={0.001}
-            onChange={(v) => setInputs((p) => ({ ...p, roughness: v }))}
-          />
-        </aside>
-
-        <div className="lg:col-span-8 space-y-6">
-          <div className="app-surface rounded-xl overflow-hidden">
-            <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold">
-                {t('水路横断面図（自動縮尺）', 'Channel Cross Section (Auto-Scaled)')}
-              </h2>
+      <div className="simulator-grid simulator-workspace">
+        <SimulatorStageCard
+          title={
+            <h2 className="text-xs sm:text-sm font-semibold">
+              {t('水路横断面図（自動縮尺）', 'Channel Cross Section (Auto-Scaled)')}
+            </h2>
+          }
+          statusBadge={
+            <span
+              className={`inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full border ${regimeBadgeClass}`}
+            >
               <span
-                className={`inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full border ${regimeBadgeClass}`}
-              >
-                <span
-                  className="h-2 w-2 rounded-full shrink-0"
-                  style={{ backgroundColor: regimeDotColor }}
-                  aria-hidden="true"
-                />
-                <MathText text={`${regimeLabel} ($Fr = ${res.froudeNumber}$)`} />
-              </span>
-            </div>
-
-            <svg
+                className="h-2 w-2 rounded-full shrink-0"
+                style={{ backgroundColor: regimeDotColor }}
+                aria-hidden="true"
+              />
+              <MathText text={`${regimeLabel} ($Fr = ${res.froudeNumber}$)`} />
+            </span>
+          }
+        >
+          <svg
               viewBox={`0 0 ${svgW} ${svgH}`}
               className="w-full h-auto block select-none"
               role="img"
@@ -356,8 +280,88 @@ export const OpenChannelModule: React.FC<StandardUnitModuleProps> = ({
                 h = {inputs.depth} m (A = {res.area} m²)
               </text>
             </svg>
+        </SimulatorStageCard>
 
-            <details className="border-t border-[var(--border-subtle)] px-4 py-2 text-xs group">
+        <aside className="simulator-controls app-surface rounded-xl p-3 sm:p-4 space-y-2.5 sm:space-y-4">
+          <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
+            {t('水路断面・水理定数', 'Channel Geometry & Hydraulic Parameters')}
+          </h2>
+          <div className="space-y-1.5">
+            <p className="text-xs font-semibold app-text-muted">
+              {t('典型ケース（ワンクリック読込）', 'Typical Presets (1-Click Load)')}
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {CHANNEL_PRESETS.map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() => setInputs(preset.inputs)}
+                  className="interactive-btn app-surface-subtle rounded-md px-2.5 py-1 text-xs font-medium cursor-pointer"
+                >
+                  {isEn ? preset.labelEn : preset.label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <SliderInput
+            label={t('底幅', 'Bottom Width')}
+            symbol="B"
+            symbolTex="B"
+            unit="m"
+            value={inputs.bottomWidth}
+            min={0.5}
+            max={6}
+            step={0.1}
+            onChange={(v) => setInputs((p) => ({ ...p, bottomWidth: v }))}
+          />
+          <SliderInput
+            label={t('水深', 'Flow Depth')}
+            symbol="h"
+            symbolTex="h"
+            unit="m"
+            value={inputs.depth}
+            min={0.2}
+            max={3}
+            step={0.05}
+            onChange={(v) => setInputs((p) => ({ ...p, depth: v }))}
+          />
+          <SliderInput
+            label={t('法面勾配 (1:m)', 'Side Slope (1V:mH)')}
+            symbol="m"
+            symbolTex="m"
+            unit="-"
+            value={inputs.sideSlope}
+            min={0}
+            max={2.5}
+            step={0.25}
+            onChange={(v) => setInputs((p) => ({ ...p, sideSlope: v }))}
+          />
+          <SliderInput
+            label={t('水路勾配', 'Downward Bed Slope')}
+            symbol="I"
+            symbolTex="I"
+            unit="-"
+            value={inputs.slopeRatio}
+            min={0.0005}
+            max={0.02}
+            step={0.0005}
+            onChange={(v) => setInputs((p) => ({ ...p, slopeRatio: v }))}
+          />
+          <SliderInput
+            label={t('粗度係数', "Manning's Roughness")}
+            symbol="n"
+            symbolTex="n"
+            unit="-"
+            value={inputs.roughness}
+            min={0.01}
+            max={0.04}
+            step={0.001}
+            onChange={(v) => setInputs((p) => ({ ...p, roughness: v }))}
+          />
+        </aside>
+
+        <div className="simulator-details space-y-4 sm:space-y-6">
+            <details className="app-surface rounded-xl px-4 py-2 text-xs group">
               <summary className="diagram-summary flex items-center justify-between cursor-pointer font-semibold app-text-muted py-1 list-none">
                 <span>
                   {t(
@@ -376,9 +380,8 @@ export const OpenChannelModule: React.FC<StandardUnitModuleProps> = ({
                 <div><dt className="app-text-muted"><MathText text={t('フルード数 $Fr$', 'Froude Number $Fr$')} /></dt><dd className="font-bold">{res.froudeNumber} ({regimeLabel})</dd></div>
               </dl>
             </details>
-          </div>
 
-          <section className="app-surface rounded-xl p-4 space-y-3">
+          <section className="app-surface rounded-xl p-3 sm:p-4 space-y-3">
             <h2 className="text-sm font-semibold">
               {t('途中計算ステップ（マニングの公式と流況）', "Step-by-Step Calculation (Manning's Formula & Regime)")}
             </h2>

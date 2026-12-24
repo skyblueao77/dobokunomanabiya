@@ -148,15 +148,15 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
   const starterUnit = LEARNING_UNITS.find((u) => u.id === 'beam-sfd-bmd') ?? LEARNING_UNITS[0];
 
   return (
-    <div className="space-y-5 sm:space-y-8">
+    <div className="space-y-3 sm:space-y-8">
       {/* ポータル概要（設計方眼モチーフ） + 進捗トラッカー */}
       <section
         data-subject-theme={selectedSubjectInfo?.themeKey}
-        className="app-surface app-hero-blueprint rounded-2xl p-4 sm:p-6 lg:p-8 shadow-sm"
+        className="app-surface app-hero-blueprint rounded-2xl p-3 sm:p-6 lg:p-8 shadow-sm"
       >
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5 sm:gap-6">
-          <div className="space-y-2.5 max-w-2xl min-w-0">
-            <p className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-[var(--subj-text,var(--accent-color))]">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-6">
+          <div className="space-y-1.5 sm:space-y-2.5 max-w-2xl min-w-0">
+            <p className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold tracking-wider text-[var(--subj-text,var(--accent-color))]">
               {selectedSubjectInfo && <SubjectBadgeIcon iconKey={selectedSubjectInfo.iconKey} />}
               <span>
                 {selectedSubjectInfo
@@ -181,34 +181,34 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                 }
               />
             </h1>
-            <p className="text-sm sm:text-base app-text-muted leading-relaxed">
+            <p className="text-xs sm:text-base app-text-muted leading-snug sm:leading-relaxed max-md:line-clamp-2">
               {activeSubjectMeta?.lead ??
                 (selectedSubjectInfo
                   ? getSubjectDescription(selectedSubjectInfo, locale)
                   : seoHomeCatalog.home.lead)}
             </p>
-            <div className="flex flex-wrap items-center gap-2 pt-0.5 text-xs app-text-muted">
+            <div className="no-scrollbar flex flex-nowrap md:flex-wrap items-center gap-1.5 sm:gap-2 overflow-x-auto pt-0.5 text-[11px] sm:text-xs app-text-muted">
               {(!selectedSubjectInfo || selectedSubjectInfo.id === 'soil') && (
-                <span className="app-surface-subtle rounded-md px-2.5 py-1 font-medium">
+                <span className="app-surface-subtle rounded-md px-2 sm:px-2.5 py-0.5 sm:py-1 font-medium shrink-0 whitespace-nowrap">
                   {t('土質力学：圧縮正（＋）', 'Soil Mechanics: Compression (+)')}
                 </span>
               )}
               {(!selectedSubjectInfo || selectedSubjectInfo.id === 'structural') && (
-                <span className="app-surface-subtle rounded-md px-2.5 py-1 font-medium">
+                <span className="app-surface-subtle rounded-md px-2 sm:px-2.5 py-0.5 sm:py-1 font-medium shrink-0 whitespace-nowrap">
                   {t('BMD：下側引張正', 'BMD: Tension-Side Positive')}
                 </span>
               )}
               {selectedSubjectInfo?.id === 'hydraulics' && (
-                <span className="app-surface-subtle rounded-md px-2.5 py-1 font-medium">
+                <span className="app-surface-subtle rounded-md px-2 sm:px-2.5 py-0.5 sm:py-1 font-medium shrink-0 whitespace-nowrap">
                   {t('水理学：g = 9.80665 m/s²・下り勾配正', 'Hydraulics: g = 9.80665 m/s² · downward slope (+)')}
                 </span>
               )}
               {selectedSubjectInfo?.id === 'math-programming' && (
-                <span className="app-surface-subtle rounded-md px-2.5 py-1 font-medium">
+                <span className="app-surface-subtle rounded-md px-2 sm:px-2.5 py-0.5 sm:py-1 font-medium shrink-0 whitespace-nowrap">
                   {t('数理計画：双対性・凸最適化・感度分析', 'Optimization: Duality · Convexity · Sensitivity')}
                 </span>
               )}
-              <span className="app-surface-subtle rounded-md px-2.5 py-1 font-medium">
+              <span className="app-surface-subtle rounded-md px-2 sm:px-2.5 py-0.5 sm:py-1 font-medium shrink-0 whitespace-nowrap">
                 {selectedSubjectInfo
                   ? isEn
                     ? `${LEARNING_UNITS.filter((u) => u.subjectId === selectedSubjectInfo.id).length} Units in Subject · Free`
@@ -220,44 +220,55 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
             </div>
           </div>
 
-          <div className="app-surface rounded-xl p-4 w-full lg:w-auto lg:min-w-[272px] space-y-3 shadow-xs">
-            <div className="space-y-1">
-              <div className="flex items-center justify-between text-xs font-semibold gap-2">
-                <span>
-                  {selectedSubjectInfo
-                    ? t('単元マスター進捗（全科目）', 'Units Completed (All)')
-                    : t('単元マスター進捗', 'Units Completed')}
-                </span>
-                <span className="font-mono-num">
-                  {progress.completedUnits.length} / {LEARNING_UNITS.length} ({completionRatio}%)
-                </span>
+          <div className="app-surface rounded-xl p-2.5 sm:p-4 w-full lg:w-auto lg:min-w-[272px] space-y-2 sm:space-y-3 shadow-xs">
+            <div className="grid grid-cols-2 lg:grid-cols-1 gap-2.5 sm:gap-3">
+              <div className="space-y-1 min-w-0">
+                <div className="flex items-center justify-between text-[11px] sm:text-xs font-semibold gap-1.5">
+                  <span className="truncate">
+                    {selectedSubjectInfo
+                      ? t('単元マスター進捗（全科目）', 'Units Completed (All)')
+                      : t('単元マスター進捗', 'Units Completed')}
+                  </span>
+                  <span className="font-mono-num shrink-0">
+                    {progress.completedUnits.length}/{LEARNING_UNITS.length}
+                    <span className="hidden sm:inline"> ({completionRatio}%)</span>
+                  </span>
+                </div>
+                <progress
+                  value={progress.completedUnits.length}
+                  max={LEARNING_UNITS.length}
+                  aria-label={t('単元マスター進捗', 'Units completed progress')}
+                  className="w-full h-2 rounded-full overflow-hidden"
+                />
               </div>
-              <progress
-                value={progress.completedUnits.length}
-                max={LEARNING_UNITS.length}
-                aria-label={t('単元マスター進捗', 'Units completed progress')}
-                className="w-full h-2 rounded-full overflow-hidden"
-              />
-            </div>
-            <div className="space-y-1">
-              <div className="flex items-center justify-between text-xs font-semibold gap-2">
-                <span>
-                  {selectedSubjectInfo
-                    ? t('演習問題達成（全科目）', 'Exercises Solved (All)')
-                    : t('演習問題達成', 'Exercises Solved')}
-                </span>
-                <span className="font-mono-num">
-                  {isEn
-                    ? `${totalExercises.solved} / ${totalExercises.total} (${exerciseRatio}%)`
-                    : `${totalExercises.solved} / ${totalExercises.total} 問 (${exerciseRatio}%)`}
-                </span>
+              <div className="space-y-1 min-w-0">
+                <div className="flex items-center justify-between text-[11px] sm:text-xs font-semibold gap-1.5">
+                  <span className="truncate">
+                    {selectedSubjectInfo
+                      ? t('演習問題達成（全科目）', 'Exercises Solved (All)')
+                      : t('演習問題達成', 'Exercises Solved')}
+                  </span>
+                  <span className="font-mono-num shrink-0">
+                    {isEn ? (
+                      <>
+                        {totalExercises.solved}/{totalExercises.total}
+                        <span className="hidden sm:inline"> ({exerciseRatio}%)</span>
+                      </>
+                    ) : (
+                      <>
+                        {totalExercises.solved}/{totalExercises.total}
+                        <span className="hidden sm:inline"> 問 ({exerciseRatio}%)</span>
+                      </>
+                    )}
+                  </span>
+                </div>
+                <progress
+                  value={totalExercises.solved}
+                  max={totalExercises.total}
+                  aria-label={t('全演習問題の達成進捗', 'Total exercises solved progress')}
+                  className="w-full h-2 rounded-full overflow-hidden"
+                />
               </div>
-              <progress
-                value={totalExercises.solved}
-                max={totalExercises.total}
-                aria-label={t('全演習問題の達成進捗', 'Total exercises solved progress')}
-                className="w-full h-2 rounded-full overflow-hidden"
-              />
             </div>
             {progress.lastVisitedUnit ? (
               <a
@@ -268,7 +279,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                     onOpenUnit(progress.lastVisitedUnit!);
                   }
                 }}
-                className="text-xs font-semibold text-[var(--accent-color)] hover:underline inline-flex items-center gap-1 min-h-6 py-0.5 cursor-pointer"
+                className="text-xs font-semibold text-[var(--accent-color)] hover:underline inline-flex items-center gap-1 min-h-[44px] sm:min-h-6 -my-2 sm:my-0 py-1 sm:py-0.5 cursor-pointer"
               >
                 {t('前回の続きを開く', 'Resume Last Unit')}
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -283,7 +294,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                       onOpenUnit(starterUnit.id);
                     }
                   }}
-                  className="text-xs font-semibold text-[var(--accent-color)] hover:underline inline-flex items-center gap-1 min-h-6 py-0.5 cursor-pointer"
+                  className="text-xs font-semibold text-[var(--accent-color)] hover:underline inline-flex items-center gap-1 min-h-[44px] sm:min-h-6 -my-2 sm:my-0 py-1 sm:py-0.5 cursor-pointer"
                 >
                   <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>
@@ -298,8 +309,8 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
       </section>
 
       {/* 科目フィルタータブ & 単元検索・クイック絞り込み */}
-      <section className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-2">
+      <section className="space-y-2.5 sm:space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 border-b border-[var(--border-subtle)] pb-1.5 sm:pb-2">
           <div role="tablist" aria-label={t('土木科目フィルター', 'Subject filter')} className="tab-scroller">
             {tabs.map((tab, idx) => {
               const isSelected = selectedSubject === tab.id;
@@ -316,7 +327,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                   tabIndex={isSelected ? 0 : -1}
                   onClick={() => handleTabClick(tab.id)}
                   onKeyDown={(e) => handleSubjectTabKeyDown(e, idx)}
-                  className="tab-item px-4 py-2 text-xs sm:text-sm whitespace-nowrap cursor-pointer hover:bg-[var(--surface-subtle)] rounded-t-lg transition-colors"
+                  className="tab-item px-3.5 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap cursor-pointer hover:bg-[var(--surface-subtle)] rounded-t-lg transition-colors"
                 >
                   {tab.label}
                 </button>
@@ -341,15 +352,15 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
               autoCorrect="off"
               autoCapitalize="none"
               spellCheck={false}
-              className="app-surface w-full rounded-lg pl-9 pr-3 py-1.5 text-sm"
+              className="app-surface w-full rounded-lg pl-9 pr-3 py-2 sm:py-1.5 min-h-[44px] sm:min-h-0 text-base sm:text-sm"
             />
           </search>
         </div>
 
         {/* 学習段階フィルター・並び順・表示件数バー */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-col md:flex-row md:flex-wrap md:items-center justify-between gap-1.5 md:gap-2.5">
           <div
-            className="flex flex-wrap items-center gap-1.5"
+            className="chip-scroller no-scrollbar items-center"
             role="group"
             aria-label={t('学習レベル絞り込み', 'Filter by difficulty level')}
           >
@@ -367,7 +378,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                   type="button"
                   aria-pressed={active}
                   onClick={() => setQuickFilter(chip.id)}
-                  className={`interactive-btn rounded-full px-3 py-1 text-xs font-semibold border cursor-pointer ${
+                  className={`interactive-btn shrink-0 snap-start rounded-full px-3.5 py-2 md:px-3 md:py-1 min-h-[44px] md:min-h-0 text-xs font-semibold border cursor-pointer whitespace-nowrap ${
                     active
                       ? 'bg-blue-700 text-white border-blue-800 dark:bg-blue-600 dark:border-blue-500'
                       : 'app-surface-subtle'
@@ -384,7 +395,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
               onClick={() =>
                 setSortMode((prev) => (prev === 'catalog' ? 'recommended' : 'catalog'))
               }
-              className={`interactive-btn rounded-full px-3 py-1 text-xs font-semibold border cursor-pointer ${
+              className={`interactive-btn shrink-0 snap-start rounded-full px-3.5 py-2 md:px-3 md:py-1 min-h-[44px] md:min-h-0 text-xs font-semibold border cursor-pointer whitespace-nowrap ${
                 sortMode === 'recommended'
                   ? 'bg-blue-700 text-white border-blue-800 dark:bg-blue-600 dark:border-blue-500'
                   : 'app-surface'
@@ -449,15 +460,15 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                 <article
                   key={unit.id}
                   data-subject-theme={subject.themeKey}
-                  className="unit-card-wrapper app-surface rounded-xl p-4 sm:p-5 shadow-sm flex flex-col justify-between gap-3"
+                  className="unit-card-wrapper app-surface rounded-xl p-3 sm:p-5 shadow-sm flex flex-col justify-between gap-2 sm:gap-3"
                 >
                   {/* 領域1: 概念図解プレビュー & 科目/進捗メタ */}
-                  <header className="space-y-2.5">
+                  <header className="space-y-1.5 sm:space-y-2.5">
                     <UnitPreviewGraphic
                       previewKind={unit.previewKind}
                       themeKey={subject.themeKey}
                     />
-                    <div className="unit-card-meta-row text-xs">
+                    <div className="unit-card-meta-row text-[11px] sm:text-xs">
                       <a
                         href={buildRoutePath('home', subject.id, '', locale)}
                         onClick={(e) => {
@@ -473,11 +484,11 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                       </a>
 
                       <div className="flex items-center gap-1.5 shrink-0 flex-nowrap">
-                        <span className="app-surface-subtle rounded-md px-2 py-0.5 text-xs font-medium whitespace-nowrap">
+                        <span className="app-surface-subtle rounded-md px-1.5 sm:px-2 py-0.5 text-[11px] sm:text-xs font-medium whitespace-nowrap">
                           {getUnitLevelLabel(unit.level, locale)}
                         </span>
                         <span
-                          className={`rounded-md px-2 py-0.5 text-xs font-mono-num font-semibold whitespace-nowrap ${
+                          className={`rounded-md px-1.5 sm:px-2 py-0.5 text-[11px] sm:text-xs font-mono-num font-semibold whitespace-nowrap ${
                             allExSolved
                               ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/35'
                               : 'app-surface-subtle app-text-muted'
@@ -499,7 +510,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                   </header>
 
                   {/* 領域2: 見出し（Stretched Link によりカード全面クリック対応） */}
-                  <h3 className="text-base sm:text-lg font-bold leading-snug">
+                  <h3 className="text-[15px] sm:text-lg font-bold leading-snug">
                     <a
                       href={unitHref}
                       onClick={(e) => {
@@ -515,26 +526,35 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                   </h3>
 
                   {/* 領域3: 説明文 & タグ */}
-                  <div className="space-y-2.5">
-                    <p className="text-sm app-text-muted leading-relaxed">{unitSubtitle}</p>
-                    <div className="flex flex-wrap gap-1.5">
-                      <span className="subject-pill rounded px-2 py-0.5 text-xs font-medium">
+                  <div className="space-y-1.5 sm:space-y-2.5">
+                    <p className="text-[13px] sm:text-sm app-text-muted leading-snug sm:leading-relaxed max-md:line-clamp-2">
+                      {unitSubtitle}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
+                      <span className="subject-pill rounded px-1.5 sm:px-2 py-0.5 text-[11px] sm:text-xs font-medium">
                         {unitStepLabel}
                       </span>
-                      {unitTags.map((tag) => (
+                      {unitTags.map((tag, tagIdx) => (
                         <span
                           key={tag}
-                          className="app-surface-subtle rounded px-2 py-0.5 text-xs"
+                          className={`app-surface-subtle rounded px-1.5 sm:px-2 py-0.5 text-[11px] sm:text-xs${
+                            tagIdx >= 2 ? ' unit-tag-extra' : ''
+                          }`}
                         >
                           {tag}
                         </span>
                       ))}
+                      {unitTags.length > 2 && (
+                        <span className="unit-tag-overflow-count app-surface-subtle rounded px-1.5 py-0.5 text-[11px] font-mono-num app-text-muted">
+                          +{unitTags.length - 2}
+                        </span>
+                      )}
                     </div>
                   </div>
 
                   {/* 領域4: フッター（所要時間 + 視覚的CTA） */}
-                  <footer className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[var(--border-subtle)] self-end">
-                    <span className="inline-flex items-center gap-1 text-xs app-text-muted font-mono-num">
+                  <footer className="flex flex-wrap items-center justify-between gap-2 pt-2 sm:pt-3 border-t border-[var(--border-subtle)] self-end">
+                    <span className="inline-flex items-center gap-1 text-[11px] sm:text-xs app-text-muted font-mono-num">
                       <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>
                         {isEn
@@ -542,9 +562,9 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                           : `目安 ${unit.estimatedMinutes}分${unit.chapterCount > 1 ? `・全${unit.chapterCount}章` : ''}`}
                       </span>
                     </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-lg bg-blue-700 text-white px-3.5 py-1.5 text-xs sm:text-sm font-semibold">
+                    <span className="inline-flex items-center gap-1 sm:gap-1.5 rounded-lg bg-blue-700 text-white px-2.5 py-1 sm:px-3.5 sm:py-1.5 text-xs sm:text-sm font-semibold">
                       <span>{t('シミュレーターを開く', 'Open Simulator')}</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
                     </span>
                   </footer>
                 </article>
@@ -553,7 +573,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
 
             if (selectedSubject === 'all' && sortMode === 'catalog') {
               return (
-                <div className="space-y-7 sm:space-y-9">
+                <div className="space-y-5 sm:space-y-9">
                   {SUBJECTS.map((subject) => {
                     const groupUnits = filteredUnits.filter((u) => u.subjectId === subject.id);
                     if (groupUnits.length === 0) return null;
@@ -564,12 +584,12 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                         key={subject.id}
                         aria-labelledby={headingId}
                         data-subject-theme={subject.themeKey}
-                        className="space-y-3.5"
+                        className="space-y-2.5 sm:space-y-3.5"
                       >
-                        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-1.5 sm:pb-2">
                           <h2
                             id={headingId}
-                            className="text-lg sm:text-xl font-bold inline-flex items-center gap-2 text-[var(--text-primary)]"
+                            className="text-base sm:text-xl font-bold inline-flex items-center gap-2 text-[var(--text-primary)]"
                           >
                             <SubjectBadgeIcon
                               iconKey={subject.iconKey}
@@ -588,7 +608,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                                 onSelectSubject(subject.id);
                               }
                             }}
-                            className="text-xs font-semibold text-[var(--subj-text,var(--accent-color))] hover:underline inline-flex items-center gap-1"
+                            className="text-xs font-semibold text-[var(--subj-text,var(--accent-color))] hover:underline inline-flex items-center gap-1 min-h-[44px] sm:min-h-0 -my-2 sm:my-0"
                           >
                             <span>
                               {isEn
@@ -598,7 +618,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                           </a>
                         </div>
-                        <div className="unit-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+                        <div className="unit-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-5">
                           {groupUnits.map(renderUnitCard)}
                         </div>
                       </section>

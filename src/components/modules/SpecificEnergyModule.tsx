@@ -12,6 +12,7 @@ import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { SvgMathText } from '../svg/SvgMathText';
 import { UnitHeaderShell } from '../UnitHeaderShell';
+import { SimulatorStageCard } from '../SimulatorStageCard';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
 import { HydraulicsNavStrip } from '../hydraulics/HydraulicsNavStrip';
 import { LongitudinalProfileGraphic } from '../hydraulics/LongitudinalProfileGraphic';
@@ -222,141 +223,21 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
         </span>
       </div>
 
-      <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-        {/* 左：入力＆サマリー */}
-        <section
-          aria-label={t('比エネルギー・跳水パラメータ設定', 'Specific energy and hydraulic jump parameters')}
-          className="simulator-controls lg:col-span-4 app-surface rounded-xl p-4 shadow-sm space-y-4"
-        >
-          <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2.5">
-            <h2 className="text-sm font-bold">
-              {t('長方形水路の流況条件', 'Rectangular Channel Flow')}
+      <div className="simulator-grid simulator-workspace">
+        <SimulatorStageCard
+          title={
+            <h2 className="text-xs sm:text-sm font-semibold">
+              <MathText text={t('比エネルギー曲線（$E$–$h$ 図）', 'Specific Energy Curve ($E$–$h$)')} />
             </h2>
-            <button
-              type="button"
-              onClick={() => setInputs(DEFAULT_ENERGY)}
-              className="interactive-btn app-surface-subtle inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium cursor-pointer no-print"
-            >
-              <RotateCcw className="h-3 w-3" aria-hidden="true" />
-              {t('リセット', 'Reset')}
-            </button>
-          </div>
-
-          <SliderInput
-            label={t('流量', 'Discharge')}
-            symbol="Q"
-            symbolTex="Q"
-            value={inputs.discharge}
-            min={1}
-            max={30}
-            step={0.5}
-            unit="m³/s"
-            onChange={(v) => setInputs((p) => ({ ...p, discharge: v }))}
-          />
-          <SliderInput
-            label={t('水路幅', 'Channel Width')}
-            symbol="B"
-            symbolTex="B"
-            value={inputs.width}
-            min={0.5}
-            max={10}
-            step={0.5}
-            unit="m"
-            onChange={(v) => setInputs((p) => ({ ...p, width: v }))}
-          />
-          <SliderInput
-            label={t('上流（対象）水深', 'Upstream Depth')}
-            symbol="h₁"
-            symbolTex="h_1"
-            value={inputs.depth1}
-            min={0.15}
-            max={2.5}
-            step={0.05}
-            unit="m"
-            onChange={(v) => setInputs((p) => ({ ...p, depth1: v }))}
-          />
-
-          <div className="pt-1 flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs app-text-muted">{t('上流の流況', 'Upstream Regime')}</span>
-            <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold border ${regimeBadgeClass}`}>
-              <MathText text={`${regimeLabel} ($Fr_1 = ${res.froude1}$)`} />
+          }
+          statusBadge={
+            <span className="text-[11px] sm:text-xs app-text-muted font-mono-num">
+              <MathText text={`$q = ${res.unitDischarge}$ m²/s`} />
             </span>
-          </div>
-
-          <div className="app-surface-subtle rounded-lg p-3 text-xs space-y-1.5 font-mono-num">
-            <div className="flex justify-between gap-2">
-              <span className="app-text-muted">
-                <MathText text={t('単位幅流量 $q = Q/B$:', 'Unit Discharge $q = Q/B$:')} />
-              </span>
-              <span className="font-bold">{res.unitDischarge} m²/s</span>
-            </div>
-            <div className="flex justify-between gap-2">
-              <span className="app-text-muted">
-                <MathText text={t('限界水深 $h_c$ / $E_{\\min}$:', 'Critical $h_c$ / $E_{\\min}$:')} />
-              </span>
-              <span className="font-bold text-amber-800 dark:text-amber-300">
-                {res.criticalDepth} m / {res.minSpecificEnergy} m
-              </span>
-            </div>
-            <div className="flex justify-between gap-2">
-              <span className="app-text-muted">
-                <MathText text={t('上流流速 $v_1$ / 比エネルギー $E_1$:', 'Velocity $v_1$ / $E_1$:')} />
-              </span>
-              <span className="font-bold">
-                {res.velocity1} m/s / {res.specificEnergy1} m
-              </span>
-            </div>
-            <div className="flex justify-between gap-2">
-              <span className="app-text-muted">
-                <MathText text={t('交代水深 $h_{\\text{alt}}$（同 $E_1$）:', 'Alternate $h_{\\text{alt}}$ (same $E_1$):')} />
-              </span>
-              <span className="font-bold text-sky-700 dark:text-sky-300">
-                {res.alternateDepth} m
-              </span>
-            </div>
-            <div className="border-t border-[var(--border-subtle)] pt-1.5 space-y-1">
-              <div className="flex justify-between gap-2">
-                <span className="app-text-muted">{t('跳水分類:', 'Jump Type:')}</span>
-                <span className="font-bold text-right">{jumpTypeLabel}</span>
-              </div>
-              {res.canJump && res.sequentDepth !== null && (
-                <>
-                  <div className="flex justify-between gap-2">
-                    <span className="app-text-muted">
-                      <MathText text={t('共役水深 $h_2$ ($Fr_2$):', 'Sequent Depth $h_2$ ($Fr_2$):')} />
-                    </span>
-                    <span className="font-bold text-teal-800 dark:text-teal-300">
-                      {res.sequentDepth} m ({res.froude2})
-                    </span>
-                  </div>
-                  <div className="flex justify-between gap-2">
-                    <span className="app-text-muted">
-                      <MathText text={t('エネルギー損失 $\\Delta E$:', 'Energy Loss $\\Delta E$:')} />
-                    </span>
-                    <span className="font-bold text-red-800 dark:text-red-300">
-                      {res.energyLoss} m ({res.energyLossRatioPercent}%)
-                    </span>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        </section>
-
-        {/* 右：2枚の同期 SVG 図解 */}
-        <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* SVG 1: 比エネルギー曲線 */}
-          <section className="app-surface rounded-xl shadow-sm overflow-hidden">
-            <div className="app-surface-subtle border-x-0 border-t-0 px-3.5 py-2 flex items-center justify-between gap-2">
-              <h2 className="text-xs sm:text-sm font-semibold">
-                <MathText text={t('比エネルギー曲線（$E$–$h$ 図）', 'Specific Energy Curve ($E$–$h$)')} />
-              </h2>
-              <span className="text-xs app-text-muted font-mono-num">
-                <MathText text={`$q = ${res.unitDischarge}$ m²/s`} />
-              </span>
-            </div>
-            <div className="p-2.5">
-              <svg
+          }
+        >
+          <div className="p-1.5 sm:p-2.5">
+            <svg
                 viewBox={`0 0 ${ehW} ${ehH}`}
                 className="w-full h-auto block select-none"
                 role="img"
@@ -545,9 +426,130 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
                   {t('水深 h (m)', 'Flow Depth h (m)')}
                 </text>
               </svg>
-            </div>
-          </section>
+          </div>
+        </SimulatorStageCard>
 
+        {/* 左：入力＆サマリー */}
+        <section
+          aria-label={t('比エネルギー・跳水パラメータ設定', 'Specific energy and hydraulic jump parameters')}
+          className="simulator-controls app-surface rounded-xl p-3 sm:p-4 shadow-sm space-y-2.5 sm:space-y-4"
+        >
+          <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2.5">
+            <h2 className="text-sm font-bold">
+              {t('長方形水路の流況条件', 'Rectangular Channel Flow')}
+            </h2>
+            <button
+              type="button"
+              onClick={() => setInputs(DEFAULT_ENERGY)}
+              className="interactive-btn app-surface-subtle inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium cursor-pointer no-print"
+            >
+              <RotateCcw className="h-3 w-3" aria-hidden="true" />
+              {t('リセット', 'Reset')}
+            </button>
+          </div>
+
+          <SliderInput
+            label={t('流量', 'Discharge')}
+            symbol="Q"
+            symbolTex="Q"
+            value={inputs.discharge}
+            min={1}
+            max={30}
+            step={0.5}
+            unit="m³/s"
+            onChange={(v) => setInputs((p) => ({ ...p, discharge: v }))}
+          />
+          <SliderInput
+            label={t('水路幅', 'Channel Width')}
+            symbol="B"
+            symbolTex="B"
+            value={inputs.width}
+            min={0.5}
+            max={10}
+            step={0.5}
+            unit="m"
+            onChange={(v) => setInputs((p) => ({ ...p, width: v }))}
+          />
+          <SliderInput
+            label={t('上流（対象）水深', 'Upstream Depth')}
+            symbol="h₁"
+            symbolTex="h_1"
+            value={inputs.depth1}
+            min={0.15}
+            max={2.5}
+            step={0.05}
+            unit="m"
+            onChange={(v) => setInputs((p) => ({ ...p, depth1: v }))}
+          />
+
+          <div className="pt-1 flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs app-text-muted">{t('上流の流況', 'Upstream Regime')}</span>
+            <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold border ${regimeBadgeClass}`}>
+              <MathText text={`${regimeLabel} ($Fr_1 = ${res.froude1}$)`} />
+            </span>
+          </div>
+
+          <div className="app-surface-subtle rounded-lg p-3 text-xs space-y-1.5 font-mono-num">
+            <div className="flex justify-between gap-2">
+              <span className="app-text-muted">
+                <MathText text={t('単位幅流量 $q = Q/B$:', 'Unit Discharge $q = Q/B$:')} />
+              </span>
+              <span className="font-bold">{res.unitDischarge} m²/s</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="app-text-muted">
+                <MathText text={t('限界水深 $h_c$ / $E_{\\min}$:', 'Critical $h_c$ / $E_{\\min}$:')} />
+              </span>
+              <span className="font-bold text-amber-800 dark:text-amber-300">
+                {res.criticalDepth} m / {res.minSpecificEnergy} m
+              </span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="app-text-muted">
+                <MathText text={t('上流流速 $v_1$ / 比エネルギー $E_1$:', 'Velocity $v_1$ / $E_1$:')} />
+              </span>
+              <span className="font-bold">
+                {res.velocity1} m/s / {res.specificEnergy1} m
+              </span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="app-text-muted">
+                <MathText text={t('交代水深 $h_{\\text{alt}}$（同 $E_1$）:', 'Alternate $h_{\\text{alt}}$ (same $E_1$):')} />
+              </span>
+              <span className="font-bold text-sky-700 dark:text-sky-300">
+                {res.alternateDepth} m
+              </span>
+            </div>
+            <div className="border-t border-[var(--border-subtle)] pt-1.5 space-y-1">
+              <div className="flex justify-between gap-2">
+                <span className="app-text-muted">{t('跳水分類:', 'Jump Type:')}</span>
+                <span className="font-bold text-right">{jumpTypeLabel}</span>
+              </div>
+              {res.canJump && res.sequentDepth !== null && (
+                <>
+                  <div className="flex justify-between gap-2">
+                    <span className="app-text-muted">
+                      <MathText text={t('共役水深 $h_2$ ($Fr_2$):', 'Sequent Depth $h_2$ ($Fr_2$):')} />
+                    </span>
+                    <span className="font-bold text-teal-800 dark:text-teal-300">
+                      {res.sequentDepth} m ({res.froude2})
+                    </span>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <span className="app-text-muted">
+                      <MathText text={t('エネルギー損失 $\\Delta E$:', 'Energy Loss $\\Delta E$:')} />
+                    </span>
+                    <span className="font-bold text-red-800 dark:text-red-300">
+                      {res.energyLoss} m ({res.energyLossRatioPercent}%)
+                    </span>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </section>
+
+        <div className="simulator-details">
           {/* Canvas + SVG: 跳水縦断プロファイル（流体アニメーション対応） */}
           <LongitudinalProfileGraphic
             inputs={inputs}

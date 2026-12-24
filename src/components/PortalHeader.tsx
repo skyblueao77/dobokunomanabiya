@@ -25,6 +25,7 @@ import {
 } from '../utils/router';
 import { getAlternateLocale, useI18n, type Locale } from '../utils/i18n';
 import { PhraseText } from './PhraseText';
+import { SubjectBadgeIcon } from './SubjectBadgeIcon';
 import {
   type StudyProgress,
   type ThemePreference,
@@ -442,6 +443,15 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
 
     e.preventDefault();
     const willOpen = sub.hidden;
+    if (willOpen) {
+      for (const otherKey of NAV_GROUP_KEYS) {
+        if (otherKey === groupKey) continue;
+        const otherSub = submenuRefs.current[otherKey];
+        const otherTrig = triggerRefs.current[otherKey];
+        if (otherSub) otherSub.hidden = true;
+        if (otherTrig) otherTrig.setAttribute('aria-expanded', 'false');
+      }
+    }
     sub.hidden = !willOpen;
     trig.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
   };
@@ -459,7 +469,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
         {t('メインコンテンツへスキップ', 'Skip to main content')}
       </a>
 
-      <div className="header-inner mx-auto max-w-7xl px-1.5 min-[380px]:px-3 sm:px-6 py-2 flex items-center justify-between gap-1 min-[380px]:gap-2 sm:gap-3">
+      <div className="header-inner mx-auto max-w-7xl px-2 sm:px-6 py-1.5 sm:py-2 flex items-center justify-between gap-1.5 sm:gap-3">
         <a
           href={homeHref}
           onClick={(e) => {
@@ -469,13 +479,13 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
               closeAllNavigationPopovers();
             }
           }}
-          className="site-logo flex items-center gap-1 min-[360px]:gap-1.5 sm:gap-2 rounded-lg px-0.5 min-[380px]:px-1 py-1 min-w-0"
+          className="site-logo flex items-center gap-1.5 sm:gap-2 rounded-lg px-1 py-1 min-h-[44px] sm:min-h-0 min-w-0 flex-1 sm:flex-initial"
         >
           <span className="flex h-7 w-7 min-[380px]:h-8 min-[380px]:w-8 shrink-0 items-center justify-center rounded-lg bg-blue-700 text-white shadow-sm">
             <Compass className="h-4 w-4" aria-hidden="true" />
           </span>
           <span className="flex items-center gap-1.5 min-w-0">
-            <span className="text-[11px] min-[360px]:text-xs min-[420px]:text-sm sm:text-base font-bold leading-tight tracking-tight min-[360px]:tracking-normal whitespace-nowrap truncate">
+            <span className="text-xs min-[380px]:text-sm sm:text-base font-bold leading-tight tracking-tight min-[360px]:tracking-normal whitespace-nowrap truncate">
               {t('土木の学び舎', 'Doboku no Manabiya')}
             </span>
             <span className="app-notice-badge hidden min-[480px]:inline-flex shrink-0 rounded px-1.5 py-0.5 text-xs font-bold leading-none">
@@ -491,7 +501,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
             popoverTargetAction="toggle"
             aria-controls={menuId}
             aria-label={t('メニュー', 'Menu')}
-            className="menu-button interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-1.5 min-[380px]:px-2 sm:px-3 py-1.5 text-xs font-semibold cursor-pointer"
+            className="menu-button interactive-btn app-surface inline-flex items-center justify-center gap-1.5 rounded-lg px-2 sm:px-3 py-1.5 min-h-[44px] min-w-[44px] text-xs font-semibold cursor-pointer"
           >
             <Menu className="h-4 w-4" aria-hidden="true" />
             <span className="hidden min-[440px]:inline">{t('メニュー', 'Menu')}</span>
@@ -514,7 +524,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                     closeAllNavigationPopovers();
                   }
                 }}
-                className="nav-link-item inline-flex items-center rounded-md px-2.5 py-2 text-xs sm:text-sm font-medium hover:bg-[var(--surface-subtle)] transition-colors"
+                className="nav-link-item inline-flex items-center rounded-md px-2.5 py-2 min-h-[44px] sm:min-h-0 text-xs sm:text-sm font-medium hover:bg-[var(--surface-subtle)] transition-colors"
               >
                 {t('ポータル一覧', 'Portal')}
               </a>
@@ -522,6 +532,9 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
 
             {(isWide ? INLINE_SUBJECTS : SUBJECTS).map((subject) => {
               const units = getUnitsBySubject(subject.id);
+              const completedInSubject = units.filter((u) =>
+                progress.completedUnits.includes(u.id)
+              ).length;
               const subId = `${baseId}-sub-${subject.id}`;
               const isSubjectActive = activeSubject === subject.id;
               const subjectLabel = isWide
@@ -532,6 +545,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
               return (
                 <li
                   key={subject.id}
+                  data-subject-theme={subject.themeKey}
                   className="nav-dropdown"
                   onPointerEnter={(e) => handleSubjectPointerEnter(subject.id, e)}
                   onPointerLeave={() => handleSubjectPointerLeave(subject.id)}
@@ -547,13 +561,31 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                     popoverTarget={subId}
                     data-active-subject={isSubjectActive ? 'true' : undefined}
                     onClick={(e) => handleTriggerClick(subject.id, e)}
-                    className="dropdown-trigger nav-link-item inline-flex items-center justify-between gap-1 rounded-md px-2.5 py-2 text-xs sm:text-sm font-semibold hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
+                    className="dropdown-trigger nav-link-item inline-flex items-center justify-between gap-1.5 rounded-md px-2.5 py-2 min-h-[44px] sm:min-h-0 text-xs sm:text-sm font-semibold hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
                   >
-                    <span>{subjectLabel}</span>
-                    <ChevronDown
-                      className="chevron-icon h-3.5 w-3.5 shrink-0 transition-transform duration-150"
-                      aria-hidden="true"
-                    />
+                    <span className="inline-flex items-center gap-2 min-w-0">
+                      {!isWide && (
+                        <SubjectBadgeIcon
+                          iconKey={subject.iconKey}
+                          className="h-4 w-4 shrink-0 text-[var(--subj-text,var(--accent-color))]"
+                        />
+                      )}
+                      <span>{subjectLabel}</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 shrink-0">
+                      {!isWide && (
+                        <span
+                          aria-hidden="true"
+                          className="app-surface-subtle rounded-full px-2 py-0.5 text-[11px] font-mono-num app-text-muted"
+                        >
+                          {completedInSubject}/{units.length}
+                        </span>
+                      )}
+                      <ChevronDown
+                        className="chevron-icon h-3.5 w-3.5 shrink-0 transition-transform duration-150"
+                        aria-hidden="true"
+                      />
+                    </span>
                   </button>
 
                   <ul
@@ -578,7 +610,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                                 closeAllNavigationPopovers();
                               }
                             }}
-                            className="dropdown-link flex flex-col items-start text-start gap-0.5 rounded-lg px-3 py-2 text-xs sm:text-sm hover:bg-[var(--surface-subtle)] transition-colors"
+                            className="dropdown-link flex flex-col items-start text-start gap-0.5 rounded-lg px-3 py-2 min-h-[44px] sm:min-h-0 text-xs sm:text-sm hover:bg-[var(--surface-subtle)] transition-colors"
                           >
                             <span className="font-semibold leading-snug">
                               <PhraseText text={getUnitTitle(unit, locale)} />
@@ -608,7 +640,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                             closeAllNavigationPopovers();
                           }
                         }}
-                        className="dropdown-link flex items-center justify-between rounded-lg px-3 py-2 text-xs font-semibold text-[var(--accent-color)] hover:bg-[var(--surface-subtle)] transition-colors"
+                        className="dropdown-link flex items-center justify-between rounded-lg px-3 py-2 min-h-[44px] sm:min-h-0 text-xs font-semibold text-[var(--accent-color)] hover:bg-[var(--surface-subtle)] transition-colors"
                       >
                         <span>
                           {isEn
@@ -706,15 +738,50 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                     closeAllNavigationPopovers();
                   }
                 }}
-                className="nav-link-item inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-xs sm:text-sm font-medium hover:bg-[var(--surface-subtle)] transition-colors"
+                className="nav-link-item inline-flex items-center gap-1 rounded-lg px-2.5 py-2 min-h-[44px] sm:min-h-0 text-xs sm:text-sm font-medium hover:bg-[var(--surface-subtle)] transition-colors"
               >
                 {t('公式・換算', 'Formulas')}
               </a>
             </li>
+            {!isWide && (onOpenHelp || onOpenFeedback) && (
+              <li className="sm:hidden border-t border-[var(--border-subtle)] mt-2 pt-2 space-y-1">
+                {onOpenHelp && (
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    onClick={() => {
+                      closeAllNavigationPopovers();
+                      onOpenHelp();
+                    }}
+                    className="nav-link-item inline-flex items-center gap-2 rounded-lg px-2.5 py-2 min-h-[44px] w-full text-xs font-semibold hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
+                  >
+                    <HelpCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span>{t('ヘルプ・FAQ', 'Help & FAQ')}</span>
+                  </button>
+                )}
+                {onOpenFeedback && (
+                  <button
+                    type="button"
+                    aria-haspopup="dialog"
+                    onClick={() => {
+                      closeAllNavigationPopovers();
+                      onOpenFeedback();
+                    }}
+                    className="nav-link-item inline-flex items-center gap-2 rounded-lg px-2.5 py-2 min-h-[44px] w-full text-xs font-semibold hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
+                  >
+                    <MessageSquareWarning
+                      className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400"
+                      aria-hidden="true"
+                    />
+                    <span>{t('誤り報告・ご意見', 'Report Error / Feedback')}</span>
+                  </button>
+                )}
+              </li>
+            )}
           </ul>
         </nav>
 
-        <div className="header-actions flex items-center gap-1 min-[420px]:gap-2 shrink-0">
+        <div className="header-actions flex items-center gap-2 shrink-0">
           <a
             href={altHref}
             hrefLang={altLocale}
@@ -727,7 +794,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                 closeAllNavigationPopovers();
               }
             }}
-            className="interactive-btn app-surface inline-flex items-center gap-1 rounded-lg px-1.5 min-[420px]:px-2 py-1.5 text-xs font-semibold cursor-pointer"
+            className="interactive-btn app-surface inline-flex items-center justify-center gap-1 rounded-lg px-2 py-1.5 min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 text-xs font-semibold cursor-pointer"
           >
             <Globe className="hidden min-[420px]:block h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             {isEn ? (
@@ -750,7 +817,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                 closeAllNavigationPopovers();
                 onOpenHelp();
               }}
-              className="help-button interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-1.5 min-[420px]:px-2 sm:px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
+              className="help-button hidden sm:inline-flex interactive-btn app-surface items-center gap-1.5 rounded-lg px-2 sm:px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
             >
               <HelpCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline">{t('ヘルプ', 'Help')}</span>
@@ -767,7 +834,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                 closeAllNavigationPopovers();
                 onOpenFeedback();
               }}
-              className="feedback-button interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-1.5 min-[420px]:px-2 2xl:px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
+              className="feedback-button hidden sm:inline-flex interactive-btn app-surface items-center gap-1.5 rounded-lg px-2 2xl:px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
             >
               <MessageSquareWarning
                 className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400"
@@ -785,7 +852,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
             aria-controls={settingsId}
             aria-label={t('表示設定を開く', 'Open display settings')}
             onClick={() => setSettingsMounted(true)}
-            className="settings-button interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-1.5 min-[420px]:px-2 sm:px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
+            className="settings-button interactive-btn app-surface inline-flex items-center justify-center gap-1.5 rounded-lg px-2 sm:px-2.5 py-1.5 min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 text-xs font-semibold cursor-pointer"
           >
             <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
             <span className="hidden sm:inline">{t('表示設定', 'Settings')}</span>

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import type { StandardUnitModuleProps } from '../../data/unitRegistry';
 import { getSubjectMeta, getSubjectName } from '../../data/curriculum';
 import {
@@ -20,6 +21,7 @@ import {
 import { buildUrlWithPreservedParams } from '../../utils/exerciseUtils';
 import { useI18n } from '../../utils/i18n';
 import { UnitHeaderShell } from '../UnitHeaderShell';
+import { SimulatorStageCard } from '../SimulatorStageCard';
 import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
@@ -101,6 +103,7 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
   const [springTopology, setSpringTopology] = useState<SpringTopology>('series-2');
   const [k3, setK3] = useState(150);
   const [beamSupport, setBeamSupport] = useState<Beam2ElSupport>('simple');
+  const [theoryOpen, setTheoryOpen] = useState(false);
 
   const subject = getSubjectMeta('structural');
   const subjectName = getSubjectName(subject, locale);
@@ -267,21 +270,33 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
       />
 
       {/* 1. 理解パート */}
-      <section className="@container app-surface rounded-xl p-5 space-y-4 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
-          <h2 className="text-base sm:text-lg font-bold">
+      <section className="@container app-surface rounded-xl p-3 sm:p-5 space-y-3 sm:space-y-4 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
+          <h2 className="text-sm sm:text-lg font-bold flex-1 min-w-0">
             {t(
               '1. 理解：直接剛性法の5ステップ（要素剛性 → 重ね合わせ → 境界条件 → 求解 → 断面力）',
               '1. Understand: Direct Stiffness Method Workflow (Assemble → Restrain → Solve)'
             )}
           </h2>
-          <span className="rounded-md bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-300 border border-blue-500/30">
+          <span className="hidden md:inline-flex rounded-md bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-300 border border-blue-500/30">
             {t('マトリックス構造力学', 'Matrix Structural Analysis')}
           </span>
+          <button
+            type="button"
+            aria-expanded={theoryOpen}
+            onClick={() => setTheoryOpen((prev) => !prev)}
+            className="md:hidden interactive-btn app-surface-subtle inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 min-h-[44px] text-xs font-semibold shrink-0 cursor-pointer"
+          >
+            <span>{theoryOpen ? t('解説を閉じる', 'Hide') : t('解説を開く', 'Show')}</span>
+            <ChevronDown
+              className={`h-3.5 w-3.5 transition-transform duration-150 ${theoryOpen ? 'rotate-180' : ''}`}
+              aria-hidden="true"
+            />
+          </button>
         </div>
 
-        <div className="grid grid-cols-1 @2xl:grid-cols-3 gap-4 text-sm leading-relaxed">
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2 min-w-0">
+        <div className={`${theoryOpen ? 'grid' : 'hidden md:grid'} grid-cols-1 @2xl:grid-cols-3 gap-3 sm:gap-4 text-sm leading-relaxed`}>
+          <div className="app-surface-subtle rounded-lg p-3 sm:p-4 space-y-2 min-w-0">
             <h3 className="font-bold text-sm">
               {t('① 要素剛性と全体剛性の重ね合わせ', '1. Element Matrix & Global Assembly')}
             </h3>
@@ -293,7 +308,7 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
             <MathFormula wrap math={`\\mathbf{K} = \\sum_{e=1}^{m} \\mathbf{A}_e^\\top \\mathbf{k}_e^{(g)} \\mathbf{A}_e`} />
           </div>
 
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2 min-w-0">
+          <div className="app-surface-subtle rounded-lg p-3 sm:p-4 space-y-2 min-w-0">
             <h3 className="font-bold text-sm">
               {t('② 座標変換（局所系 → 全体系）', '2. Coordinate Transformation')}
             </h3>
@@ -315,7 +330,7 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
             <MathFormula wrap math={`\\mathbf{k}_e^{(g)} = \\frac{EA}{L}\\begin{pmatrix} c^2 & cs & -c^2 & -cs \\\\ cs & s^2 & -cs & -s^2 \\\\ -c^2 & -cs & c^2 & cs \\\\ -cs & -s^2 & cs & s^2 \\end{pmatrix}`} />
           </div>
 
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2 min-w-0">
+          <div className="app-surface-subtle rounded-lg p-3 sm:p-4 space-y-2 min-w-0">
             <h3 className="font-bold text-sm">
               {t('③ 境界条件の適用と未知変位・反力', '3. Boundary Conditions & Force Recovery')}
             </h3>
@@ -339,16 +354,16 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
       </section>
 
       {/* 2. 想像パート */}
-      <section className="app-surface rounded-xl p-5 space-y-4 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
-          <div>
-            <h2 className="text-base sm:text-lg font-bold">
+      <section className="app-surface rounded-xl p-2.5 sm:p-5 space-y-3 sm:space-y-4 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 sm:gap-3 border-b border-[var(--border-subtle)] pb-2.5 sm:pb-3">
+          <div className="min-w-0">
+            <h2 className="text-sm sm:text-lg font-bold">
               {t(
                 '2. 想像：剛性行列の組み立て・求解シミュレーター',
                 '2. Visualize: Interactive Stiffness Matrix Assembly & Solver'
               )}
             </h2>
-            <p className="text-xs app-text-muted mt-0.5">
+            <p className="text-xs app-text-muted mt-0.5 max-md:line-clamp-2">
               <MathText
                 text={t(
                   '要素ごとの剛性寄与が全体行列 $\\mathbf{K}$ に重なり、境界条件適用後の $\\mathbf{K}_{ff}$ で変位と反力が求まる過程を確認できます。',
@@ -358,7 +373,7 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('解析モデルの切替', 'Select structural model')}>
+          <div className="chip-scroller no-scrollbar" role="group" aria-label={t('解析モデルの切替', 'Select structural model')}>
             {(
               [
                 { id: 'spring', label: t('1次元ばね系 (3×3)', '1D Springs (3×3)') },
@@ -371,7 +386,7 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
                 type="button"
                 aria-pressed={state.model === btn.id}
                 onClick={() => applyPreset({ model: btn.id })}
-                className={`interactive-btn rounded-lg px-3 py-1.5 text-xs font-semibold border cursor-pointer ${
+                className={`interactive-btn shrink-0 snap-start rounded-lg px-3 py-2 sm:py-1.5 min-h-[44px] sm:min-h-0 text-xs font-semibold border cursor-pointer whitespace-nowrap ${
                   state.model === btn.id
                     ? 'bg-blue-700 text-white border-blue-800 dark:border-blue-500'
                     : 'app-surface-subtle'
@@ -383,239 +398,19 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
           </div>
         </div>
 
-        <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-          <aside className="simulator-controls lg:col-span-4 app-surface-subtle rounded-xl p-4 space-y-3.5">
-            <h3 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-1.5">
-              {t('モデルパラメータ', 'Model Parameters')}
-            </h3>
-
-            {state.model === 'spring' && (
-              <>
-                <div className="flex flex-wrap gap-1.5 pb-1">
-                  <button
-                    type="button"
-                    aria-pressed={springTopology === 'series-2'}
-                    onClick={() => setSpringTopology('series-2')}
-                    className={`interactive-btn rounded px-2.5 py-1 text-xs font-semibold border cursor-pointer ${
-                      springTopology === 'series-2'
-                        ? 'bg-blue-700 text-white border-blue-800'
-                        : 'app-surface'
-                    }`}
-                  >
-                    {t('直列2ばね', 'Series 2-Spring')}
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={springTopology === 'parallel-series-3'}
-                    onClick={() => setSpringTopology('parallel-series-3')}
-                    className={`interactive-btn rounded px-2.5 py-1 text-xs font-semibold border cursor-pointer ${
-                      springTopology === 'parallel-series-3'
-                        ? 'bg-blue-700 text-white border-blue-800'
-                        : 'app-surface'
-                    }`}
-                  >
-                    {t('並列+直列 (3ばね)', '3-Spring Mesh')}
-                  </button>
-                </div>
-                <SliderInput
-                  label={t('要素1 剛性', 'Spring 1 Stiffness')}
-                  symbol="k1"
-                  symbolTex="k_1"
-                  unit="kN/m"
-                  value={state.k1}
-                  min={50}
-                  max={500}
-                  step={10}
-                  onChange={(v) => applyPreset({ k1: v })}
-                />
-                <SliderInput
-                  label={t('要素2 剛性', 'Spring 2 Stiffness')}
-                  symbol="k2"
-                  symbolTex="k_2"
-                  unit="kN/m"
-                  value={state.k2}
-                  min={50}
-                  max={500}
-                  step={10}
-                  onChange={(v) => applyPreset({ k2: v })}
-                />
-                {springTopology === 'parallel-series-3' && (
-                  <SliderInput
-                    label={t('要素3 剛性 (1–3並列)', 'Spring 3 (1–3)')}
-                    symbol="k3"
-                    symbolTex="k_3"
-                    unit="kN/m"
-                    value={k3}
-                    min={50}
-                    max={500}
-                    step={10}
-                    onChange={setK3}
-                  />
-                )}
-                <SliderInput
-                  label={t('節点2 外力', 'Nodal Force F2')}
-                  symbol="F2"
-                  symbolTex="F_2"
-                  unit="kN"
-                  value={state.f2}
-                  min={-60}
-                  max={100}
-                  step={5}
-                  onChange={(v) => applyPreset({ f2: v })}
-                />
-                <SliderInput
-                  label={t('節点3 外力', 'Nodal Force F3')}
-                  symbol="F3"
-                  symbolTex="F_3"
-                  unit="kN"
-                  value={state.f3}
-                  min={-60}
-                  max={100}
-                  step={5}
-                  onChange={(v) => applyPreset({ f3: v })}
-                />
-              </>
-            )}
-
-            {state.model === 'truss' && (
-              <>
-                <SliderInput
-                  label={t('支点間スパン', 'Base Span')}
-                  symbol="Lx"
-                  symbolTex="L_x"
-                  unit="m"
-                  value={state.trussSpanX}
-                  min={3}
-                  max={10}
-                  step={0.5}
-                  onChange={(v) => applyPreset({ trussSpanX: v })}
-                />
-                <SliderInput
-                  label={t('頂点高さ', 'Apex Height')}
-                  symbol="h"
-                  symbolTex="h"
-                  unit="m"
-                  value={state.trussHeightY}
-                  min={1.5}
-                  max={6}
-                  step={0.5}
-                  onChange={(v) => applyPreset({ trussHeightY: v })}
-                />
-                <SliderInput
-                  label={t('節点3 水平位置', 'Node 3 X')}
-                  symbol="x3"
-                  symbolTex="x_3"
-                  unit="m"
-                  value={safeNode3X}
-                  min={1}
-                  max={state.trussSpanX - 1}
-                  step={0.5}
-                  onChange={(v) => applyPreset({ trussNode3X: v })}
-                />
-                <SliderInput
-                  label={t('部材軸剛性', 'Axial Stiffness')}
-                  symbol="EA"
-                  symbolTex="EA"
-                  unit="kN"
-                  value={state.trussEA}
-                  min={10000}
-                  max={100000}
-                  step={5000}
-                  onChange={(v) => applyPreset({ trussEA: v })}
-                />
-                <SliderInput
-                  label={t('水平外力 (+右)', 'Horizontal Fx')}
-                  symbol="Fx"
-                  symbolTex="F_x"
-                  unit="kN"
-                  value={state.trussFx}
-                  min={-80}
-                  max={80}
-                  step={5}
-                  onChange={(v) => applyPreset({ trussFx: v })}
-                />
-                <SliderInput
-                  label={t('鉛直外力 (+上/-下)', 'Vertical Fy')}
-                  symbol="Fy"
-                  symbolTex="F_y"
-                  unit="kN"
-                  value={state.trussFy}
-                  min={-100}
-                  max={60}
-                  step={5}
-                  onChange={(v) => applyPreset({ trussFy: v })}
-                />
-              </>
-            )}
-
-            {state.model === 'beam' && (
-              <>
-                <div className="flex flex-wrap gap-1.5 pb-1">
-                  <button
-                    type="button"
-                    aria-pressed={beamSupport === 'simple'}
-                    onClick={() => setBeamSupport('simple')}
-                    className={`interactive-btn rounded px-2.5 py-1 text-xs font-semibold border cursor-pointer ${
-                      beamSupport === 'simple'
-                        ? 'bg-blue-700 text-white border-blue-800'
-                        : 'app-surface'
-                    }`}
-                  >
-                    {t('単純支持 (v1=v3=0)', 'Simply Supported')}
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={beamSupport === 'propped-cantilever'}
-                    onClick={() => setBeamSupport('propped-cantilever')}
-                    className={`interactive-btn rounded px-2.5 py-1 text-xs font-semibold border cursor-pointer ${
-                      beamSupport === 'propped-cantilever'
-                        ? 'bg-blue-700 text-white border-blue-800'
-                        : 'app-surface'
-                    }`}
-                  >
-                    {t('一端固定・他端支持', 'Propped Cantilever')}
-                  </button>
-                </div>
-                <SliderInput
-                  label={t('全スパン長', 'Total Span')}
-                  symbol="L"
-                  symbolTex="L"
-                  unit="m"
-                  value={state.beamSpan}
-                  min={3}
-                  max={12}
-                  step={1}
-                  onChange={(v) => applyPreset({ beamSpan: v })}
-                />
-                <SliderInput
-                  label={t('曲げ剛性', 'Flexural Rigidity')}
-                  symbol="EI"
-                  symbolTex="EI"
-                  unit="kN·m²"
-                  value={state.beamEI}
-                  min={2000}
-                  max={30000}
-                  step={1000}
-                  onChange={(v) => applyPreset({ beamEI: v })}
-                />
-                <SliderInput
-                  label={t('中央集中荷重', 'Midspan Load')}
-                  symbol="P"
-                  symbolTex="P"
-                  unit="kN"
-                  value={state.beamLoad}
-                  min={5}
-                  max={100}
-                  step={5}
-                  onChange={(v) => applyPreset({ beamLoad: v })}
-                />
-              </>
-            )}
-          </aside>
-
-          <div className="lg:col-span-8 space-y-4 min-w-0">
-            {/* SVG Visualization */}
-            <div className="app-surface-subtle rounded-xl p-3">
+        <div className="simulator-grid simulator-workspace">
+          <SimulatorStageCard
+            title={
+              <span className="text-xs sm:text-sm font-semibold">
+                {state.model === "spring"
+                  ? t("1次元ばね系モデル", "1D Spring System")
+                  : state.model === "truss"
+                    ? t("2次元2部材トラス", "2D 2-Bar Truss")
+                    : t("2要素 梁モデル", "2-Element Beam")}
+              </span>
+            }
+          >
+            <div className="p-1.5 sm:p-3">
               {state.model === 'spring' && (
                 <svg
                   viewBox="0 0 640 245"
@@ -865,11 +660,242 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
                   />
                 </svg>
               )}
-            </div>
+</div>
+          </SimulatorStageCard>
 
+          <aside className="simulator-controls app-surface-subtle rounded-xl p-3 sm:p-4 space-y-2.5 sm:space-y-3.5">
+            <h3 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-1.5">
+              {t('モデルパラメータ', 'Model Parameters')}
+            </h3>
+
+            {state.model === 'spring' && (
+              <>
+                <div className="flex flex-wrap gap-1.5 pb-1">
+                  <button
+                    type="button"
+                    aria-pressed={springTopology === 'series-2'}
+                    onClick={() => setSpringTopology('series-2')}
+                    className={`interactive-btn rounded px-2.5 py-1 text-xs font-semibold border cursor-pointer ${
+                      springTopology === 'series-2'
+                        ? 'bg-blue-700 text-white border-blue-800'
+                        : 'app-surface'
+                    }`}
+                  >
+                    {t('直列2ばね', 'Series 2-Spring')}
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={springTopology === 'parallel-series-3'}
+                    onClick={() => setSpringTopology('parallel-series-3')}
+                    className={`interactive-btn rounded px-2.5 py-1 text-xs font-semibold border cursor-pointer ${
+                      springTopology === 'parallel-series-3'
+                        ? 'bg-blue-700 text-white border-blue-800'
+                        : 'app-surface'
+                    }`}
+                  >
+                    {t('並列+直列 (3ばね)', '3-Spring Mesh')}
+                  </button>
+                </div>
+                <SliderInput
+                  label={t('要素1 剛性', 'Spring 1 Stiffness')}
+                  symbol="k1"
+                  symbolTex="k_1"
+                  unit="kN/m"
+                  value={state.k1}
+                  min={50}
+                  max={500}
+                  step={10}
+                  onChange={(v) => applyPreset({ k1: v })}
+                />
+                <SliderInput
+                  label={t('要素2 剛性', 'Spring 2 Stiffness')}
+                  symbol="k2"
+                  symbolTex="k_2"
+                  unit="kN/m"
+                  value={state.k2}
+                  min={50}
+                  max={500}
+                  step={10}
+                  onChange={(v) => applyPreset({ k2: v })}
+                />
+                {springTopology === 'parallel-series-3' && (
+                  <SliderInput
+                    label={t('要素3 剛性 (1–3並列)', 'Spring 3 (1–3)')}
+                    symbol="k3"
+                    symbolTex="k_3"
+                    unit="kN/m"
+                    value={k3}
+                    min={50}
+                    max={500}
+                    step={10}
+                    onChange={setK3}
+                  />
+                )}
+                <SliderInput
+                  label={t('節点2 外力', 'Nodal Force F2')}
+                  symbol="F2"
+                  symbolTex="F_2"
+                  unit="kN"
+                  value={state.f2}
+                  min={-60}
+                  max={100}
+                  step={5}
+                  onChange={(v) => applyPreset({ f2: v })}
+                />
+                <SliderInput
+                  label={t('節点3 外力', 'Nodal Force F3')}
+                  symbol="F3"
+                  symbolTex="F_3"
+                  unit="kN"
+                  value={state.f3}
+                  min={-60}
+                  max={100}
+                  step={5}
+                  onChange={(v) => applyPreset({ f3: v })}
+                />
+              </>
+            )}
+
+            {state.model === 'truss' && (
+              <>
+                <SliderInput
+                  label={t('支点間スパン', 'Base Span')}
+                  symbol="Lx"
+                  symbolTex="L_x"
+                  unit="m"
+                  value={state.trussSpanX}
+                  min={3}
+                  max={10}
+                  step={0.5}
+                  onChange={(v) => applyPreset({ trussSpanX: v })}
+                />
+                <SliderInput
+                  label={t('頂点高さ', 'Apex Height')}
+                  symbol="h"
+                  symbolTex="h"
+                  unit="m"
+                  value={state.trussHeightY}
+                  min={1.5}
+                  max={6}
+                  step={0.5}
+                  onChange={(v) => applyPreset({ trussHeightY: v })}
+                />
+                <SliderInput
+                  label={t('節点3 水平位置', 'Node 3 X')}
+                  symbol="x3"
+                  symbolTex="x_3"
+                  unit="m"
+                  value={safeNode3X}
+                  min={1}
+                  max={state.trussSpanX - 1}
+                  step={0.5}
+                  onChange={(v) => applyPreset({ trussNode3X: v })}
+                />
+                <SliderInput
+                  label={t('部材軸剛性', 'Axial Stiffness')}
+                  symbol="EA"
+                  symbolTex="EA"
+                  unit="kN"
+                  value={state.trussEA}
+                  min={10000}
+                  max={100000}
+                  step={5000}
+                  onChange={(v) => applyPreset({ trussEA: v })}
+                />
+                <SliderInput
+                  label={t('水平外力 (+右)', 'Horizontal Fx')}
+                  symbol="Fx"
+                  symbolTex="F_x"
+                  unit="kN"
+                  value={state.trussFx}
+                  min={-80}
+                  max={80}
+                  step={5}
+                  onChange={(v) => applyPreset({ trussFx: v })}
+                />
+                <SliderInput
+                  label={t('鉛直外力 (+上/-下)', 'Vertical Fy')}
+                  symbol="Fy"
+                  symbolTex="F_y"
+                  unit="kN"
+                  value={state.trussFy}
+                  min={-100}
+                  max={60}
+                  step={5}
+                  onChange={(v) => applyPreset({ trussFy: v })}
+                />
+              </>
+            )}
+
+            {state.model === 'beam' && (
+              <>
+                <div className="flex flex-wrap gap-1.5 pb-1">
+                  <button
+                    type="button"
+                    aria-pressed={beamSupport === 'simple'}
+                    onClick={() => setBeamSupport('simple')}
+                    className={`interactive-btn rounded px-2.5 py-1 text-xs font-semibold border cursor-pointer ${
+                      beamSupport === 'simple'
+                        ? 'bg-blue-700 text-white border-blue-800'
+                        : 'app-surface'
+                    }`}
+                  >
+                    {t('単純支持 (v1=v3=0)', 'Simply Supported')}
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={beamSupport === 'propped-cantilever'}
+                    onClick={() => setBeamSupport('propped-cantilever')}
+                    className={`interactive-btn rounded px-2.5 py-1 text-xs font-semibold border cursor-pointer ${
+                      beamSupport === 'propped-cantilever'
+                        ? 'bg-blue-700 text-white border-blue-800'
+                        : 'app-surface'
+                    }`}
+                  >
+                    {t('一端固定・他端支持', 'Propped Cantilever')}
+                  </button>
+                </div>
+                <SliderInput
+                  label={t('全スパン長', 'Total Span')}
+                  symbol="L"
+                  symbolTex="L"
+                  unit="m"
+                  value={state.beamSpan}
+                  min={3}
+                  max={12}
+                  step={1}
+                  onChange={(v) => applyPreset({ beamSpan: v })}
+                />
+                <SliderInput
+                  label={t('曲げ剛性', 'Flexural Rigidity')}
+                  symbol="EI"
+                  symbolTex="EI"
+                  unit="kN·m²"
+                  value={state.beamEI}
+                  min={2000}
+                  max={30000}
+                  step={1000}
+                  onChange={(v) => applyPreset({ beamEI: v })}
+                />
+                <SliderInput
+                  label={t('中央集中荷重', 'Midspan Load')}
+                  symbol="P"
+                  symbolTex="P"
+                  unit="kN"
+                  value={state.beamLoad}
+                  min={5}
+                  max={100}
+                  step={5}
+                  onChange={(v) => applyPreset({ beamLoad: v })}
+                />
+              </>
+            )}
+          </aside>
+
+          <div className="simulator-details space-y-3 sm:space-y-4 min-w-0">
             {/* Matrix Assembly / Reduced System Inspector */}
             {state.model === 'spring' && (
-              <div className="app-surface-subtle rounded-xl p-4 space-y-3">
+              <div className="app-surface-subtle rounded-xl p-2.5 sm:p-4 space-y-2.5 sm:space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-sm font-bold">
                     <MathText text={t('全体剛性行列 $\\mathbf{K}$ の色分け重ね合わせと縮小解法', 'Color-Coded Global Stiffness Assembly $\\mathbf{K}$ & Reduction')} />
@@ -896,25 +922,25 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
                   <table className="w-full text-center text-xs font-mono-num">
                     <thead className="app-surface-subtle border-b border-[var(--border-subtle)]">
                       <tr>
-                        <th className="px-3 py-2 text-left">DOF</th>
-                        <th className="px-3 py-2"><MathFormula math="u_1=0" /></th>
-                        <th className="px-3 py-2"><MathFormula math="u_2" /></th>
-                        <th className="px-3 py-2"><MathFormula math="u_3" /></th>
-                        <th className="px-3 py-2"><MathFormula math="\mathbf{f}" /> (kN)</th>
+                        <th className="px-1.5 sm:px-3 py-1.5 sm:py-2 text-left">DOF</th>
+                        <th className="px-1.5 sm:px-3 py-1.5 sm:py-2"><MathFormula math="u_1=0" /></th>
+                        <th className="px-1.5 sm:px-3 py-1.5 sm:py-2"><MathFormula math="u_2" /></th>
+                        <th className="px-1.5 sm:px-3 py-1.5 sm:py-2"><MathFormula math="u_3" /></th>
+                        <th className="px-1.5 sm:px-3 py-1.5 sm:py-2"><MathFormula math="\mathbf{f}" /> (kN)</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[var(--border-subtle)]">
                       {springRes.globalK.map((row, r) => (
                         <tr key={r} className={r === 0 ? 'app-surface-subtle' : ''}>
-                          <th scope="row" className="px-3 py-2 text-left font-semibold">
+                          <th scope="row" className="px-1.5 sm:px-3 py-1.5 sm:py-2 text-left font-semibold">
                             <MathFormula math={r === 0 ? '1\\;(u_1=0)' : String(r + 1)} />
                           </th>
                           {row.map((val, c) => (
-                            <td key={c} className={`px-3 py-2 ${cellHighlightClass(springRes.contributions[r][c])}`}>
+                            <td key={c} className={`px-1.5 sm:px-3 py-1.5 sm:py-2 ${cellHighlightClass(springRes.contributions[r][c])}`}>
                               {round2(val)}
                             </td>
                           ))}
-                          <td className="px-3 py-2 font-semibold">
+                          <td className="px-1.5 sm:px-3 py-1.5 sm:py-2 font-semibold">
                             {r === 0 ? round2(springRes.reactionR1) : r === 1 ? springRes.f2 : springRes.f3}
                           </td>
                         </tr>
@@ -931,7 +957,7 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
             )}
 
             {state.model === 'truss' && (
-              <div className="app-surface-subtle rounded-xl p-4 space-y-3">
+              <div className="app-surface-subtle rounded-xl p-2.5 sm:p-4 space-y-2.5 sm:space-y-3">
                 <h3 className="text-sm font-bold">
                   <MathText text={t('節点3の縮小剛性行列 $\\mathbf{K}_{ff}$ (2×2) と計算結果', 'Reduced Node-3 Stiffness Matrix $\\mathbf{K}_{ff}$ (2×2)')} />
                 </h3>
@@ -944,24 +970,24 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
                   <table className="w-full text-center text-xs font-mono-num">
                     <thead className="app-surface-subtle border-b border-[var(--border-subtle)]">
                       <tr>
-                        <th className="px-3 py-2 text-left">DOF</th>
-                        <th className="px-3 py-2"><MathFormula math="u_3" /></th>
-                        <th className="px-3 py-2"><MathFormula math="v_3" /></th>
-                        <th className="px-3 py-2"><MathFormula math="\mathbf{f}_f" /> (kN)</th>
+                        <th className="px-1.5 sm:px-3 py-1.5 sm:py-2 text-left">DOF</th>
+                        <th className="px-1.5 sm:px-3 py-1.5 sm:py-2"><MathFormula math="u_3" /></th>
+                        <th className="px-1.5 sm:px-3 py-1.5 sm:py-2"><MathFormula math="v_3" /></th>
+                        <th className="px-1.5 sm:px-3 py-1.5 sm:py-2"><MathFormula math="\mathbf{f}_f" /> (kN)</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[var(--border-subtle)]">
                       <tr>
-                        <th scope="row" className="px-3 py-2 text-left"><MathFormula math="u_3" /></th>
-                        <td className="px-3 py-2">{round2(trussRes.reducedKff2x2[0][0])}</td>
-                        <td className="px-3 py-2">{round2(trussRes.reducedKff2x2[0][1])}</td>
-                        <td className="px-3 py-2">{trussRes.fx}</td>
+                        <th scope="row" className="px-1.5 sm:px-3 py-1.5 sm:py-2 text-left"><MathFormula math="u_3" /></th>
+                        <td className="px-1.5 sm:px-3 py-1.5 sm:py-2">{round2(trussRes.reducedKff2x2[0][0])}</td>
+                        <td className="px-1.5 sm:px-3 py-1.5 sm:py-2">{round2(trussRes.reducedKff2x2[0][1])}</td>
+                        <td className="px-1.5 sm:px-3 py-1.5 sm:py-2">{trussRes.fx}</td>
                       </tr>
                       <tr>
-                        <th scope="row" className="px-3 py-2 text-left"><MathFormula math="v_3" /></th>
-                        <td className="px-3 py-2">{round2(trussRes.reducedKff2x2[1][0])}</td>
-                        <td className="px-3 py-2">{round2(trussRes.reducedKff2x2[1][1])}</td>
-                        <td className="px-3 py-2">{trussRes.fy}</td>
+                        <th scope="row" className="px-1.5 sm:px-3 py-1.5 sm:py-2 text-left"><MathFormula math="v_3" /></th>
+                        <td className="px-1.5 sm:px-3 py-1.5 sm:py-2">{round2(trussRes.reducedKff2x2[1][0])}</td>
+                        <td className="px-1.5 sm:px-3 py-1.5 sm:py-2">{round2(trussRes.reducedKff2x2[1][1])}</td>
+                        <td className="px-1.5 sm:px-3 py-1.5 sm:py-2">{trussRes.fy}</td>
                       </tr>
                     </tbody>
                   </table>
@@ -970,7 +996,7 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
             )}
 
             {state.model === 'beam' && (
-              <div className="app-surface-subtle rounded-xl p-4 space-y-3">
+              <div className="app-surface-subtle rounded-xl p-2.5 sm:p-4 space-y-2.5 sm:space-y-3">
                 <h3 className="text-sm font-bold">
                   <MathText text={t('1要素の Hermite 剛性行列 $\\mathbf{k}_e$ (4×4)', 'Element Hermite Stiffness Matrix $\\mathbf{k}_e$ (4×4)')} />
                 </h3>

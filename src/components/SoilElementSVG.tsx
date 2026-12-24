@@ -182,9 +182,12 @@ export const SoilElementSVG: React.FC<SoilElementSVGProps> = ({ inputs, result }
             />
           )}
           <text
-            x="166"
+            x="170"
             y="102"
             className="text-xs font-bold fill-[var(--diagram-teal)] font-mono-num"
+            stroke="var(--diagram-halo)"
+            strokeWidth="3"
+            paintOrder="stroke"
           >
             θ={inputs.theta}°
           </text>

@@ -54,10 +54,10 @@ export const UnitHeaderShell: React.FC<UnitHeaderShellProps> = ({
   return (
     <header
       data-subject-theme={subjectTheme}
-      className="app-surface rounded-xl p-4 sm:p-5 border-t-4 border-t-[var(--subj-accent)] flex flex-wrap items-center justify-between gap-3 shadow-sm"
+      className="app-surface rounded-xl p-3 sm:p-5 border-t-4 border-t-[var(--subj-accent)] flex flex-wrap items-center justify-between gap-2 sm:gap-3 shadow-sm"
     >
-      <div className="space-y-1.5 max-w-2xl min-w-0">
-        <div className="flex flex-wrap items-center gap-2.5 no-print">
+      <div className="space-y-1 sm:space-y-1.5 max-w-2xl min-w-0">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 no-print">
           <a
             href={buildRoutePath('home', 'all', '', locale)}
             onClick={(e) => {
@@ -93,10 +93,10 @@ export const UnitHeaderShell: React.FC<UnitHeaderShellProps> = ({
         <h1 id="main-content" tabIndex={-1} className="portal-h1 font-bold outline-none">
           <PhraseText text={title} />
         </h1>
-        <p className="text-xs sm:text-sm app-text-muted leading-relaxed">{description}</p>
+        <p className="text-xs sm:text-sm app-text-muted leading-snug sm:leading-relaxed max-md:line-clamp-2">{description}</p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 no-print">
+      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 no-print">
         {exerciseSummary && (
           <span className="app-surface-subtle rounded-lg px-3 py-1.5 text-xs font-semibold font-mono-num">
             {exerciseSummary}

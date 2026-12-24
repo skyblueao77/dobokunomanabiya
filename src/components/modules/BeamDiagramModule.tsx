@@ -14,6 +14,7 @@ import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { SvgMathText } from '../svg/SvgMathText';
 import { UnitHeaderShell } from '../UnitHeaderShell';
+import { SimulatorStageCard } from '../SimulatorStageCard';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
 import { useI18n } from '../../utils/i18n';
 import { buildBeamExercises, buildBeamParametricTemplates } from './beamDiagramExercises';
@@ -177,100 +178,28 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
         onOpenFeedback={onOpenFeedback}
       />
 
-      <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-        <aside className="simulator-controls lg:col-span-4 app-surface rounded-xl p-4 space-y-4">
-          <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
-            {t('スパン・荷重条件', 'Span & Load Parameters')}
-          </h2>
-          <div className="space-y-1.5">
-            <p className="text-xs font-semibold app-text-muted">
-              {t('典型ケース（ワンクリック読込）', 'Typical Presets (1-Click Load)')}
-            </p>
-            <div className="flex flex-wrap gap-1.5">
-              {BEAM_PRESETS.map((preset) => (
-                <button
-                  key={preset.label}
-                  type="button"
-                  onClick={() => setInputs(preset.inputs)}
-                  className="interactive-btn app-surface-subtle rounded-md px-2.5 py-1 text-xs font-medium cursor-pointer"
-                >
-                  {isEn ? preset.labelEn : preset.label}
-                </button>
-              ))}
-            </div>
-          </div>
-          <SliderInput
-            label={t('スパン長', 'Span Length')}
-            symbol="L"
-            symbolTex="L"
-            unit="m"
-            value={inputs.span}
-            min={2}
-            max={12}
-            step={0.5}
-            onChange={(v) =>
-              setInputs((p) => ({
-                ...p,
-                span: v,
-                loadPos: Math.min(p.loadPos, v),
-              }))
-            }
-          />
-          <SliderInput
-            label={t('集中荷重', 'Point Load')}
-            symbol="P"
-            symbolTex="P"
-            unit="kN"
-            value={inputs.pointLoad}
-            min={0}
-            max={100}
-            step={5}
-            onChange={(v) => setInputs((p) => ({ ...p, pointLoad: v }))}
-          />
-          <SliderInput
-            label={t('集中荷重位置', 'Load Position')}
-            symbol="a"
-            symbolTex="a"
-            unit="m"
-            value={inputs.loadPos}
-            min={0}
-            max={inputs.span}
-            step={0.5}
-            onChange={(v) => setInputs((p) => ({ ...p, loadPos: v }))}
-          />
-          <SliderInput
-            label={t('等分布荷重', 'Uniformly Distributed Load')}
-            symbol="w"
-            symbolTex="w"
-            unit="kN/m"
-            value={inputs.udl}
-            min={0}
-            max={30}
-            step={1}
-            onChange={(v) => setInputs((p) => ({ ...p, udl: v }))}
-          />
-        </aside>
-
-        <div className="lg:col-span-8 space-y-6">
-          <div className="app-surface rounded-xl overflow-hidden">
-            <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-semibold">
-                {t('構造モデル・SFD・BMD（下側引張正）', 'Structural Model, SFD & BMD (Tension Side Positive)')}
-              </h2>
-              <span className="text-xs font-mono-num font-bold text-blue-700 dark:text-blue-300">
-                <MathText text={`$M_{\\max} = ${res.maxMoment}$ kN·m ($x = ${res.maxMomentPos}$ m)`} />
-              </span>
-            </div>
-
-            <svg
-              viewBox={`0 0 ${svgW} 420`}
-              className="w-full h-auto block select-none"
-              role="img"
-              aria-label={t(
-                `スパン ${inputs.span} m の単純梁における構造モデル・SFD・BMD。左支点反力 ${res.ra} kN、右支点反力 ${res.rb} kN、最大曲げモーメント ${res.maxMoment} kN·m（位置 x=${res.maxMomentPos} m）。`,
-                `Simply supported beam (${inputs.span} m span) model, SFD, and BMD. Reactions RA = ${res.ra} kN, RB = ${res.rb} kN, max moment M_max = ${res.maxMoment} kN·m at x = ${res.maxMomentPos} m.`
-              )}
-            >
+      <div className="simulator-grid simulator-workspace">
+        <SimulatorStageCard
+          title={
+            <h2 className="text-xs sm:text-sm font-semibold">
+              {t('構造モデル・SFD・BMD（下側引張正）', 'Structural Model, SFD & BMD (Tension Side Positive)')}
+            </h2>
+          }
+          statusBadge={
+            <span className="text-[11px] sm:text-xs font-mono-num font-bold text-blue-700 dark:text-blue-300">
+              <MathText text={`$M_{\\max} = ${res.maxMoment}$ kN·m ($x = ${res.maxMomentPos}$ m)`} />
+            </span>
+          }
+        >
+          <svg
+            viewBox={`0 0 ${svgW} 420`}
+            className="w-full h-auto block select-none"
+            role="img"
+            aria-label={t(
+              `スパン ${inputs.span} m の単純梁における構造モデル・SFD・BMD。左支点反力 ${res.ra} kN、右支点反力 ${res.rb} kN、最大曲げモーメント ${res.maxMoment} kN·m（位置 x=${res.maxMomentPos} m）。`,
+              `Simply supported beam (${inputs.span} m span) model, SFD, and BMD. Reactions RA = ${res.ra} kN, RB = ${res.rb} kN, max moment M_max = ${res.maxMoment} kN·m at x = ${res.maxMomentPos} m.`
+            )}
+          >
               <defs>
                 <marker
                   id={arrowRedId}
@@ -550,29 +479,103 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
                 </g>
               )}
             </svg>
+        </SimulatorStageCard>
 
-            <details className="border-t border-[var(--border-subtle)] px-4 py-2 text-xs group">
-              <summary className="diagram-summary flex items-center justify-between cursor-pointer font-semibold app-text-muted py-1 list-none">
-                <span>
-                  {t(
-                    '図解の数値サマリー（スクリーンリーダー・検算用）',
-                    'Numerical Summary (Screen Reader & Verification)'
-                  )}
-                </span>
-                <ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
-              </summary>
-              <dl className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 pb-1 font-mono-num">
-                <div><dt className="app-text-muted"><MathText text={t('左支点反力 $R_A$', 'Left Reaction $R_A$')} /></dt><dd className="font-bold">{res.ra} kN</dd></div>
-                <div><dt className="app-text-muted"><MathText text={t('右支点反力 $R_B$', 'Right Reaction $R_B$')} /></dt><dd className="font-bold">{res.rb} kN</dd></div>
-                <div><dt className="app-text-muted"><MathText text={t('最大せん断力 $|V|_{\\max}$', 'Max Shear $|V|_{\\max}$')} /></dt><dd className="font-bold">{res.maxShear} kN</dd></div>
-                <div><dt className="app-text-muted"><MathText text={t('載荷点直前 $V(a^-)$', 'Just Left $V(a^-)$')} /></dt><dd className="font-bold">{res.shearAtLoadLeft} kN</dd></div>
-                <div><dt className="app-text-muted"><MathText text={t('載荷点直後 $V(a^+)$', 'Just Right $V(a^+)$')} /></dt><dd className="font-bold">{res.shearAtLoadRight} kN</dd></div>
-                <div><dt className="app-text-muted"><MathText text={t('最大モーメント $M_{\\max}$', 'Max Moment $M_{\\max}$')} /></dt><dd className="font-bold"><MathText text={`${res.maxMoment} kN·m ($x = ${res.maxMomentPos}$ m)`} /></dd></div>
-              </dl>
-            </details>
+        <aside className="simulator-controls app-surface rounded-xl p-3 sm:p-4 space-y-2.5 sm:space-y-4">
+          <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-1.5 sm:pb-2">
+            {t('スパン・荷重条件', 'Span & Load Parameters')}
+          </h2>
+          <div className="space-y-1">
+            <p className="text-xs font-semibold app-text-muted">
+              {t('典型ケース（ワンクリック読込）', 'Typical Presets (1-Click Load)')}
+            </p>
+            <div className="chip-scroller no-scrollbar">
+              {BEAM_PRESETS.map((preset) => (
+                <button
+                  key={preset.label}
+                  type="button"
+                  onClick={() => setInputs(preset.inputs)}
+                  className="interactive-btn app-surface-subtle shrink-0 snap-start rounded-md px-2.5 py-1.5 sm:py-1 min-h-[40px] sm:min-h-0 text-xs font-medium cursor-pointer whitespace-nowrap"
+                >
+                  {isEn ? preset.labelEn : preset.label}
+                </button>
+              ))}
+            </div>
           </div>
+          <SliderInput
+            label={t('スパン長', 'Span Length')}
+            symbol="L"
+            symbolTex="L"
+            unit="m"
+            value={inputs.span}
+            min={2}
+            max={12}
+            step={0.5}
+            onChange={(v) =>
+              setInputs((p) => ({
+                ...p,
+                span: v,
+                loadPos: Math.min(p.loadPos, v),
+              }))
+            }
+          />
+          <SliderInput
+            label={t('集中荷重', 'Point Load')}
+            symbol="P"
+            symbolTex="P"
+            unit="kN"
+            value={inputs.pointLoad}
+            min={0}
+            max={100}
+            step={5}
+            onChange={(v) => setInputs((p) => ({ ...p, pointLoad: v }))}
+          />
+          <SliderInput
+            label={t('集中荷重位置', 'Load Position')}
+            symbol="a"
+            symbolTex="a"
+            unit="m"
+            value={inputs.loadPos}
+            min={0}
+            max={inputs.span}
+            step={0.5}
+            onChange={(v) => setInputs((p) => ({ ...p, loadPos: v }))}
+          />
+          <SliderInput
+            label={t('等分布荷重', 'Uniformly Distributed Load')}
+            symbol="w"
+            symbolTex="w"
+            unit="kN/m"
+            value={inputs.udl}
+            min={0}
+            max={30}
+            step={1}
+            onChange={(v) => setInputs((p) => ({ ...p, udl: v }))}
+          />
+        </aside>
 
-          <section className="@container app-surface rounded-xl p-4 space-y-3">
+        <div className="simulator-details space-y-4 sm:space-y-6">
+          <details className="app-surface rounded-xl px-4 py-2 text-xs group">
+            <summary className="diagram-summary flex items-center justify-between cursor-pointer font-semibold app-text-muted min-h-[40px] sm:min-h-0 py-1 list-none">
+              <span>
+                {t(
+                  '図解の数値サマリー（スクリーンリーダー・検算用）',
+                  'Numerical Summary (Screen Reader & Verification)'
+                )}
+              </span>
+              <ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
+            </summary>
+            <dl className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 pb-1 font-mono-num">
+              <div><dt className="app-text-muted"><MathText text={t('左支点反力 $R_A$', 'Left Reaction $R_A$')} /></dt><dd className="font-bold">{res.ra} kN</dd></div>
+              <div><dt className="app-text-muted"><MathText text={t('右支点反力 $R_B$', 'Right Reaction $R_B$')} /></dt><dd className="font-bold">{res.rb} kN</dd></div>
+              <div><dt className="app-text-muted"><MathText text={t('最大せん断力 $|V|_{\\max}$', 'Max Shear $|V|_{\\max}$')} /></dt><dd className="font-bold">{res.maxShear} kN</dd></div>
+              <div><dt className="app-text-muted"><MathText text={t('載荷点直前 $V(a^-)$', 'Just Left $V(a^-)$')} /></dt><dd className="font-bold">{res.shearAtLoadLeft} kN</dd></div>
+              <div><dt className="app-text-muted"><MathText text={t('載荷点直後 $V(a^+)$', 'Just Right $V(a^+)$')} /></dt><dd className="font-bold">{res.shearAtLoadRight} kN</dd></div>
+              <div><dt className="app-text-muted"><MathText text={t('最大モーメント $M_{\\max}$', 'Max Moment $M_{\\max}$')} /></dt><dd className="font-bold"><MathText text={`${res.maxMoment} kN·m ($x = ${res.maxMomentPos}$ m)`} /></dd></div>
+            </dl>
+          </details>
+
+          <section className="@container app-surface rounded-xl p-3 sm:p-4 space-y-3">
             <h2 className="text-sm font-semibold">
               {t('途中計算ステップ（リアルタイム検算）', 'Step-by-Step Calculation (Real-Time Verification)')}
             </h2>
