@@ -99,4 +99,122 @@ test.describe('Responsive layout verification across mobile and desktop', () => 
       .evaluate((el) => getComputedStyle(el).position);
     expect(controlsPosition).toBe('sticky');
   });
+
+  test('mobile (375x812): first-view compression, compact cards, 44px targets, exclusive menu, and simultaneous simulator graph+sliders', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/', { waitUntil: 'load' });
+    await waitForPageReady(page);
+
+    // 1. Zero horizontal overflow at 375px
+    const homeOverflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(homeOverflow.scrollWidth).toBeLessThanOrEqual(homeOverflow.innerWidth);
+
+    // 2. WIP banner collapsed to a single compact row (<= 56px) and expands cleanly
+    const wipBox = await page.locator('aside.app-notice-banner').boundingBox();
+    expect(wipBox).not.toBeNull();
+    expect(wipBox!.height).toBeLessThanOrEqual(56);
+
+    await page.locator('summary.wip-summary').click();
+    const expandedWipBox = await page.locator('aside.app-notice-banner').boundingBox();
+    expect(expandedWipBox!.height).toBeGreaterThan(wipBox!.height + 40);
+    await expect(page.locator('aside.app-notice-banner').getByRole('button', { name: '誤りを報告' })).toBeVisible();
+    await page.locator('summary.wip-summary').click();
+
+    // 3. First unit card starts within the 812px first view
+    const firstCardBox = await page.locator('.unit-card-wrapper').first().boundingBox();
+    expect(firstCardBox).not.toBeNull();
+    expect(firstCardBox!.y).toBeLessThan(812);
+
+    // 4. All 17 unit cards achieve >= 30% height reduction vs 377px baseline (avg <= 265px)
+    const cardStats = await page.evaluate(() => {
+      const cards = Array.from(document.querySelectorAll('.unit-card-wrapper'));
+      const heights = cards.map((c) => c.getBoundingClientRect().height);
+      const avg = heights.reduce((a, b) => a + b, 0) / heights.length;
+      return { count: cards.length, avg, max: Math.max(...heights) };
+    });
+    expect(cardStats.count).toBe(17);
+    expect(cardStats.avg).toBeLessThanOrEqual(265);
+
+    // 5. Mobile header controls & category tabs meet 44px touch height and single-row layout
+    const headerSizes = await page.evaluate(() => {
+      const els = [
+        document.querySelector('button.menu-button'),
+        document.querySelector('button.settings-button'),
+        document.querySelector('header a[lang="en"]'),
+      ];
+      return els.map((el) => {
+        const r = el?.getBoundingClientRect();
+        return r ? { w: r.width, h: r.height } : null;
+      });
+    });
+    for (const sz of headerSizes) {
+      expect(sz).not.toBeNull();
+      expect(sz!.h).toBeGreaterThanOrEqual(44);
+      expect(sz!.w).toBeGreaterThanOrEqual(44);
+    }
+
+    const tabMetrics = await page.evaluate(() => {
+      const list = document.querySelector('[role="tablist"]');
+      const tabs = Array.from(document.querySelectorAll('[role="tablist"] [role="tab"]'));
+      return {
+        listHeight: list?.getBoundingClientRect().height ?? 0,
+        minTabHeight: Math.min(...tabs.map((t) => t.getBoundingClientRect().height)),
+      };
+    });
+    expect(tabMetrics.listHeight).toBeLessThanOrEqual(56);
+    expect(tabMetrics.minTabHeight).toBeGreaterThanOrEqual(44);
+
+    // 6. Hamburger menu accordions toggle exclusively & have >= 44px triggers
+    await page.getByRole('button', { name: 'メニュー' }).click();
+    const menu = page.locator('.site-menu');
+    await expect(menu).toBeVisible();
+    const structuralBtn = menu.getByRole('button', { name: '構造力学' });
+    const soilBtn = menu.getByRole('button', { name: '土質力学' });
+    expect((await structuralBtn.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await structuralBtn.click();
+    await expect(structuralBtn).toHaveAttribute('aria-expanded', 'true');
+    await soilBtn.click();
+    await expect(soilBtn).toHaveAttribute('aria-expanded', 'true');
+    await expect(structuralBtn).toHaveAttribute('aria-expanded', 'false');
+    await page.getByRole('button', { name: 'メニュー' }).click();
+
+    // 7. Simultaneous graph + slider visibility on Beam, Matrix, and Mohr simulators
+    for (const route of ['/unit/beam-sfd-bmd', '/unit/matrix-structural-analysis', '/unit/mohr-circle']) {
+      await page.goto(route, { waitUntil: 'load' });
+      await waitForPageReady(page, route);
+
+      await page.locator('.simulator-controls').first().scrollIntoViewIfNeeded();
+      const vis = await page.evaluate(() => {
+        const stage = document.querySelector('.simulator-stage');
+        const slider = document.querySelector('.simulator-controls input[type="range"]');
+        const sr = stage?.getBoundingClientRect();
+        const slr = slider?.getBoundingClientRect();
+        return {
+          stageVisible: !!sr && sr.top >= 0 && sr.bottom <= window.innerHeight,
+          sliderVisible: !!slr && slr.top >= 0 && slr.bottom <= window.innerHeight,
+        };
+      });
+      expect(vis.stageVisible, `${route} stage visible`).toBe(true);
+      expect(vis.sliderVisible, `${route} slider visible`).toBe(true);
+
+      // Pin toggle works
+      const pinBtn = page.locator('.simulator-stage').getByRole('button', { name: /固定中|Pinned/ });
+      await pinBtn.click();
+      await expect(page.locator('.simulator-stage')).toHaveClass(/is-unpinned/);
+    }
+
+    // 8. Matrix structural 1D spring table fits without horizontal clipping at 375px
+    await page.goto('/unit/matrix-structural-analysis', { waitUntil: 'load' });
+    await waitForPageReady(page, '/unit/matrix-structural-analysis');
+    const tableOverflow = await page.evaluate(() => {
+      const region = document.querySelector('.simulator-details .table-scroll-region');
+      return region ? region.scrollWidth - region.clientWidth : -1;
+    });
+    expect(tableOverflow).toBeLessThanOrEqual(2);
+  });
 });

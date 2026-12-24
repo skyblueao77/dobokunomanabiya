@@ -198,12 +198,12 @@ export const UnitPreviewGraphic: React.FC<UnitPreviewGraphicProps> = ({
   return (
     <div
       data-subject-theme={themeKey}
-      className="unit-preview-box rounded-lg px-2.5 py-1.5 flex items-center justify-center overflow-hidden"
+      className="unit-preview-box rounded-lg px-2 py-1 sm:px-2.5 sm:py-1.5 flex items-center justify-center overflow-hidden"
       aria-hidden="true"
     >
       <svg
         viewBox="0 0 200 56"
-        className="w-full h-11 text-[var(--text-primary)]"
+        className="w-full h-7 sm:h-11 text-[var(--text-primary)]"
         preserveAspectRatio="xMidYMid meet"
       >
         {renderArtwork()}

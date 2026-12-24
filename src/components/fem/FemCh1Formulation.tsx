@@ -229,8 +229,8 @@ export const FemCh1Formulation: React.FC<FemCh1Props> = ({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-5 app-surface-subtle rounded-lg p-4 space-y-2.5">
+        <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div className="simulator-controls lg:col-span-5 app-surface-subtle rounded-lg p-4 space-y-2.5">
             <SliderInput
               label={t('要素分割数 (1D線形要素)', 'Number of Elements')}
               symbol="N"

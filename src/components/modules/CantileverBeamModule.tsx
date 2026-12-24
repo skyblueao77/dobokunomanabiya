@@ -10,6 +10,7 @@ import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { SvgMathText } from '../svg/SvgMathText';
 import { UnitHeaderShell } from '../UnitHeaderShell';
+import { SimulatorStageCard } from '../SimulatorStageCard';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
 import {
   buildRoutePath,
@@ -222,214 +223,23 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
         </span>
       </div>
 
-      <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-        {/* 左：荷重＆断面入力 */}
-        <section
-          aria-label={t('片持ち梁の荷重・断面条件設定', 'Cantilever beam load and section parameters')}
-          className="simulator-controls lg:col-span-4 app-surface rounded-xl p-4 shadow-sm space-y-4"
-        >
-          <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2.5">
-            <h2 className="text-sm font-bold">
-              {t('荷重・断面・材料条件', 'Loads, Section & Material')}
-            </h2>
-            <button
-              type="button"
-              onClick={() => setInputs(DEFAULT_CANTILEVER)}
-              className="interactive-btn app-surface-subtle inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium cursor-pointer no-print"
-            >
-              <RotateCcw className="h-3 w-3" aria-hidden="true" />
-              {t('リセット', 'Reset')}
-            </button>
-          </div>
-
-          <SliderInput
-            label={t('スパン長', 'Span Length')}
-            symbol="L"
-            symbolTex="L"
-            value={inputs.span}
-            min={1}
-            max={8}
-            step={0.5}
-            unit="m"
-            onChange={(v) =>
-              setInputs((p) => ({ ...p, span: v, loadPos: Math.min(p.loadPos, v) }))
-            }
-          />
-          <SliderInput
-            label={t('集中荷重', 'Point Load')}
-            symbol="P"
-            symbolTex="P"
-            value={inputs.pointLoad}
-            min={0}
-            max={80}
-            step={5}
-            unit="kN"
-            onChange={(v) => setInputs((p) => ({ ...p, pointLoad: v }))}
-          />
-          <SliderInput
-            label={t('集中荷重の作用位置', 'Point Load Position')}
-            symbol="a"
-            symbolTex="a"
-            value={inputs.loadPos}
-            min={0.5}
-            max={inputs.span}
-            step={0.5}
-            unit="m"
-            onChange={(v) => setInputs((p) => ({ ...p, loadPos: v }))}
-          />
-          <SliderInput
-            label={t('等分布荷重', 'Uniformly Distributed Load')}
-            symbol="w"
-            symbolTex="w"
-            value={inputs.udl}
-            min={0}
-            max={30}
-            step={1}
-            unit="kN/m"
-            onChange={(v) => setInputs((p) => ({ ...p, udl: v }))}
-          />
-          <SliderInput
-            label={t('自由端モーメント（時計回り）', 'Tip Moment (Clockwise)')}
-            symbol="M₀"
-            symbolTex="M_0"
-            value={inputs.endMoment}
-            min={0}
-            max={60}
-            step={5}
-            unit="kN·m"
-            onChange={(v) => setInputs((p) => ({ ...p, endMoment: v }))}
-          />
-
-          <div className="border-t border-[var(--border-subtle)] pt-3 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-xs font-bold">
-                <MathText
-                  text={t(
-                    '曲げ剛性 $EI$（矩形断面）',
-                    'Flexural Rigidity $EI$ (Rectangular)'
-                  )}
-                />
-              </span>
-              <div className="flex gap-1 no-print">
-                {[
-                  { label: 'RC 25GPa', labelEn: 'RC 25GPa', e: 25 },
-                  { label: '鋼 200GPa', labelEn: 'Steel 200GPa', e: 200 },
-                  { label: '木 10GPa', labelEn: 'Timber 10GPa', e: 10 },
-                ].map((m) => (
-                  <button
-                    key={m.label}
-                    type="button"
-                    onClick={() => setInputs((p) => ({ ...p, elasticModulusGPa: m.e }))}
-                    className={`rounded px-2 py-0.5 text-[11px] font-medium border cursor-pointer ${
-                      inputs.elasticModulusGPa === m.e
-                        ? 'bg-blue-500/15 text-blue-800 dark:text-blue-300 border-blue-500/35'
-                        : 'app-surface-subtle'
-                    }`}
-                  >
-                    {isEn ? m.labelEn : m.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <SliderInput
-              label={t('ヤング率', "Young's Modulus")}
-              symbol="E"
-              symbolTex="E"
-              value={inputs.elasticModulusGPa}
-              min={5}
-              max={210}
-              step={5}
-              unit="GPa"
-              onChange={(v) => setInputs((p) => ({ ...p, elasticModulusGPa: v }))}
-            />
-            <SliderInput
-              label={t('断面幅', 'Section Width')}
-              symbol="b"
-              symbolTex="b"
-              value={inputs.sectionWidth}
-              min={0.1}
-              max={0.8}
-              step={0.05}
-              unit="m"
-              onChange={(v) => setInputs((p) => ({ ...p, sectionWidth: v }))}
-            />
-            <SliderInput
-              label={t('断面高さ', 'Section Depth')}
-              symbol="h"
-              symbolTex="h"
-              value={inputs.sectionHeight}
-              min={0.15}
-              max={1.0}
-              step={0.05}
-              unit="m"
-              onChange={(v) => setInputs((p) => ({ ...p, sectionHeight: v }))}
-            />
-          </div>
-
-          <div className="app-surface-subtle rounded-lg p-3 text-xs space-y-1.5 font-mono-num">
-            <div className="flex justify-between">
-              <span className="app-text-muted">
-                <MathText text={t('固定端反力 $R_A$:', 'Fixed Reaction $R_A$:')} />
-              </span>
-              <span className="font-bold text-blue-700 dark:text-blue-300">
-                {res.reactionForce} kN
-              </span>
-            </div>
-            <div className="flex justify-between">
-              <span className="app-text-muted">
-                <MathText text={t('固定端モーメント $M_A$:', 'Fixed Moment $M_A$:')} />
-              </span>
-              <span className="font-bold text-teal-800 dark:text-teal-300">
-                {res.reactionMoment} kN·m
-              </span>
-            </div>
-            <div className="flex justify-between">
-              <span className="app-text-muted">
-                <MathText text={t('断面二次モーメント $I$:', '2nd Moment $I$:')} />
-              </span>
-              <span className="font-bold">{res.momentOfInertia.toFixed(6)} m⁴</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="app-text-muted">
-                <MathText text={t('曲げ剛性 $EI$:', 'Rigidity $EI$:')} />
-              </span>
-              <span className="font-bold">{res.flexuralRigidity.toLocaleString()} kN·m²</span>
-            </div>
-            <div className="flex justify-between border-t border-[var(--border-subtle)] pt-1.5">
-              <span className="app-text-muted">
-                <MathText text={t('自由端たわみ $\\delta_{\\max}$:', 'Tip Deflection $\\delta_{\\max}$:')} />
-              </span>
-              <span className="font-bold text-violet-700 dark:text-violet-300">
-                {res.tipDeflectionMm} mm
-                {res.deflectionRatio ? <MathText text={` ($L/${res.deflectionRatio}$)`} /> : ''}
-              </span>
-            </div>
-            <div className="flex justify-between">
-              <span className="app-text-muted">
-                <MathText text={t('自由端たわみ角 $\\theta_{\\max}$:', 'Tip Slope $\\theta_{\\max}$:')} />
-              </span>
-              <span className="font-bold">{res.tipSlopeMrad} mrad</span>
-            </div>
-          </div>
-        </section>
-
-        {/* 右：構造図・SFD・BMD・たわみ曲線 SVG */}
-        <section
-          aria-label={t('片持ち梁 SFD・BMD・たわみ曲線図', 'Cantilever beam SFD, BMD, and deflection diagram')}
-          className="lg:col-span-8 app-surface rounded-xl shadow-sm overflow-hidden"
-        >
-          <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold">
+      <div className="simulator-grid simulator-workspace">
+        <SimulatorStageCard
+          title={
+            <h2 className="text-xs sm:text-sm font-semibold">
               {t(
                 '構造モデル・SFD・BMD（下側引張正）・弾性たわみ曲線',
-                'Structural Model, SFD, BMD (Tension Side Positive) & Deflection'
+                'Structural Model, SFD, BMD (+Tension) & Deflection'
               )}
             </h2>
-            <span className="text-xs app-text-muted font-mono-num">
+          }
+          statusBadge={
+            <span className="text-[11px] sm:text-xs app-text-muted font-mono-num">
               <MathText text={`$M_A = ${res.reactionMoment}$ kN·m / $\\delta_{\\max} = ${res.tipDeflectionMm}$ mm`} />
             </span>
-          </div>
-          <div className="p-3">
+          }
+        >
+          <div className="p-1.5 sm:p-3">
             <svg
               viewBox={`0 0 ${svgW} ${svgH}`}
               className="w-full h-auto block select-none"
@@ -733,8 +543,201 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
                 text={`δ_{max} = ${res.tipDeflectionMm} mm`}
               />
             </svg>
+          </div>
+        </SimulatorStageCard>
 
-            <details className="mt-2 app-surface-subtle rounded-lg px-3 py-2 text-xs">
+        {/* 左：荷重＆断面入力 */}
+        <section
+          aria-label={t('片持ち梁の荷重・断面条件設定', 'Cantilever beam load and section parameters')}
+          className="simulator-controls app-surface rounded-xl p-3 sm:p-4 shadow-sm space-y-2.5 sm:space-y-4"
+        >
+          <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2.5">
+            <h2 className="text-sm font-bold">
+              {t('荷重・断面・材料条件', 'Loads, Section & Material')}
+            </h2>
+            <button
+              type="button"
+              onClick={() => setInputs(DEFAULT_CANTILEVER)}
+              className="interactive-btn app-surface-subtle inline-flex items-center gap-1 rounded px-2.5 py-1 text-xs font-medium cursor-pointer no-print"
+            >
+              <RotateCcw className="h-3 w-3" aria-hidden="true" />
+              {t('リセット', 'Reset')}
+            </button>
+          </div>
+
+          <SliderInput
+            label={t('スパン長', 'Span Length')}
+            symbol="L"
+            symbolTex="L"
+            value={inputs.span}
+            min={1}
+            max={8}
+            step={0.5}
+            unit="m"
+            onChange={(v) =>
+              setInputs((p) => ({ ...p, span: v, loadPos: Math.min(p.loadPos, v) }))
+            }
+          />
+          <SliderInput
+            label={t('集中荷重', 'Point Load')}
+            symbol="P"
+            symbolTex="P"
+            value={inputs.pointLoad}
+            min={0}
+            max={80}
+            step={5}
+            unit="kN"
+            onChange={(v) => setInputs((p) => ({ ...p, pointLoad: v }))}
+          />
+          <SliderInput
+            label={t('集中荷重の作用位置', 'Point Load Position')}
+            symbol="a"
+            symbolTex="a"
+            value={inputs.loadPos}
+            min={0.5}
+            max={inputs.span}
+            step={0.5}
+            unit="m"
+            onChange={(v) => setInputs((p) => ({ ...p, loadPos: v }))}
+          />
+          <SliderInput
+            label={t('等分布荷重', 'Uniformly Distributed Load')}
+            symbol="w"
+            symbolTex="w"
+            value={inputs.udl}
+            min={0}
+            max={30}
+            step={1}
+            unit="kN/m"
+            onChange={(v) => setInputs((p) => ({ ...p, udl: v }))}
+          />
+          <SliderInput
+            label={t('自由端モーメント（時計回り）', 'Tip Moment (Clockwise)')}
+            symbol="M₀"
+            symbolTex="M_0"
+            value={inputs.endMoment}
+            min={0}
+            max={60}
+            step={5}
+            unit="kN·m"
+            onChange={(v) => setInputs((p) => ({ ...p, endMoment: v }))}
+          />
+
+          <div className="border-t border-[var(--border-subtle)] pt-3 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-bold">
+                <MathText
+                  text={t(
+                    '曲げ剛性 $EI$（矩形断面）',
+                    'Flexural Rigidity $EI$ (Rectangular)'
+                  )}
+                />
+              </span>
+              <div className="flex gap-1 no-print">
+                {[
+                  { label: 'RC 25GPa', labelEn: 'RC 25GPa', e: 25 },
+                  { label: '鋼 200GPa', labelEn: 'Steel 200GPa', e: 200 },
+                  { label: '木 10GPa', labelEn: 'Timber 10GPa', e: 10 },
+                ].map((m) => (
+                  <button
+                    key={m.label}
+                    type="button"
+                    onClick={() => setInputs((p) => ({ ...p, elasticModulusGPa: m.e }))}
+                    className={`rounded px-2 py-0.5 text-[11px] font-medium border cursor-pointer ${
+                      inputs.elasticModulusGPa === m.e
+                        ? 'bg-blue-500/15 text-blue-800 dark:text-blue-300 border-blue-500/35'
+                        : 'app-surface-subtle'
+                    }`}
+                  >
+                    {isEn ? m.labelEn : m.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <SliderInput
+              label={t('ヤング率', "Young's Modulus")}
+              symbol="E"
+              symbolTex="E"
+              value={inputs.elasticModulusGPa}
+              min={5}
+              max={210}
+              step={5}
+              unit="GPa"
+              onChange={(v) => setInputs((p) => ({ ...p, elasticModulusGPa: v }))}
+            />
+            <SliderInput
+              label={t('断面幅', 'Section Width')}
+              symbol="b"
+              symbolTex="b"
+              value={inputs.sectionWidth}
+              min={0.1}
+              max={0.8}
+              step={0.05}
+              unit="m"
+              onChange={(v) => setInputs((p) => ({ ...p, sectionWidth: v }))}
+            />
+            <SliderInput
+              label={t('断面高さ', 'Section Depth')}
+              symbol="h"
+              symbolTex="h"
+              value={inputs.sectionHeight}
+              min={0.15}
+              max={1.0}
+              step={0.05}
+              unit="m"
+              onChange={(v) => setInputs((p) => ({ ...p, sectionHeight: v }))}
+            />
+          </div>
+
+          <div className="app-surface-subtle rounded-lg p-3 text-xs space-y-1.5 font-mono-num">
+            <div className="flex justify-between">
+              <span className="app-text-muted">
+                <MathText text={t('固定端反力 $R_A$:', 'Fixed Reaction $R_A$:')} />
+              </span>
+              <span className="font-bold text-blue-700 dark:text-blue-300">
+                {res.reactionForce} kN
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span className="app-text-muted">
+                <MathText text={t('固定端モーメント $M_A$:', 'Fixed Moment $M_A$:')} />
+              </span>
+              <span className="font-bold text-teal-800 dark:text-teal-300">
+                {res.reactionMoment} kN·m
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span className="app-text-muted">
+                <MathText text={t('断面二次モーメント $I$:', '2nd Moment $I$:')} />
+              </span>
+              <span className="font-bold">{res.momentOfInertia.toFixed(6)} m⁴</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="app-text-muted">
+                <MathText text={t('曲げ剛性 $EI$:', 'Rigidity $EI$:')} />
+              </span>
+              <span className="font-bold">{res.flexuralRigidity.toLocaleString()} kN·m²</span>
+            </div>
+            <div className="flex justify-between border-t border-[var(--border-subtle)] pt-1.5">
+              <span className="app-text-muted">
+                <MathText text={t('自由端たわみ $\\delta_{\\max}$:', 'Tip Deflection $\\delta_{\\max}$:')} />
+              </span>
+              <span className="font-bold text-violet-700 dark:text-violet-300">
+                {res.tipDeflectionMm} mm
+                {res.deflectionRatio ? <MathText text={` ($L/${res.deflectionRatio}$)`} /> : ''}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span className="app-text-muted">
+                <MathText text={t('自由端たわみ角 $\\theta_{\\max}$:', 'Tip Slope $\\theta_{\\max}$:')} />
+              </span>
+              <span className="font-bold">{res.tipSlopeMrad} mrad</span>
+            </div>
+          </div>
+        </section>
+
+        <div className="simulator-details space-y-4">
+            <details className="app-surface rounded-xl px-3 sm:px-4 py-2 text-xs">
               <summary className="diagram-summary flex items-center justify-between cursor-pointer font-semibold select-none">
                 <span>
                   {t(
@@ -796,8 +799,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
                 </table>
               </div>
             </details>
-          </div>
-        </section>
+        </div>
       </div>
 
       {/* 途中式・検算パネル */}

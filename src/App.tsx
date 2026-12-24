@@ -443,7 +443,7 @@ export function App({ initialLocation }: AppProps = {}) {
           }}
         />
 
-        <main ref={mainRef} className="app-main flex-1 mx-auto w-full max-w-7xl py-4 sm:py-6">
+        <main ref={mainRef} className="app-main flex-1 mx-auto w-full max-w-7xl py-2.5 sm:py-6">
           {updateAvailable && (
             <UpdateAvailableBanner
               onReload={() => window.location.reload()}
@@ -456,7 +456,7 @@ export function App({ initialLocation }: AppProps = {}) {
             onOpenFeedback={() => openFeedback()}
           />
           {activeUnit && activeUnitTitle && (
-            <div className="mb-4 no-print">
+            <div className="mb-2.5 sm:mb-4 no-print">
               <Suspense fallback={null}>
                 <UnitBreadcrumb
                   subjectId={activeUnit.subjectId}

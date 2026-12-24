@@ -264,8 +264,8 @@ export const FemCh2ExcelFem: React.FC<FemCh2Props> = ({
         </div>
 
         {/* Inputs + Formula Bar */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div className="lg:col-span-4 app-surface-subtle rounded-lg p-4 space-y-2">
+        <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div className="simulator-controls lg:col-span-4 app-surface-subtle rounded-lg p-4 space-y-2">
             {mode === '1d-bar-2el' ? (
               <>
                 <SliderInput

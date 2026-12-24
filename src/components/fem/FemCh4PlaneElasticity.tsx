@@ -309,8 +309,8 @@ export const FemCh4PlaneElasticity: React.FC<FemCh4Props> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <div className="lg:col-span-4 app-surface-subtle rounded-lg p-4 space-y-2.5">
+        <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div className="simulator-controls lg:col-span-4 app-surface-subtle rounded-lg p-4 space-y-2.5">
             <div className="flex flex-wrap gap-1 pb-1" role="group" aria-label={t('表示応力成分', 'Select contour stress field')}>
               {(
                 [

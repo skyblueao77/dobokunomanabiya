@@ -17,6 +17,7 @@ import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { SvgMathText } from '../svg/SvgMathText';
 import { UnitHeaderShell } from '../UnitHeaderShell';
+import { SimulatorStageCard } from '../SimulatorStageCard';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
 import { useI18n } from '../../utils/i18n';
 import { buildRankineExercises, buildRankineParametricTemplates } from './rankineEarthExercises';
@@ -191,99 +192,29 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
         onOpenFeedback={onOpenFeedback}
       />
 
-      <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-        <aside className="simulator-controls lg:col-span-4 app-surface rounded-xl p-4 space-y-4">
-          <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
-            {t('擁壁・背面土パラメータ', 'Wall & Backfill Parameters')}
-          </h2>
-          <div className="space-y-1.5">
-            <p className="text-xs font-semibold app-text-muted">
-              {t('典型ケース（ワンクリック読込）', 'Typical Presets (1-Click Load)')}
-            </p>
-            <div className="flex flex-wrap gap-1.5">
-              {RANKINE_PRESETS.map((preset) => (
-                  <button
-                    key={preset.label}
-                    type="button"
-                    onClick={() => {
-                      setInputs(preset.inputs);
-                      if (preset.mode) setMode(preset.mode);
-                    }}
-                    className="interactive-btn app-surface-subtle rounded-md px-2.5 py-1 text-xs font-medium cursor-pointer"
-                  >
-                    <MathText text={isEn ? preset.labelEn : preset.label} />
-                  </button>
-                ))}
-              </div>
-            </div>
-            <SliderInput
-              label={t('擁壁高さ', 'Wall Height')}
-              symbol="H"
-              symbolTex="H"
-              unit="m"
-              value={inputs.height}
-              min={1}
-              max={12}
-              step={0.5}
-              onChange={(v) => setInputs((p) => ({ ...p, height: v }))}
-            />
-            <SliderInput
-              label={t('単位体積重量', 'Soil Unit Weight')}
-              symbol="γ"
-              symbolTex="\gamma"
-              unit="kN/m³"
-              value={inputs.gamma}
-              min={14}
-              max={22}
-              step={0.5}
-              onChange={(v) => setInputs((p) => ({ ...p, gamma: v }))}
-            />
-            <SliderInput
-              label={t('内部摩擦角', 'Friction Angle')}
-              symbol="φ"
-              symbolTex="\phi"
-              unit="°"
-              value={inputs.phi}
-              min={0}
-              max={45}
-              step={1}
-              onChange={(v) => setInputs((p) => ({ ...p, phi: v }))}
-            />
-            <SliderInput
-              label={t('粘着力', 'Cohesion')}
-              symbol="c"
-              symbolTex="c"
-              unit="kPa"
-              value={inputs.c}
-              min={0}
-              max={40}
-              step={1}
-              onChange={(v) => setInputs((p) => ({ ...p, c: v }))}
-            />
-            <SliderInput
-              label={t('地表面上載荷重', 'Surface Surcharge')}
-              symbol="q"
-              symbolTex="q"
-              unit="kPa"
-              value={inputs.q}
-              min={0}
-              max={50}
-              step={2}
-              onChange={(v) => setInputs((p) => ({ ...p, q: v }))}
-            />
-        </aside>
-
-        <div className="lg:col-span-8 space-y-6">
-          <div className="app-surface rounded-xl overflow-hidden">
-            <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-sm font-semibold">
-                  {t(
-                    `${isActive ? '主働土圧分布図' : '受働土圧分布図'}（鉛直背面壁）`,
-                    `${isActive ? 'Active' : 'Passive'} Earth Pressure Distribution (Vertical Wall)`
-                  )}
-                </h2>
-                <div
+      <div className="simulator-grid simulator-workspace">
+        <SimulatorStageCard
+          title={
+            <h2 className="text-xs sm:text-sm font-semibold">
+              {t(
+                `${isActive ? '主働土圧分布図' : '受働土圧分布図'}（鉛直背面壁）`,
+                `${isActive ? 'Active' : 'Passive'} Earth Pressure Distribution (Vertical Wall)`
+              )}
+            </h2>
+          }
+          statusBadge={
+            <span className="text-[11px] sm:text-xs font-mono-num font-bold text-blue-700 dark:text-blue-300">
+              <MathText
+                text={t(
+                  `合力 $${isActive ? 'P_a' : 'P_p'} = ${resultantForce}$ kN/m${resultantHeight !== null ? ` ($y = ${resultantHeight}$ m)` : ''}`,
+                  `$${isActive ? 'P_a' : 'P_p'} = ${resultantForce}$ kN/m${resultantHeight !== null ? ` ($y = ${resultantHeight}$ m)` : ''}`
+                )}
+              />
+            </span>
+          }
+          footer={
+            <div className="app-surface-subtle border-x-0 border-b-0 px-3 py-1.5 sm:px-4 flex flex-wrap items-center justify-between gap-2">
+              <div
                   role="group"
                   aria-label={t('表示する土圧モード', 'Earth pressure mode')}
                   className="inline-flex rounded-lg border border-[var(--border-control)] overflow-hidden text-xs"
@@ -309,22 +240,10 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
                     <MathText text={t('受働土圧 $P_p$', 'Passive $P_p$')} />
                   </button>
                 </div>
-              </div>
-              <span className="text-xs font-mono-num font-bold text-blue-700 dark:text-blue-300">
-                <MathText
-                  text={t(
-                    `合力 $${isActive ? 'P_a' : 'P_p'} = ${resultantForce}$ kN/m${
-                      resultantHeight !== null ? ` (壁底より $y = ${resultantHeight}$ m)` : ''
-                    }`,
-                    `Resultant $${isActive ? 'P_a' : 'P_p'} = ${resultantForce}$ kN/m${
-                      resultantHeight !== null ? ` ($y = ${resultantHeight}$ m above base)` : ''
-                    }`
-                  )}
-                />
-              </span>
             </div>
-
-            <svg
+          }
+        >
+          <svg
               viewBox="0 0 560 288"
               className="w-full h-auto block select-none"
               role="img"
@@ -546,8 +465,91 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
                 H = {inputs.height} m
               </text>
             </svg>
+        </SimulatorStageCard>
 
-            <details className="border-t border-[var(--border-subtle)] px-4 py-2 text-xs group">
+        <aside className="simulator-controls app-surface rounded-xl p-3 sm:p-4 space-y-2.5 sm:space-y-4">
+          <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
+            {t('擁壁・背面土パラメータ', 'Wall & Backfill Parameters')}
+          </h2>
+          <div className="space-y-1.5">
+            <p className="text-xs font-semibold app-text-muted">
+              {t('典型ケース（ワンクリック読込）', 'Typical Presets (1-Click Load)')}
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {RANKINE_PRESETS.map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => {
+                      setInputs(preset.inputs);
+                      if (preset.mode) setMode(preset.mode);
+                    }}
+                    className="interactive-btn app-surface-subtle rounded-md px-2.5 py-1 text-xs font-medium cursor-pointer"
+                  >
+                    <MathText text={isEn ? preset.labelEn : preset.label} />
+                  </button>
+                ))}
+              </div>
+            </div>
+            <SliderInput
+              label={t('擁壁高さ', 'Wall Height')}
+              symbol="H"
+              symbolTex="H"
+              unit="m"
+              value={inputs.height}
+              min={1}
+              max={12}
+              step={0.5}
+              onChange={(v) => setInputs((p) => ({ ...p, height: v }))}
+            />
+            <SliderInput
+              label={t('単位体積重量', 'Soil Unit Weight')}
+              symbol="γ"
+              symbolTex="\gamma"
+              unit="kN/m³"
+              value={inputs.gamma}
+              min={14}
+              max={22}
+              step={0.5}
+              onChange={(v) => setInputs((p) => ({ ...p, gamma: v }))}
+            />
+            <SliderInput
+              label={t('内部摩擦角', 'Friction Angle')}
+              symbol="φ"
+              symbolTex="\phi"
+              unit="°"
+              value={inputs.phi}
+              min={0}
+              max={45}
+              step={1}
+              onChange={(v) => setInputs((p) => ({ ...p, phi: v }))}
+            />
+            <SliderInput
+              label={t('粘着力', 'Cohesion')}
+              symbol="c"
+              symbolTex="c"
+              unit="kPa"
+              value={inputs.c}
+              min={0}
+              max={40}
+              step={1}
+              onChange={(v) => setInputs((p) => ({ ...p, c: v }))}
+            />
+            <SliderInput
+              label={t('地表面上載荷重', 'Surface Surcharge')}
+              symbol="q"
+              symbolTex="q"
+              unit="kPa"
+              value={inputs.q}
+              min={0}
+              max={50}
+              step={2}
+              onChange={(v) => setInputs((p) => ({ ...p, q: v }))}
+            />
+        </aside>
+
+        <div className="simulator-details space-y-4 sm:space-y-6">
+            <details className="app-surface rounded-xl px-4 py-2 text-xs group">
               <summary className="diagram-summary flex items-center justify-between cursor-pointer font-semibold app-text-muted py-1 list-none">
                 <span>
                   {t(
@@ -566,9 +568,8 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
                 <div><dt className="app-text-muted"><MathText text={t('受働合力 $P_p / y_p$', 'Passive $P_p / y_p$')} /></dt><dd className="font-bold">{res.totalPassiveForce} kN/m / {res.passiveForceHeight} m</dd></div>
               </dl>
             </details>
-          </div>
 
-          <section className="@container app-surface rounded-xl p-4 space-y-3">
+          <section className="@container app-surface rounded-xl p-3 sm:p-4 space-y-3">
             <h2 className="text-sm font-semibold">
               {t('途中計算ステップ（ランキン土圧の算定）', 'Step-by-Step Calculation (Rankine Earth Pressure)')}
             </h2>
