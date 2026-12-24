@@ -65,4 +65,50 @@ jobs:
         run: npx playwright install-deps chromium
 
       - name: Run Playwright E2E & axe-core WCAG 2.2 AA tests
-        run: npm run test:e2e
+        run: npm run test:e2e -- --project=chromium
+
+  webkit-e2e:
+    name: WebKit & iPad E2E
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build production bundle for WebKit preview
+        run: npm run build
+
+      - name: Get Playwright version
+        id: playwright-version
+        run: echo "version=$(node -p "require('./node_modules/@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Playwright WebKit
+        id: playwright-webkit-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-webkit-${{ steps.playwright-version.outputs.version }}
+
+      - name: Install Playwright WebKit & system dependencies
+        if: steps.playwright-webkit-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps webkit
+
+      - name: Install Playwright WebKit system dependencies
+        if: steps.playwright-webkit-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps webkit
+
+      - name: Run WebKit & iPad WebKit compatibility E2E tests
+        run: npx playwright test --project=webkit --project=ipad-webkit --workers=2 e2e/webkit-compat.spec.ts
+
+      - name: Run WebKit responsive layout E2E tests
+        run: npx playwright test --project=webkit --workers=2 e2e/responsive.spec.ts

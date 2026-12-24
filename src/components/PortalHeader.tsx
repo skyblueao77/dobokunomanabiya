@@ -288,8 +288,12 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
     };
     update(mq.matches);
     const onChange = (e: MediaQueryListEvent) => update(e.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', onChange);
+      return () => mq.removeEventListener('change', onChange);
+    }
+    mq.addListener(onChange);
+    return () => mq.removeListener(onChange);
   }, []);
 
   useEffect(() => {

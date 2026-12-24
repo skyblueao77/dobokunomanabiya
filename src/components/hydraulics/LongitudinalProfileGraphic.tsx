@@ -577,8 +577,12 @@ export const LongitudinalProfileGraphic: React.FC<LongitudinalProfileGraphicProp
     const handleChange = (ev: MediaQueryListEvent) => {
       if (ev.matches) setIsPlaying(false);
     };
-    mq.addEventListener('change', handleChange);
-    return () => mq.removeEventListener('change', handleChange);
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', handleChange);
+      return () => mq.removeEventListener('change', handleChange);
+    }
+    mq.addListener(handleChange);
+    return () => mq.removeListener(handleChange);
   }, []);
 
   // Main Canvas sizing, theme sync, visibility throttling, and rAF loop
@@ -628,19 +632,22 @@ export const LongitudinalProfileGraphic: React.FC<LongitudinalProfileGraphicProp
     setCanvasReady(true);
 
     // ResizeObserver for crisp scaling across responsive layouts
-    const resizeObserver = new ResizeObserver(() => {
-      applyCanvasSize();
-      drawFrame(
-        ctx,
-        geomRef.current,
-        paletteRef.current,
-        state.timeSec,
-        state.rollerAngle,
-        state.streams,
-        state.bubbles
-      );
-    });
-    resizeObserver.observe(container);
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver(() => {
+            applyCanvasSize();
+            drawFrame(
+              ctx,
+              geomRef.current,
+              paletteRef.current,
+              state.timeSec,
+              state.rollerAngle,
+              state.streams,
+              state.bubbles
+            );
+          })
+        : null;
+    resizeObserver?.observe(container);
 
     // Theme observer (manual meta[name="color-scheme"] override + OS dark mode)
     const refreshTheme = () => {
@@ -664,8 +671,17 @@ export const LongitudinalProfileGraphic: React.FC<LongitudinalProfileGraphicProp
       attributes: true,
       attributeFilter: ['content'],
     });
-    const darkMq = window.matchMedia('(prefers-color-scheme: dark)');
-    darkMq.addEventListener('change', refreshTheme);
+    const darkMq =
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-color-scheme: dark)')
+        : null;
+    if (darkMq) {
+      if (typeof darkMq.addEventListener === 'function') {
+        darkMq.addEventListener('change', refreshTheme);
+      } else {
+        darkMq.addListener(refreshTheme);
+      }
+    }
 
     let rafId: number | null = null;
 
@@ -742,16 +758,19 @@ export const LongitudinalProfileGraphic: React.FC<LongitudinalProfileGraphicProp
     document.addEventListener('visibilitychange', onVisibility);
 
     // Pause animation loop when scrolled far off-screen
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          state.inView = entry.isIntersecting;
-        }
-        ensureLoop();
-      },
-      { rootMargin: '120px' }
-    );
-    io.observe(container);
+    const io =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) {
+                state.inView = entry.isIntersecting;
+              }
+              ensureLoop();
+            },
+            { rootMargin: '120px' }
+          )
+        : null;
+    io?.observe(container);
 
     // Listen to local toggle event via polling ref change effect below
     (container as unknown as { __ensureFlowLoop?: () => void }).__ensureFlowLoop = ensureLoop;
@@ -759,11 +778,17 @@ export const LongitudinalProfileGraphic: React.FC<LongitudinalProfileGraphicProp
 
     return () => {
       if (rafId !== null) window.cancelAnimationFrame(rafId);
-      resizeObserver.disconnect();
+      resizeObserver?.disconnect();
       metaObserver.disconnect();
-      darkMq.removeEventListener('change', refreshTheme);
+      if (darkMq) {
+        if (typeof darkMq.removeEventListener === 'function') {
+          darkMq.removeEventListener('change', refreshTheme);
+        } else {
+          darkMq.removeListener(refreshTheme);
+        }
+      }
       document.removeEventListener('visibilitychange', onVisibility);
-      io.disconnect();
+      io?.disconnect();
       delete (container as unknown as { __ensureFlowLoop?: () => void }).__ensureFlowLoop;
     };
   }, []);

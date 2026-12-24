@@ -53,7 +53,7 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
 
   it('builds Strict CSP with nonce, strict-dynamic, report-sample, base-uri none, Cloudflare insights connect-src, and Trusted Types', () => {
     const csp = buildStrictCsp('TEST_NONCE_123');
-    expect(csp).toContain("script-src 'nonce-TEST_NONCE_123' 'strict-dynamic' 'report-sample'");
+    expect(csp).toContain("script-src 'nonce-TEST_NONCE_123' 'strict-dynamic' 'report-sample' 'self'");
     expect(csp).toContain("connect-src 'self' https://cloudflareinsights.com");
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain("base-uri 'none'");

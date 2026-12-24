@@ -8,7 +8,10 @@ import { initChunkErrorRecovery } from './utils/pwaUpdater';
 initChunkErrorRecovery();
 
 // MANDATORY: Feature-detect native popover support before loading polyfill
-if (typeof HTMLElement !== 'undefined' && !Object.hasOwn(HTMLElement.prototype, 'popover')) {
+if (
+  typeof HTMLElement !== 'undefined' &&
+  !Object.prototype.hasOwnProperty.call(HTMLElement.prototype, 'popover')
+) {
   import('@oddbird/popover-polyfill');
 }
 

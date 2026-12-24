@@ -21,6 +21,8 @@ describe('exerciseUtils', () => {
     expect(normalizeNumericInput('－ 12.5')).toBe('-12.5');
     expect(normalizeNumericInput('＋１，２５０．５')).toBe('+1250.5');
     expect(normalizeNumericInput('1,234,567')).toBe('1234567');
+    expect(normalizeNumericInput('12,345,678,901.25')).toBe('12345678901.25');
+    expect(normalizeNumericInput('12,34')).toBe('12,34');
     expect(normalizeNumericInput('1.5ｅ-3')).toBe('1.5e-3');
 
     expect(parseNormalizedNumber('　−１９．６４　')).toBeCloseTo(-19.64, 8);

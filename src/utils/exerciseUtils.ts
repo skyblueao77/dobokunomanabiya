@@ -84,7 +84,7 @@ export function normalizeNumericInput(raw: string): string {
     .replace(/[\uFF0E\u3002]/g, '.')
     .replace(/[\uFF45\uFF25]/g, 'e')
     .replace(/^([+-])[\s\u3000\u00A0]+/, '$1')
-    .replace(/(?<=\d)[,，](?=\d{3}(?:\D|$))/g, '');
+    .replace(/(\d)[,，](?=\d{3}(?:\D|$))/g, '$1');
 
   return s;
 }

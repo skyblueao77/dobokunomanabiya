@@ -226,6 +226,10 @@ function pruneSeoHomeUiPlugin(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig({
+  build: {
+    // Support Android 7+ (Chrome/WebView 64-119+), iOS/iPadOS 15.0+, Safari 15+, Firefox 67+, Edge 79+
+    target: ['chrome64', 'edge79', 'firefox67', 'safari15', 'ios15'],
+  },
   define: {
     __APP_LAST_MODIFIED__: JSON.stringify(APP_LAST_MODIFIED),
   },
@@ -244,8 +248,8 @@ export default defineConfig({
         skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true,
-        // Precache core shell and settings recovery chunk; other lazy chunks cache on demand
-        globPatterns: ['assets/index-*.js', 'assets/PortalSettingsPanel-*.js', 'registerSW.js', 'manifest.webmanifest'],
+        // Precache core shell, shared rolldown runtime, and settings recovery chunk; other lazy chunks cache on demand
+        globPatterns: ['assets/index-*.js', 'assets/rolldown-runtime-*.js', 'assets/PortalSettingsPanel-*.js', 'registerSW.js', 'manifest.webmanifest'],
         globIgnores: ['assets/index-*.css', 'og-image.png'],
         navigateFallback: null,
         runtimeCaching: [
@@ -386,7 +390,13 @@ export default defineConfig({
                         const match = html.match(/src=["'](\/assets\/index-[^"']+\.js)["']/);
                         if (!match) return true;
                         const assetCached = await cacheApi.match(match[1]);
-                        return Boolean(assetCached);
+                        if (!assetCached) return false;
+                        const runtimeMatch = html.match(/href=["'](\/assets\/rolldown-runtime-[^"']+\.js)["']/);
+                        if (runtimeMatch) {
+                          const runtimeCached = await cacheApi.match(runtimeMatch[1]);
+                          if (!runtimeCached) return false;
+                        }
+                        return true;
                       } catch {
                         return true;
                       }

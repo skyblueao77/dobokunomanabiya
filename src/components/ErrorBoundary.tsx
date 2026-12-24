@@ -78,17 +78,27 @@ export class ErrorBoundary extends React.Component<
                 {isEn ? 'Reload page' : 'ページを再読み込みする'}
               </button>
             ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  this.setState({ hasError: false, message: '', isChunkError: false });
-                  this.props.onReset?.();
-                }}
-                className="interactive-btn inline-flex items-center gap-2 rounded-lg bg-blue-700 text-white px-4 py-2 text-sm font-semibold cursor-pointer"
-              >
-                <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                {isEn ? 'Return to Portal' : '再読み込みする'}
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => window.location.reload()}
+                  className="interactive-btn inline-flex items-center gap-2 rounded-lg bg-blue-700 text-white px-4 py-2 text-sm font-semibold cursor-pointer"
+                >
+                  <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                  {isEn ? 'Reload page' : 'ページを再読み込みする'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    this.setState({ hasError: false, message: '', isChunkError: false });
+                    this.props.onReset?.();
+                  }}
+                  className="interactive-btn app-surface inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold cursor-pointer"
+                >
+                  <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                  {isEn ? 'Return to Portal' : 'ポータルに戻る'}
+                </button>
+              </>
             )}
           </div>
         </div>

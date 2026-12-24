@@ -27,6 +27,19 @@ export default defineConfig({
         ...(useSystemChrome ? { launchOptions: { executablePath: systemChromePath } } : {}),
       },
     },
+    {
+      name: 'webkit',
+      use: {
+        ...devices['Desktop Safari'],
+      },
+    },
+    {
+      name: 'ipad-webkit',
+      use: {
+        ...devices['iPad (gen 7)'],
+        browserName: 'webkit',
+      },
+    },
   ],
   webServer: {
     command: 'npx vite preview --host 127.0.0.1 --port 4173 --strictPort',

@@ -17,6 +17,8 @@
     "preview": "vite preview",
     "test": "vitest run src worker",
     "test:e2e": "playwright test",
+    "test:e2e:webkit": "playwright test --project=webkit",
+    "test:e2e:ipad": "playwright test --project=ipad-webkit",
     "typecheck": "tsc -b",
     "verify": "npm run lint && npm test && npm run build && npm run check:budgets"
   },

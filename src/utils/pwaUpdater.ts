@@ -6,6 +6,7 @@ const CHUNK_ERROR_PATTERNS = [
   'failed to fetch dynamically imported module',
   'importing a module script failed',
   'error loading dynamically imported module',
+  'is not a valid javascript mime type',
   'chunkloaderror',
   'loading chunk',
   'loading css chunk',
@@ -26,7 +27,10 @@ export function isChunkLoadError(error: unknown): boolean {
     text = `${name} ${message}`;
   }
   const normalized = text.toLowerCase();
-  return CHUNK_ERROR_PATTERNS.some((pattern) => normalized.includes(pattern));
+  if (CHUNK_ERROR_PATTERNS.some((pattern) => normalized.includes(pattern))) {
+    return true;
+  }
+  return normalized.includes('typeerror') && normalized.includes('load failed');
 }
 
 /**

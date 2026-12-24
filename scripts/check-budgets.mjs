@@ -79,4 +79,27 @@ if (totalPrecacheBytes > BUDGETS.swPrecacheTotalMaxBytes) {
   );
 }
 
+// 4. Browser compatibility gate for iOS/iPadOS 15.0+ and Android 7+ (Chrome/WebView 64-119+)
+const COMPAT_CHECKS = [
+  { label: 'RegExp lookbehind (?<= / (?<!) [Safari < 16.4]', pattern: /\(\?<[=!]/ },
+  { label: 'Object.hasOwn() [Safari < 15.4 / Chrome < 93]', pattern: /\bObject\.hasOwn\s*\(/ },
+  { label: 'structuredClone() [Safari < 15.4 / Chrome < 98]', pattern: /\bstructuredClone\s*\(/ },
+  {
+    label: 'ES2023+ Array/Object methods [Safari < 16.0 / Chrome < 110]',
+    pattern: /\.(?:toSorted|toReversed|toSpliced|findLast|findLastIndex)\s*\(|\b(?:Object|Map)\.groupBy\s*\(|\bPromise\.withResolvers\b/,
+  },
+];
+const jsAssets = assetFiles.filter((f) => f.endsWith('.js'));
+for (const file of jsAssets) {
+  const code = fs.readFileSync(path.join(assetsDir, file), 'utf8');
+  for (const check of COMPAT_CHECKS) {
+    if (check.pattern.test(code)) {
+      fail(`Incompatible JS feature (${check.label}) detected in dist/assets/${file}`);
+    }
+  }
+}
+console.log(
+  `[budget-check] Browser compat gate passed across ${jsAssets.length} JS chunks (iOS 15.0+ / Android 7+)`
+);
+
 console.log('[budget-check] All bundle & PWA precache budgets passed!');
