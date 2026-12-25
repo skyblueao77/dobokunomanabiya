@@ -187,7 +187,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                   ? getSubjectDescription(selectedSubjectInfo, locale)
                   : seoHomeCatalog.home.lead)}
             </p>
-            <div className="no-scrollbar flex flex-nowrap md:flex-wrap items-center gap-1.5 sm:gap-2 overflow-x-auto pt-0.5 text-[11px] sm:text-xs app-text-muted">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-0.5 text-[11px] sm:text-xs app-text-muted">
               {(!selectedSubjectInfo || selectedSubjectInfo.id === 'soil') && (
                 <span className="app-surface-subtle rounded-md px-2 sm:px-2.5 py-0.5 sm:py-1 font-medium shrink-0 whitespace-nowrap">
                   {t('土質力学：圧縮正（＋）', 'Soil Mechanics: Compression (+)')}

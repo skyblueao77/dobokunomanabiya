@@ -46,10 +46,18 @@ export const HelpDialog: React.FC<HelpDialogProps> = ({
     if (open) {
       if (!dialog.open) {
         dialog.returnValue = '';
-        dialog.showModal();
+        if (typeof dialog.showModal === 'function') {
+          dialog.showModal();
+        } else {
+          dialog.setAttribute('open', '');
+        }
       }
     } else if (dialog.open) {
-      dialog.close();
+      if (typeof dialog.close === 'function') {
+        dialog.close();
+      } else {
+        dialog.removeAttribute('open');
+      }
     }
   }, [open]);
 
@@ -57,7 +65,9 @@ export const HelpDialog: React.FC<HelpDialogProps> = ({
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog || !open) return;
-    if ('closedBy' in HTMLDialogElement.prototype) return;
+    if (typeof HTMLDialogElement !== 'undefined' && 'closedBy' in HTMLDialogElement.prototype) {
+      return;
+    }
 
     const isOutside = (e: PointerEvent) => {
       const r = dialog.getBoundingClientRect();
@@ -69,7 +79,12 @@ export const HelpDialog: React.FC<HelpDialogProps> = ({
     };
     const onPointerUp = (e: PointerEvent) => {
       if (pressedOutsideRef.current && isOutside(e)) {
-        dialog.close('backdrop');
+        if (typeof dialog.close === 'function') {
+          dialog.close('backdrop');
+        } else {
+          dialog.removeAttribute('open');
+          onClose();
+        }
       }
       pressedOutsideRef.current = false;
     };
@@ -80,7 +95,7 @@ export const HelpDialog: React.FC<HelpDialogProps> = ({
       dialog.removeEventListener('pointerdown', onPointerDown);
       dialog.removeEventListener('pointerup', onPointerUp);
     };
-  }, [open]);
+  }, [open, onClose]);
 
   const handleToggleAll = () => {
     if (allExpanded) {
@@ -114,7 +129,12 @@ export const HelpDialog: React.FC<HelpDialogProps> = ({
   const closeAndRun = (action: () => void) => {
     const dialog = dialogRef.current;
     if (dialog?.open) {
-      dialog.close('action');
+      if (typeof dialog.close === 'function') {
+        dialog.close('action');
+      } else {
+        dialog.removeAttribute('open');
+        onClose();
+      }
     }
     action();
   };
@@ -128,9 +148,9 @@ export const HelpDialog: React.FC<HelpDialogProps> = ({
       {...({ closedby: 'any' } as Record<string, string>)}
       aria-labelledby={titleId}
       onClose={handleDialogClose}
-      className="rounded-2xl p-0 shadow-2xl w-[min(94dvw,40rem)] max-h-[88dvh]"
+      className="dialog-help rounded-2xl p-0 shadow-2xl"
     >
-      <div className="flex flex-col max-h-[88dvh]">
+      <div className="dialog-help-inner flex flex-col">
         {/* Header */}
         <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-[var(--border-subtle)] shrink-0">
           <div className="space-y-0.5 min-w-0">

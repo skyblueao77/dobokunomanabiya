@@ -552,15 +552,20 @@
   inset-block-start: anchor(--menu-button bottom);
   inset-inline-end: 0.75rem;
   inline-size: min(90vw, 22rem);
-  inline-size: min(90dvw, 22rem);
   max-inline-size: calc(100vw - 1.5rem);
-  max-inline-size: calc(100dvw - 1.5rem);
   block-size: fit-content;
   max-block-size: calc(100vh - 5.5rem);
-  max-block-size: calc(100dvh - 5.5rem);
   margin-block-start: 0.5rem;
   overflow: auto;
   white-space: normal;
+}
+
+@supports (block-size: 100dvh) and (inline-size: 100dvw) {
+  .site-header .site-menu[popover] {
+    inline-size: min(90dvw, 22rem);
+    max-inline-size: calc(100dvw - 1.5rem);
+    max-block-size: calc(100dvh - 5.5rem);
+  }
 }
 
 .site-header .site-menu[popover] > li + li {
@@ -618,6 +623,12 @@
       margin-block-start: 0;
       padding-block: 0;
     }
+  }
+}
+
+@supports not selector(:popover-open) {
+  [popover]:not(.\:popover-open) {
+    display: none;
   }
 }
 
@@ -700,10 +711,17 @@
   position: fixed;
   inline-size: max-content;
   min-inline-size: 16rem;
-  max-inline-size: min(24rem, calc(100dvw - 2rem));
-  max-block-size: calc(100dvh - 6rem);
+  max-inline-size: min(24rem, calc(100vw - 2rem));
+  max-block-size: calc(100vh - 6rem);
   overflow: visible;
   white-space: normal;
+}
+
+@supports (block-size: 100dvh) and (inline-size: 100dvw) {
+  .site-header.is-wide .dropdown-list {
+    max-inline-size: min(24rem, calc(100dvw - 2rem));
+    max-block-size: calc(100dvh - 6rem);
+  }
 }
 
 @supports (position-area: block-end) {
@@ -746,6 +764,11 @@
 
 .site-header.is-wide .dropdown-list:not(:is(:popover-open, .\:popover-open)) {
   display: none;
+}
+
+.site-header.is-wide .dropdown-list.\:popover-open {
+  display: grid;
+  gap: 0.125rem;
 }
 
 .site-header.is-wide .dropdown-list:is(:popover-open, .\:popover-open) {
@@ -802,38 +825,115 @@
 }
 
 /* Popover styling with polyfill compatibility */
+[popover].\:popover-open {
+  display: block;
+}
+
 [popover]:is(:popover-open, .\:popover-open) {
   display: block;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .popover-panel,
-  .site-header .site-menu[popover],
-  .site-header.is-wide .dropdown-list[popover] {
-    opacity: 0;
-    translate: 0 -6px;
-    transition:
-      opacity 150ms ease-out,
-      translate 150ms ease-out,
-      display 150ms ease-out,
-      overlay 150ms ease-out;
-    transition-behavior: allow-discrete;
-  }
+@supports selector(:is(:popover-open, .\:popover-open)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .popover-panel,
+    .site-header .site-menu[popover],
+    .site-header.is-wide .dropdown-list[popover] {
+      opacity: 0;
+      translate: 0 -6px;
+      transition:
+        opacity 150ms ease-out,
+        translate 150ms ease-out,
+        display 150ms ease-out,
+        overlay 150ms ease-out;
+      transition-behavior: allow-discrete;
+    }
 
-  .popover-panel:is(:popover-open, .\:popover-open),
-  .site-header .site-menu[popover]:is(:popover-open, .\:popover-open),
-  .site-header.is-wide .dropdown-list[popover]:is(:popover-open, .\:popover-open) {
-    opacity: 1;
-    translate: 0 0;
-  }
-
-  @starting-style {
     .popover-panel:is(:popover-open, .\:popover-open),
     .site-header .site-menu[popover]:is(:popover-open, .\:popover-open),
     .site-header.is-wide .dropdown-list[popover]:is(:popover-open, .\:popover-open) {
-      opacity: 0;
-      translate: 0 -6px;
+      opacity: 1;
+      translate: 0 0;
     }
+
+    @starting-style {
+      .popover-panel:is(:popover-open, .\:popover-open),
+      .site-header .site-menu[popover]:is(:popover-open, .\:popover-open),
+      .site-header.is-wide .dropdown-list[popover]:is(:popover-open, .\:popover-open) {
+        opacity: 0;
+        translate: 0 -6px;
+      }
+    }
+  }
+}
+
+/* Viewport-safe sizing classes with vh/vw fallbacks for iOS 15.0-15.3 and Android 7 WebView */
+.app-shell {
+  min-height: 100vh;
+}
+
+.loading-panel-lg {
+  min-height: 70vh;
+}
+
+.loading-panel-md {
+  min-height: 60vh;
+}
+
+.dialog-help {
+  width: min(94vw, 40rem);
+  max-height: 88vh;
+}
+
+.dialog-help-inner {
+  max-height: 88vh;
+}
+
+.dialog-feedback {
+  width: min(94vw, 36rem);
+  max-height: 90vh;
+}
+
+.dialog-reset {
+  width: min(92vw, 24rem);
+}
+
+.settings-popover-panel {
+  max-width: calc(100vw - 2rem);
+}
+
+@supports (height: 100dvh) and (width: 100dvw) {
+  .app-shell {
+    min-height: 100dvh;
+  }
+
+  .loading-panel-lg {
+    min-height: 70dvh;
+  }
+
+  .loading-panel-md {
+    min-height: 60dvh;
+  }
+
+  .dialog-help {
+    width: min(94dvw, 40rem);
+    max-height: 88dvh;
+  }
+
+  .dialog-help-inner {
+    max-height: 88dvh;
+  }
+
+  .dialog-feedback {
+    width: min(94dvw, 36rem);
+    max-height: 90dvh;
+  }
+
+  .dialog-reset {
+    width: min(92dvw, 24rem);
+  }
+
+  .settings-popover-panel {
+    max-width: calc(100dvw - 2rem);
   }
 }
 
@@ -1279,7 +1379,6 @@ dialog::backdrop {
   .simulator-stage:not(.is-unpinned) .simulator-stage-visual svg,
   .simulator-stage:not(.is-unpinned) .simulator-stage-visual canvas {
     max-block-size: min(33vh, 240px);
-    max-block-size: min(33dvh, 240px);
     inline-size: auto;
     max-inline-size: 100%;
     margin-inline: auto;
@@ -1287,7 +1386,17 @@ dialog::backdrop {
 
   .simulator-controls :is(input, button, select) {
     scroll-margin-top: min(44vh, 340px);
-    scroll-margin-top: min(44dvh, 340px);
+  }
+
+  @supports (block-size: 100dvh) {
+    .simulator-stage:not(.is-unpinned) .simulator-stage-visual svg,
+    .simulator-stage:not(.is-unpinned) .simulator-stage-visual canvas {
+      max-block-size: min(33dvh, 240px);
+    }
+
+    .simulator-controls :is(input, button, select) {
+      scroll-margin-top: min(44dvh, 340px);
+    }
   }
 }
 

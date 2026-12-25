@@ -517,6 +517,13 @@ export function resolveMarkdownAlternatePath(pathname) {
   return null;
 }
 
+const STATIC_ASSET_EXT_RE =
+  /\.(?:js|mjs|cjs|css|map|woff2|woff|ttf|png|jpg|jpeg|webp|svg|ico|json|webmanifest|xml|txt|md)$/i;
+
+export function isStaticAssetNotFoundPath(pathname) {
+  return pathname.startsWith('/assets/') || STATIC_ASSET_EXT_RE.test(pathname);
+}
+
 function appendVaryAccept(headers) {
   const existing = headers.get('Vary');
   if (!existing) {
@@ -655,6 +662,15 @@ export default {
     let assetRes = await env.ASSETS.fetch(assetRequest);
 
     if (assetRes.status === 404) {
+      if (isStaticAssetNotFoundPath(url.pathname)) {
+        return new Response('Not Found', {
+          status: 404,
+          headers: buildWorkerHeaders({
+            'Content-Type': 'text/plain; charset=utf-8',
+            'Cache-Control': 'no-store',
+          }),
+        });
+      }
       const notFoundPath =
         url.pathname === '/en' || url.pathname.startsWith('/en/') ? '/en/404.html' : '/404.html';
       const notFoundReq = stripConditionalRequestHeaders(

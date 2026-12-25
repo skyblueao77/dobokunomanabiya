@@ -209,7 +209,7 @@ export function App({ initialLocation }: AppProps = {}) {
 
     const onHistoryReplace = () => {
       const nextSearch = window.location.search;
-      queueMicrotask(() => {
+      Promise.resolve().then(() => {
         setLocationSearchOverride((prev) => (prev === nextSearch ? prev : nextSearch));
       });
     };
@@ -251,9 +251,9 @@ export function App({ initialLocation }: AppProps = {}) {
         return;
       }
     }
-    void import('./utils/seoHead').then((m) =>
-      m.applyRouteSeoToDocument(route, selectedSubject, locale)
-    );
+    void import('./utils/seoHead')
+      .then((m) => m.applyRouteSeoToDocument(route, selectedSubject, locale))
+      .catch(() => {});
   }, [route, selectedSubject, locale, initialParsed.legacyHashRedirectPath]);
 
   // Cross-tab sync for color-scheme override and study progress
@@ -423,7 +423,7 @@ export function App({ initialLocation }: AppProps = {}) {
 
   return (
     <LocaleProvider locale={locale}>
-      <div className="min-h-dvh flex flex-col">
+      <div className="app-shell flex flex-col">
         <PortalHeader
           activeRoute={route}
           activeSubject={selectedSubject}
@@ -457,21 +457,31 @@ export function App({ initialLocation }: AppProps = {}) {
           />
           {activeUnit && activeUnitTitle && (
             <div className="mb-2.5 sm:mb-4 no-print">
-              <Suspense fallback={null}>
-                <UnitBreadcrumb
-                  subjectId={activeUnit.subjectId}
-                  unitTitle={activeUnitTitle}
-                  onNavigate={(nextRoute, subjectOverride) => navigate(nextRoute, subjectOverride)}
-                />
-              </Suspense>
+              <ErrorBoundary
+                resetKey={`${route}:${locale}`}
+                autoReloadOnChunkError={false}
+                fallback={null}
+              >
+                <Suspense fallback={null}>
+                  <UnitBreadcrumb
+                    subjectId={activeUnit.subjectId}
+                    unitTitle={activeUnitTitle}
+                    onNavigate={(nextRoute, subjectOverride) => navigate(nextRoute, subjectOverride)}
+                  />
+                </Suspense>
+              </ErrorBoundary>
             </div>
           )}
-          <ErrorBoundary locale={locale} onReset={() => navigate('home')}>
+          <ErrorBoundary
+            locale={locale}
+            resetKey={`${route}:${selectedSubject}:${locale}`}
+            onReset={() => navigate('home')}
+          >
             <Suspense
               fallback={
                 <div
                   aria-busy="true"
-                  className="app-surface rounded-xl p-6 sm:p-8 min-h-[70dvh] flex flex-col justify-center items-center text-center text-sm app-text-muted space-y-4"
+                  className="app-surface loading-panel-lg rounded-xl p-6 sm:p-8 flex flex-col justify-center items-center text-center text-sm app-text-muted space-y-4"
                 >
                   <progress
                     aria-label={isEn ? 'Loading learning module' : '学習モジュールを読み込み中'}
@@ -535,12 +545,20 @@ export function App({ initialLocation }: AppProps = {}) {
               )}
               {activeUnit && (
                 <div className="mt-6">
-                  <UnitFaqSection
-                    unitId={activeUnit.id}
-                    onOpenFeedback={(override) => openFeedback(override)}
-                    onNavigateUnit={(targetId) => navigate(targetId)}
-                    onOpenReference={() => navigate('reference')}
-                  />
+                  <ErrorBoundary
+                    resetKey={`${activeUnit.id}:${locale}`}
+                    autoReloadOnChunkError={false}
+                    fallback={null}
+                  >
+                    <Suspense fallback={null}>
+                      <UnitFaqSection
+                        unitId={activeUnit.id}
+                        onOpenFeedback={(override) => openFeedback(override)}
+                        onNavigateUnit={(targetId) => navigate(targetId)}
+                        onOpenReference={() => navigate('reference')}
+                      />
+                    </Suspense>
+                  </ErrorBoundary>
                 </div>
               )}
             </Suspense>
@@ -548,26 +566,38 @@ export function App({ initialLocation }: AppProps = {}) {
         </main>
 
         {feedbackSessionKey > 0 && (
-          <Suspense fallback={null}>
-            <FeedbackDialog
-              key={feedbackSessionKey}
-              open={feedbackOpen}
-              initialContext={feedbackContext}
-              onClose={() => setFeedbackOpen(false)}
-            />
-          </Suspense>
+          <ErrorBoundary
+            resetKey={String(feedbackSessionKey)}
+            autoReloadOnChunkError={false}
+            fallback={null}
+          >
+            <Suspense fallback={null}>
+              <FeedbackDialog
+                key={feedbackSessionKey}
+                open={feedbackOpen}
+                initialContext={feedbackContext}
+                onClose={() => setFeedbackOpen(false)}
+              />
+            </Suspense>
+          </ErrorBoundary>
         )}
 
         {helpEverOpened && (
-          <Suspense fallback={null}>
-            <HelpDialog
-              open={helpOpen}
-              onClose={() => setHelpOpen(false)}
-              onOpenReference={() => navigate('reference')}
-              onOpenLegal={() => navigate('legal')}
-              onOpenFeedback={() => openFeedback()}
-            />
-          </Suspense>
+          <ErrorBoundary
+            resetKey={String(helpOpen)}
+            autoReloadOnChunkError={false}
+            fallback={null}
+          >
+            <Suspense fallback={null}>
+              <HelpDialog
+                open={helpOpen}
+                onClose={() => setHelpOpen(false)}
+                onOpenReference={() => navigate('reference')}
+                onOpenLegal={() => navigate('legal')}
+                onOpenFeedback={() => openFeedback()}
+              />
+            </Suspense>
+          </ErrorBoundary>
         )}
 
         <footer className="app-footer border-t border-[var(--border-subtle)] pt-5 text-xs app-text-muted">

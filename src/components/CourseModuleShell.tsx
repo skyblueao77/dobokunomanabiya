@@ -235,7 +235,7 @@ export function CourseModuleShell<TChapter extends number>({
                     fallback={
                       <div
                         aria-busy="true"
-                        className="app-surface rounded-xl p-6 min-h-[60dvh] flex flex-col justify-center items-center text-center text-sm app-text-muted space-y-3"
+                        className="app-surface loading-panel-md rounded-xl p-6 flex flex-col justify-center items-center text-center text-sm app-text-muted space-y-3"
                       >
                         <progress
                           aria-label={t('章コンテンツを読み込み中', 'Loading chapter content')}

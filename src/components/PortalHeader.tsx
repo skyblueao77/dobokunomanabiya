@@ -233,7 +233,11 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
     const dialog = resetDialogRef.current;
     if (dialog && !dialog.open) {
       dialog.returnValue = '';
-      dialog.showModal();
+      if (typeof dialog.showModal === 'function') {
+        dialog.showModal();
+      } else {
+        dialog.setAttribute('open', '');
+      }
     }
   }, [resetDialogOpen]);
 
@@ -785,7 +789,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
           </ul>
         </nav>
 
-        <div className="header-actions flex items-center gap-2 shrink-0">
+        <div className="header-actions flex items-center gap-1.5 xl:gap-2 shrink-0">
           <a
             href={altHref}
             hrefLang={altLocale}
@@ -821,10 +825,14 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                 closeAllNavigationPopovers();
                 onOpenHelp();
               }}
-              className="help-button hidden sm:inline-flex interactive-btn app-surface items-center gap-1.5 rounded-lg px-2 sm:px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
+              className={`help-button hidden sm:inline-flex interactive-btn app-surface items-center gap-1.5 rounded-lg ${
+                isEn ? 'px-2 2xl:px-2.5' : 'px-2 xl:px-2.5'
+              } py-1.5 text-xs font-semibold cursor-pointer`}
             >
               <HelpCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span className="hidden sm:inline">{t('ヘルプ', 'Help')}</span>
+              <span className={isEn ? 'hidden 2xl:inline' : 'hidden xl:inline'}>
+                {t('ヘルプ', 'Help')}
+              </span>
             </button>
           )}
 
@@ -866,7 +874,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
             ref={settingsPopRef}
             id={settingsId}
             popover="auto"
-            className="popover-panel settings-popover app-surface rounded-xl p-4 shadow-xl w-72 max-w-[calc(100dvw-2rem)]"
+            className="popover-panel settings-popover settings-popover-panel app-surface rounded-xl p-4 shadow-xl w-72"
           >
             {settingsMounted && (
               <SettingsPanelErrorBoundary
@@ -910,7 +918,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
           ref={resetDialogRef}
           aria-labelledby={resetDialogTitleId}
           onClose={handleResetDialogClose}
-          className="rounded-2xl p-6 shadow-2xl w-[min(92dvw,24rem)] space-y-4"
+          className="dialog-reset rounded-2xl p-6 shadow-2xl space-y-4"
         >
           <h2 id={resetDialogTitleId} className="text-base font-bold">
             {t('学習進捗をリセットしますか？', 'Reset study progress?')}

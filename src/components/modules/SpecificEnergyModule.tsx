@@ -277,8 +277,8 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
                   strokeDasharray="4 4"
                 />
                 <text
-                  x={Math.max(padL + 36, toEhX(diagMax) - 6)}
-                  y={toEhY(diagMax) + 14}
+                  x={Math.max(padL + 38, toEhX(diagMax) - 22)}
+                  y={Math.min(ehH - padB - 14, toEhY(diagMax) + 12)}
                   textAnchor="end"
                   paintOrder="stroke"
                   stroke="var(--diagram-halo)"
@@ -298,19 +298,40 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
                   strokeWidth="1.3"
                   strokeDasharray="5 3"
                 />
+                <text
+                  x={ehW - padR - 4}
+                  y={Math.max(padT + 12, hcY - 21)}
+                  textAnchor="end"
+                  paintOrder="stroke"
+                  stroke="var(--diagram-halo)"
+                  strokeWidth={3}
+                  className="text-[10px] font-medium fill-[var(--diagram-amber)]"
+                >
+                  {t('常流 (Fr < 1) ↑', 'Subcritical (Fr < 1) ↑')}
+                </text>
                 <SvgMathText
                   x={ehW - padR - 4}
-                  y={hcY - 5}
+                  y={Math.max(padT + 26, hcY - 5)}
                   textAnchor="end"
                   paintOrder="stroke"
                   stroke="var(--diagram-halo)"
                   strokeWidth={3.5}
                   className="text-[11px] font-semibold fill-[var(--diagram-amber)] font-mono-num"
-                  text={t(
-                    `常流 (Fr < 1) ↑ / h_c = ${res.criticalDepth} m / 射流 ↓`,
-                    `Subcritical ↑ / h_c = ${res.criticalDepth} m / Super ↓`
-                  )}
+                  text={`h_c = ${res.criticalDepth} m`}
                 />
+                {hcY < ehH - padB - 22 && (
+                  <text
+                    x={ehW - padR - 4}
+                    y={hcY + 14}
+                    textAnchor="end"
+                    paintOrder="stroke"
+                    stroke="var(--diagram-halo)"
+                    strokeWidth={3}
+                    className="text-[10px] font-medium fill-[var(--diagram-amber)]"
+                  >
+                    {t('射流 (Fr > 1) ↓', 'Supercritical (Fr > 1) ↓')}
+                  </text>
+                )}
 
                 {/* E(h) 曲線 */}
                 <polyline

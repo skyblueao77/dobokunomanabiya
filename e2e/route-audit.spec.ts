@@ -18,7 +18,7 @@ const VIEWPORTS = [
   { name: 'desktop-1280', width: 1280, height: 800 },
 ] as const;
 
-const SHARD_COUNT = 4;
+const SHARD_COUNT = 16;
 const ROUTE_SHARDS: string[][] = Array.from({ length: SHARD_COUNT }, (_, idx) =>
   CORE_ROUTES.filter((_, routeIdx) => routeIdx % SHARD_COUNT === idx)
 );

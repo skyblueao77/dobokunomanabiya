@@ -36,6 +36,7 @@ describe('pwaUpdater', () => {
     expect(isChunkLoadError(new TypeError('Importing a module script failed.'))).toBe(true);
     expect(isChunkLoadError(new TypeError('Load failed'))).toBe(true);
     expect(isChunkLoadError(new Error("'text/html' is not a valid JavaScript MIME type."))).toBe(true);
+    expect(isChunkLoadError(new Error('Unable to preload CSS for /assets/MathText.css'))).toBe(true);
     expect(isChunkLoadError({ name: 'ChunkLoadError', message: 'Loading chunk 12 failed' })).toBe(true);
     expect(isChunkLoadError(new Error('Regular runtime error'))).toBe(false);
     expect(isChunkLoadError(new Error('Load failed'))).toBe(false);
@@ -56,6 +57,19 @@ describe('pwaUpdater', () => {
     // 31秒後は再試行できる
     expect(attemptChunkRecoveryReload(storage, 131_000, reload)).toBe(true);
     expect(reload).toHaveBeenCalledTimes(2);
+  });
+
+  it('skips reload and does not consume cooldown when offline', () => {
+    const storage = createMemoryStorage();
+    const reload = vi.fn();
+
+    expect(attemptChunkRecoveryReload(storage, 100_000, reload, false)).toBe(false);
+    expect(reload).not.toHaveBeenCalled();
+    expect(storage.getItem('dobokunomanabiya-chunk-reload-ts')).toBeNull();
+
+    // オンライン復帰直後はクールダウンに阻害されずリロードできる
+    expect(attemptChunkRecoveryReload(storage, 101_000, reload, true)).toBe(true);
+    expect(reload).toHaveBeenCalledTimes(1);
   });
 
   it('calls preventDefault on vite:preloadError only when reload occurs so cooldown rejections propagate', () => {
