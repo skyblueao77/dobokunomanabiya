@@ -54,10 +54,10 @@ export const UnitHeaderShell: React.FC<UnitHeaderShellProps> = ({
   return (
     <header
       data-subject-theme={subjectTheme}
-      className="app-surface rounded-xl p-3 sm:p-5 border-t-4 border-t-[var(--subj-accent)] flex flex-wrap items-center justify-between gap-2 sm:gap-3 shadow-sm"
+      className="app-surface rounded-xl p-3 sm:px-4 sm:py-3 border-t-4 border-t-[var(--subj-accent)] flex flex-col lg:flex-row lg:items-center justify-between gap-2 sm:gap-3 shadow-sm"
     >
-      <div className="space-y-1 sm:space-y-1.5 max-w-2xl min-w-0">
-        <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 no-print">
+      <div className="space-y-0.5 sm:space-y-1 flex-1 min-w-0">
+        <div className="flex flex-wrap items-center gap-2 no-print">
           <a
             href={buildRoutePath('home', 'all', '', locale)}
             onClick={(e) => handleSpaLinkClick(e, onBackToPortal)}
@@ -83,12 +83,12 @@ export const UnitHeaderShell: React.FC<UnitHeaderShellProps> = ({
         <h1 id="main-content" tabIndex={-1} className="portal-h1 font-bold outline-none">
           <PhraseText text={title} />
         </h1>
-        <p className="text-xs sm:text-sm app-text-muted leading-snug sm:leading-relaxed max-md:line-clamp-2">{description}</p>
+        <p className="text-xs sm:text-[13px] app-text-muted leading-snug max-md:line-clamp-2">{description}</p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 no-print">
+      <div className="flex flex-wrap lg:justify-end items-center gap-1.5 shrink-0 lg:max-w-[380px] no-print">
         {exerciseSummary && (
-          <span className="app-surface-subtle rounded-lg px-3 py-1.5 text-xs font-semibold font-mono-num">
+          <span className="app-surface-subtle rounded-lg px-2.5 py-1 text-xs font-semibold font-mono-num">
             {exerciseSummary}
           </span>
         )}
@@ -97,7 +97,7 @@ export const UnitHeaderShell: React.FC<UnitHeaderShellProps> = ({
           <button
             type="button"
             onClick={onResetDefaults}
-            className="interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer"
+            className="interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             {t('初期値', 'Reset')}
@@ -107,7 +107,7 @@ export const UnitHeaderShell: React.FC<UnitHeaderShellProps> = ({
           <button
             type="button"
             onClick={() => window.print()}
-            className="interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer"
+            className="interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
           >
             <Printer className="h-3.5 w-3.5" aria-hidden="true" />
             {t('印刷 / PDF', 'Print / PDF')}
@@ -122,7 +122,7 @@ export const UnitHeaderShell: React.FC<UnitHeaderShellProps> = ({
               category: 'formula',
             })
           }
-          className="interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer"
+          className="interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
         >
           <MessageSquareWarning className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" aria-hidden="true" />
           {t('誤り・改善を報告', 'Report Error')}
@@ -131,7 +131,7 @@ export const UnitHeaderShell: React.FC<UnitHeaderShellProps> = ({
           type="button"
           aria-pressed={isCompleted}
           onClick={onToggleUnitComplete}
-          className={`interactive-btn inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold border cursor-pointer ${
+          className={`interactive-btn inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold border cursor-pointer ${
             isCompleted
               ? 'bg-emerald-700 text-white border-emerald-800 dark:border-emerald-500'
               : 'app-surface'

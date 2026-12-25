@@ -188,17 +188,28 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
         <span className="text-xs font-semibold app-text-muted mr-1">
           {t('典型プリセット:', 'Presets:')}
         </span>
-        {ENERGY_PRESETS.map((preset) => (
-          <button
-            key={preset.label}
-            type="button"
-            onClick={() => setInputs(preset.values)}
-            title={isEn ? preset.descriptionEn : preset.description}
-            className="interactive-btn app-surface-subtle rounded-lg px-3 py-1.5 text-xs font-medium cursor-pointer"
-          >
-            {isEn ? preset.labelEn : preset.label}
-          </button>
-        ))}
+        {ENERGY_PRESETS.map((preset) => {
+          const isActive =
+            inputs.discharge === preset.values.discharge &&
+            inputs.width === preset.values.width &&
+            inputs.depth1 === preset.values.depth1;
+          return (
+            <button
+              key={preset.label}
+              type="button"
+              aria-pressed={isActive}
+              onClick={() => setInputs(preset.values)}
+              title={isEn ? preset.descriptionEn : preset.description}
+              className={`interactive-btn rounded-lg px-3 py-1.5 text-xs font-medium cursor-pointer border ${
+                isActive
+                  ? 'bg-blue-700 text-white border-blue-800 dark:bg-blue-600 dark:border-blue-500'
+                  : 'app-surface-subtle border-transparent'
+              }`}
+            >
+              {isEn ? preset.labelEn : preset.label}
+            </button>
+          );
+        })}
         <span className="ml-auto text-xs font-mono-num app-text-muted">
           {t('演習達成', 'Exercises')}: {solvedCount} / {exercises.length}
         </span>

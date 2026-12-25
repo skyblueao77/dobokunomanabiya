@@ -115,7 +115,7 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-5">
       <UnitHeaderShell
         unitId={unitId}
         subjectTheme="soil"
@@ -165,12 +165,12 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
           <MohrCircleSVG inputs={inputs} result={result} />
         </SimulatorStageCard>
 
-        <aside className="simulator-controls app-surface rounded-xl p-3 sm:p-4 shadow-sm space-y-3 sm:space-y-4">
-          <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-1.5 sm:pb-2">
+        <aside className="simulator-controls app-surface rounded-xl p-3 sm:p-3.5 shadow-sm space-y-2.5 sm:space-y-3">
+          <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-1.5">
             {t('応力状態・地盤定数の設定', 'Stress State & Soil Parameters')}
           </h2>
 
-          <div className="space-y-2 sm:space-y-3.5">
+          <div className="space-y-2 sm:space-y-2.5">
             <SliderInput
               label={t('最大主応力', 'Major Principal Stress')}
               symbol="σ₁"
@@ -206,7 +206,7 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
             />
           </div>
 
-          <div className="border-t border-[var(--border-subtle)] pt-2.5 sm:pt-3.5 space-y-2 sm:space-y-3.5">
+          <div className="border-t border-[var(--border-subtle)] pt-2 sm:pt-2.5 space-y-2 sm:space-y-2.5">
             <div className="text-xs font-semibold text-amber-700 dark:text-amber-300">
               {t('モール・クーロンの破壊規準', 'Mohr–Coulomb Failure Criterion')}
             </div>
@@ -242,7 +242,7 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
             />
           </div>
 
-          <div className="border-t border-[var(--border-subtle)] pt-2.5 sm:pt-3.5 space-y-2 sm:space-y-3">
+          <div className="border-t border-[var(--border-subtle)] pt-2 sm:pt-2.5 space-y-2">
             <div className="flex items-center justify-between gap-2">
               <label
                 htmlFor="effective-stress-toggle"

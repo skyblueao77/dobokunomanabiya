@@ -340,7 +340,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
 
   return (
     <header
-      className={`site-header sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--surface-card)]/95 text-[var(--text-primary)] backdrop-blur${
+      className={`site-header sticky top-0 z-30 border-b border-[var(--border-control)] bg-[var(--surface-card)] text-[var(--text-primary)] shadow-xs${
         isWide ? ' is-wide' : ''
       }`}
     >
@@ -364,7 +364,11 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
             <span className="text-xs min-[380px]:text-sm sm:text-base font-bold leading-tight tracking-tight min-[360px]:tracking-normal whitespace-nowrap truncate">
               {t('土木の学び舎', 'Doboku no Manabiya')}
             </span>
-            <span className="app-notice-badge hidden min-[480px]:inline-flex shrink-0 rounded px-1.5 py-0.5 text-xs font-bold leading-none">
+            <span
+              className={`app-notice-badge hidden ${
+                isEn ? '2xl:inline-flex' : 'min-[480px]:inline-flex'
+              } shrink-0 rounded px-1.5 py-0.5 text-xs font-bold leading-none`}
+            >
               {t('学習補助', 'Study Aid')}
             </span>
           </span>

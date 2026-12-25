@@ -193,17 +193,33 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
         <span className="text-xs font-semibold app-text-muted mr-1">
           {t('典型プリセット:', 'Presets:')}
         </span>
-        {CANTILEVER_PRESETS.map((preset) => (
-          <button
-            key={preset.label}
-            type="button"
-            onClick={() => setInputs(preset.values)}
-            title={isEn ? preset.descriptionEn : preset.description}
-            className="interactive-btn app-surface-subtle rounded-lg px-3 py-1.5 text-xs font-medium cursor-pointer"
-          >
-            {isEn ? preset.labelEn : preset.label}
-          </button>
-        ))}
+        {CANTILEVER_PRESETS.map((preset) => {
+          const isActive =
+            inputs.span === preset.values.span &&
+            inputs.pointLoad === preset.values.pointLoad &&
+            inputs.loadPos === preset.values.loadPos &&
+            inputs.udl === preset.values.udl &&
+            inputs.endMoment === preset.values.endMoment &&
+            inputs.elasticModulusGPa === preset.values.elasticModulusGPa &&
+            inputs.sectionWidth === preset.values.sectionWidth &&
+            inputs.sectionHeight === preset.values.sectionHeight;
+          return (
+            <button
+              key={preset.label}
+              type="button"
+              aria-pressed={isActive}
+              onClick={() => setInputs(preset.values)}
+              title={isEn ? preset.descriptionEn : preset.description}
+              className={`interactive-btn rounded-lg px-3 py-1.5 text-xs font-medium cursor-pointer border ${
+                isActive
+                  ? 'bg-blue-700 text-white border-blue-800 dark:bg-blue-600 dark:border-blue-500'
+                  : 'app-surface-subtle border-transparent'
+              }`}
+            >
+              {isEn ? preset.labelEn : preset.label}
+            </button>
+          );
+        })}
         <span className="ml-auto text-xs font-mono-num app-text-muted">
           {t('演習達成', 'Exercises')}: {solvedCount} / {exercises.length}
         </span>
