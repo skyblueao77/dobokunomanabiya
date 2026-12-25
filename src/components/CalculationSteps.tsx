@@ -13,6 +13,8 @@ export const CalculationSteps: React.FC<CalculationStepsProps> = ({ inputs, resu
   const { t } = useI18n();
   const isEff = inputs.useEffectiveStress;
   const cSym = isEff ? "C'" : 'C';
+  const cohesionSym = isEff ? "c'" : 'c';
+  const phiSym = isEff ? "\\phi'" : '\\phi';
   const s1Sym = isEff ? "\\sigma'_1" : '\\sigma_1';
   const s3Sym = isEff ? "\\sigma'_3" : '\\sigma_3';
   const sThetaSym = isEff ? "\\sigma'_\\theta" : '\\sigma_\\theta';
@@ -38,9 +40,14 @@ export const CalculationSteps: React.FC<CalculationStepsProps> = ({ inputs, resu
             {t('1. モール円の中心と半径', "1. Mohr's Circle Center and Radius")}
           </h3>
           {isEff && (
-            <div className="text-xs text-indigo-700 dark:text-indigo-300 mb-1">
+            <div className="text-xs text-indigo-700 dark:text-indigo-300 mb-1 space-y-0.5">
               <MathFormula
-                math={`\\sigma'_1 = ${inputs.sigma1} - ${inputs.u} = ${s1}\\text{ kPa},\\quad \\sigma'_3 = ${inputs.sigma3} - ${inputs.u} = ${s3}\\text{ kPa}`}
+                wrap
+                math={`\\sigma'_1 = ${inputs.sigma1} - ${inputs.u} = ${s1}\\text{ kPa}`}
+              />
+              <MathFormula
+                wrap
+                math={`\\sigma'_3 = ${inputs.sigma3} - ${inputs.u} = ${s3}\\text{ kPa}`}
               />
             </div>
           )}
@@ -62,11 +69,11 @@ export const CalculationSteps: React.FC<CalculationStepsProps> = ({ inputs, resu
           </h3>
           <MathFormula
             block
-            math={`\\begin{aligned} ${sThetaSym} &= ${cSym} + R\\cos(2\\theta) \\\\ &= ${center} + ${result.radius}\\cos(${2 * inputs.theta}^\\circ) = ${result.activeSigmaTheta}\\text{ kPa} \\end{aligned}`}
+            math={`\\begin{aligned} ${sThetaSym} &= ${cSym} + R\\cos(2\\theta) \\\\ &= ${center} + ${result.radius}\\cos(${2 * inputs.theta}^\\circ) \\\\ &= ${result.activeSigmaTheta}\\text{ kPa} \\end{aligned}`}
           />
           <MathFormula
             block
-            math={`\\begin{aligned} \\tau_\\theta &= R\\sin(2\\theta) \\\\ &= ${result.radius}\\sin(${2 * inputs.theta}^\\circ) = ${result.tauTheta}\\text{ kPa} \\end{aligned}`}
+            math={`\\begin{aligned} \\tau_\\theta &= R\\sin(2\\theta) \\\\ &= ${result.radius}\\sin(${2 * inputs.theta}^\\circ) \\\\ &= ${result.tauTheta}\\text{ kPa} \\end{aligned}`}
           />
         </div>
 
@@ -80,7 +87,7 @@ export const CalculationSteps: React.FC<CalculationStepsProps> = ({ inputs, resu
           <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
             <h3 className="text-xs font-semibold">
               {t('3. モール・クーロンの破壊規準判定（', '3. Mohr–Coulomb Failure Check (')}
-              <MathFormula math={`c = ${inputs.c}\\text{ kPa},\\ \\phi = ${inputs.phi}^\\circ`} />
+              <MathFormula math={`${cohesionSym} = ${inputs.c}\\text{ kPa},\\ ${phiSym} = ${inputs.phi}^\\circ`} />
               {t('）', ')')}
             </h3>
             <span
@@ -93,8 +100,8 @@ export const CalculationSteps: React.FC<CalculationStepsProps> = ({ inputs, resu
               {result.isTensionLoss ? (
                 <MathText
                   text={t(
-                    `$${cSym}\\sin\\phi + c\\cos\\phi \\le 0$（有効応力喪失・引張破壊域）`,
-                    `$${cSym}\\sin\\phi + c\\cos\\phi \\le 0$ (Zero Effective Stress / Tensile Failure)`
+                    `$${cSym}\\sin${phiSym} + ${cohesionSym}\\cos${phiSym} \\le 0$（有効応力喪失・引張破壊域）`,
+                    `$${cSym}\\sin${phiSym} + ${cohesionSym}\\cos${phiSym} \\le 0$ (Zero Effective Stress / Tensile Failure)`
                   )}
                 />
               ) : result.isFailure ? (
@@ -112,19 +119,21 @@ export const CalculationSteps: React.FC<CalculationStepsProps> = ({ inputs, resu
             </span>
           </div>
 
-          <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-2 items-center">
+          <div className="flex flex-col gap-2">
             <MathFormula
-              wrap
+              block
               math={
                 result.isTensionLoss
-                  ? `\\begin{aligned} R_f &= \\max\\left(0,\\ ${cSym}\\sin\\phi + c\\cos\\phi\\right) \\\\ &= 0\\text{ kPa} \\end{aligned}`
-                  : `\\begin{aligned} R_f &= ${cSym}\\sin\\phi + c\\cos\\phi \\\\ &= ${center}\\sin(${inputs.phi}^\\circ) + ${inputs.c}\\cos(${inputs.phi}^\\circ) = ${result.maxAllowableRadius}\\text{ kPa} \\end{aligned}`
+                  ? `\\begin{aligned} R_f &= \\max\\left(0,\\ ${cSym}\\sin${phiSym} + ${cohesionSym}\\cos${phiSym}\\right) \\\\ &= 0\\text{ kPa} \\end{aligned}`
+                  : `\\begin{aligned} R_f &= ${cSym}\\sin${phiSym} + ${cohesionSym}\\cos${phiSym} \\\\ &= ${center}\\sin(${inputs.phi}^\\circ) + ${inputs.c}\\cos(${inputs.phi}^\\circ) \\\\ &= ${result.maxAllowableRadius}\\text{ kPa} \\end{aligned}`
               }
             />
-            <MathFormula
-              wrap
-              math={`\\theta_f = 45^\\circ + \\frac{\\phi}{2} = 45^\\circ + \\frac{${inputs.phi}^\\circ}{2} = ${result.thetaF}^\\circ`}
-            />
+            <div className="border-t border-[var(--border-subtle)] pt-1.5">
+              <MathFormula
+                wrap
+                math={`\\theta_f = 45^\\circ + \\frac{${phiSym}}{2} = 45^\\circ + \\frac{${inputs.phi}^\\circ}{2} = ${result.thetaF}^\\circ`}
+              />
+            </div>
           </div>
         </div>
       </div>

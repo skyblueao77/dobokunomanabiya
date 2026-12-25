@@ -365,7 +365,7 @@ export const Ch1StrainDefinition: React.FC<StandardChapterProps> = ({
           <SliderInput
             label={t('高さ変化 (負=縮み)', 'Height change (- = shorten)')}
             symbol="ΔH"
-            symbolTex="\\Delta H"
+            symbolTex="\Delta H"
             unit="mm"
             value={deltaHMm}
             min={-10}
@@ -376,7 +376,7 @@ export const Ch1StrainDefinition: React.FC<StandardChapterProps> = ({
           <SliderInput
             label={t('直径変化 (初期径 50 mm、正=膨らみ)', 'Diameter change (init. 50 mm, + = bulge)')}
             symbol="ΔD"
-            symbolTex="\\Delta D"
+            symbolTex="\Delta D"
             unit="mm"
             value={deltaDMm}
             min={-2.5}
@@ -387,7 +387,7 @@ export const Ch1StrainDefinition: React.FC<StandardChapterProps> = ({
           <SliderInput
             label={t('工学せん断ひずみ', 'Engineering shear strain')}
             symbol="γxy"
-            symbolTex="\\gamma_{xy}"
+            symbolTex="\gamma_{xy}"
             unit="%"
             value={gammaXYPct}
             min={-5}
@@ -621,20 +621,36 @@ export const Ch1StrainDefinition: React.FC<StandardChapterProps> = ({
                   <MathText text={t('三軸偏差ひずみ $\\varepsilon_s$:', 'Deviatoric $\\varepsilon_s$:')} />
                 </span>
                 <div className="text-sm font-bold mt-0.5">
-                  {round3(res.epsDeviatoricCompPct)} %
+                  {(() => {
+                    const v = round3((convention === 'compression' ? 1 : -1) * res.epsDeviatoricCompPct);
+                    return Object.is(v, -0) ? 0 : v;
+                  })()}{' '}
+                  %
                 </div>
               </div>
             </div>
             <p className="text-xs app-text-muted">
-              {t('三軸最大せん断ひずみ（圧縮正）: ', 'Triaxial max shear strain (comp. +): ')}
+              {convention === 'compression'
+                ? t('三軸最大せん断ひずみ（圧縮正）: ', 'Triaxial max shear strain (comp. +): ')
+                : t('三軸最大せん断ひずみ（引張正）: ', 'Triaxial max shear strain (tens. +): ')}
               <strong className="font-mono-num">
-                <MathFormula math={`\\gamma_{\\max} = \\varepsilon_a - \\varepsilon_r = ${res.gammaMaxCompPct}\\text{ \\%}`} />
+                <MathFormula
+                  math={`\\gamma_{\\max} = \\varepsilon_a - \\varepsilon_r = ${(() => {
+                    const v = round3((convention === 'compression' ? 1 : -1) * res.gammaMaxCompPct);
+                    return Object.is(v, -0) ? 0 : v;
+                  })()}\\text{ \\%}`}
+                />
               </strong>
               {t('（非排水飽和土 ', ' (for undrained saturated soil ')}
               <MathFormula math="\nu = 0.5" />
               {t(' 換算なら ', ', this equals ')}
               <strong className="font-mono-num">
-                <MathFormula math={`1.5\\varepsilon_a = ${res.undrainedGammaEquivPct}\\text{ \\%}`} />
+                <MathFormula
+                  math={`1.5\\varepsilon_a = ${(() => {
+                    const v = round3((convention === 'compression' ? 1 : -1) * res.undrainedGammaEquivPct);
+                    return Object.is(v, -0) ? 0 : v;
+                  })()}\\text{ \\%}`}
+                />
               </strong>
               {t('）', ')')}
             </p>

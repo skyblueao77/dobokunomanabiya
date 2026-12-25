@@ -134,8 +134,8 @@ export function buildMohrExercises(
         "Q3: Mohr–Coulomb Failure & Major Effective Stress $\\sigma'_1$"
       ),
       statement: t(
-        "粘着力 $c = 15$ kPa、内部摩擦角 $\\phi = 30^\\circ$ の土に対して、有効拘束圧 $\\sigma'_3 = 100$ kPa で三軸圧縮試験を行った。破壊時の有効最大主応力 $\\sigma'_1$（kPa、小数第2位または整数近似）を求めよ。",
-        "A triaxial compression test is run on soil with cohesion $c = 15$ kPa and friction angle $\\phi = 30^\\circ$ at effective confining pressure $\\sigma'_3 = 100$ kPa. Compute the effective major principal stress at failure $\\sigma'_1$ (kPa)."
+        "有効粘着力 $c' = 15$ kPa、有効内部摩擦角 $\\phi' = 30^\\circ$ の土に対して、有効拘束圧 $\\sigma'_3 = 100$ kPa で三軸圧縮試験を行った。破壊時の有効最大主応力 $\\sigma'_1$（kPa、小数第2位または整数近似）を求めよ。",
+        "A triaxial compression test is run on soil with effective cohesion $c' = 15$ kPa and effective friction angle $\\phi' = 30^\\circ$ at effective confining pressure $\\sigma'_3 = 100$ kPa. Compute the effective major principal stress at failure $\\sigma'_1$ (kPa)."
       ),
       kind: 'numeric',
       expectedValue: 351.96,
@@ -143,8 +143,8 @@ export function buildMohrExercises(
       unit: 'kPa',
       inputHint: t('例: 320', 'e.g. 320'),
       hint: t(
-        "$\\sigma'_1 = \\sigma'_3 \\tan^2(45^\\circ + \\phi/2) + 2c\\tan(45^\\circ + \\phi/2)$ に $\\tan(60^\\circ) = \\sqrt{3} \\approx 1.732$ を代入します。",
-        "Substitute $\\tan(60^\\circ) = \\sqrt{3} \\approx 1.732$ into $\\sigma'_1 = \\sigma'_3 \\tan^2(45^\\circ + \\phi/2) + 2c\\tan(45^\\circ + \\phi/2)$."
+        "$\\sigma'_1 = \\sigma'_3 \\tan^2(45^\\circ + \\phi'/2) + 2c'\\tan(45^\\circ + \\phi'/2)$ に $\\tan(60^\\circ) = \\sqrt{3} \\approx 1.732$ を代入します。",
+        "Substitute $\\tan(60^\\circ) = \\sqrt{3} \\approx 1.732$ into $\\sigma'_1 = \\sigma'_3 \\tan^2(45^\\circ + \\phi'/2) + 2c'\\tan(45^\\circ + \\phi'/2)$."
       ),
       steps: [
         {
@@ -152,11 +152,11 @@ export function buildMohrExercises(
             '破壊時の主応力関係式（Rankine / Mohr-Coulomb 式）を用いる',
             'Use the principal stress relation at failure (Rankine / Mohr–Coulomb)'
           ),
-          math: "\\sigma'_1 = \\sigma'_3 \\tan^2\\left(45^\\circ + \\frac{\\phi}{2}\\right) + 2c\\tan\\left(45^\\circ + \\frac{\\phi}{2}\\right)",
+          math: "\\sigma'_1 = \\sigma'_3 \\tan^2\\left(45^\\circ + \\frac{\\phi'}{2}\\right) + 2c'\\tan\\left(45^\\circ + \\frac{\\phi'}{2}\\right)",
         },
         {
           label: t(
-            '$\\phi = 30^\\circ$ より $\\tan(45^\\circ + 15^\\circ) = \\tan(60^\\circ) = \\sqrt{3} \\approx 1.732$ を代入する',
+            "$\\phi' = 30^\\circ$ より $\\tan(45^\\circ + 15^\\circ) = \\tan(60^\\circ) = \\sqrt{3} \\approx 1.732$ を代入する",
             'Substitute $\\tan(45^\\circ + 15^\\circ) = \\tan(60^\\circ) = \\sqrt{3} \\approx 1.732$'
           ),
           math: "\\sigma'_1 = 100 \\times (\\sqrt{3})^2 + 2 \\times 15 \\times \\sqrt{3} = 300 + 30\\sqrt{3} \\approx 351.96\\text{ kPa}",

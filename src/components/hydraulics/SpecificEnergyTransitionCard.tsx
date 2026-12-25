@@ -183,7 +183,7 @@ export const SpecificEnergyTransitionCard: React.FC<Props> = ({
                 <span className="font-bold">{roundTo(m1, 3)} m²</span>
               </div>
               <div className="flex justify-between gap-2">
-                <span className="app-text-muted"><MathText text="$M_{\\min}(h_c)$:" /></span>
+                <span className="app-text-muted"><MathText text="$M_{\min}(h_c)$:" /></span>
                 <span className="font-bold text-amber-800 dark:text-amber-300">{roundTo(mCrit, 3)} m²</span>
               </div>
               {m2 !== null && (
@@ -220,7 +220,7 @@ export const SpecificEnergyTransitionCard: React.FC<Props> = ({
                 {t('初期値', 'Reset')}
               </button>
             </div>
-            <SliderInput label={t('河床の段上がり', 'Bed Step Height')} symbol="Δz" symbolTex="\\Delta z" unit="m" value={bedStepDz} min={-0.3} max={1.5} step={0.05} onChange={setBedStepDz} />
+            <SliderInput label={t('河床の段上がり', 'Bed Step Height')} symbol="Δz" symbolTex="\Delta z" unit="m" value={bedStepDz} min={-0.3} max={1.5} step={0.05} onChange={setBedStepDz} />
             <SliderInput label={t('下流水路幅', 'Downstream Width')} symbol="B2" symbolTex="B_2" unit="m" value={width2} min={1.0} max={10.0} step={0.2} onChange={setWidth2} />
             <div
               className={`rounded-lg border px-3 py-2 text-xs font-bold ${

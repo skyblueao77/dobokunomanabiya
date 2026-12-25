@@ -5,16 +5,39 @@ interface PhraseTextProps {
 }
 
 const PAREN_CHUNK_RE = /(（[^（）]+）|\([^()]+\))/g;
+const KEEP_TOGETHER_RE = /(せん断)/g;
+
+function renderWithPipeBreaks(text: string, keyPrefix: string): React.ReactNode {
+  const segments = text.split('｜');
+  return segments.map((seg, sIdx) => (
+    <React.Fragment key={`${keyPrefix}-p-${sIdx}`}>
+      {sIdx > 0 && (
+        <>
+          ｜<wbr />
+        </>
+      )}
+      {seg.split(KEEP_TOGETHER_RE).map((chunk, cIdx) =>
+        chunk === 'せん断' ? (
+          <span key={`${keyPrefix}-k-${sIdx}-${cIdx}`} className="whitespace-nowrap">
+            {chunk}
+          </span>
+        ) : (
+          <React.Fragment key={`${keyPrefix}-t-${sIdx}-${cIdx}`}>{chunk}</React.Fragment>
+        )
+      )}
+    </React.Fragment>
+  ));
+}
 
 /**
- * Wraps short parenthesized segments in `whitespace-nowrap` inline spans so that
- * short parenthetical labels stay together instead of splitting awkwardly mid-word,
+ * Wraps short parenthesized segments and key Japanese compound terms (e.g. せん断) in
+ * `whitespace-nowrap` inline spans so labels never split awkwardly mid-word,
  * without introducing `inline-block` whitespace artifacts in the accessibility tree.
  */
 export const PhraseText: React.FC<PhraseTextProps> = ({ text }) => {
   const parts = text.split(PAREN_CHUNK_RE);
   if (parts.length <= 1) {
-    return <>{text}</>;
+    return <>{renderWithPipeBreaks(text, 'root')}</>;
   }
 
   return (
@@ -31,24 +54,7 @@ export const PhraseText: React.FC<PhraseTextProps> = ({ text }) => {
             </span>
           );
         }
-        const segments = part.split('｜');
-        if (segments.length <= 1) {
-          return <React.Fragment key={idx}>{part}</React.Fragment>;
-        }
-        return (
-          <React.Fragment key={idx}>
-            {segments.map((seg, sIdx) => (
-              <React.Fragment key={sIdx}>
-                {sIdx > 0 && (
-                  <>
-                    ｜<wbr />
-                  </>
-                )}
-                {seg}
-              </React.Fragment>
-            ))}
-          </React.Fragment>
-        );
+        return <React.Fragment key={idx}>{renderWithPipeBreaks(part, String(idx))}</React.Fragment>;
       })}
     </>
   );

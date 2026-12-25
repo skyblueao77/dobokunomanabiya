@@ -62,14 +62,16 @@ export const ExerciseNumericInput: React.FC<ExerciseNumericInputProps> = ({
               .filter(Boolean)
               .join(' ') || undefined
           }
-          placeholder={
-            inputHint
-              ? mathMarkupToPlain(inputHint).replace(
-                  /^(?:例|e\.g\.)[:：]\s*/i,
-                  isEn ? 'e.g. ' : '例: '
-                )
-              : undefined
-          }
+          placeholder={(() => {
+            if (!inputHint) return undefined;
+            const normalized = mathMarkupToPlain(inputHint).replace(
+              /^(?:例|e\.g\.)[:：]\s*/i,
+              isEn ? 'e.g. ' : '例: '
+            );
+            return normalized.length <= (isEn ? 18 : 12)
+              ? normalized
+              : t('数値を入力', 'Enter value');
+          })()}
           className="app-surface rounded-lg px-3 py-1.5 text-base sm:text-sm font-mono-num w-36 sm:w-44 max-w-full min-h-9"
         />
         {unit && <span className="text-xs font-semibold app-text-muted">{unit}</span>}

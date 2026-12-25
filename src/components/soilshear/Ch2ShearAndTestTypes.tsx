@@ -378,7 +378,7 @@ export const Ch2ShearAndTestTypes: React.FC<StandardChapterProps> = ({
           <SliderInput
             label={t('内部摩擦角', 'Friction angle')}
             symbol="φ′"
-            symbolTex="\\phi'"
+            symbolTex="\phi'"
             unit="°"
             value={phiDeg}
             min={24}
@@ -389,7 +389,7 @@ export const Ch2ShearAndTestTypes: React.FC<StandardChapterProps> = ({
           <SliderInput
             label={t('載荷進行度', 'Loading progress')}
             symbol="step"
-            symbolTex="\\text{step}"
+            symbolTex="\text{step}"
             unit="%"
             value={progressPct}
             min={0}

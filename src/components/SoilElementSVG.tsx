@@ -134,11 +134,11 @@ export const SoilElementSVG: React.FC<SoilElementSVGProps> = ({ inputs, result }
             markerEnd={`url(#${arrowBlueId})`}
           />
           <SvgMathText
-            x="18"
-            y="98"
-            textAnchor="start"
-            className="text-xs font-bold fill-[var(--diagram-blue)] font-mono-num"
-            text={s3Label}
+            x="40"
+            y="96"
+            textAnchor="middle"
+            className="text-[11px] font-bold fill-[var(--diagram-blue)] font-mono-num"
+            text={`${s3Label} kPa`}
           />
 
           <line

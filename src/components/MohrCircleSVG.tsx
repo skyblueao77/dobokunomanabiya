@@ -164,7 +164,9 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
           textAnchor="end"
           className="text-xs font-semibold fill-current"
         >
-          {t('σ (kPa) [圧縮正]', 'σ (kPa) [+Comp.]')}
+          {inputs.useEffectiveStress
+            ? t("σ' (kPa) [圧縮正]", "σ' (kPa) [+Comp.]")
+            : t('σ (kPa) [圧縮正]', 'σ (kPa) [+Comp.]')}
         </text>
         <text
           x={Math.max(padLeft + 6, originX + 8)}
@@ -326,10 +328,17 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
         <span className="inline-flex items-center gap-1.5">
           <span className="h-0.5 w-4 bg-[var(--diagram-amber)] inline-block" aria-hidden="true" />
           <MathText
-            text={t(
-              '破壊包絡線 ($\\tau_f = c + \\sigma\\tan\\phi$)',
-              'Failure Envelope ($\\tau_f = c + \\sigma\\tan\\phi$)'
-            )}
+            text={
+              inputs.useEffectiveStress
+                ? t(
+                    "破壊包絡線 ($\\tau_f = c' + \\sigma'\\tan\\phi'$)",
+                    "Failure Envelope ($\\tau_f = c' + \\sigma'\\tan\\phi'$)"
+                  )
+                : t(
+                    '破壊包絡線 ($\\tau_f = c + \\sigma\\tan\\phi$)',
+                    'Failure Envelope ($\\tau_f = c + \\sigma\\tan\\phi$)'
+                  )
+            }
           />
         </span>
         <span className="inline-flex items-center gap-1.5">

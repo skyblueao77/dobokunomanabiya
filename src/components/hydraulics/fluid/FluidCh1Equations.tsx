@@ -436,12 +436,12 @@ export const FluidCh1Equations: React.FC<StandardChapterProps> = ({
                 <ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
               </summary>
               <dl className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 pb-1 font-mono-num">
-                <div><dt className="app-text-muted"><MathText text="$Re = UL/\\nu$" /></dt><dd className="font-bold">{Math.round(scales.reynoldsNumber).toLocaleString()}</dd></div>
-                <div><dt className="app-text-muted"><MathText text="$Fr = U/\\sqrt{gL}$" /></dt><dd className="font-bold">{roundTo(scales.froudeNumber, 3)}</dd></div>
-                <div><dt className="app-text-muted"><MathText text="$Eu = \\Delta p/(\\rho U^2)$" /></dt><dd className="font-bold">{roundTo(scales.eulerNumber, 3)}</dd></div>
+                <div><dt className="app-text-muted"><MathText text="$Re = UL/\nu$" /></dt><dd className="font-bold">{Math.round(scales.reynoldsNumber).toLocaleString()}</dd></div>
+                <div><dt className="app-text-muted"><MathText text="$Fr = U/\sqrt{gL}$" /></dt><dd className="font-bold">{roundTo(scales.froudeNumber, 3)}</dd></div>
+                <div><dt className="app-text-muted"><MathText text="$Eu = \Delta p/(\rho U^2)$" /></dt><dd className="font-bold">{roundTo(scales.eulerNumber, 3)}</dd></div>
                 <div><dt className="app-text-muted"><MathText text="$1/Re$" /></dt><dd className="font-bold">{scales.invRe.toExponential(2)}</dd></div>
                 <div><dt className="app-text-muted"><MathText text="$1/Fr^2$" /></dt><dd className="font-bold">{roundTo(scales.invFrSq, 2)}</dd></div>
-                <div><dt className="app-text-muted"><MathText text="$\\mu = \\rho\\nu$" /></dt><dd className="font-bold">{scales.dynamicViscosity.toExponential(2)} Pa·s</dd></div>
+                <div><dt className="app-text-muted"><MathText text="$\mu = \rho\nu$" /></dt><dd className="font-bold">{scales.dynamicViscosity.toExponential(2)} Pa·s</dd></div>
               </dl>
             </details>
           </div>
