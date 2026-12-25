@@ -36,7 +36,19 @@ export interface RouteSeoData {
 }
 
 const DEFAULT_ROBOTS = 'index, follow, max-image-preview:large, max-snippet:-1';
-const SEO_COUNTS = buildSeoCatalogCounts(SUBJECTS, LEARNING_UNITS);
+export const SEO_COUNTS = buildSeoCatalogCounts(SUBJECTS, LEARNING_UNITS);
+const EDUCATIONAL_AUDIENCE = {
+  '@type': 'EducationalAudience',
+  educationalRole: 'student',
+} as const;
+
+function buildCourseInstance(locale: Locale) {
+  return {
+    '@type': 'CourseInstance',
+    courseMode: 'online',
+    inLanguage: locale,
+  };
+}
 
 function resolveDefaultLastModified(): string {
   if (
@@ -136,6 +148,15 @@ export function buildRouteSeoData(
     sameAs: [seoHomeCatalog.repositoryUrl],
   };
 
+  const commonSeo = {
+    locale,
+    ogLocale,
+    ogLocaleAlternate,
+    ogSiteName,
+    ogImageUrl,
+    ogImageAlt,
+  };
+
   if (route === 'not-found') {
     const title =
       locale === 'en'
@@ -147,16 +168,11 @@ export function buildRouteSeoData(
         : 'お探しのページが見つかりませんでした。ポータル一覧から学習単元をお選びください。';
 
     return {
-      locale,
+      ...commonSeo,
       path: locale === 'en' ? '/en/404' : '/404',
       title,
       description,
       canonicalUrl: homeUrl,
-      ogLocale,
-      ogLocaleAlternate,
-      ogSiteName,
-      ogImageUrl,
-      ogImageAlt,
       ogType: 'website',
       alternateMarkdownUrl: defaultLlmsFullUrl,
       alternateUrls: null,
@@ -194,16 +210,11 @@ export function buildRouteSeoData(
           : '公式チートシート・単位換算';
     const isReference = route === 'reference';
     return {
-      locale,
+      ...commonSeo,
       path: meta.path,
       title: fmt(meta.title),
       description: fmt(meta.description),
       canonicalUrl,
-      ogLocale,
-      ogLocaleAlternate,
-      ogSiteName,
-      ogImageUrl,
-      ogImageAlt,
       ogType: 'article',
       alternateMarkdownUrl: defaultLlmsFullUrl,
       alternateUrls,
@@ -228,10 +239,7 @@ export function buildRouteSeoData(
                   educationalLevel: meta.educationalLevel,
                   timeRequired: meta.timeRequired,
                   educationalUse: ['self study', 'reference'],
-                  audience: {
-                    '@type': 'EducationalAudience',
-                    educationalRole: 'student',
-                  },
+                  audience: EDUCATIONAL_AUDIENCE,
                   teaches: meta.learningObjectives,
                   provider: { '@id': `${cleanSiteUrl}/#organization` },
                 }
@@ -322,7 +330,6 @@ export function buildRouteSeoData(
               lead: string;
               keywords: string[];
               educationalLevel: string;
-              timeRequired: string;
             }
           | undefined
         >
@@ -349,7 +356,6 @@ export function buildRouteSeoData(
             ? [fallbackName, 'Civil Engineering', 'Interactive Simulator']
             : [subjectFallback.name, subjectFallback.englishName, '土木工学'],
         educationalLevel: locale === 'en' ? 'Undergraduate & KOSEN' : '大学・高専',
-        timeRequired: 'PT30M',
       };
       const canonicalUrl = `${cleanSiteUrl}${sMeta.path}`;
       const subjectUnits = Object.entries(
@@ -357,16 +363,11 @@ export function buildRouteSeoData(
       ).filter(([, u]) => u.subjectId === sKey);
 
       return {
-        locale,
+        ...commonSeo,
         path: sMeta.path,
         title: fmt(sMeta.title),
         description: fmt(sMeta.description),
         canonicalUrl,
-        ogLocale,
-        ogLocaleAlternate,
-        ogSiteName,
-        ogImageUrl,
-        ogImageAlt,
         ogType: 'website',
         alternateMarkdownUrl: defaultLlmsFullUrl,
         alternateUrls,
@@ -415,15 +416,8 @@ export function buildRouteSeoData(
               isAccessibleForFree: true,
               educationalLevel: sMeta.educationalLevel,
               timeRequired: `PT${sumEstimatedMinutes(sKey)}M`,
-              audience: {
-                '@type': 'EducationalAudience',
-                educationalRole: 'student',
-              },
-              hasCourseInstance: {
-                '@type': 'CourseInstance',
-                courseMode: 'online',
-                inLanguage: locale,
-              },
+              audience: EDUCATIONAL_AUDIENCE,
+              hasCourseInstance: buildCourseInstance(locale),
             },
             {
               '@type': 'BreadcrumbList',
@@ -442,16 +436,11 @@ export function buildRouteSeoData(
     const allUnits = Object.values(seoUnitsCatalog.units);
 
     return {
-      locale,
+      ...commonSeo,
       path: homePath,
       title: fmt(homeMeta.title),
       description: fmt(homeMeta.description),
       canonicalUrl,
-      ogLocale,
-      ogLocaleAlternate,
-      ogSiteName,
-      ogImageUrl,
-      ogImageAlt,
       ogType: 'website',
       alternateMarkdownUrl: defaultLlmsFullUrl,
       alternateUrls,
@@ -488,10 +477,7 @@ export function buildRouteSeoData(
             dateModified: resolvedLastModified,
             timeRequired: `PT${sumEstimatedMinutes()}M`,
             educationalUse: ['self study', 'interactive simulation'],
-            audience: {
-              '@type': 'EducationalAudience',
-              educationalRole: 'student',
-            },
+            audience: EDUCATIONAL_AUDIENCE,
             keywords: homeMeta.keywords.join(', '),
             isAccessibleForFree: true,
             publisher: { '@id': `${cleanSiteUrl}/#organization` },
@@ -580,18 +566,16 @@ export function buildRouteSeoData(
   const canonicalUrl = `${cleanSiteUrl}${buildRoutePath(unitId, 'all', '', locale)}`;
   const unitFaqs =
     (seoUnitsCatalog.unitFaqs as Record<string, FaqItem[] | undefined>)[unitId] ?? [];
+  const unitTimeRequired = unitFallback
+    ? `PT${unitFallback.estimatedMinutes}M`
+    : uMeta.timeRequired;
 
   return {
-    locale,
+    ...commonSeo,
     path: uMeta.path,
     title: fmt(uMeta.title),
     description: fmt(uMeta.description),
     canonicalUrl,
-    ogLocale,
-    ogLocaleAlternate,
-    ogSiteName,
-    ogImageUrl,
-    ogImageAlt,
     ogType: 'article',
     alternateMarkdownUrl: `${cleanSiteUrl}${uMeta.markdownPath}`,
     alternateUrls,
@@ -613,11 +597,8 @@ export function buildRouteSeoData(
           learningResourceType: 'Interactive Simulation',
           educationalLevel: uMeta.educationalLevel,
           educationalUse: ['self study', 'interactive simulation'],
-          audience: {
-            '@type': 'EducationalAudience',
-            educationalRole: 'student',
-          },
-          timeRequired: uMeta.timeRequired,
+          audience: EDUCATIONAL_AUDIENCE,
+          timeRequired: unitTimeRequired,
           dateModified: resolvedLastModified,
           teaches: uMeta.learningObjectives,
           keywords: uMeta.keywords.join(', '),
@@ -637,11 +618,7 @@ export function buildRouteSeoData(
               name: kw,
             })),
           ],
-          hasCourseInstance: {
-            '@type': 'CourseInstance',
-            courseMode: 'online',
-            inLanguage: locale,
-          },
+          hasCourseInstance: buildCourseInstance(locale),
           offers: {
             '@type': 'Offer',
             price: '0',

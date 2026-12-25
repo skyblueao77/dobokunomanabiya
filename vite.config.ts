@@ -13,11 +13,14 @@ import {
   validateFeedbackPayload,
 } from './src/utils/feedbackCore.js'
 import {
+  interpolatePortalFaqs,
+  interpolatePortalHomeUi,
+  projectPortalFaqs,
   projectPortalHomeUi,
   type RawPortalHomeCatalog,
 } from './src/data/seoHomeUiProjection.ts'
 import { SUBJECT_CATALOG } from './src/data/subjectCatalog.ts'
-import { buildSeoCatalogCounts, interpolateSeoCounts } from './src/utils/seoCountTokens.ts'
+import { buildSeoCatalogCounts } from './src/utils/seoCountTokens.ts'
 
 function resolveGitLastModifiedDate(): string {
   try {
@@ -36,9 +39,13 @@ function readSeoCountsFromRegistry() {
   const regPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'src/data/unitRegistry.ts')
   const regText = fs.readFileSync(regPath, 'utf8')
   const listSection = regText.split('export const UNIT_LOADERS')[0] ?? regText
-  const units = Array.from(listSection.matchAll(/subjectId:\s*'([a-z0-9-]+)'/g)).map((m) => ({
-    subjectId: m[1],
-    exerciseCount: 0,
+  const subjectIds = Array.from(listSection.matchAll(/subjectId:\s*'([a-z0-9-]+)'/g)).map((m) => m[1])
+  const exerciseBlocks = Array.from(listSection.matchAll(/exerciseIds:\s*\[([^\]]*)\]/g)).map(
+    (m) => Array.from(m[1].matchAll(/'[^']+'/g)).length
+  )
+  const units = subjectIds.map((subjectId, idx) => ({
+    subjectId,
+    exerciseCount: exerciseBlocks[idx] ?? 0,
   }))
   return buildSeoCatalogCounts(SUBJECT_CATALOG, units)
 }
@@ -170,26 +177,6 @@ function katexFontDisplaySwapPlugin(): Plugin {
   }
 }
 
-function interpolateProjectedHomeUi(ui: ReturnType<typeof projectPortalHomeUi>) {
-  return {
-    ...ui,
-    home: {
-      ...ui.home,
-      lead: interpolateSeoCounts(ui.home.lead, SEO_COUNTS),
-    },
-    subjects: Object.fromEntries(
-      Object.entries(ui.subjects).map(([k, v]) => [
-        k,
-        v ? { ...v, lead: interpolateSeoCounts(v.lead, SEO_COUNTS) } : v,
-      ])
-    ),
-    portalFaqs: ui.portalFaqs.map((faq) => ({
-      question: interpolateSeoCounts(faq.question, SEO_COUNTS),
-      answer: interpolateSeoCounts(faq.answer, SEO_COUNTS),
-    })),
-  }
-}
-
 function pruneSeoHomeUiPlugin(): Plugin {
   const rootDir = path.dirname(fileURLToPath(import.meta.url))
   const jaPath = path.resolve(rootDir, 'src/data/seoHomeCatalog.json')
@@ -200,15 +187,32 @@ function pruneSeoHomeUiPlugin(): Plugin {
     apply: 'build',
     transform(_code, id) {
       const cleanId = id.split('?')[0].replace(/\\/g, '/')
-      if (!cleanId.endsWith('/src/data/seoHomeUiData.ts')) {
+      const isHomeUi = cleanId.endsWith('/src/data/seoHomeUiData.ts')
+      const isPortalFaqs = cleanId.endsWith('/src/data/seoPortalFaqsData.ts')
+      if (!isHomeUi && !isPortalFaqs) {
         return null
       }
       this.addWatchFile(jaPath)
       this.addWatchFile(enPath)
       const jaRaw = JSON.parse(fs.readFileSync(jaPath, 'utf8')) as RawPortalHomeCatalog
       const enRaw = JSON.parse(fs.readFileSync(enPath, 'utf8')) as RawPortalHomeCatalog
-      const jaUi = interpolateProjectedHomeUi(projectPortalHomeUi(jaRaw))
-      const enUi = interpolateProjectedHomeUi(projectPortalHomeUi(enRaw))
+      if (isPortalFaqs) {
+        const jaFaqs = interpolatePortalFaqs(projectPortalFaqs(jaRaw), SEO_COUNTS)
+        const enFaqs = interpolatePortalFaqs(projectPortalFaqs(enRaw), SEO_COUNTS)
+        return {
+          code: [
+            `const PORTAL_FAQS_JA = ${JSON.stringify(jaFaqs)};`,
+            `const PORTAL_FAQS_EN = ${JSON.stringify(enFaqs)};`,
+            'export function getPortalFaqs(locale) {',
+            "  return locale === 'en' ? PORTAL_FAQS_EN : PORTAL_FAQS_JA;",
+            '}',
+            '',
+          ].join('\n'),
+          map: null,
+        }
+      }
+      const jaUi = interpolatePortalHomeUi(projectPortalHomeUi(jaRaw), SEO_COUNTS)
+      const enUi = interpolatePortalHomeUi(projectPortalHomeUi(enRaw), SEO_COUNTS)
       return {
         code: [
           `const PORTAL_HOME_UI_JA = ${JSON.stringify(jaUi)};`,

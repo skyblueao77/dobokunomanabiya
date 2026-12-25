@@ -1,6 +1,5 @@
 import { STANDARD_GRAVITY } from './civilPhysics';
 
-export const WATER_DENSITY_20C = 998.2;
 export const STANDARD_WATER_DENSITY = 1000;
 export const DEFAULT_WATER_NU_20C = 1.0e-6; // m^2/s (water around 20 C)
 

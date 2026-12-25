@@ -69,11 +69,3 @@ export function roundTo(value: number, decimals = 2): number {
   const factor = 10 ** decimals;
   return Math.round((value + Number.EPSILON) * factor) / factor;
 }
-
-export function hasSafeConditionNumber(det: number, scale: number, minRatio = 1e-4): boolean {
-  return Number.isFinite(det) && Math.abs(det) >= Math.max(1e-9, Math.abs(scale) * minRatio);
-}
-
-export function ensurePositiveDenominator(val: number, minAbs = 1e-6): boolean {
-  return Number.isFinite(val) && Math.abs(val) >= minAbs;
-}

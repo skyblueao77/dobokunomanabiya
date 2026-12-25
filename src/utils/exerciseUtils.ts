@@ -100,8 +100,6 @@ export function parseNormalizedNumber(raw: string): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
-export const PRESERVED_EXERCISE_QUERY_KEYS = ['ex', 'seed', 'gen'] as const;
-
 const SAFE_EX_ID_RE = /^[a-z0-9-]{1,48}$/;
 const SAFE_GEN_ID_RE = /^[a-z0-9-]{1,40}$/;
 const SAFE_INT_RE = /^[+-]?\d+$/;

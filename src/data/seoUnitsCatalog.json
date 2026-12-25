@@ -219,7 +219,7 @@
         "土質力学"
       ],
       "educationalLevel": "大学2〜3年・応用",
-      "timeRequired": "PT12M",
+      "timeRequired": "PT15M",
       "keyFormulas": [
         {
           "name": "主働・受働土圧係数",
@@ -300,7 +300,7 @@
         "水理学"
       ],
       "educationalLevel": "大学1〜2年・基礎",
-      "timeRequired": "PT12M",
+      "timeRequired": "PT15M",
       "keyFormulas": [
         {
           "name": "台形断面の幾何諸元と径深",

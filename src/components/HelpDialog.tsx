@@ -7,7 +7,7 @@ import {
   MessageSquareWarning,
   X,
 } from 'lucide-react';
-import { getPortalHomeUiCatalog } from '../data/seoHomeUiData';
+import { getPortalFaqs } from '../data/seoPortalFaqsData';
 import { buildRoutePath, isPlainLeftClick } from '../utils/router';
 import { useI18n } from '../utils/i18n';
 
@@ -27,8 +27,7 @@ export const HelpDialog: React.FC<HelpDialogProps> = ({
   onOpenFeedback,
 }) => {
   const { locale, t } = useI18n();
-  const catalog = getPortalHomeUiCatalog(locale);
-  const faqs = catalog.portalFaqs;
+  const faqs = getPortalFaqs(locale);
 
   const baseId = useId();
   const titleId = `${baseId}-title`;

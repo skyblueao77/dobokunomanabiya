@@ -35,7 +35,7 @@
         "Interactive Simulator"
       ],
       "educationalLevel": "Undergraduate & KOSEN (Intro to Advanced)",
-      "timeRequired": "PT455M",
+      "timeRequired": "PT575M",
       "keyFormulas": [
         {
           "name": "Principal Stresses & Transformation (Compression +)",
@@ -160,7 +160,7 @@
       "title": "Hydraulics Simulators ({{SUBJECT_UNITS:hydraulics}} Units) | Doboku no Manabiya",
       "description": "Explore {{SUBJECT_UNITS:hydraulics}} hydraulics units: Navier-Stokes laminar flow, Moody pipe loss, Manning uniform flow, compound channels, hydraulic jumps, and GVF profiles.",
       "h1": "Hydraulics | Interactive Learning Units",
-      "lead": "Study civil engineering hydraulics across 6 structured units: fluid equations & laminar flow, turbulent pipe loss & Moody chart, Manning uniform flow, compound channels & equivalent roughness, specific energy / momentum / transitions / hydraulic jumps, and gradually varied flow.",
+      "lead": "Study civil engineering hydraulics across {{SUBJECT_UNITS:hydraulics}} structured units: fluid equations & laminar flow, turbulent pipe loss & Moody chart, Manning uniform flow, compound channels & equivalent roughness, specific energy / momentum / transitions / hydraulic jumps, and gradually varied flow.",
       "keywords": [
         "Hydraulics",
         "Navier-Stokes Equation",
@@ -180,7 +180,7 @@
         "Direct Step Method"
       ],
       "educationalLevel": "Undergraduate Year 1–3 / KOSEN",
-      "timeRequired": "PT140M",
+      "timeRequired": "PT155M",
       "keyFormulas": [
         {
           "name": "Navier–Stokes & Laminar Pipe Flow",
@@ -224,7 +224,7 @@
       "title": "Soil Mechanics Simulators | Doboku no Manabiya",
       "description": "Explore {{SUBJECT_UNITS:soil}} compression-positive soil mechanics units: continuum stress tensors, direct/triaxial shear testing, Mohr circle, and Rankine earth pressure.",
       "h1": "Soil Mechanics | Interactive Learning Units",
-      "lead": "Study compression-positive (+) soil mechanics across 4 structured units: Mohr's circle & failure criterion, Rankine active/passive earth pressure, strain definitions & direct/triaxial shear tests, and continuum stress tensors, Cauchy formula, pole method & Boussinesq ground stresses.",
+      "lead": "Study compression-positive (+) soil mechanics across {{SUBJECT_UNITS:soil}} structured units: Mohr's circle & failure criterion, Rankine active/passive earth pressure, strain definitions & direct/triaxial shear tests, and continuum stress tensors, Cauchy formula, pole method & Boussinesq ground stresses.",
       "keywords": [
         "Soil Mechanics",
         "Compression Positive",
