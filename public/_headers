@@ -106,3 +106,9 @@
   Cross-Origin-Resource-Policy: cross-origin
   ! Cache-Control
   Cache-Control: public, max-age=86400
+
+/og-image-en.png
+  ! Cross-Origin-Resource-Policy
+  Cross-Origin-Resource-Policy: cross-origin
+  ! Cache-Control
+  Cache-Control: public, max-age=86400

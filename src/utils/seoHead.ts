@@ -75,16 +75,25 @@ export function applyRouteSeoToDocument(
   upsertMetaByName('apple-mobile-web-app-title', seo.ogSiteName);
   upsertMetaByProperty('og:type', seo.ogType);
   upsertMetaByProperty('og:locale', seo.ogLocale);
-  upsertMetaByProperty('og:locale:alternate', seo.ogLocaleAlternate);
+  if (seo.ogLocaleAlternate) {
+    upsertMetaByProperty('og:locale:alternate', seo.ogLocaleAlternate);
+  } else {
+    document.head.querySelector('meta[property="og:locale:alternate"]')?.remove();
+  }
   upsertMetaByProperty('og:site_name', seo.ogSiteName);
   upsertMetaByProperty('og:title', seo.title);
   upsertMetaByProperty('og:description', seo.description);
   upsertMetaByProperty('og:url', seo.canonicalUrl);
   upsertMetaByProperty('og:image', seo.ogImageUrl);
+  upsertMetaByProperty('og:image:type', seo.ogImageType);
+  upsertMetaByProperty('og:image:width', String(seo.ogImageWidth));
+  upsertMetaByProperty('og:image:height', String(seo.ogImageHeight));
   upsertMetaByProperty('og:image:alt', seo.ogImageAlt);
+  upsertMetaByName('twitter:card', seo.twitterCard);
   upsertMetaByName('twitter:title', seo.title);
   upsertMetaByName('twitter:description', seo.description);
   upsertMetaByName('twitter:image', seo.ogImageUrl);
+  upsertMetaByName('twitter:image:alt', seo.ogImageAlt);
 
   upsertLinkRel('canonical', seo.canonicalUrl);
   upsertLinkRel('alternate', seo.alternateMarkdownUrl, 'text/markdown');

@@ -24,10 +24,14 @@ export interface RouteSeoData {
   description: string;
   canonicalUrl: string;
   ogLocale: string;
-  ogLocaleAlternate: string;
+  ogLocaleAlternate: string | null;
   ogSiteName: string;
   ogImageUrl: string;
+  ogImageType: string;
+  ogImageWidth: number;
+  ogImageHeight: number;
   ogImageAlt: string;
+  twitterCard: 'summary_large_image';
   ogType: 'website' | 'article';
   alternateMarkdownUrl: string;
   alternateUrls: { ja: string; en: string } | null;
@@ -154,7 +158,11 @@ export function buildRouteSeoData(
     ogLocaleAlternate,
     ogSiteName,
     ogImageUrl,
+    ogImageType: 'image/png',
+    ogImageWidth: 1200,
+    ogImageHeight: 630,
     ogImageAlt,
+    twitterCard: 'summary_large_image' as const,
   };
 
   if (route === 'not-found') {
@@ -169,6 +177,7 @@ export function buildRouteSeoData(
 
     return {
       ...commonSeo,
+      ogLocaleAlternate: null,
       path: locale === 'en' ? '/en/404' : '/404',
       title,
       description,

@@ -74,8 +74,8 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
         </p>
         <p className="text-xs app-text-muted font-mono-num">
           {t(
-            '制定日：2026年11月16日 ／ 最終改定日：2026年12月18日',
-            'Established: Nov 16, 2026 / Last Updated: Dec 18, 2026'
+            '制定日：2026年11月16日 ／ 最終改定日：2026年12月25日',
+            'Established: Nov 16, 2026 / Last Updated: Dec 25, 2026'
           )}
         </p>
       </header>
@@ -93,24 +93,24 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
           <div className="app-notice-banner rounded-lg p-4 space-y-1.5">
             <p className="font-bold app-notice-accent">
               {t(
-                '開発中（WIP）のお知らせ：本サイトには多くの誤りが含まれる可能性があります',
-                'Work in Progress (WIP): This site may contain significant errors'
+                '継続検証中のお知らせ：学習補助専用として教科書・基準と照合のうえご利用ください',
+                'Ongoing Verification Notice: Use as a study aid and verify with textbooks and standards'
               )}
             </p>
             <p>
               {isEn ? (
                 <>
-                  This site is an experimental educational prototype currently under active
-                  development. Explanations, formulas, computation logic, numerical outputs,
+                  This site is an educational learning aid undergoing ongoing verification and
+                  improvement. Explanations, formulas, computation logic, numerical outputs,
                   diagrams, and exercise solutions may contain{' '}
-                  <strong>errors or unverified statements</strong>. Always verify against
+                  <strong>errors or idealized simplifications</strong>. Always verify against
                   university/KOSEN textbooks and official design standards, and use solely as a
                   supplementary learning aid.
                 </>
               ) : (
                 <>
-                  本サイトは現在開発中の試作・学習支援サイトであり、掲載されている解説文、数式、計算ロジック、数値結果、グラフ・図解および演習問題の解答には
-                  <strong>多くの誤りや未検証の記述</strong>
+                  本サイトは公開後も継続的な検証・改善を行っている学習支援サイトであり、掲載されている解説文、数式、計算ロジック、数値結果、グラフ・図解および演習問題の解答には
+                  <strong>誤りやモデルの単純化</strong>
                   が含まれる可能性があります。必ず大学・高専の教科書や公的基準と照合のうえ、補助的な参考資料としてのみご利用ください。
                 </>
               )}
@@ -154,11 +154,11 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
           <ul className="list-disc pl-5 space-y-2 app-text-muted">
             <li>
               <strong className="text-[var(--text-primary)]">
-                {t('開発途上の品質と誤りの存在：', 'Work-in-progress quality & errors: ')}
+                {t('継続検証と誤りの可能性：', 'Ongoing verification & potential errors: ')}
               </strong>
               {t(
-                '本サイトは継続的な開発・検証の途上にあり、物理式・境界条件・符号規約・表示文言・数値計算の実装に多数の誤りが残存している可能性があります。内容の正確性・完全性・最新性は一切保証されません。',
-                'This site is under continuous development and verification; errors may remain in equations, boundary conditions, sign conventions, wording, and numerical routines. Accuracy, completeness, and timeliness are not warranted.'
+                '本サイトは公開後も継続的な検証・改善を行っており、物理式・境界条件・符号規約・表示文言・数値計算の実装に誤りが残存している可能性があります。内容の正確性・完全性・最新性は一切保証されません。',
+                'This site undergoes continuous verification and improvement; errors may remain in equations, boundary conditions, sign conventions, wording, and numerical routines. Accuracy, completeness, and timeliness are not warranted.'
               )}
             </li>
             <li>

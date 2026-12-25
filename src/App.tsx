@@ -10,6 +10,7 @@ import {
   useSyncExternalStore,
 } from 'react';
 import { flushSync } from 'react-dom';
+import { ExternalLink } from 'lucide-react';
 import {
   LEARNING_UNITS,
   getUnitCompletedExerciseIds,
@@ -247,7 +248,12 @@ export function App({ initialLocation }: AppProps = {}) {
       } catch {
         canonicalMatches = false;
       }
-      if (!initialParsed.legacyHashRedirectPath && docLangMatches && canonicalMatches) {
+      if (
+        route !== 'not-found' &&
+        !initialParsed.legacyHashRedirectPath &&
+        docLangMatches &&
+        canonicalMatches
+      ) {
         return;
       }
     }
@@ -604,8 +610,8 @@ export function App({ initialLocation }: AppProps = {}) {
           <div className="mx-auto max-w-7xl flex flex-wrap items-center justify-between gap-2">
             <span>
               {isEn
-                ? 'Doboku no Manabiya — Interactive Civil Engineering & Optimization Portal (Work in Progress — may contain errors)'
-                : '土木の学び舎 — 土木工学・数理計画インタラクティブ学習ポータル（現在開発中・多くの誤りを含む可能性あり）'}
+                ? 'Doboku no Manabiya — Interactive Civil Engineering & Optimization Portal (Educational Study Aid · Ongoing Verification)'
+                : '土木の学び舎 — 土木工学・数理計画インタラクティブ学習ポータル（学習補助専用・継続検証中）'}
             </span>
             <div className="flex flex-wrap items-center gap-4">
               <span>
@@ -620,6 +626,15 @@ export function App({ initialLocation }: AppProps = {}) {
               >
                 {isEn ? 'Report Error / Feedback' : '誤り報告・ご意見'}
               </button>
+              <a
+                href="https://github.com/skyblueao77/dobokunomanabiya/releases"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 min-h-6 py-0.5 underline hover:text-[var(--text-primary)] cursor-pointer"
+              >
+                <span>{isEn ? 'Changelog (GitHub)' : '更新履歴 (GitHub)'}</span>
+                <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+              </a>
               <a
                 href={buildRoutePath('reference', 'all', '', locale)}
                 onClick={(e) => handleSpaLinkClick(e, () => navigate('reference'))}

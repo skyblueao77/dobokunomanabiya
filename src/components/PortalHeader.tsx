@@ -365,7 +365,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
               {t('土木の学び舎', 'Doboku no Manabiya')}
             </span>
             <span className="app-notice-badge hidden min-[480px]:inline-flex shrink-0 rounded px-1.5 py-0.5 text-xs font-bold leading-none">
-              {t('開発中', 'WIP')}
+              {t('学習補助', 'Study Aid')}
             </span>
           </span>
         </a>

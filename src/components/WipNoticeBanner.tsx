@@ -19,8 +19,8 @@ export const WipNoticeBanner: React.FC<WipNoticeBannerProps> = ({
   return (
     <aside
       aria-label={t(
-        '開発中および内容の正確性に関する重要なお知らせ',
-        'Work-in-progress and accuracy notice'
+        '学習補助専用および内容の正確性に関する重要なお知らせ',
+        'Important notice on study-aid-only use and content verification'
       )}
       className="app-notice-banner rounded-xl px-3 py-1 md:px-3.5 md:py-2.5 mb-2.5 md:mb-4 text-xs sm:text-sm leading-relaxed"
     >
@@ -32,8 +32,8 @@ export const WipNoticeBanner: React.FC<WipNoticeBannerProps> = ({
               aria-hidden="true"
             />
             <span className="app-notice-badge inline-flex items-center rounded px-1.5 md:px-2 py-0.5 text-[11px] md:text-xs font-bold tracking-wide shrink-0">
-              <span className="md:hidden">{t('開発中(WIP)', 'WIP')}</span>
-              <span className="hidden md:inline">{t('開発中（WIP）', 'Work in Progress (WIP)')}</span>
+              <span className="md:hidden">{t('学習補助', 'Study Aid')}</span>
+              <span className="hidden md:inline">{t('継続検証中', 'Ongoing Verification')}</span>
             </span>
             <span className="font-bold flex-1 min-w-0 truncate md:whitespace-normal">
               {t(
@@ -52,8 +52,8 @@ export const WipNoticeBanner: React.FC<WipNoticeBannerProps> = ({
           <div className="pt-2.5 mt-1.5 md:mt-2 border-t border-[var(--notice-border)]/30 space-y-2 text-xs sm:text-sm">
             <p>
               {t(
-                '本サイトは制作途上であり、解説文・数式・計算ロジック・図解・演習問題の解答に誤りや未検証の記述が含まれる可能性があります。学習の補助参考としてのみご利用いただき、必ず大学・高専の教科書や公的基準と照合してください（実務設計・施工・試験解答等への利用は厳禁です）。',
-                'This site is under active development, and explanations, formulas, calculation logic, diagrams, and exercise solutions may contain errors or unverified details. Use only as a supplementary study aid and always verify against university/KOSEN textbooks and official design standards (practical design, construction, or exam submission use is strictly prohibited).'
+                '本サイトは公開後も継続的に内容の検証・改善を行っています。解説文・数式・計算ロジック・図解・演習問題の解答には誤りやモデルの単純化が含まれる可能性があるため、学習の補助参考としてのみご利用いただき、必ず大学・高専の教科書や公的基準と照合してください（実務設計・施工・試験解答等への利用は厳禁です）。',
+                'This site undergoes ongoing verification and improvement. Explanations, formulas, calculation logic, diagrams, and exercise solutions may contain errors or idealized simplifications. Use only as a supplementary study aid and always verify against university/KOSEN textbooks and official design standards (practical design, construction, or exam submission use is strictly prohibited).'
               )}
             </p>
             <div className="flex flex-wrap items-center justify-between gap-3">

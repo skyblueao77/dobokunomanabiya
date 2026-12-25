@@ -3,6 +3,7 @@ import {
   ArrowRight,
   BookOpen,
   ChevronDown,
+  ExternalLink,
   HelpCircle,
   MessageSquareWarning,
   X,
@@ -221,6 +222,15 @@ export const HelpDialog: React.FC<HelpDialogProps> = ({
               className="underline app-text-muted hover:text-[var(--text-primary)] py-1"
             >
               {t('利用規約・免責事項', 'Terms & Disclaimer')}
+            </a>
+            <a
+              href="https://github.com/skyblueao77/dobokunomanabiya/releases"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 underline app-text-muted hover:text-[var(--text-primary)] py-1"
+            >
+              <span>{t('更新履歴 (GitHub)', 'Changelog (GitHub)')}</span>
+              <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
             </a>
           </div>
           <form method="dialog">
