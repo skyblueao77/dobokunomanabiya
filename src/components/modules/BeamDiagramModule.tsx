@@ -141,7 +141,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
   const maxMomentY = bmdZeroY + res.maxMoment * bmdScale;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-5">
       <UnitHeaderShell
         unitId={unitId}
         subjectTheme="structural"
@@ -474,16 +474,28 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
               {t('典型ケース（ワンクリック読込）', 'Typical Presets (1-Click Load)')}
             </p>
             <div className="chip-scroller no-scrollbar">
-              {BEAM_PRESETS.map((preset) => (
-                <button
-                  key={preset.label}
-                  type="button"
-                  onClick={() => setInputs(preset.inputs)}
-                  className="interactive-btn app-surface-subtle shrink-0 snap-start rounded-md px-2.5 py-1.5 sm:py-1 min-h-[40px] sm:min-h-0 text-xs font-medium cursor-pointer whitespace-nowrap"
-                >
-                  {isEn ? preset.labelEn : preset.label}
-                </button>
-              ))}
+              {BEAM_PRESETS.map((preset) => {
+                const isActive =
+                  inputs.span === preset.inputs.span &&
+                  inputs.pointLoad === preset.inputs.pointLoad &&
+                  inputs.loadPos === preset.inputs.loadPos &&
+                  inputs.udl === preset.inputs.udl;
+                return (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => setInputs(preset.inputs)}
+                    className={`interactive-btn shrink-0 snap-start rounded-md px-2.5 py-1.5 sm:py-1 min-h-[40px] sm:min-h-0 text-xs font-medium cursor-pointer whitespace-nowrap border ${
+                      isActive
+                        ? 'bg-blue-700 text-white border-blue-800 dark:bg-blue-600 dark:border-blue-500'
+                        : 'app-surface-subtle border-transparent'
+                    }`}
+                  >
+                    {isEn ? preset.labelEn : preset.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
           <SliderInput

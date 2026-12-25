@@ -509,23 +509,16 @@
   }
 }
 
-/* Mobile-only unit card tag limit (hydration-safe, desktop keeps all tags) */
-@media (max-width: 47.999rem) {
-  .unit-tag-extra {
-    display: none;
-  }
-}
-
-@media (min-width: 48rem) {
-  .unit-tag-overflow-count {
-    display: none;
-  }
+/* Limit secondary unit card keyword tags to 2 to reduce visual noise */
+.unit-tag-extra {
+  display: none;
 }
 
 /* ==========================================================================
    Site Header & Responsive Single-Nav Navigation (modern-web-guidance)
    ========================================================================== */
 .site-header {
+  background-color: var(--surface-card);
   padding-block-start: env(safe-area-inset-top, 0px);
   padding-inline-start: env(safe-area-inset-left, 0px);
   padding-inline-end: env(safe-area-inset-right, 0px);
@@ -945,6 +938,10 @@
   transition: box-shadow 160ms ease-out, transform 160ms ease-out, border-color 160ms ease-out;
 }
 
+.unit-card-course {
+  box-shadow: 0 3px 0 -1px var(--surface-subtle), 0 4px 0 -1px var(--border-control);
+}
+
 .unit-card-wrapper a.card-link {
   text-decoration: none;
   color: inherit;
@@ -1234,6 +1231,11 @@
 
 /* Forced Colors Mode support */
 @media (forced-colors: active) {
+  .site-header {
+    background-color: Canvas;
+    color: CanvasText;
+    border-bottom-color: ButtonBorder;
+  }
   :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
     outline-color: Highlight;
   }

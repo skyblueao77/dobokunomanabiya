@@ -127,15 +127,22 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
         )[selectedSubject];
 
   const starterUnit = LEARNING_UNITS.find((u) => u.id === 'beam-sfd-bmd') ?? LEARNING_UNITS[0];
+  const hasStudyHistory = Boolean(
+    progress.lastVisitedUnit &&
+      (progress.completedUnits.length > 0 || totalExercises.solved > 0)
+  );
+  const primaryUnitId: UnitId = hasStudyHistory
+    ? progress.lastVisitedUnit!
+    : starterUnit.id;
 
   return (
-    <div className="space-y-3 sm:space-y-8">
+    <div className="space-y-3 sm:space-y-5">
       {/* ポータル概要（設計方眼モチーフ） + 進捗トラッカー */}
       <section
         data-subject-theme={selectedSubjectInfo?.themeKey}
-        className="app-surface app-hero-blueprint rounded-2xl p-3 sm:p-6 lg:p-8 shadow-sm"
+        className="app-surface app-hero-blueprint rounded-2xl p-3 sm:p-5 lg:p-6 shadow-sm"
       >
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-6">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-5">
           <div className="space-y-1.5 sm:space-y-2.5 max-w-2xl min-w-0">
             <p className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold tracking-wider text-[var(--subj-text,var(--accent-color))]">
               {selectedSubjectInfo && <SubjectBadgeIcon iconKey={selectedSubjectInfo.iconKey} />}
@@ -251,9 +258,9 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                 />
               </div>
             </div>
-            {progress.lastVisitedUnit ? (
+            {hasStudyHistory ? (
               <a
-                href={buildRoutePath(progress.lastVisitedUnit, 'all', '', locale)}
+                href={buildRoutePath(progress.lastVisitedUnit!, 'all', '', locale)}
                 onClick={(e) => handleSpaLinkClick(e, () => onOpenUnit(progress.lastVisitedUnit!))}
                 className="text-xs font-semibold text-[var(--accent-color)] hover:underline inline-flex items-center gap-1 min-h-[44px] sm:min-h-6 -my-2 sm:my-0 py-1 sm:py-0.5 cursor-pointer"
               >
@@ -269,7 +276,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                 >
                   <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>
-                    {t('はじめての方：入門単元から始める', 'New here? Start with an intro unit')}
+                    {t('はじめての方：単純梁から始める', 'New here? Start with Simply Supported Beam')}
                   </span>
                   <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 </a>
@@ -280,7 +287,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
       </section>
 
       {/* 科目フィルタータブ & 単元検索・クイック絞り込み */}
-      <section className="space-y-2.5 sm:space-y-4">
+      <section className="space-y-2 sm:space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 border-b border-[var(--border-subtle)] pb-1.5 sm:pb-2">
           <div role="tablist" aria-label={t('土木科目フィルター', 'Subject filter')} className="tab-scroller">
             {tabs.map((tab, idx) => {
@@ -421,14 +428,58 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                 key={unit.id}
                 unit={unit}
                 progress={progress}
+                isPrimaryAction={unit.id === primaryUnitId}
                 onSelectSubject={onSelectSubject}
                 onOpenUnit={onOpenUnit}
               />
             );
 
+            const renderTieredGroups = (units: typeof filteredUnits, showSingleHeader: boolean) => {
+              const standalone = units.filter((u) => u.chapterCount <= 1);
+              const courses = units.filter((u) => u.chapterCount > 1);
+              const hasBoth = standalone.length > 0 && courses.length > 0;
+              if (!hasBoth && !showSingleHeader) {
+                return (
+                  <div className="unit-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
+                    {units.map(renderCard)}
+                  </div>
+                );
+              }
+              return (
+                <div className="space-y-3 sm:space-y-4">
+                  {standalone.length > 0 && (
+                    <div className="space-y-2">
+                      <p className="text-[11px] sm:text-xs font-semibold app-text-muted tracking-wide">
+                        {t(
+                          '単発シミュレーター（15〜35分・すぐ試せる）',
+                          'Standalone Simulators (15–35 min · Quick Start)'
+                        )}
+                      </p>
+                      <div className="unit-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
+                        {standalone.map(renderCard)}
+                      </div>
+                    </div>
+                  )}
+                  {courses.length > 0 && (
+                    <div className={`space-y-2${hasBoth ? ' pt-2 border-t border-dashed border-[var(--border-subtle)]' : ''}`}>
+                      <p className="text-[11px] sm:text-xs font-semibold text-indigo-800 dark:text-indigo-300 tracking-wide">
+                        {t(
+                          '体系コース（複数章・25〜60分・じっくり学ぶ）',
+                          'Multi-Chapter Courses (25–60 min · Structured Study)'
+                        )}
+                      </p>
+                      <div className="unit-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
+                        {courses.map(renderCard)}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            };
+
             if (selectedSubject === 'all' && sortMode === 'catalog') {
               return (
-                <div className="space-y-5 sm:space-y-9">
+                <div className="space-y-5 sm:space-y-7">
                   {SUBJECTS.map((subject) => {
                     const groupUnits = filteredUnits.filter((u) => u.subjectId === subject.id);
                     if (groupUnits.length === 0) return null;
@@ -439,9 +490,9 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                         key={subject.id}
                         aria-labelledby={headingId}
                         data-subject-theme={subject.themeKey}
-                        className="space-y-2.5 sm:space-y-3.5"
+                        className="space-y-2.5 sm:space-y-3"
                       >
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-1.5 sm:pb-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-1.5">
                           <h2
                             id={headingId}
                             className="text-base sm:text-xl font-bold inline-flex items-center gap-2 text-[var(--text-primary)]"
@@ -468,9 +519,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                           </a>
                         </div>
-                        <div className="unit-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-5">
-                          {groupUnits.map(renderCard)}
-                        </div>
+                        {renderTieredGroups(groupUnits, groupUnits.some((u) => u.chapterCount > 1))}
                       </section>
                     );
                   })}
@@ -488,16 +537,20 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                   : `初学者おすすめ順の単元一覧（${filteredUnits.length}単元）`;
 
             return (
-              <section aria-labelledby={`${tabBaseId}-active-grid-heading`} className="space-y-3.5">
+              <section aria-labelledby={`${tabBaseId}-active-grid-heading`} className="space-y-3">
                 <h2
                   id={`${tabBaseId}-active-grid-heading`}
                   className="text-lg sm:text-xl font-bold text-[var(--text-primary)]"
                 >
                   {sectionHeading}
                 </h2>
-                <div className="unit-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
-                  {filteredUnits.map(renderCard)}
-                </div>
+                {sortMode === 'recommended' ? (
+                  <div className="unit-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
+                    {filteredUnits.map(renderCard)}
+                  </div>
+                ) : (
+                  renderTieredGroups(filteredUnits, true)
+                )}
               </section>
             );
           })()}

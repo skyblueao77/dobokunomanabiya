@@ -460,19 +460,33 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
               {t('典型ケース（ワンクリック読込）', 'Typical Presets (1-Click Load)')}
             </p>
             <div className="flex flex-wrap gap-1.5">
-              {RANKINE_PRESETS.map((preset) => (
+              {RANKINE_PRESETS.map((preset) => {
+                const isActive =
+                  inputs.height === preset.inputs.height &&
+                  inputs.gamma === preset.inputs.gamma &&
+                  inputs.phi === preset.inputs.phi &&
+                  inputs.c === preset.inputs.c &&
+                  inputs.q === preset.inputs.q &&
+                  (!preset.mode || mode === preset.mode);
+                return (
                   <button
                     key={preset.label}
                     type="button"
+                    aria-pressed={isActive}
                     onClick={() => {
                       setInputs(preset.inputs);
                       if (preset.mode) setMode(preset.mode);
                     }}
-                    className="interactive-btn app-surface-subtle rounded-md px-2.5 py-1 text-xs font-medium cursor-pointer"
+                    className={`interactive-btn rounded-md px-2.5 py-1 text-xs font-medium cursor-pointer border ${
+                      isActive
+                        ? 'bg-blue-700 text-white border-blue-800 dark:bg-blue-600 dark:border-blue-500'
+                        : 'app-surface-subtle border-transparent'
+                    }`}
                   >
                     <MathText text={isEn ? preset.labelEn : preset.label} />
                   </button>
-                ))}
+                );
+              })}
               </div>
             </div>
             <SliderInput

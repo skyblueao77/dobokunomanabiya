@@ -275,16 +275,29 @@ export const OpenChannelModule: React.FC<StandardUnitModuleProps> = ({
               {t('典型ケース（ワンクリック読込）', 'Typical Presets (1-Click Load)')}
             </p>
             <div className="flex flex-wrap gap-1.5">
-              {CHANNEL_PRESETS.map((preset) => (
-                <button
-                  key={preset.label}
-                  type="button"
-                  onClick={() => setInputs(preset.inputs)}
-                  className="interactive-btn app-surface-subtle rounded-md px-2.5 py-1 text-xs font-medium cursor-pointer"
-                >
-                  {isEn ? preset.labelEn : preset.label}
-                </button>
-              ))}
+              {CHANNEL_PRESETS.map((preset) => {
+                const isActive =
+                  inputs.bottomWidth === preset.inputs.bottomWidth &&
+                  inputs.depth === preset.inputs.depth &&
+                  inputs.sideSlope === preset.inputs.sideSlope &&
+                  inputs.slopeRatio === preset.inputs.slopeRatio &&
+                  inputs.roughness === preset.inputs.roughness;
+                return (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => setInputs(preset.inputs)}
+                    className={`interactive-btn rounded-md px-2.5 py-1 text-xs font-medium cursor-pointer border ${
+                      isActive
+                        ? 'bg-blue-700 text-white border-blue-800 dark:bg-blue-600 dark:border-blue-500'
+                        : 'app-surface-subtle border-transparent'
+                    }`}
+                  >
+                    {isEn ? preset.labelEn : preset.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
           <SliderInput
