@@ -255,7 +255,7 @@ export default defineConfig({
         dontCacheBustURLsMatching: /(?:^|\/)assets\/.+-[A-Za-z0-9_-]{6,}\.(?:js|css|woff2)$/,
         // Precache core shell, shared rolldown runtime, and settings recovery chunk; other lazy chunks cache on demand
         globPatterns: ['assets/index-*.js', 'assets/rolldown-runtime-*.js', 'assets/PortalSettingsPanel-*.js', 'registerSW.js', 'manifest.webmanifest'],
-        globIgnores: ['assets/index-*.css', 'og-image.png'],
+        globIgnores: ['assets/index-*.css', 'og-image.png', 'og-image-en.png'],
         navigateFallback: null,
         runtimeCaching: [
           {

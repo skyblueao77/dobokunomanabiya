@@ -59,8 +59,8 @@ if (!fs.existsSync(swPath)) {
   fail('dist/sw.js not found');
 }
 const swText = fs.readFileSync(swPath, 'utf8');
-if (swText.includes('og-image.png')) {
-  fail('dist/sw.js must not precache unused og-image.png');
+if (swText.includes('og-image.png') || swText.includes('og-image-en.png')) {
+  fail('dist/sw.js must not precache unused og-image*.png');
 }
 const precachedUrls = [...swText.matchAll(/\{url:"([^"]+)"/g)].map((m) => m[1]);
 let totalPrecacheBytes = 0;

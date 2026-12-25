@@ -154,11 +154,21 @@ export async function scanPageForJapaneseLeaks(page: Page, contextLabel: string)
     if (jpRe.test(document.title)) {
       out.push(`[${label}] <title>: ${document.title}`);
     }
-    const metaDesc = document
-      .querySelector('meta[name="description"]')
-      ?.getAttribute('content');
-    if (metaDesc && jpRe.test(metaDesc)) {
-      out.push(`[${label}] meta[name=description]: ${metaDesc}`);
+    const metaChecks: Array<[string, string]> = [
+      ['meta[name="description"]', 'meta[name=description]'],
+      ['meta[property="og:title"]', 'meta[property=og:title]'],
+      ['meta[property="og:description"]', 'meta[property=og:description]'],
+      ['meta[property="og:site_name"]', 'meta[property=og:site_name]'],
+      ['meta[property="og:image:alt"]', 'meta[property=og:image:alt]'],
+      ['meta[name="twitter:title"]', 'meta[name=twitter:title]'],
+      ['meta[name="twitter:description"]', 'meta[name=twitter:description]'],
+      ['meta[name="twitter:image:alt"]', 'meta[name=twitter:image:alt]'],
+    ];
+    for (const [selector, descLabel] of metaChecks) {
+      const content = document.querySelector(selector)?.getAttribute('content');
+      if (content && jpRe.test(content)) {
+        out.push(`[${label}] ${descLabel}: ${content}`);
+      }
     }
 
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);

@@ -308,8 +308,8 @@ function buildDescriptorsForLocale(locale, catalog, buildRouteSeoData) {
         </div>
       </header>
       <main id="main-content" class="mx-auto max-w-7xl px-4 sm:px-6 py-6 space-y-6">
-        <aside aria-label="${isEn ? 'Work-in-progress and accuracy notice' : '開発中および内容の正確性に関する重要なお知らせ'}" class="app-notice-banner rounded-xl px-4 py-3 text-xs sm:text-sm leading-relaxed">
-          <p><strong class="app-notice-accent">${isEn ? 'Work in Progress (WIP)' : '開発中（WIP）'}</strong>：${isEn ? 'Content and calculation results may contain errors. Educational use only; never use for engineering design or construction.' : '掲載内容・計算結果には誤りが含まれる可能性があります。教育・学習補助限定とし、実務設計・施工・意思決定には使用しないでください。'}</p>
+        <aside aria-label="${isEn ? 'Important notice on study-aid-only use and content verification' : '学習補助専用および内容の正確性に関する重要なお知らせ'}" class="app-notice-banner rounded-xl px-4 py-3 text-xs sm:text-sm leading-relaxed">
+          <p><strong class="app-notice-accent">${isEn ? 'Ongoing Verification' : '継続検証中'}</strong>：${isEn ? 'Content and calculation results may contain errors or simplifications. Educational study aid only; never use for engineering design or construction.' : '掲載内容・計算結果には誤りやモデルの単純化が含まれる可能性があります。教育・学習補助専用とし、実務設計・施工・意思決定には使用しないでください。'}</p>
         </aside>
         <article class="app-surface rounded-xl p-6 space-y-4">
           <h1 class="text-xl sm:text-2xl font-bold">${escapeHtml(uMeta.h1)}</h1>
@@ -595,17 +595,34 @@ function renderHtmlFromTemplate(template, descriptor, renderRouteToHtml) {
 
   html = replaceMetaContent(html, 'property', 'og:type', descriptor.ogType);
   html = replaceMetaContent(html, 'property', 'og:locale', descriptor.ogLocale);
-  html = replaceMetaContent(html, 'property', 'og:locale:alternate', descriptor.ogLocaleAlternate);
+  if (descriptor.ogLocaleAlternate) {
+    html = replaceMetaContent(
+      html,
+      'property',
+      'og:locale:alternate',
+      descriptor.ogLocaleAlternate
+    );
+  } else {
+    html = html.replace(
+      /\s*<meta\b[^>]*\bproperty="og:locale:alternate"[^>]*\/?>/gi,
+      ''
+    );
+  }
   html = replaceMetaContent(html, 'property', 'og:site_name', descriptor.ogSiteName);
   html = replaceMetaContent(html, 'property', 'og:url', descriptor.canonicalUrl);
   html = replaceMetaContent(html, 'property', 'og:title', descriptor.title);
   html = replaceMetaContent(html, 'property', 'og:description', descriptor.description);
   html = replaceMetaContent(html, 'property', 'og:image', descriptor.ogImageUrl);
+  html = replaceMetaContent(html, 'property', 'og:image:type', descriptor.ogImageType);
+  html = replaceMetaContent(html, 'property', 'og:image:width', String(descriptor.ogImageWidth));
+  html = replaceMetaContent(html, 'property', 'og:image:height', String(descriptor.ogImageHeight));
   html = replaceMetaContent(html, 'property', 'og:image:alt', descriptor.ogImageAlt);
 
+  html = replaceMetaContent(html, 'name', 'twitter:card', descriptor.twitterCard);
   html = replaceMetaContent(html, 'name', 'twitter:title', descriptor.title);
   html = replaceMetaContent(html, 'name', 'twitter:description', descriptor.description);
   html = replaceMetaContent(html, 'name', 'twitter:image', descriptor.ogImageUrl);
+  html = replaceMetaContent(html, 'name', 'twitter:image:alt', descriptor.ogImageAlt);
   html = replaceMetaContent(html, 'name', 'application-name', descriptor.ogSiteName);
   html = replaceMetaContent(html, 'name', 'apple-mobile-web-app-title', descriptor.ogSiteName);
 
@@ -701,7 +718,7 @@ function generateUnitMarkdown(locale, unitId, uMeta) {
 - Interactive Simulator: ${siteUrl}${uMeta.path}
 - Level: ${uMeta.educationalLevel} / Est. Time: ${uMeta.timeRequired}
 - Sign Convention: ${signConvention}
-- Disclaimer: Work-in-progress (WIP) educational simulator. Never use for practical engineering design, construction, or operational decisions.
+- Disclaimer: Educational study aid undergoing ongoing verification. Never use for practical engineering design, construction, or operational decisions.
 
 ## Learning Objectives
 ${objectivesMd}
@@ -726,7 +743,7 @@ ${relatedMd}
 - インタラクティブ画面: ${siteUrl}${uMeta.path}
 - 対象水準: ${uMeta.educationalLevel} / 所要目安: ${uMeta.timeRequired}
 - 採用符号規約: ${signConvention}
-- 注記: 現在開発中（WIP）の教育補助ツールです。実務設計・施工・意思決定への利用は禁止しています。
+- 注記: 教育・学習補助専用のツールです（継続検証中）。実務設計・施工・意思決定への利用は禁止しています。
 
 ## 学習目標
 ${objectivesMd}
@@ -766,7 +783,7 @@ function generateLlmsTxt(locale) {
   if (isEn) {
     return `# ${catalog.siteName} (English Edition)
 
-> ${catalog.routes.home.lead} Compliant with Japanese standard civil engineering textbook conventions (Soil Mechanics: compression positive; BMD: tension-side positive). Collects zero personal information (WIP educational simulator only; practical design prohibited).
+> ${catalog.routes.home.lead} Compliant with Japanese standard civil engineering textbook conventions (Soil Mechanics: compression positive; BMD: tension-side positive). Collects zero personal information (educational study aid under ongoing verification; practical design prohibited).
 
 ## Japanese Edition
 - [土木の学び舎 (日本語版)](${siteUrl}/llms.txt)
@@ -787,13 +804,13 @@ ${mdLines}
 - [Formula Cheat Sheet & Unit Converter](${siteUrl}/en/reference): ${catalog.routes.reference.description}
 
 ## Optional
-- [Terms, Disclaimer, Privacy, Engineering Ethics & Accessibility](${siteUrl}/en/legal): WIP disclaimer, practical design ban, localStorage usage, WCAG 2.2 AA policy, OSS licenses
+- [Terms, Disclaimer, Privacy, Engineering Ethics & Accessibility](${siteUrl}/en/legal): Study-aid-only disclaimer, practical design ban, localStorage usage, WCAG 2.2 AA policy, OSS licenses
 `;
   }
 
   return `# ${catalog.siteName}
 
-> ${catalog.routes.home.lead} 日本の標準教科書規約（土質力学：圧縮正、BMD：下側引張正）に準拠し、個人情報は一切収集しません（現在開発中・教育学習補助限定・実務利用禁止）。
+> ${catalog.routes.home.lead} 日本の標準教科書規約（土質力学：圧縮正、BMD：下側引張正）に準拠し、個人情報は一切収集しません（教育・学習補助専用／継続検証中・実務利用禁止）。
 
 ## English Edition
 - [Doboku no Manabiya (English)](${siteUrl}/en/llms.txt)
@@ -814,7 +831,7 @@ ${mdLines}
 - [公式チートシート・単位換算ツール](${siteUrl}/reference): ${catalog.routes.reference.description}
 
 ## Optional
-- [利用規約・免責事項・プライバシーポリシー・技術者倫理・アクセシビリティ方針](${siteUrl}/legal): 開発中注記、実務利用禁止、localStorage利用、WCAG 2.2 AA方針、OSSライセンス
+- [利用規約・免責事項・プライバシーポリシー・技術者倫理・アクセシビリティ方針](${siteUrl}/legal): 学習補助専用注記、実務利用禁止、localStorage利用、WCAG 2.2 AA方針、OSSライセンス
 `;
 }
 
@@ -836,7 +853,7 @@ function generateLlmsFullTxt(locale) {
 - URL: ${siteUrl}/en
 - Sitemap: ${siteUrl}/sitemap.xml
 - Last Modified: ${catalog.lastModified}
-- Disclaimer: This site is a work-in-progress (WIP) educational tool and may contain errors. Never use for practical engineering design, construction, or operational decisions.
+- Disclaimer: This site is an educational study aid under ongoing verification and may contain errors or simplifications. Never use for practical engineering design, construction, or operational decisions.
 
 ## Portal FAQ
 ${portalFaqMd}
@@ -853,7 +870,7 @@ ${unitSections}`;
 - 公開URL: ${siteUrl}/
 - サイトマップ: ${siteUrl}/sitemap.xml
 - 最終更新日: ${catalog.lastModified}
-- 注意事項: 本サイトは現在開発中（WIP）であり、掲載内容・計算結果に誤りを含む可能性があります。教育・学習補助目的のみに利用し、実務設計・施工・意思決定には使用しないでください。
+- 注意事項: 本サイトは継続検証中の教育・学習補助ツールであり、掲載内容・計算結果に誤りやモデルの単純化を含む可能性があります。教育・学習補助目的のみに利用し、実務設計・施工・意思決定には使用しないでください。
 
 ## ポータル全体 FAQ
 ${portalFaqMd}
@@ -935,6 +952,7 @@ const REQUIRED_DIST_ARTIFACTS = [
   'llms.txt',
   'llms-full.txt',
   'og-image.png',
+  'og-image-en.png',
   'favicon.ico',
   'favicon.png',
   'favicon.svg',
@@ -1165,6 +1183,61 @@ function verifyGeneratedOutputs(routes, notFoundDescriptors) {
       );
     }
 
+    // OGP & Twitter Card completeness (absolute URLs, dimensions, JA/EN image separation)
+    const getMeta = (attr, key) => {
+      const m = html.match(
+        new RegExp(`<meta\\b[^>]*\\b${attr}="${key}"[^>]*\\bcontent="([^"]*)"`, 'i')
+      );
+      return m ? m[1] : null;
+    };
+    const expectedOgImage = `${siteUrl}${isEn ? '/og-image-en.png' : '/og-image.png'}`;
+    const ogChecks = [
+      ['property', 'og:title'],
+      ['property', 'og:description'],
+      ['property', 'og:url'],
+      ['property', 'og:image'],
+      ['property', 'og:image:type'],
+      ['property', 'og:image:width'],
+      ['property', 'og:image:height'],
+      ['property', 'og:image:alt'],
+      ['property', 'og:locale:alternate'],
+      ['name', 'twitter:card'],
+      ['name', 'twitter:title'],
+      ['name', 'twitter:description'],
+      ['name', 'twitter:image'],
+      ['name', 'twitter:image:alt'],
+    ];
+    for (const [attr, key] of ogChecks) {
+      const val = getMeta(attr, key);
+      if (!val || !val.trim()) {
+        throw new Error(`Missing or empty ${key} in ${r.outputFile}`);
+      }
+      if (isEn && (key.endsWith('title') || key.endsWith('description') || key.endsWith('alt'))) {
+        if (/[\u3000-\u303F\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF]/.test(val)) {
+          throw new Error(`Japanese characters leaked into ${key} in ${r.outputFile}: ${val}`);
+        }
+      }
+    }
+    if (!getMeta('property', 'og:url').startsWith('https://')) {
+      throw new Error(`og:url must be absolute HTTPS URL in ${r.outputFile}`);
+    }
+    if (getMeta('property', 'og:image') !== expectedOgImage) {
+      throw new Error(`og:image mismatch in ${r.outputFile}: expected ${expectedOgImage}`);
+    }
+    if (getMeta('name', 'twitter:image') !== expectedOgImage) {
+      throw new Error(`twitter:image mismatch in ${r.outputFile}: expected ${expectedOgImage}`);
+    }
+    if (
+      getMeta('property', 'og:image:type') !== 'image/png' ||
+      getMeta('property', 'og:image:width') !== '1200' ||
+      getMeta('property', 'og:image:height') !== '630'
+    ) {
+      throw new Error(`Invalid og:image dimensions/type in ${r.outputFile}`);
+    }
+    if (getMeta('name', 'twitter:card') !== 'summary_large_image') {
+      throw new Error(`twitter:card must be summary_large_image in ${r.outputFile}`);
+    }
+
     const isHome = r.path === '/' || r.path === '/en';
     if (isHome) {
       if (!html.includes(`data-ssr-path="${r.path}"`) || !html.includes('app-notice-banner')) {
@@ -1359,6 +1432,13 @@ function verifyGeneratedOutputs(routes, notFoundDescriptors) {
     }
     if (notFoundHtml.includes('hreflang=')) {
       throw new Error(`${notFoundDesc.outputFile} must not include hreflang alternate links`);
+    }
+    if (notFoundHtml.includes('property="og:locale:alternate"')) {
+      throw new Error(`${notFoundDesc.outputFile} must not include og:locale:alternate`);
+    }
+    const expected404Img = `${siteUrl}${notFoundDesc.locale === 'en' ? '/og-image-en.png' : '/og-image.png'}`;
+    if (!notFoundHtml.includes(`property="og:image" content="${expected404Img}"`)) {
+      throw new Error(`${notFoundDesc.outputFile} must use ${expected404Img} as og:image`);
     }
   }
 

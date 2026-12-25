@@ -2,7 +2,7 @@
   "siteName": "Doboku no Manabiya",
   "siteSubtitle": "Interactive Civil Engineering & Optimization Portal",
   "defaultSiteUrl": "https://dobokunomanabiya.skyblueao77.workers.dev",
-  "ogImagePath": "/og-image.png",
+  "ogImagePath": "/og-image-en.png",
   "repositoryUrl": "https://github.com/skyblueao77/dobokunomanabiya",
   "routes": {
     "home": {
@@ -327,7 +327,7 @@
   "portalFaqs": [
     {
       "question": "What is Doboku no Manabiya?",
-      "answer": "Doboku no Manabiya is a free, browser-based interactive learning portal aligned with Japanese university and KOSEN civil engineering curricula (Soil Mechanics, Structural Mechanics, Hydraulics, and Mathematical Programming). It is currently a work in progress for study support only; always verify concepts and answers against official textbooks and standards."
+      "answer": "Doboku no Manabiya is a free, browser-based interactive learning portal aligned with Japanese university and KOSEN civil engineering curricula (Soil Mechanics, Structural Mechanics, Hydraulics, and Mathematical Programming). It is an educational study aid undergoing ongoing verification; always verify concepts and answers against official textbooks and standards."
     },
     {
       "question": "Do I need an account or app installation?",
@@ -347,7 +347,7 @@
     },
     {
       "question": "Can I use simulation results for real engineering design or construction decisions?",
-      "answer": "No. Never use this site for structural design, construction planning, safety checks, capital budgeting, or emergency dispatch. It is a work-in-progress educational prototype that uses simplified models and may contain errors; always rely on official codes and licensed engineers."
+      "answer": "No. Never use this site for structural design, construction planning, safety checks, capital budgeting, or emergency dispatch. It is an educational study aid undergoing ongoing verification that uses simplified models and may contain errors; always rely on official codes and licensed engineers."
     },
     {
       "question": "Can I share configured parameters or chapter positions via URL?",
