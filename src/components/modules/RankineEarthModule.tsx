@@ -13,6 +13,7 @@ import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { SvgMathText } from '../svg/SvgMathText';
 import { UnitHeaderShell } from '../UnitHeaderShell';
+import { StandaloneIntroCard } from '../StandaloneIntroCard';
 import { SimulatorStageCard } from '../SimulatorStageCard';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
 import { useI18n } from '../../utils/i18n';
@@ -174,6 +175,33 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
           setMode('active');
         }}
         onOpenFeedback={onOpenFeedback}
+      />
+
+      <StandaloneIntroCard
+        quickTakeaway={t(
+          '壁が背面土から少し離れると「主働土圧（最小）」、逆に土へ押し込むと「受働土圧（最大）」が働く。',
+          'Yielding away from backfill mobilizes minimum active pressure; pushing into soil mobilizes maximum passive resistance.'
+        )}
+        conventionLabel={t('土質力学：圧縮正（＋）', 'Soil Mech.: Comp. (+)')}
+        points={[
+          t(
+            '土は引張に抵抗できないため、主働係数 $K_a = \\tan^2(45^\\circ - \\phi/2) < 1$、受働係数 $K_p = \\tan^2(45^\\circ + \\phi/2) = 1/K_a > 1$ の関係がある。',
+            'Active coefficient $K_a = \\tan^2(45^\\circ - \\phi/2) < 1$ is always smaller than passive $K_p = \\tan^2(45^\\circ + \\phi/2) = 1/K_a > 1$.'
+          ),
+          t(
+            '砂質土では土圧分布が深さに比例した三角形となり、合力は下から $H/3$ の高さに作用する。',
+            'In cohesionless sand, lateral pressure rises linearly with depth, so the resultant acts at $H/3$ from the base.'
+          ),
+          t(
+            '粘着力 $c > 0$ があると地表面付近の主働土圧計算値が負になるが、引張応力を負担できず亀裂が生じるため引張亀裂深さ $z_0$ 以深のみを積分する。',
+            'Cohesion $c > 0$ produces negative computed active pressure near the surface; soil cracks rather than sustaining tension, so only depth below $z_0$ contributes.'
+          ),
+        ]}
+        fieldTitle={t('擁壁の転倒・滑動照査と根入れ抵抗', 'Retaining-Wall Stability & Embedment')}
+        fieldConnection={t(
+          '重力式擁壁やもたれ式擁壁では、背面の主働土圧 $P_a$ が壁を「倒そう・滑らせよう」とする外力になり、前面の根入れ土の受働土圧 $P_p$ がそれを受け止める抵抗力になる。裏込め砂の摩擦角 $\\phi$ や上載荷重 $q$ の影響が設計断面を左右する。',
+          'In retaining-wall design, backfill active thrust $P_a$ drives sliding and overturning, while front embedment passive resistance $P_p$ helps resist movement. Backfill friction angle $\\phi$ and surface surcharge $q$ directly dictate required wall weight and footing width.'
+        )}
       />
 
       <div className="simulator-grid simulator-workspace">

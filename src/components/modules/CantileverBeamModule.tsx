@@ -11,6 +11,7 @@ import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { SvgMathText } from '../svg/SvgMathText';
 import { UnitHeaderShell } from '../UnitHeaderShell';
+import { StandaloneIntroCard } from '../StandaloneIntroCard';
 import { SimulatorStageCard } from '../SimulatorStageCard';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
 import { buildRoutePath } from '../../utils/router';
@@ -186,6 +187,33 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
         onResetDefaults={() => setInputs(DEFAULT_CANTILEVER)}
         showPrintButton
         onOpenFeedback={onOpenFeedback}
+      />
+
+      <StandaloneIntroCard
+        quickTakeaway={t(
+          '片持ち梁は付け根（固定端）で曲げモーメントが負（上側引張）に最大となり、自由端たわみは $L^3$ に比例して急増する。',
+          'Hogging moment peaks at the fixed root (top tension), and tip deflection grows rapidly with $L^3$.'
+        )}
+        conventionLabel={t('BMD：下側引張正・たわみ下向き正', 'BMD: Tension + · Defl.: Down +')}
+        points={[
+          t(
+            '下向き荷重を受けると上側が引き伸ばされる（負曲げ）ため、日本の規約では BMD は梁の上側に描く。',
+            'Downward loads stretch the top fiber (hogging), so Japanese tension-side BMD is plotted above the beam.'
+          ),
+          t(
+            '先端集中荷重のたわみは $\\delta_{\\max} = PL^3/(3EI)$。スパンが2倍になるとたわみは8倍に跳ね上がる。',
+            'Tip deflection is $\\delta_{\\max} = PL^3/(3EI)$; doubling the span multiplies deflection by 8.'
+          ),
+          t(
+            '断面高さ $h$ は $I = bh^3/12$ で効くため、幅を増やすより桁高を確保する方が圧倒的に剛性に有利。',
+            'Because $I = bh^3/12$, increasing section depth $h$ boosts stiffness far more efficiently than widening $b$.'
+          ),
+        ]}
+        fieldTitle={t('張出し床版・逆T式擁壁・歩道橋庇', 'Bridge Overhangs & Cantilever Retaining Walls')}
+        fieldConnection={t(
+          '道路橋の張出し床版や逆T式擁壁のたて壁は代表的な片持ち構造である。BMD が上側（背面側）に最大となるため、RC 張出し床版では上端筋、擁壁では土圧を受ける背面側の主鉄筋が曲げ抵抗の主役になる。',
+          'Bridge deck overhangs and cantilever retaining-wall stems act as fixed cantilevers. Because tension peaks at the root face (deck top / wall backfill side), primary rebar is placed along that tension face to carry the peak hogging moment.'
+        )}
       />
 
       {/* プリセット */}

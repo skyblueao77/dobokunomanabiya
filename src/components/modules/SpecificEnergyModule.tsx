@@ -13,6 +13,7 @@ import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { SvgMathText } from '../svg/SvgMathText';
 import { UnitHeaderShell } from '../UnitHeaderShell';
+import { StandaloneIntroCard } from '../StandaloneIntroCard';
 import { SimulatorStageCard } from '../SimulatorStageCard';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
 import { HydraulicsNavStrip } from '../hydraulics/HydraulicsNavStrip';
@@ -181,6 +182,33 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
         onResetDefaults={() => setInputs(DEFAULT_ENERGY)}
         showPrintButton
         onOpenFeedback={onOpenFeedback}
+      />
+
+      <StandaloneIntroCard
+        quickTakeaway={t(
+          '同じ流量でも「常流（深く遅い）」と「射流（浅く速い）」の2状態があり、跳水で大きなエネルギー損失 $\\Delta E$ が生じる。',
+          'For the same discharge, subcritical (deep/slow) and supercritical (shallow/fast) depths share energy; jumps dissipate $\\Delta E$.'
+        )}
+        conventionLabel={t('水理学：g=9.80665 · 比エネルギー E', 'Hydraulics: g=9.80665 · Energy E')}
+        points={[
+          t(
+            '比エネルギー $E = h + q^2/(2gh^2)$ が最小になる水深が限界水深 $h_c$（$Fr = 1$）で、単位幅流量 $q$ だけで決まる。',
+            'Minimum specific energy occurs at critical depth $h_c$ ($Fr = 1$), determined solely by unit discharge $q$.'
+          ),
+          t(
+            '射流が常流へ急遷移するとき「跳水」が起き、運動量（比力 $M$）は保存されるが激しい渦でエネルギー $\\Delta E$ が熱・音に散逸する。',
+            'When supercritical flow transitions to subcritical, a hydraulic jump conserves momentum $M$ while dissipating energy $\\Delta E$.'
+          ),
+          t(
+            '河床の段上がりや水路幅の縮窄が限界を超えると、流れが通過できず上流がせき上げられる（チョーキング）。',
+            'Excessive bed steps or channel contractions choke the flow, forcing upstream energy and depth to rise.'
+          ),
+        ]}
+        fieldTitle={t('ダム放流設備・減勢工（スティリングベースン）', 'Dam Spillways & Stilling Basins')}
+        fieldConnection={t(
+          'ダムの余水吐から高速の射流（$Fr \\gg 1$）のまま下流河川に流すと、河床洗掘で堤防や護岸が破壊される。そこで減勢工内に意図的に跳水を発生させてエネルギー $\\Delta E$ を奪い、安全な常流に戻してから放流する。',
+          'Releasing high-speed supercritical flow directly from a dam spillway would severely scour the downstream riverbed. Engineers design stilling basins to force a controlled hydraulic jump, safely dissipating $\\Delta E$ before returning water to tranquil flow.'
+        )}
       />
 
       {/* プリセット */}
