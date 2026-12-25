@@ -248,6 +248,7 @@ export default defineConfig({
         skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true,
+        dontCacheBustURLsMatching: /(?:^|\/)assets\/.+-[A-Za-z0-9_-]{6,}\.(?:js|css|woff2)$/,
         // Precache core shell, shared rolldown runtime, and settings recovery chunk; other lazy chunks cache on demand
         globPatterns: ['assets/index-*.js', 'assets/rolldown-runtime-*.js', 'assets/PortalSettingsPanel-*.js', 'registerSW.js', 'manifest.webmanifest'],
         globIgnores: ['assets/index-*.css', 'og-image.png'],
@@ -370,13 +371,55 @@ export default defineConfig({
                       return null
                     }
                   },
+                  cachedResponseWillBeUsed: async ({ cachedResponse }) => {
+                    if (!cachedResponse) return null;
+                    const cacheApi = (
+                      globalThis as unknown as {
+                        caches?: {
+                          match(
+                            request: string,
+                            options?: { ignoreSearch?: boolean }
+                          ): Promise<Response | undefined>;
+                        };
+                      }
+                    ).caches;
+                    if (!cacheApi) return cachedResponse;
+                    const hasBootableAssets = async (res: Response): Promise<boolean> => {
+                      try {
+                        const html = await res.clone().text();
+                        const match = html.match(/src=["'](\/assets\/index-[^"']+\.js)["']/);
+                        if (!match) return true;
+                        const assetCached = await cacheApi.match(match[1], { ignoreSearch: true });
+                        if (!assetCached) return false;
+                        const runtimeMatch = html.match(
+                          /href=["'](\/assets\/rolldown-runtime-[^"']+\.js)["']/
+                        );
+                        if (runtimeMatch) {
+                          const runtimeCached = await cacheApi.match(runtimeMatch[1], {
+                            ignoreSearch: true,
+                          });
+                          if (!runtimeCached) return false;
+                        }
+                        return true;
+                      } catch {
+                        return true;
+                      }
+                    };
+                    return (await hasBootableAssets(cachedResponse)) ? cachedResponse : null;
+                  },
                   handlerDidError: async ({ request }) => {
                     const cacheApi = (
                       globalThis as unknown as {
                         caches?: {
-                          match(request: string): Promise<Response | undefined>;
+                          match(
+                            request: string,
+                            options?: { ignoreSearch?: boolean }
+                          ): Promise<Response | undefined>;
                           open(name: string): Promise<{
-                            match(request: string): Promise<Response | undefined>;
+                            match(
+                              request: string,
+                              options?: { ignoreSearch?: boolean }
+                            ): Promise<Response | undefined>;
                             keys(): Promise<readonly Request[]>;
                           }>;
                         };
@@ -389,11 +432,15 @@ export default defineConfig({
                         const html = await res.clone().text();
                         const match = html.match(/src=["'](\/assets\/index-[^"']+\.js)["']/);
                         if (!match) return true;
-                        const assetCached = await cacheApi.match(match[1]);
+                        const assetCached = await cacheApi.match(match[1], { ignoreSearch: true });
                         if (!assetCached) return false;
-                        const runtimeMatch = html.match(/href=["'](\/assets\/rolldown-runtime-[^"']+\.js)["']/);
+                        const runtimeMatch = html.match(
+                          /href=["'](\/assets\/rolldown-runtime-[^"']+\.js)["']/
+                        );
                         if (runtimeMatch) {
-                          const runtimeCached = await cacheApi.match(runtimeMatch[1]);
+                          const runtimeCached = await cacheApi.match(runtimeMatch[1], {
+                            ignoreSearch: true,
+                          });
                           if (!runtimeCached) return false;
                         }
                         return true;
@@ -408,11 +455,13 @@ export default defineConfig({
                     } catch {
                       isEnPath = false;
                     }
-                    const enCached = isEnPath ? await cacheApi.match('/en') : undefined;
+                    const enCached = isEnPath
+                      ? await cacheApi.match('/en', { ignoreSearch: true })
+                      : undefined;
                     if (enCached && (await hasBootableAssets(enCached))) {
                       return enCached;
                     }
-                    const rootCached = await cacheApi.match('/');
+                    const rootCached = await cacheApi.match('/', { ignoreSearch: true });
                     if (rootCached && (await hasBootableAssets(rootCached))) {
                       return rootCached;
                     }
@@ -420,7 +469,7 @@ export default defineConfig({
                     const keys = await pageCache.keys();
                     let firstAnyCached: Response | undefined;
                     for (const key of keys) {
-                      const candidate = await pageCache.match(key.url);
+                      const candidate = await pageCache.match(key.url, { ignoreSearch: true });
                       if (!candidate) continue;
                       if (!firstAnyCached) firstAnyCached = candidate;
                       if (await hasBootableAssets(candidate)) {

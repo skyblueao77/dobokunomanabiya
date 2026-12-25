@@ -27,6 +27,7 @@ test.describe('Responsive layout verification across mobile and desktop', () => 
     await expect(structuralBtn).toHaveAttribute('aria-expanded', 'true');
     await menu.getByRole('link', { name: /単純梁/ }).click();
     await expect(page).toHaveURL(/\/unit\/beam-sfd-bmd$/);
+    await waitForPageReady(page, '/unit/beam-sfd-bmd');
 
     // Check SliderInput decimal inputMode & touch range class
     const spanInput = page.getByRole('spinbutton', { name: /スパン長/ });
@@ -53,6 +54,7 @@ test.describe('Responsive layout verification across mobile and desktop', () => 
     await enStructuralBtn.click();
     await menu.getByRole('link', { name: /Simply Supported Beam/ }).click();
     await expect(page).toHaveURL(/\/en\/unit\/beam-sfd-bmd$/);
+    await waitForPageReady(page, '/en/unit/beam-sfd-bmd');
 
     await page.goto('/en/reference', { waitUntil: 'load' });
     await waitForPageReady(page, '/en/reference');

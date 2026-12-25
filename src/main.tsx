@@ -12,7 +12,7 @@ if (
   typeof HTMLElement !== 'undefined' &&
   !Object.prototype.hasOwnProperty.call(HTMLElement.prototype, 'popover')
 ) {
-  import('@oddbird/popover-polyfill');
+  void import('@oddbird/popover-polyfill').catch(() => {});
 }
 
 const rootEl = document.getElementById('root')!;

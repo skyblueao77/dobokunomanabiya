@@ -6,6 +6,7 @@ const CHUNK_ERROR_PATTERNS = [
   'failed to fetch dynamically imported module',
   'importing a module script failed',
   'error loading dynamically imported module',
+  'unable to preload css',
   'is not a valid javascript mime type',
   'chunkloaderror',
   'loading chunk',
@@ -39,8 +40,13 @@ export function isChunkLoadError(error: unknown): boolean {
 export function attemptChunkRecoveryReload(
   storage?: Storage,
   now = Date.now(),
-  reload?: () => void
+  reload?: () => void,
+  isOnline?: boolean
 ): boolean {
+  const online =
+    isOnline ?? (typeof navigator !== 'undefined' ? navigator.onLine !== false : true);
+  if (!online) return false;
+
   const targetStorage =
     storage ?? (typeof window !== 'undefined' ? window.sessionStorage : undefined);
   const doReload =
@@ -82,8 +88,8 @@ export function initChunkErrorRecovery(): () => void {
   };
 
   const onUnhandledRejection = (event: PromiseRejectionEvent) => {
-    if (isChunkLoadError(event.reason)) {
-      attemptChunkRecoveryReload();
+    if (isChunkLoadError(event.reason) && attemptChunkRecoveryReload()) {
+      event.preventDefault();
     }
   };
 

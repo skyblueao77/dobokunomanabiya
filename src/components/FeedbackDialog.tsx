@@ -76,10 +76,18 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
     if (open) {
       if (!dialog.open) {
         dialog.returnValue = '';
-        dialog.showModal();
+        if (typeof dialog.showModal === 'function') {
+          dialog.showModal();
+        } else {
+          dialog.setAttribute('open', '');
+        }
       }
     } else if (dialog.open) {
-      dialog.close();
+      if (typeof dialog.close === 'function') {
+        dialog.close();
+      } else {
+        dialog.removeAttribute('open');
+      }
     }
   }, [open]);
 
@@ -87,7 +95,9 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog || !open) return;
-    if ('closedBy' in HTMLDialogElement.prototype) return;
+    if (typeof HTMLDialogElement !== 'undefined' && 'closedBy' in HTMLDialogElement.prototype) {
+      return;
+    }
 
     const isOutside = (e: PointerEvent) => {
       const r = dialog.getBoundingClientRect();
@@ -99,7 +109,12 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
     };
     const onPointerUp = (e: PointerEvent) => {
       if (pressedOutsideRef.current && !hasDraft && isOutside(e)) {
-        dialog.close('backdrop');
+        if (typeof dialog.close === 'function') {
+          dialog.close('backdrop');
+        } else {
+          dialog.removeAttribute('open');
+          onClose();
+        }
       }
       pressedOutsideRef.current = false;
     };
@@ -110,7 +125,7 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
       dialog.removeEventListener('pointerdown', onPointerDown);
       dialog.removeEventListener('pointerup', onPointerUp);
     };
-  }, [open, hasDraft]);
+  }, [open, hasDraft, onClose]);
 
   const defaultHomePath = buildRoutePath('home', 'all', '', locale);
   const effectiveTargetPath = includeUrl
@@ -254,7 +269,7 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
         }
         onClose();
       }}
-      className="rounded-2xl p-0 shadow-2xl w-[min(94dvw,36rem)] max-h-[90dvh] overflow-y-auto"
+      className="dialog-feedback rounded-2xl p-0 shadow-2xl overflow-y-auto"
     >
       <div className="p-5 sm:p-6 space-y-4">
         <div className="flex items-start justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
@@ -275,7 +290,15 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
           </div>
           <button
             type="button"
-            onClick={() => dialogRef.current?.close('close-btn')}
+            onClick={() => {
+              const dialog = dialogRef.current;
+              if (dialog && typeof dialog.close === 'function') {
+                dialog.close('close-btn');
+              } else {
+                dialog?.removeAttribute('open');
+                onClose();
+              }
+            }}
             aria-label={t('報告ダイアログを閉じる', 'Close feedback dialog')}
             className="interactive-btn app-surface rounded-lg p-2 text-xs font-semibold cursor-pointer shrink-0"
           >
@@ -307,7 +330,15 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
             <div className="flex justify-end">
               <button
                 type="button"
-                onClick={() => dialogRef.current?.close('done')}
+                onClick={() => {
+                  const dialog = dialogRef.current;
+                  if (dialog && typeof dialog.close === 'function') {
+                    dialog.close('done');
+                  } else {
+                    dialog?.removeAttribute('open');
+                    onClose();
+                  }
+                }}
                 className="interactive-btn rounded-lg bg-blue-700 text-white px-4 py-2 text-xs sm:text-sm font-semibold cursor-pointer"
               >
                 {t('学習画面に戻る', 'Return to Simulator')}
@@ -525,7 +556,15 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
               <div className="flex flex-wrap items-center gap-2 ml-auto">
                 <button
                   type="button"
-                  onClick={() => dialogRef.current?.close('cancel')}
+                  onClick={() => {
+                    const dialog = dialogRef.current;
+                    if (dialog && typeof dialog.close === 'function') {
+                      dialog.close('cancel');
+                    } else {
+                      dialog?.removeAttribute('open');
+                      onClose();
+                    }
+                  }}
                   className="interactive-btn app-surface rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold cursor-pointer"
                 >
                   {t('キャンセル', 'Cancel')}

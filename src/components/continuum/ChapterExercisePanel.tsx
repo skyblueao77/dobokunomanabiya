@@ -92,8 +92,16 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
 
   const [difficultyFilter, setDifficultyFilter] = useState<'all' | ExerciseDifficulty>('all');
   const [unsolvedOnly, setUnsolvedOnly] = useState(false);
-  const [highlightedExId, setHighlightedExId] = useState<string | null>(null);
+  const [highlightedExId, setHighlightedExId] = useState<string | null>(() => {
+    const targetExId = parseSafeExerciseIdParam(getSearchParamFromLocation('ex'));
+    return targetExId && exercises.some((item) => item.id === targetExId) ? targetExId : null;
+  });
   const [activeToolId, setActiveToolId] = useState<ToolbarItemId>('all');
+
+  const resolvedHighlightedExId =
+    highlightedExId && exercises.some((item) => item.id === highlightedExId)
+      ? highlightedExId
+      : null;
 
   const toolbarRef = useRef<HTMLDivElement | null>(null);
   const lastScrolledExRef = useRef<string | null>(null);
@@ -126,6 +134,25 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
     ? activeToolId
     : 'all';
 
+  const scrollToExerciseCard = useCallback((targetExId: string, forceScroll: boolean) => {
+    if (
+      typeof window !== 'undefined' &&
+      (forceScroll || lastScrolledExRef.current !== targetExId)
+    ) {
+      lastScrolledExRef.current = targetExId;
+      window.requestAnimationFrame(() => {
+        const card = document.getElementById(`exercise-${targetExId}`);
+        if (card) {
+          const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+          card.scrollIntoView({
+            behavior: reducedMotion ? 'auto' : 'smooth',
+            block: 'start',
+          });
+        }
+      });
+    }
+  }, []);
+
   const applyDeepLinkFromUrl = useCallback(
     (forceScroll = false) => {
       const targetExId = parseSafeExerciseIdParam(getSearchParamFromLocation('ex'));
@@ -136,28 +163,15 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
       setDifficultyFilter('all');
       setUnsolvedOnly(false);
       setHighlightedExId(targetExId);
-      if (
-        typeof window !== 'undefined' &&
-        (forceScroll || lastScrolledExRef.current !== targetExId)
-      ) {
-        lastScrolledExRef.current = targetExId;
-        window.requestAnimationFrame(() => {
-          const card = document.getElementById(`exercise-${targetExId}`);
-          if (card) {
-            const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-            card.scrollIntoView({
-              behavior: reducedMotion ? 'auto' : 'smooth',
-              block: 'start',
-            });
-          }
-        });
-      }
+      scrollToExerciseCard(targetExId, forceScroll);
     },
-    [exercises]
+    [exercises, scrollToExerciseCard]
   );
 
   useEffect(() => {
-    applyDeepLinkFromUrl(false);
+    if (resolvedHighlightedExId) {
+      scrollToExerciseCard(resolvedHighlightedExId, false);
+    }
     const onUrlChange = () => {
       applyDeepLinkFromUrl(true);
     };
@@ -167,7 +181,7 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
       window.removeEventListener('popstate', onUrlChange);
       window.removeEventListener('hashchange', onUrlChange);
     };
-  }, [applyDeepLinkFromUrl]);
+  }, [applyDeepLinkFromUrl, resolvedHighlightedExId, scrollToExerciseCard]);
 
   const visibleExercises = useMemo(() => {
     return exercises.filter((ex) => {
@@ -523,7 +537,7 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
             const inputId = `ans-${ex.id}`;
             const errId = `err-${ex.id}`;
             const isInvalid = sub.status === 'incorrect' || sub.status === 'invalid-input';
-            const isHighlighted = highlightedExId === ex.id;
+            const isHighlighted = resolvedHighlightedExId === ex.id;
             const exNumber = exercises.findIndex((item) => item.id === ex.id) + 1;
 
             return (

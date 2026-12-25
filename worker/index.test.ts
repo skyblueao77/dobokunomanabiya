@@ -258,6 +258,26 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
         '/en/nonexistent-page',
         '/en/404.html',
       ]);
+
+      fetchedPaths.length = 0;
+      const staleJsRes = await worker.fetch(
+        new Request(`${PROD_ORIGIN}/assets/stale-chunk-abc.js`),
+        mockEnv
+      );
+      expect(staleJsRes.status).toBe(404);
+      expect(staleJsRes.headers.get('Content-Type')).toBe('text/plain; charset=utf-8');
+      expect(staleJsRes.headers.get('Cache-Control')).toBe('no-store');
+      expectBaseSecurityHeaders(staleJsRes);
+      expect(fetchedPaths).toEqual(['/assets/stale-chunk-abc.js']);
+
+      fetchedPaths.length = 0;
+      const missingCssRes = await worker.fetch(
+        new Request(`${PROD_ORIGIN}/styles/missing.css`),
+        mockEnv
+      );
+      expect(missingCssRes.status).toBe(404);
+      expect(missingCssRes.headers.get('Content-Type')).toBe('text/plain; charset=utf-8');
+      expect(fetchedPaths).toEqual(['/styles/missing.css']);
     } finally {
       (globalThis as { HTMLRewriter?: unknown }).HTMLRewriter = originalRewriter;
     }

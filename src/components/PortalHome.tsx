@@ -187,28 +187,28 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                   ? getSubjectDescription(selectedSubjectInfo, locale)
                   : seoHomeCatalog.home.lead)}
             </p>
-            <div className="no-scrollbar flex flex-nowrap md:flex-wrap items-center gap-1.5 sm:gap-2 overflow-x-auto pt-0.5 text-[11px] sm:text-xs app-text-muted">
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 pt-0.5 text-[11px] sm:text-xs app-text-muted">
               {(!selectedSubjectInfo || selectedSubjectInfo.id === 'soil') && (
-                <span className="app-surface-subtle rounded-md px-2 sm:px-2.5 py-0.5 sm:py-1 font-medium shrink-0 whitespace-nowrap">
+                <span className="app-surface-subtle rounded-md px-2 sm:px-2.5 py-0.5 sm:py-1 font-medium max-w-full">
                   {t('土質力学：圧縮正（＋）', 'Soil Mechanics: Compression (+)')}
                 </span>
               )}
               {(!selectedSubjectInfo || selectedSubjectInfo.id === 'structural') && (
-                <span className="app-surface-subtle rounded-md px-2 sm:px-2.5 py-0.5 sm:py-1 font-medium shrink-0 whitespace-nowrap">
+                <span className="app-surface-subtle rounded-md px-2 sm:px-2.5 py-0.5 sm:py-1 font-medium max-w-full">
                   {t('BMD：下側引張正', 'BMD: Tension-Side Positive')}
                 </span>
               )}
               {selectedSubjectInfo?.id === 'hydraulics' && (
-                <span className="app-surface-subtle rounded-md px-2 sm:px-2.5 py-0.5 sm:py-1 font-medium shrink-0 whitespace-nowrap">
+                <span className="app-surface-subtle rounded-md px-2 sm:px-2.5 py-0.5 sm:py-1 font-medium max-w-full">
                   {t('水理学：g = 9.80665 m/s²・下り勾配正', 'Hydraulics: g = 9.80665 m/s² · downward slope (+)')}
                 </span>
               )}
               {selectedSubjectInfo?.id === 'math-programming' && (
-                <span className="app-surface-subtle rounded-md px-2 sm:px-2.5 py-0.5 sm:py-1 font-medium shrink-0 whitespace-nowrap">
+                <span className="app-surface-subtle rounded-md px-2 sm:px-2.5 py-0.5 sm:py-1 font-medium max-w-full">
                   {t('数理計画：双対性・凸最適化・感度分析', 'Optimization: Duality · Convexity · Sensitivity')}
                 </span>
               )}
-              <span className="app-surface-subtle rounded-md px-2 sm:px-2.5 py-0.5 sm:py-1 font-medium shrink-0 whitespace-nowrap">
+              <span className="app-surface-subtle rounded-md px-2 sm:px-2.5 py-0.5 sm:py-1 font-medium max-w-full">
                 {selectedSubjectInfo
                   ? isEn
                     ? `${LEARNING_UNITS.filter((u) => u.subjectId === selectedSubjectInfo.id).length} Units in Subject · Free`

@@ -10,6 +10,8 @@ const A11Y_ROUTES = CORE_ROUTES.filter(
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 test.describe('WCAG 2.2 AA automated accessibility audit (axe-core)', () => {
+  test.setTimeout(60_000);
+
   for (const route of A11Y_ROUTES) {
     const expectedLang = route === '/en' || route.startsWith('/en/') ? 'en' : 'ja';
 

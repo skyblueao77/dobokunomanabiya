@@ -29,20 +29,59 @@ export async function waitForLayout(page: Page) {
 }
 
 export async function expandAllHintsAndSteps(page: Page) {
-  const hintButtons = page.locator(
-    'button:has-text("ヒントを見る"), button:has-text("Show hint")'
-  );
-  const hintCount = await hintButtons.count();
-  for (let i = 0; i < hintCount; i++) {
-    await hintButtons.first().click();
+  const labels = ['ヒントを見る', 'Show hint', 'ステップ解説を見る', 'Show step-by-step'];
+  const countVisibleUnexpanded = () =>
+    page.evaluate((targets) => {
+      const isHidden = (el: Element | null): boolean => {
+        let cur: Element | null = el;
+        while (cur && cur !== document.body) {
+          if (cur.hasAttribute('hidden')) return true;
+          const style = getComputedStyle(cur);
+          if (style.display === 'none' || style.visibility === 'hidden') return true;
+          cur = cur.parentElement;
+        }
+        return false;
+      };
+      let count = 0;
+      for (const btn of document.querySelectorAll('button')) {
+        if (btn.disabled || isHidden(btn)) continue;
+        const text = btn.textContent ?? '';
+        if (targets.some((t) => text.includes(t))) count += 1;
+      }
+      return count;
+    }, labels);
+
+  for (let pass = 0; pass < 4; pass++) {
+    const clicked = await page.evaluate((targets) => {
+      const isHidden = (el: Element | null): boolean => {
+        let cur: Element | null = el;
+        while (cur && cur !== document.body) {
+          if (cur.hasAttribute('hidden')) return true;
+          const style = getComputedStyle(cur);
+          if (style.display === 'none' || style.visibility === 'hidden') return true;
+          cur = cur.parentElement;
+        }
+        return false;
+      };
+      const buttons = Array.from(document.querySelectorAll('button')).filter((btn) => {
+        if (btn.disabled || isHidden(btn)) return false;
+        const text = btn.textContent ?? '';
+        return targets.some((t) => text.includes(t));
+      });
+      for (const btn of buttons) {
+        btn.click();
+      }
+      return buttons.length;
+    }, labels);
+
+    if (clicked === 0) break;
+    await waitForLayout(page);
   }
-  const stepButtons = page.locator(
-    'button:has-text("ステップ解説を見る"), button:has-text("Show step-by-step")'
-  );
-  const stepCount = await stepButtons.count();
-  for (let i = 0; i < stepCount; i++) {
-    await stepButtons.first().click();
-  }
+
+  expect(
+    await countVisibleUnexpanded(),
+    'Visible unexpanded hint/step buttons remain after expandAllHintsAndSteps'
+  ).toBe(0);
 }
 
 export async function scanNotationViolations(page: Page, contextLabel: string): Promise<string[]> {
