@@ -136,8 +136,8 @@
         },
         {
           "name": "Coulomb Criterion & Triaxial Stress Invariants",
-          "formula": "τf = c + σ tanφ, p′ = (σ′a + 2σ′r)/3, q = σa − σr",
-          "tex": "\\tau_f = c + \\sigma\\tan\\phi,\\quad p' = \\frac{\\sigma'_a + 2\\sigma'_r}{3},\\quad q = \\sigma_a - \\sigma_r",
+          "formula": "τf = c′ + σ′ tanφ′, p′ = (σ′a + 2σ′r)/3, q = σa − σr",
+          "tex": "\\tau_f = c' + \\sigma'\\tan\\phi',\\quad p' = \\frac{\\sigma'_a + 2\\sigma'_r}{3},\\quad q = \\sigma_a - \\sigma_r",
           "meaning": "Tracking effective mean stress p′ and deviator stress q traces the effective stress path on the p′−q plane.",
           "meaningMath": "Tracking effective mean stress $p'$ and deviator stress $q$ traces the effective stress path on the $p'-q$ plane."
         },
@@ -188,8 +188,8 @@
         },
         {
           "name": "Effective Stress & Mohr–Coulomb Envelope",
-          "formula": "σ' = σ − u, τf = c + σ' tanφ, θf = 45° + φ/2",
-          "tex": "\\sigma' = \\sigma - u,\\quad \\tau_f = c + \\sigma'\\tan\\phi,\\quad \\theta_f = 45^\\circ + \\frac{\\phi}{2}",
+          "formula": "σ′ = σ − u, τf = c′ + σ′ tanφ′, θf = 45° + φ′/2",
+          "tex": "\\sigma' = \\sigma - u,\\quad \\tau_f = c' + \\sigma'\\tan\\phi',\\quad \\theta_f = 45^\\circ + \\frac{\\phi'}{2}",
           "meaning": "Increasing pore pressure u shifts the effective stress circle leftward toward the failure envelope.",
           "meaningMath": "Increasing pore pressure $u$ shifts the effective stress circle leftward toward the failure envelope."
         }
@@ -197,7 +197,7 @@
       "learningObjectives": [
         "Connect physical plane angle θ to the 2θ angle on Mohr's circle",
         "Understand leftward circle translation with pore water pressure u and liquefaction/consolidation behavior",
-        "Compute critical failure plane orientation θf = 45° + φ/2 from cohesion c and friction angle φ"
+        "Compute critical failure plane orientation θf = 45° + φ′/2 from effective strength parameters c′ and φ′ (or total c and φ)"
       ]
     },
     "rankine-earth-pressure": {

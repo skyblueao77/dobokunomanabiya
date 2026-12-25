@@ -317,7 +317,7 @@ export const Ch3DirectShear: React.FC<StandardChapterProps> = ({
           <SliderInput
             label={t('初期垂直応力', 'Initial normal stress')}
             symbol="σ₀"
-            symbolTex="\\sigma_0"
+            symbolTex="\sigma_0"
             unit="kPa"
             value={sigma0Kpa}
             min={50}
@@ -328,7 +328,7 @@ export const Ch3DirectShear: React.FC<StandardChapterProps> = ({
           <SliderInput
             label={t('限界状態摩擦角', 'Critical state friction angle')}
             symbol="φcv"
-            symbolTex="\\phi_{cv}"
+            symbolTex="\phi_{cv}"
             unit="°"
             value={phiCvDeg}
             min={24}
@@ -350,7 +350,7 @@ export const Ch3DirectShear: React.FC<StandardChapterProps> = ({
           <SliderInput
             label={t('せん断変位', 'Shear displacement')}
             symbol="δ"
-            symbolTex="\\delta"
+            symbolTex="\delta"
             unit="mm"
             value={deltaMm}
             min={0}

@@ -211,9 +211,13 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
               {t('モール・クーロンの破壊規準', 'Mohr–Coulomb Failure Criterion')}
             </div>
             <SliderInput
-              label={t('粘着力', 'Cohesion')}
-              symbol="c"
-              symbolTex="c"
+              label={
+                inputs.useEffectiveStress
+                  ? t('有効粘着力', 'Effective Cohesion')
+                  : t('粘着力', 'Cohesion')
+              }
+              symbol={inputs.useEffectiveStress ? "c′" : 'c'}
+              symbolTex={inputs.useEffectiveStress ? "c'" : 'c'}
               unit="kPa"
               value={inputs.c}
               min={0}
@@ -222,9 +226,13 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
               onChange={(v) => updateField('c', v)}
             />
             <SliderInput
-              label={t('内部摩擦角', 'Internal Friction Angle')}
-              symbol="φ"
-              symbolTex="\phi"
+              label={
+                inputs.useEffectiveStress
+                  ? t('有効内部摩擦角', 'Effective Friction Angle')
+                  : t('内部摩擦角', 'Internal Friction Angle')
+              }
+              symbol={inputs.useEffectiveStress ? "φ′" : 'φ'}
+              symbolTex={inputs.useEffectiveStress ? "\\phi'" : '\\phi'}
               unit="°"
               value={inputs.phi}
               min={0}
@@ -316,10 +324,17 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
                   {result.isTensionLoss ? (
                     <p className="text-red-700 dark:text-red-300">
                       <MathText
-                        text={t(
-                          `$${inputs.useEffectiveStress ? "C'" : 'C'}\\sin\\phi + c\\cos\\phi \\le 0$ のためせん断強さを喪失しています（$R_f = 0$ kPa）。`,
-                          `$${inputs.useEffectiveStress ? "C'" : 'C'}\\sin\\phi + c\\cos\\phi \\le 0$, so shear strength is lost ($R_f = 0$ kPa).`
-                        )}
+                        text={
+                          inputs.useEffectiveStress
+                            ? t(
+                                "$C'\\sin\\phi' + c'\\cos\\phi' \\le 0$ のためせん断強さを喪失しています（$R_f = 0$ kPa）。",
+                                "$C'\\sin\\phi' + c'\\cos\\phi' \\le 0$, so shear strength is lost ($R_f = 0$ kPa)."
+                              )
+                            : t(
+                                '$C\\sin\\phi + c\\cos\\phi \\le 0$ のためせん断強さを喪失しています（$R_f = 0$ kPa）。',
+                                '$C\\sin\\phi + c\\cos\\phi \\le 0$, so shear strength is lost ($R_f = 0$ kPa).'
+                              )
+                        }
                       />
                     </p>
                   ) : (

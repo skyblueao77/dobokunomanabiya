@@ -1295,6 +1295,8 @@
 .portal-h1 {
   font-size: clamp(1.25rem, 1.05rem + 1vw, 1.75rem);
   line-height: 1.25;
+  word-break: auto-phrase;
+  text-wrap: balance;
 }
 
 /* Native <details> summary marker cleanup */

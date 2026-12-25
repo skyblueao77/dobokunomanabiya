@@ -79,6 +79,21 @@ function getSignConvention(subjectId, format, isEn) {
   return entry[format][isEn ? 'en' : 'ja'];
 }
 
+function formatDurationLabel(isoDuration, isEn) {
+  const match = /^PT(?:(\d+)H)?(?:(\d+)M)?$/i.exec(String(isoDuration ?? '').trim());
+  if (!match) return String(isoDuration ?? '');
+  const totalMinutes = (Number(match[1] ?? 0) * 60) + Number(match[2] ?? 0);
+  if (totalMinutes <= 0) return String(isoDuration ?? '');
+  if (isEn) {
+    if (totalMinutes >= 60 && totalMinutes % 60 === 0) {
+      const h = totalMinutes / 60;
+      return `${h} ${h === 1 ? 'hr' : 'hrs'}`;
+    }
+    return `${totalMinutes} min`;
+  }
+  return `約${totalMinutes}分`;
+}
+
 function resolveGitLastModForPaths(relPaths, fallbackDate) {
   const existing = relPaths.filter((p) => fs.existsSync(path.join(rootDir, p)));
   const args =
@@ -309,7 +324,7 @@ function buildDescriptorsForLocale(locale, catalog, buildRouteSeoData) {
       </header>
       <main id="main-content" class="mx-auto max-w-7xl px-4 sm:px-6 py-6 space-y-6">
         <aside aria-label="${isEn ? 'Important notice on study-aid-only use and content verification' : '学習補助専用および内容の正確性に関する重要なお知らせ'}" class="app-notice-banner rounded-xl px-4 py-3 text-xs sm:text-sm leading-relaxed">
-          <p><strong class="app-notice-accent">${isEn ? 'Ongoing Verification' : '継続検証中'}</strong>：${isEn ? 'Content and calculation results may contain errors or simplifications. Educational study aid only; never use for engineering design or construction.' : '掲載内容・計算結果には誤りやモデルの単純化が含まれる可能性があります。教育・学習補助専用とし、実務設計・施工・意思決定には使用しないでください。'}</p>
+          <p><strong class="app-notice-accent">${isEn ? 'Ongoing Verification' : '継続検証中'}</strong>${isEn ? ': Content and calculation results may contain errors or simplifications. Educational study aid only; never use for engineering design or construction.' : '：掲載内容・計算結果には誤りやモデルの単純化が含まれる可能性があります。教育・学習補助専用とし、実務設計・施工・意思決定には使用しないでください。'}</p>
         </aside>
         <article class="app-surface rounded-xl p-6 space-y-4">
           <h1 class="text-xl sm:text-2xl font-bold">${escapeHtml(uMeta.h1)}</h1>
@@ -318,8 +333,8 @@ function buildDescriptorsForLocale(locale, catalog, buildRouteSeoData) {
             <p class="text-sm app-text-muted">${escapeHtml(seo.description)}</p>
           </section>
           <p class="text-sm app-text-muted">${escapeHtml(uMeta.lead)}</p>
-          <p class="text-xs app-text-muted"><strong>${isEn ? 'Sign Convention' : '採用符号規約'}</strong>：${escapeHtml(signConvention)}</p>
-          <p class="text-xs app-text-muted">${isEn ? 'Level' : '対象水準'}：${escapeHtml(uMeta.educationalLevel)} ｜ ${isEn ? 'Est. Time' : '所要目安'}：${escapeHtml(uMeta.timeRequired)} ｜ Markdown：<a href="${escapeHtml(uMeta.markdownPath)}">${escapeHtml(uMeta.markdownPath)}</a></p>
+          <p class="text-xs app-text-muted"><strong>${isEn ? 'Sign Convention' : '採用符号規約'}</strong>${isEn ? ': ' : '：'}${escapeHtml(signConvention)}</p>
+          <p class="text-xs app-text-muted">${isEn ? `Level: ${escapeHtml(uMeta.educationalLevel)} | Est. Time: ${escapeHtml(formatDurationLabel(uMeta.timeRequired, true))} | Markdown: ` : `対象水準：${escapeHtml(uMeta.educationalLevel)} ｜ 所要目安：${escapeHtml(formatDurationLabel(uMeta.timeRequired, false))} ｜ Markdown：`}<a href="${escapeHtml(uMeta.markdownPath)}">${escapeHtml(uMeta.markdownPath)}</a></p>
           <section class="space-y-2">
             <h2 class="text-base font-bold">${isEn ? 'Learning Objectives' : '学習目標'}</h2>
             <ul class="list-disc pl-5 space-y-1 text-sm app-text-muted">
@@ -716,7 +731,7 @@ function generateUnitMarkdown(locale, unitId, uMeta) {
 - Site: [${catalog.siteName}](${homeUrl})
 - Subject: [${sMeta.name}](${siteUrl}${sMeta.path})
 - Interactive Simulator: ${siteUrl}${uMeta.path}
-- Level: ${uMeta.educationalLevel} / Est. Time: ${uMeta.timeRequired}
+- Level: ${uMeta.educationalLevel} / Est. Time: ${formatDurationLabel(uMeta.timeRequired, true)}
 - Sign Convention: ${signConvention}
 - Disclaimer: Educational study aid undergoing ongoing verification. Never use for practical engineering design, construction, or operational decisions.
 
@@ -741,7 +756,7 @@ ${relatedMd}
 - サイト: [${catalog.siteName}](${homeUrl})
 - 科目: [${sMeta.name}（${sMeta.englishName}）](${siteUrl}${sMeta.path})
 - インタラクティブ画面: ${siteUrl}${uMeta.path}
-- 対象水準: ${uMeta.educationalLevel} / 所要目安: ${uMeta.timeRequired}
+- 対象水準: ${uMeta.educationalLevel} / 所要目安: ${formatDurationLabel(uMeta.timeRequired, false)}
 - 採用符号規約: ${signConvention}
 - 注記: 教育・学習補助専用のツールです（継続検証中）。実務設計・施工・意思決定への利用は禁止しています。
 

@@ -258,8 +258,8 @@
         },
         {
           "name": "Terzaghi Effective Stress & Mohr–Coulomb Failure",
-          "formula": "σ' = σ − u, τf = c + σ' tanφ",
-          "tex": "\\sigma' = \\sigma - u,\\quad \\tau_f = c + \\sigma'\\tan\\phi",
+          "formula": "σ′ = σ − u, τf = c′ + σ′ tanφ′",
+          "tex": "\\sigma' = \\sigma - u,\\quad \\tau_f = c' + \\sigma'\\tan\\phi'",
           "meaning": "Effective stress σ' = σ − u after subtracting pore water pressure u governs soil strength and deformation.",
           "meaningMath": "Effective stress $\\sigma' = \\sigma - u$ after subtracting pore water pressure $u$ governs soil strength and deformation."
         },

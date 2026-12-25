@@ -276,7 +276,7 @@ export const EnergyCh4CastiglianoEnergy: React.FC<StandardChapterProps> = ({
             <SliderInput
               label={t('試行ローラー反力', 'Trial Roller Reaction')}
               symbol="RBtrial"
-              symbolTex="R_{B,\\text{trial}}"
+              symbolTex="R_{B,\text{trial}}"
               unit="kN"
               value={safeTrial}
               min={0}

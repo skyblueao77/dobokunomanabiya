@@ -397,7 +397,7 @@ export const Ch4TriaxialShear: React.FC<StandardChapterProps> = ({
           <SliderInput
             label={t('有効内部摩擦角', 'Effective friction angle')}
             symbol="φ′"
-            symbolTex="\\phi'"
+            symbolTex="\phi'"
             unit="°"
             value={phiPrimeDeg}
             min={20}

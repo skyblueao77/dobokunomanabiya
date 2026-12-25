@@ -181,7 +181,7 @@ export const PipeCh2DarcyMoody: React.FC<StandardChapterProps> = ({
               <span className="font-bold">{Math.round(res.reynoldsNumber).toLocaleString()}</span>
             </div>
             <div className="flex justify-between">
-              <span className="app-text-muted"><MathText text="$\\varepsilon/D$:" /></span>
+              <span className="app-text-muted"><MathText text="$\varepsilon/D$:" /></span>
               <span className="font-bold">{res.relativeRoughness.toExponential(2)}</span>
             </div>
             <div className="flex justify-between">

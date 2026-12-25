@@ -136,8 +136,8 @@
         },
         {
           "name": "クーロンの破壊規準と三軸応力パラメータ",
-          "formula": "τf = c + σ tanφ, p′ = (σ′a + 2σ′r)/3, q = σa − σr",
-          "tex": "\\tau_f = c + \\sigma\\tan\\phi,\\quad p' = \\frac{\\sigma'_a + 2\\sigma'_r}{3},\\quad q = \\sigma_a - \\sigma_r",
+          "formula": "τf = c′ + σ′ tanφ′, p′ = (σ′a + 2σ′r)/3, q = σa − σr",
+          "tex": "\\tau_f = c' + \\sigma'\\tan\\phi',\\quad p' = \\frac{\\sigma'_a + 2\\sigma'_r}{3},\\quad q = \\sigma_a - \\sigma_r",
           "meaning": "有効応力と軸差応力 q を用いることで p′−q 平面上の有効応力経路を厳密に追跡できます。",
           "meaningMath": "有効応力と軸差応力 $q$ を用いることで $p' - q$ 平面上の有効応力経路を厳密に追跡できます。"
         },
@@ -188,8 +188,8 @@
         },
         {
           "name": "有効応力とモール・クーロンの破壊包絡線",
-          "formula": "σ' = σ − u, τf = c + σ' tanφ, θf = 45° + φ/2",
-          "tex": "\\sigma' = \\sigma - u,\\quad \\tau_f = c + \\sigma'\\tan\\phi,\\quad \\theta_f = 45^\\circ + \\frac{\\phi}{2}",
+          "formula": "σ′ = σ − u, τf = c′ + σ′ tanφ′, θf = 45° + φ′/2",
+          "tex": "\\sigma' = \\sigma - u,\\quad \\tau_f = c' + \\sigma'\\tan\\phi',\\quad \\theta_f = 45^\\circ + \\frac{\\phi'}{2}",
           "meaning": "間隙水圧 u が増加すると円が左へ移動して包絡線に近づき、せん断破壊に至りやすくなります。",
           "meaningMath": "間隙水圧 $u$ が増加すると円が左へ移動して包絡線に近づき、せん断破壊に至りやすくなります。"
         }
@@ -197,7 +197,7 @@
       "learningObjectives": [
         "実空間の角度回転 θ とモール円上の角度回転 2θ の対応関係の理解",
         "間隙水圧 u による有効応力円の平行移動と液状化・圧密の直感的把握",
-        "粘着力 c・内部摩擦角 φ から理論すべり面角 θf = 45° + φ/2 を導出する手順の習得"
+        "有効応力定数 c′・φ′（全応力解析では c・φ）から理論すべり面角 θf = 45° + φ′/2 を導出する手順の習得"
       ]
     },
     "rankine-earth-pressure": {
