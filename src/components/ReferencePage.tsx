@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, Calculator, MessageSquareWarning, Printer, Scale } from 'lucide-react';
-import { getSeoUnitsCatalog, type SeoUnitsCatalog } from '../data/seoUnitsData';
+import { getSeoUnitsCatalog, type SeoKeyFormula, type SeoUnitsCatalog } from '../data/seoUnitsData';
 import {
   LEARNING_UNITS,
   SUBJECTS,
@@ -8,7 +8,7 @@ import {
   getUnitSubtitle,
   type UnitId,
 } from '../data/curriculum';
-import { buildRoutePath, isPlainLeftClick } from '../utils/router';
+import { buildRoutePath, handleSpaLinkClick } from '../utils/router';
 import { useI18n, type Locale } from '../utils/i18n';
 import { MathFormula } from './MathFormula';
 import { MathText } from './MathText';
@@ -134,14 +134,6 @@ function getConverterDefs(
   };
 }
 
-type CatalogKeyFormula = {
-  name: string;
-  formula: string;
-  tex?: string;
-  meaning: string;
-  meaningMath?: string;
-};
-
 function getRepresentativeFormulaForUnit(
   seoUnitsCatalog: SeoUnitsCatalog,
   unitId: UnitId,
@@ -154,7 +146,7 @@ function getRepresentativeFormulaForUnit(
   const unitSeo = (
     seoUnitsCatalog.units as Record<
       string,
-      { shortTitle?: string; keyFormulas?: CatalogKeyFormula[] } | undefined
+      { shortTitle?: string; keyFormulas?: SeoKeyFormula[] } | undefined
     >
   )[unitId];
   const first = unitSeo?.keyFormulas?.[0];
@@ -504,12 +496,7 @@ export const ReferencePage: React.FC<ReferencePageProps> = ({
                     </span>
                     <a
                       href={unitPath}
-                      onClick={(e) => {
-                        if (isPlainLeftClick(e)) {
-                          e.preventDefault();
-                          onOpenUnit(unit.id);
-                        }
-                      }}
+                      onClick={(e) => handleSpaLinkClick(e, () => onOpenUnit(unit.id))}
                       className="inline-flex items-center gap-1 text-[var(--accent-color)] font-semibold hover:underline no-print"
                     >
                       {t('シミュレーターを開く', 'Open Simulator')}

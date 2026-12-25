@@ -1,28 +1,13 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import { Check, Share2, AlertCircle } from 'lucide-react';
 import { useI18n } from '../utils/i18n';
+import { useClipboardCopy } from '../utils/clipboard';
 
 interface CopyShareButtonProps {
   getTextToCopy: () => string;
   label?: string;
   ariaLabel?: string;
   compact?: boolean;
-}
-
-function legacyCopy(text: string): boolean {
-  const previousFocus =
-    document.activeElement instanceof HTMLElement ? document.activeElement : null;
-  const field = Object.assign(document.createElement('textarea'), { value: text });
-  field.setAttribute('readonly', '');
-  field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
-  document.body.append(field);
-  field.select();
-  try {
-    return document.execCommand('copy');
-  } finally {
-    field.remove();
-    previousFocus?.focus({ preventScroll: true });
-  }
 }
 
 export const CopyShareButton: React.FC<CopyShareButtonProps> = ({
@@ -33,42 +18,13 @@ export const CopyShareButton: React.FC<CopyShareButtonProps> = ({
 }) => {
   const { t } = useI18n();
   const resolvedLabel = label ?? t('条件リンクをコピー', 'Copy Link');
-  const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
-  const [liveMessage, setLiveMessage] = useState('');
-  const timerRef = useRef<number | null>(null);
-  const lastAnnouncementRef = useRef('');
+  const { status, liveMessage, copy } = useClipboardCopy({ resetMs: 2200 });
 
-  useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  const handleCopy = async () => {
-    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    const text = getTextToCopy();
-    let ok = false;
-    try {
-      await navigator.clipboard.writeText(text);
-      ok = true;
-    } catch {
-      ok = legacyCopy(text);
-    }
-
-    setStatus(ok ? 'copied' : 'failed');
-    let msg = ok
-      ? t('URLをコピーしました', 'URL copied')
-      : t('コピーに失敗しました', 'Copy failed');
-    if (msg === lastAnnouncementRef.current) {
-      msg += '\u00A0';
-    }
-    lastAnnouncementRef.current = msg;
-    setLiveMessage(msg);
-
-    timerRef.current = window.setTimeout(() => {
-      setStatus('idle');
-      setLiveMessage('');
-    }, 2200);
+  const handleCopy = () => {
+    void copy(getTextToCopy(), {
+      success: t('URLをコピーしました', 'URL copied'),
+      failure: t('コピーに失敗しました', 'Copy failed'),
+    });
   };
 
   return (

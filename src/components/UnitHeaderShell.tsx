@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import type { SubjectThemeKey } from '../data/subjectCatalog';
 import type { UnitId } from '../data/unitRegistry';
-import { buildRoutePath, isPlainLeftClick } from '../utils/router';
+import { buildRoutePath, handleSpaLinkClick } from '../utils/router';
 import { useI18n } from '../utils/i18n';
 import type { FeedbackContext } from '../utils/feedback';
 import { CopyShareButton } from './CopyShareButton';
@@ -60,12 +60,7 @@ export const UnitHeaderShell: React.FC<UnitHeaderShellProps> = ({
         <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 no-print">
           <a
             href={buildRoutePath('home', 'all', '', locale)}
-            onClick={(e) => {
-              if (isPlainLeftClick(e)) {
-                e.preventDefault();
-                onBackToPortal();
-              }
-            }}
+            onClick={(e) => handleSpaLinkClick(e, onBackToPortal)}
             className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -77,12 +72,7 @@ export const UnitHeaderShell: React.FC<UnitHeaderShellProps> = ({
           {secondaryLink && (
             <a
               href={secondaryLink.href}
-              onClick={(e) => {
-                if (isPlainLeftClick(e)) {
-                  e.preventDefault();
-                  secondaryLink.onClick();
-                }
-              }}
+              onClick={(e) => handleSpaLinkClick(e, secondaryLink.onClick)}
               className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:underline cursor-pointer"
             >
               {secondaryLink.label}

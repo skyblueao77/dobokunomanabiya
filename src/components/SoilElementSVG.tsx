@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { type MohrInputs, type MohrResult } from '../utils/mohrPhysics';
 import { useI18n } from '../utils/i18n';
 import { MathText } from './MathText';
@@ -11,6 +11,9 @@ interface SoilElementSVGProps {
 
 export const SoilElementSVG: React.FC<SoilElementSVGProps> = ({ inputs, result }) => {
   const { t } = useI18n();
+  const uid = useId();
+  const arrowBlueId = `${uid}-arrow-blue`;
+  const arrowTealId = `${uid}-arrow-teal`;
   const s1Label = inputs.useEffectiveStress
     ? `σ'_1=${result.activeSigma1}`
     : `σ_1=${result.activeSigma1}`;
@@ -51,7 +54,7 @@ export const SoilElementSVG: React.FC<SoilElementSVGProps> = ({ inputs, result }
         >
           <defs>
             <marker
-              id="arrow-blue"
+              id={arrowBlueId}
               viewBox="0 0 10 10"
               refX="8"
               refY="5"
@@ -62,7 +65,7 @@ export const SoilElementSVG: React.FC<SoilElementSVGProps> = ({ inputs, result }
               <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diagram-blue)" />
             </marker>
             <marker
-              id="arrow-teal"
+              id={arrowTealId}
               viewBox="0 0 10 10"
               refX="8"
               refY="5"
@@ -93,7 +96,7 @@ export const SoilElementSVG: React.FC<SoilElementSVGProps> = ({ inputs, result }
             y2="54"
             stroke="var(--diagram-blue)"
             strokeWidth="2.5"
-            markerEnd="url(#arrow-blue)"
+            markerEnd={`url(#${arrowBlueId})`}
           />
           <line
             x1="130"
@@ -102,7 +105,7 @@ export const SoilElementSVG: React.FC<SoilElementSVGProps> = ({ inputs, result }
             y2="166"
             stroke="var(--diagram-blue)"
             strokeWidth="2.5"
-            markerEnd="url(#arrow-blue)"
+            markerEnd={`url(#${arrowBlueId})`}
           />
           <SvgMathText
             x="130"
@@ -119,7 +122,7 @@ export const SoilElementSVG: React.FC<SoilElementSVGProps> = ({ inputs, result }
             y2="110"
             stroke="var(--diagram-blue)"
             strokeWidth="2.5"
-            markerEnd="url(#arrow-blue)"
+            markerEnd={`url(#${arrowBlueId})`}
           />
           <line
             x1="224"
@@ -128,7 +131,7 @@ export const SoilElementSVG: React.FC<SoilElementSVGProps> = ({ inputs, result }
             y2="110"
             stroke="var(--diagram-blue)"
             strokeWidth="2.5"
-            markerEnd="url(#arrow-blue)"
+            markerEnd={`url(#${arrowBlueId})`}
           />
           <SvgMathText
             x="18"
@@ -158,7 +161,7 @@ export const SoilElementSVG: React.FC<SoilElementSVGProps> = ({ inputs, result }
               y2="103"
               stroke="var(--diagram-teal)"
               strokeWidth="2"
-              markerEnd="url(#arrow-teal)"
+              markerEnd={`url(#${arrowTealId})`}
             />
             <line
               x1="130"
@@ -167,7 +170,7 @@ export const SoilElementSVG: React.FC<SoilElementSVGProps> = ({ inputs, result }
               y2="106"
               stroke="var(--diagram-teal)"
               strokeWidth="2"
-              markerEnd="url(#arrow-teal)"
+              markerEnd={`url(#${arrowTealId})`}
             />
           </g>
 

@@ -25,7 +25,7 @@ const GvfCh3Computation = lazy(() =>
   }))
 );
 
-export type GvfChapterIndex = 1 | 2 | 3;
+type GvfChapterIndex = 1 | 2 | 3;
 
 export const GraduallyVariedFlowCourseModule: React.FC<StandardUnitModuleProps> = ({
   unitId,

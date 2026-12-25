@@ -2,14 +2,25 @@ import React, { Suspense, useEffect, useId, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
 import type { SubjectThemeKey } from '../data/subjectCatalog';
 import type { UnitId } from '../data/unitRegistry';
-import { getSearchParamFromLocation, normalizePathname, replaceHistoryUrl } from '../utils/router';
+import {
+  getNextTabIndex,
+  getSearchParamFromLocation,
+  normalizePathname,
+  replaceHistoryUrl,
+} from '../utils/router';
 import type { FeedbackContext } from '../utils/feedback';
 import {
-  buildUrlWithPreservedParams,
   parseSafeExerciseIdParam,
 } from '../utils/exerciseUtils';
+import { useUnitQuerySync } from '../utils/unitQueryParams';
 import { useI18n } from '../utils/i18n';
 import { UnitHeaderShell } from './UnitHeaderShell';
+
+export interface StandardChapterProps {
+  completedIds: string[];
+  onToggleDone: (id: string) => void;
+  onMarkDone: (id: string) => void;
+}
 
 export interface CourseChapterDescriptor<TChapter extends number> {
   id: TChapter;
@@ -90,17 +101,9 @@ export function CourseModuleShell<TChapter extends number>({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [unitPath]);
 
-  useEffect(() => {
-    if (normalizePathname(window.location.pathname) !== unitPath) {
-      return;
-    }
-    const ownParams =
-      activeChapter === firstChapterId ? null : new URLSearchParams({ ch: String(activeChapter) });
-    const nextUrl = buildUrlWithPreservedParams(unitPath, ownParams);
-    if (window.location.pathname + window.location.search !== nextUrl) {
-      replaceHistoryUrl(nextUrl);
-    }
-  }, [activeChapter, firstChapterId, unitPath]);
+  useUnitQuerySync(unitPath, {
+    ch: activeChapter === firstChapterId ? null : String(activeChapter),
+  });
 
   const selectChapter = (ch: TChapter, focusTab = false) => {
     if (normalizePathname(window.location.pathname) === unitPath) {
@@ -127,16 +130,7 @@ export function CourseModuleShell<TChapter extends number>({
   };
 
   const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, currentIndex: number) => {
-    let nextIndex: number | null = null;
-    if (e.key === 'ArrowRight') {
-      nextIndex = (currentIndex + 1) % chapters.length;
-    } else if (e.key === 'ArrowLeft') {
-      nextIndex = (currentIndex - 1 + chapters.length) % chapters.length;
-    } else if (e.key === 'Home') {
-      nextIndex = 0;
-    } else if (e.key === 'End') {
-      nextIndex = chapters.length - 1;
-    }
+    const nextIndex = getNextTabIndex(e.key, currentIndex, chapters.length);
     if (nextIndex !== null) {
       e.preventDefault();
       selectChapter(chapters[nextIndex].id, true);

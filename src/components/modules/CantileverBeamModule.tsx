@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useId, useMemo, useState } from 'react';
 import { ChevronDown, RotateCcw } from 'lucide-react';
 import type { StandardUnitModuleProps } from '../../data/unitRegistry';
+import { getSubjectMeta, getSubjectName } from '../../data/curriculum';
 import {
   calculateCantileverBeam,
   type CantileverInputs,
@@ -12,13 +13,8 @@ import { SvgMathText } from '../svg/SvgMathText';
 import { UnitHeaderShell } from '../UnitHeaderShell';
 import { SimulatorStageCard } from '../SimulatorStageCard';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
-import {
-  buildRoutePath,
-  getSearchParamFromLocation,
-  normalizePathname,
-  replaceHistoryUrl,
-} from '../../utils/router';
-import { buildUrlWithPreservedParams } from '../../utils/exerciseUtils';
+import { buildRoutePath } from '../../utils/router';
+import { readLocationClampedParam, useUnitQuerySync } from '../../utils/unitQueryParams';
 import { useI18n } from '../../utils/i18n';
 import {
   CANTILEVER_PRESETS,
@@ -37,26 +33,19 @@ const DEFAULT_CANTILEVER: CantileverInputs = {
   sectionHeight: 0.5,
 };
 
-function clampNum(raw: string | null, fallback: number, min: number, max: number): number {
-  if (raw === null) return fallback;
-  const n = Number(raw);
-  if (!Number.isFinite(n)) return fallback;
-  return Math.max(min, Math.min(max, n));
-}
-
 function parseInitialCantilever(): CantileverInputs {
   if (typeof window === 'undefined') return DEFAULT_CANTILEVER;
-  const span = clampNum(getSearchParamFromLocation('L'), DEFAULT_CANTILEVER.span, 1, 8);
-  const loadPos = clampNum(getSearchParamFromLocation('a'), Math.min(span, DEFAULT_CANTILEVER.loadPos), 0.5, span);
+  const span = readLocationClampedParam('L', DEFAULT_CANTILEVER.span, 1, 8);
+  const loadPos = readLocationClampedParam('a', Math.min(span, DEFAULT_CANTILEVER.loadPos), 0.5, span);
   return {
     span,
-    pointLoad: clampNum(getSearchParamFromLocation('P'), DEFAULT_CANTILEVER.pointLoad, 0, 80),
+    pointLoad: readLocationClampedParam('P', DEFAULT_CANTILEVER.pointLoad, 0, 80),
     loadPos,
-    udl: clampNum(getSearchParamFromLocation('w'), DEFAULT_CANTILEVER.udl, 0, 30),
-    endMoment: clampNum(getSearchParamFromLocation('M0'), DEFAULT_CANTILEVER.endMoment, 0, 60),
-    elasticModulusGPa: clampNum(getSearchParamFromLocation('E'), DEFAULT_CANTILEVER.elasticModulusGPa, 5, 210),
-    sectionWidth: clampNum(getSearchParamFromLocation('b'), DEFAULT_CANTILEVER.sectionWidth, 0.1, 0.8),
-    sectionHeight: clampNum(getSearchParamFromLocation('h'), DEFAULT_CANTILEVER.sectionHeight, 0.15, 1.0),
+    udl: readLocationClampedParam('w', DEFAULT_CANTILEVER.udl, 0, 30),
+    endMoment: readLocationClampedParam('M0', DEFAULT_CANTILEVER.endMoment, 0, 60),
+    elasticModulusGPa: readLocationClampedParam('E', DEFAULT_CANTILEVER.elasticModulusGPa, 5, 210),
+    sectionWidth: readLocationClampedParam('b', DEFAULT_CANTILEVER.sectionWidth, 0.1, 0.8),
+    sectionHeight: readLocationClampedParam('h', DEFAULT_CANTILEVER.sectionHeight, 0.15, 1.0),
   };
 }
 
@@ -72,40 +61,37 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
 }) => {
   const { locale, isEn, t } = useI18n();
   const unitPath = buildRoutePath('cantilever-beam', 'all', '', locale);
+  const uid = useId();
+  const arrowRedId = `${uid}-canti-arrow-red`;
+  const arrowAmberId = `${uid}-canti-arrow-amber`;
+  const arrowBlueId = `${uid}-canti-arrow-blue`;
+  const arrowVioletId = `${uid}-canti-arrow-violet`;
   const [inputs, setInputs] = useState<CantileverInputs>(() => parseInitialCantilever());
 
-  useEffect(() => {
-    try {
-      if (normalizePathname(window.location.pathname) !== unitPath) return;
-      const isDefault =
-        inputs.span === DEFAULT_CANTILEVER.span &&
-        inputs.pointLoad === DEFAULT_CANTILEVER.pointLoad &&
-        inputs.loadPos === DEFAULT_CANTILEVER.loadPos &&
-        inputs.udl === DEFAULT_CANTILEVER.udl &&
-        inputs.endMoment === DEFAULT_CANTILEVER.endMoment &&
-        inputs.elasticModulusGPa === DEFAULT_CANTILEVER.elasticModulusGPa &&
-        inputs.sectionWidth === DEFAULT_CANTILEVER.sectionWidth &&
-        inputs.sectionHeight === DEFAULT_CANTILEVER.sectionHeight;
-      let ownParams: URLSearchParams | null = null;
-      if (!isDefault) {
-        ownParams = new URLSearchParams();
-        ownParams.set('L', String(inputs.span));
-        ownParams.set('P', String(inputs.pointLoad));
-        ownParams.set('a', String(inputs.loadPos));
-        ownParams.set('w', String(inputs.udl));
-        ownParams.set('M0', String(inputs.endMoment));
-        ownParams.set('E', String(inputs.elasticModulusGPa));
-        ownParams.set('b', String(inputs.sectionWidth));
-        ownParams.set('h', String(inputs.sectionHeight));
-      }
-      const nextUrl = buildUrlWithPreservedParams(unitPath, ownParams);
-      if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
-        replaceHistoryUrl(nextUrl);
-      }
-    } catch {
-      // ignore history errors
-    }
-  }, [inputs, unitPath]);
+  const isDefault =
+    inputs.span === DEFAULT_CANTILEVER.span &&
+    inputs.pointLoad === DEFAULT_CANTILEVER.pointLoad &&
+    inputs.loadPos === DEFAULT_CANTILEVER.loadPos &&
+    inputs.udl === DEFAULT_CANTILEVER.udl &&
+    inputs.endMoment === DEFAULT_CANTILEVER.endMoment &&
+    inputs.elasticModulusGPa === DEFAULT_CANTILEVER.elasticModulusGPa &&
+    inputs.sectionWidth === DEFAULT_CANTILEVER.sectionWidth &&
+    inputs.sectionHeight === DEFAULT_CANTILEVER.sectionHeight;
+  useUnitQuerySync(
+    unitPath,
+    isDefault
+      ? null
+      : {
+          L: String(inputs.span),
+          P: String(inputs.pointLoad),
+          a: String(inputs.loadPos),
+          w: String(inputs.udl),
+          M0: String(inputs.endMoment),
+          E: String(inputs.elasticModulusGPa),
+          b: String(inputs.sectionWidth),
+          h: String(inputs.sectionHeight),
+        }
+  );
 
   const res = useMemo(() => calculateCantileverBeam(inputs), [inputs]);
   const exercises = useMemo(
@@ -178,7 +164,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
       <UnitHeaderShell
         unitId={unitId}
         subjectTheme="structural"
-        subjectName={t('構造力学', 'Structural Mechanics')}
+        subjectName={getSubjectName(getSubjectMeta('structural'), locale)}
         title={t('構造力学｜片持ち梁の SFD・BMD とたわみ解析', 'Structural Mechanics | Cantilever Beam: SFD, BMD & Deflection')}
         description={
           <>
@@ -251,7 +237,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
             >
               <defs>
                 <marker
-                  id="canti-arrow-red"
+                  id={arrowRedId}
                   viewBox="0 0 10 10"
                   refX="8"
                   refY="5"
@@ -262,7 +248,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
                   <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diagram-red)" />
                 </marker>
                 <marker
-                  id="canti-arrow-amber"
+                  id={arrowAmberId}
                   viewBox="0 0 10 10"
                   refX="8"
                   refY="5"
@@ -273,7 +259,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
                   <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diagram-amber)" />
                 </marker>
                 <marker
-                  id="canti-arrow-blue"
+                  id={arrowBlueId}
                   viewBox="0 0 10 10"
                   refX="8"
                   refY="5"
@@ -284,7 +270,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
                   <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diagram-blue)" />
                 </marker>
                 <marker
-                  id="canti-arrow-violet"
+                  id={arrowVioletId}
                   viewBox="0 0 10 10"
                   refX="8"
                   refY="5"
@@ -357,7 +343,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
                       y2={modelY - 6}
                       stroke="var(--diagram-amber)"
                       strokeWidth="1.4"
-                      markerEnd="url(#canti-arrow-amber)"
+                      markerEnd={`url(#${arrowAmberId})`}
                     />
                   ))}
                   <text
@@ -393,7 +379,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
                     y2={modelY - 6}
                     stroke="var(--diagram-red)"
                     strokeWidth="2.8"
-                    markerEnd="url(#canti-arrow-red)"
+                    markerEnd={`url(#${arrowRedId})`}
                   />
                   <text
                     x={Math.max(leftX + 60, Math.min(svgW - 64, toX(inputs.loadPos)))}
@@ -414,7 +400,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
                     fill="none"
                     stroke="var(--diagram-violet)"
                     strokeWidth="2.2"
-                    markerEnd="url(#canti-arrow-violet)"
+                    markerEnd={`url(#${arrowVioletId})`}
                   />
                   <SvgMathText
                     x={rightX + 10}
@@ -434,7 +420,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
                 y2={modelY + 8}
                 stroke="var(--diagram-blue)"
                 strokeWidth="2.2"
-                markerEnd="url(#canti-arrow-blue)"
+                markerEnd={`url(#${arrowBlueId})`}
               />
               <SvgMathText
                 x={leftX + 20}

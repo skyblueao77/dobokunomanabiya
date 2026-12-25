@@ -15,14 +15,9 @@ import {
   buildEnergyCh2ParametricTemplates,
   type EnergyCh2Preset,
 } from './energyCh2Exercises';
+import type { StandardChapterProps } from '../CourseModuleShell';
 
-interface EnergyCh2Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
-}
-
-export const EnergyCh2ElasticVirtualWork: React.FC<EnergyCh2Props> = ({
+export const EnergyCh2ElasticVirtualWork: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,

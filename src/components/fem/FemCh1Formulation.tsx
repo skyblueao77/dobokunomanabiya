@@ -1,9 +1,10 @@
-import React, { useId, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useI18n } from '../../utils/i18n';
 import { clampNum, round2, round3, solve1DBarFem } from '../../utils/matrixFemPhysics';
 import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
 import { SvgMathText } from '../svg/SvgMathText';
+import { type StandardChapterProps } from '../CourseModuleShell';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
 import {
   buildFemCh1Exercises,
@@ -11,20 +12,12 @@ import {
   type FemCh1Preset,
 } from './femCh1Exercises';
 
-interface FemCh1Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
-}
-
-export const FemCh1Formulation: React.FC<FemCh1Props> = ({
+export const FemCh1Formulation: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,
 }) => {
   const { isEn, t } = useI18n();
-  const uid = useId();
-  const arrowLoadId = `${uid}-arrow-load`;
 
   const [length, setLength] = useState(2.0);
   const [areaCm2, setAreaCm2] = useState(4.0);
@@ -329,11 +322,6 @@ export const FemCh1Formulation: React.FC<FemCh1Props> = ({
                 role="img"
                 aria-label={t('1D棒要素の軸変位分布（FEM対厳密解）', '1D bar displacement plot: FEM vs exact')}
               >
-                <defs>
-                  <marker id={arrowLoadId} markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
-                    <polygon points="0,0 8,3 0,6" fill="var(--diagram-red)" />
-                  </marker>
-                </defs>
                 <SvgMathText
                   x={16}
                   y={20}

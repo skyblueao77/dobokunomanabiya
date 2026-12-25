@@ -1,8 +1,16 @@
 import { Accessibility, ArrowLeft, BookOpen, ExternalLink, Lock, Scale, ShieldAlert } from 'lucide-react';
-import { buildRoutePath, isPlainLeftClick } from '../utils/router';
+import { buildRoutePath, handleSpaLinkClick } from '../utils/router';
 import { useI18n } from '../utils/i18n';
 
 const CURRENT_YEAR = new Date().getFullYear();
+
+const LEGAL_TOC_SECTIONS = [
+  { id: 'disclaimer', ja: '免責事項', en: 'Disclaimer' },
+  { id: 'terms', ja: '利用規約', en: 'Terms of Use' },
+  { id: 'privacy', ja: 'プライバシー・外部送信', en: 'Privacy' },
+  { id: 'ethics', ja: '技術者倫理', en: 'Engineering Ethics' },
+  { id: 'accessibility', ja: 'アクセシビリティ方針', en: 'Accessibility' },
+] as const;
 
 interface LegalPageProps {
   onBackToPortal: () => void;
@@ -14,7 +22,8 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
     }
   };
 
@@ -23,12 +32,7 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <a
           href={buildRoutePath('home', 'all', '', locale)}
-          onClick={(e) => {
-            if (isPlainLeftClick(e)) {
-              e.preventDefault();
-              onBackToPortal();
-            }
-          }}
+          onClick={(e) => handleSpaLinkClick(e, onBackToPortal)}
           className="interactive-btn inline-flex items-center gap-2 rounded-lg border border-[var(--border-control)] px-3 py-1.5 text-sm font-medium cursor-pointer"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -39,66 +43,16 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
           aria-label={t('法的・倫理的情報ナビゲーション', 'Legal & policy sections')}
           className="flex flex-wrap gap-2 text-xs"
         >
-          <a
-            href="#disclaimer"
-            onClick={(e) => {
-              if (isPlainLeftClick(e)) {
-                e.preventDefault();
-                scrollToSection('disclaimer');
-              }
-            }}
-            className="interactive-btn rounded-md border border-[var(--border-control)] px-2.5 py-1 cursor-pointer"
-          >
-            {t('免責事項', 'Disclaimer')}
-          </a>
-          <a
-            href="#terms"
-            onClick={(e) => {
-              if (isPlainLeftClick(e)) {
-                e.preventDefault();
-                scrollToSection('terms');
-              }
-            }}
-            className="interactive-btn rounded-md border border-[var(--border-control)] px-2.5 py-1 cursor-pointer"
-          >
-            {t('利用規約', 'Terms of Use')}
-          </a>
-          <a
-            href="#privacy"
-            onClick={(e) => {
-              if (isPlainLeftClick(e)) {
-                e.preventDefault();
-                scrollToSection('privacy');
-              }
-            }}
-            className="interactive-btn rounded-md border border-[var(--border-control)] px-2.5 py-1 cursor-pointer"
-          >
-            {t('プライバシー・外部送信', 'Privacy')}
-          </a>
-          <a
-            href="#ethics"
-            onClick={(e) => {
-              if (isPlainLeftClick(e)) {
-                e.preventDefault();
-                scrollToSection('ethics');
-              }
-            }}
-            className="interactive-btn rounded-md border border-[var(--border-control)] px-2.5 py-1 cursor-pointer"
-          >
-            {t('技術者倫理', 'Engineering Ethics')}
-          </a>
-          <a
-            href="#accessibility"
-            onClick={(e) => {
-              if (isPlainLeftClick(e)) {
-                e.preventDefault();
-                scrollToSection('accessibility');
-              }
-            }}
-            className="interactive-btn rounded-md border border-[var(--border-control)] px-2.5 py-1 cursor-pointer"
-          >
-            {t('アクセシビリティ方針', 'Accessibility')}
-          </a>
+          {LEGAL_TOC_SECTIONS.map((sec) => (
+            <a
+              key={sec.id}
+              href={`#${sec.id}`}
+              onClick={(e) => handleSpaLinkClick(e, () => scrollToSection(sec.id))}
+              className="interactive-btn rounded-md border border-[var(--border-control)] px-2.5 py-1 cursor-pointer"
+            >
+              {t(sec.ja, sec.en)}
+            </a>
+          ))}
         </nav>
       </div>
 

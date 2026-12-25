@@ -20,7 +20,7 @@ const PipeCh2DarcyMoody = lazy(() =>
   }))
 );
 
-export type PipeChapterIndex = 1 | 2;
+type PipeChapterIndex = 1 | 2;
 
 export const TurbulencePipeCourseModule: React.FC<StandardUnitModuleProps> = ({
   unitId,

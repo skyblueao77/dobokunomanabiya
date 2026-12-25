@@ -17,12 +17,7 @@ import {
   buildFemCh4ParametricTemplates,
   type FemCh4Preset,
 } from './femCh4Exercises';
-
-interface FemCh4Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
-}
+import type { StandardChapterProps } from '../CourseModuleShell';
 
 type HeatmapField = 'sigmaX' | 'vonMises' | 'tauXY';
 
@@ -50,7 +45,7 @@ function fieldColor(val: number, minVal: number, maxVal: number, signed: boolean
   return `rgb(${r}, ${g}, ${b})`;
 }
 
-export const FemCh4PlaneElasticity: React.FC<FemCh4Props> = ({
+export const FemCh4PlaneElasticity: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,

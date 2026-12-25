@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import React, { useCallback, useId, useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import type { StandardUnitModuleProps } from '../../data/unitRegistry';
 import { getSubjectMeta, getSubjectName } from '../../data/curriculum';
@@ -12,21 +12,18 @@ import {
   type Beam2ElSupport,
   type SpringTopology,
 } from '../../utils/matrixFemPhysics';
-import {
-  buildRoutePath,
-  getSearchParamFromLocation,
-  normalizePathname,
-  replaceHistoryUrl,
-} from '../../utils/router';
-import { buildUrlWithPreservedParams } from '../../utils/exerciseUtils';
+import { buildRoutePath, getSearchParamFromLocation } from '../../utils/router';
+import { readLocationClampedParam, useUnitQuerySync } from '../../utils/unitQueryParams';
 import { useI18n } from '../../utils/i18n';
 import { UnitHeaderShell } from '../UnitHeaderShell';
 import { SimulatorStageCard } from '../SimulatorStageCard';
 import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
-import { SvgMathText } from '../svg/SvgMathText';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
+import { SpringModelView } from '../structural/matrix/SpringModelView';
+import { TrussModelView } from '../structural/matrix/TrussModelView';
+import { BeamModelView } from '../structural/matrix/BeamModelView';
 import {
   buildMatrixStructuralExercises,
   buildMatrixStructuralParametricTemplates,
@@ -56,27 +53,21 @@ function parseInitialMatrixState(): MatrixPresetState {
     const rawModel = getSearchParamFromLocation('model');
     const model: MatrixModelMode =
       rawModel === 'truss' || rawModel === 'beam' ? rawModel : 'spring';
-    const num = (key: string, fallback: number, min: number, max: number) => {
-      const val = getSearchParamFromLocation(key);
-      if (val === null) return fallback;
-      const parsed = Number(val);
-      return Number.isFinite(parsed) ? clampNum(parsed, min, max) : fallback;
-    };
     return {
       model,
-      k1: num('k1', DEFAULT_STATE.k1, 50, 500),
-      k2: num('k2', DEFAULT_STATE.k2, 50, 500),
-      f2: num('f2', DEFAULT_STATE.f2, -60, 100),
-      f3: num('f3', DEFAULT_STATE.f3, -60, 100),
-      trussSpanX: num('Lx', DEFAULT_STATE.trussSpanX, 3, 10),
-      trussHeightY: num('h', DEFAULT_STATE.trussHeightY, 1.5, 6),
-      trussNode3X: num('x3', DEFAULT_STATE.trussNode3X, 1, 9),
-      trussEA: num('EA', DEFAULT_STATE.trussEA, 10000, 100000),
-      trussFx: num('Fx', DEFAULT_STATE.trussFx, -80, 80),
-      trussFy: num('Fy', DEFAULT_STATE.trussFy, -100, 60),
-      beamSpan: num('L', DEFAULT_STATE.beamSpan, 3, 12),
-      beamEI: num('EI', DEFAULT_STATE.beamEI, 2000, 30000),
-      beamLoad: num('P', DEFAULT_STATE.beamLoad, 5, 100),
+      k1: readLocationClampedParam('k1', DEFAULT_STATE.k1, 50, 500),
+      k2: readLocationClampedParam('k2', DEFAULT_STATE.k2, 50, 500),
+      f2: readLocationClampedParam('f2', DEFAULT_STATE.f2, -60, 100),
+      f3: readLocationClampedParam('f3', DEFAULT_STATE.f3, -60, 100),
+      trussSpanX: readLocationClampedParam('Lx', DEFAULT_STATE.trussSpanX, 3, 10),
+      trussHeightY: readLocationClampedParam('h', DEFAULT_STATE.trussHeightY, 1.5, 6),
+      trussNode3X: readLocationClampedParam('x3', DEFAULT_STATE.trussNode3X, 1, 9),
+      trussEA: readLocationClampedParam('EA', DEFAULT_STATE.trussEA, 10000, 100000),
+      trussFx: readLocationClampedParam('Fx', DEFAULT_STATE.trussFx, -80, 80),
+      trussFy: readLocationClampedParam('Fy', DEFAULT_STATE.trussFy, -100, 60),
+      beamSpan: readLocationClampedParam('L', DEFAULT_STATE.beamSpan, 3, 12),
+      beamEI: readLocationClampedParam('EI', DEFAULT_STATE.beamEI, 2000, 30000),
+      beamLoad: readLocationClampedParam('P', DEFAULT_STATE.beamLoad, 5, 100),
     };
   } catch {
     return DEFAULT_STATE;
@@ -97,7 +88,6 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
   const unitPath = buildRoutePath('matrix-structural-analysis', 'all', '', locale);
   const uid = useId();
   const arrowRedId = `${uid}-red`;
-  const arrowBlueId = `${uid}-blue`;
 
   const [state, setState] = useState<MatrixPresetState>(() => parseInitialMatrixState());
   const [springTopology, setSpringTopology] = useState<SpringTopology>('series-2');
@@ -108,40 +98,37 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
   const subject = getSubjectMeta('structural');
   const subjectName = getSubjectName(subject, locale);
 
-  useEffect(() => {
-    if (normalizePathname(window.location.pathname) !== unitPath) {
-      return;
-    }
-    const isDefault =
-      state.model === DEFAULT_STATE.model &&
-      state.k1 === DEFAULT_STATE.k1 &&
-      state.k2 === DEFAULT_STATE.k2 &&
-      state.f2 === DEFAULT_STATE.f2 &&
-      state.f3 === DEFAULT_STATE.f3;
-    let ownParams: URLSearchParams | null = null;
-    if (!isDefault) {
-      ownParams = new URLSearchParams({ model: state.model });
-      if (state.model === 'spring') {
-        ownParams.set('k1', String(state.k1));
-        ownParams.set('k2', String(state.k2));
-        ownParams.set('f2', String(state.f2));
-        ownParams.set('f3', String(state.f3));
-      } else if (state.model === 'truss') {
-        ownParams.set('Lx', String(state.trussSpanX));
-        ownParams.set('h', String(state.trussHeightY));
-        ownParams.set('Fx', String(state.trussFx));
-        ownParams.set('Fy', String(state.trussFy));
-      } else {
-        ownParams.set('L', String(state.beamSpan));
-        ownParams.set('EI', String(state.beamEI));
-        ownParams.set('P', String(state.beamLoad));
-      }
-    }
-    const nextUrl = buildUrlWithPreservedParams(unitPath, ownParams);
-    if (window.location.pathname + window.location.search !== nextUrl) {
-      replaceHistoryUrl(nextUrl);
-    }
-  }, [state, unitPath]);
+  const isDefault =
+    state.model === DEFAULT_STATE.model &&
+    state.k1 === DEFAULT_STATE.k1 &&
+    state.k2 === DEFAULT_STATE.k2 &&
+    state.f2 === DEFAULT_STATE.f2 &&
+    state.f3 === DEFAULT_STATE.f3;
+  const ownParams: Record<string, string> | null = isDefault
+    ? null
+    : state.model === 'spring'
+      ? {
+          model: state.model,
+          k1: String(state.k1),
+          k2: String(state.k2),
+          f2: String(state.f2),
+          f3: String(state.f3),
+        }
+      : state.model === 'truss'
+        ? {
+            model: state.model,
+            Lx: String(state.trussSpanX),
+            h: String(state.trussHeightY),
+            Fx: String(state.trussFx),
+            Fy: String(state.trussFy),
+          }
+        : {
+            model: state.model,
+            L: String(state.beamSpan),
+            EI: String(state.beamEI),
+            P: String(state.beamLoad),
+          };
+  useUnitQuerySync(unitPath, ownParams);
 
   const applyPreset = useCallback((partial: Partial<MatrixPresetState>) => {
     setState((prev) => ({ ...prev, ...partial }));
@@ -209,31 +196,6 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
     if (tags[0] === 'e2') return 'bg-emerald-500/15 text-emerald-900 dark:text-emerald-200 font-semibold';
     return 'bg-amber-500/15 text-amber-900 dark:text-amber-200 font-semibold';
   };
-
-  // Truss SVG mapping (viewBox 0 0 640 280)
-  const txSpan = 448;
-  const tyBot = 210;
-  const tScale = Math.min(txSpan / trussRes.spanX, 130 / trussRes.heightY);
-  const tx1 = 320 - (trussRes.spanX * tScale) / 2;
-  const tx2 = 320 + (trussRes.spanX * tScale) / 2;
-  const tx3 = tx1 + trussRes.node3X * tScale;
-  const ty3 = tyBot - trussRes.heightY * tScale;
-  // Exaggerated deformed apex (clamped for visual clarity)
-  const tDispScale = 1.6;
-  const tx3Def = clampNum(tx3 + trussRes.u3Mm * tDispScale, 80, 560);
-  const ty3Def = clampNum(ty3 - trussRes.v3Mm * tDispScale, 36, 224);
-
-  // Beam 2-element SVG mapping (viewBox 0 0 640 270)
-  const bxL = 74;
-  const bxR = 566;
-  const bwPx = bxR - bxL;
-  const byBeam = 112;
-  const bxOf = (xm: number) => bxL + (xm / beamRes.span) * bwPx;
-  const maxBeamV = Math.max(0.5, ...beamRes.samples.map((s) => Math.abs(s.vMm)));
-  const bScalePx = 56 / maxBeamV;
-  const beamDefPath = beamRes.samples
-    .map((s, idx) => `${idx === 0 ? 'M' : 'L'} ${bxOf(s.x).toFixed(1)} ${(byBeam + s.vMm * bScalePx).toFixed(1)}`)
-    .join(' ');
 
   return (
     <div className="space-y-6">
@@ -412,255 +374,19 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
           >
             <div className="p-1.5 sm:p-3">
               {state.model === 'spring' && (
-                <svg
-                  viewBox="0 0 640 245"
-                  className="w-full h-auto"
-                  role="img"
-                  aria-label={t('1次元ばね系モデルと節点変位・反力の図解', '1D spring stiffness assembly and nodal displacements diagram')}
-                >
-                  <SvgMathText
-                    x={320}
-                    y={24}
-                    textAnchor="middle"
-                    fontSize="12"
-                    fontWeight="700"
-                    fill="var(--text-primary)"
-                    text={t('1次元ばね系モデル (u_1 = 0 固定, u_2, u_3 自由)', '1D Spring System (Node 1 Fixed u_1 = 0)')}
-                  />
-                  {/* Fixed wall at x=92 */}
-                  <line x1="92" y1="68" x2="92" y2="164" stroke="var(--text-primary)" strokeWidth="5" />
-                  {/* Spring 1 (92 -> 282) */}
-                  <polyline
-                    points="92,116 120,116 132,102 152,130 172,102 192,130 212,102 232,130 244,116 282,116"
-                    fill="none"
-                    stroke="var(--diagram-blue)"
-                    strokeWidth="2.8"
-                  />
-                  {/* Spring 2 (282 -> 472) */}
-                  <polyline
-                    points="282,116 310,116 322,102 342,130 362,102 382,130 402,102 422,130 434,116 472,116"
-                    fill="none"
-                    stroke="var(--diagram-emerald)"
-                    strokeWidth="2.8"
-                  />
-                  {/* Optional Spring 3 (parallel 1-3 along bottom) */}
-                  {springTopology === 'parallel-series-3' && (
-                    <>
-                      <path
-                        d="M 92,150 H 210 L 222,138 L 242,162 L 262,138 L 282,162 L 302,138 L 322,162 L 334,150 H 472 V 116"
-                        fill="none"
-                        stroke="var(--diagram-amber)"
-                        strokeWidth="2.4"
-                      />
-                      <SvgMathText
-                        x={282}
-                        y={180}
-                        textAnchor="middle"
-                        fontSize="11"
-                        fontWeight="700"
-                        fill="var(--diagram-amber)"
-                        text={`k_3 = ${springRes.k3} kN/m (N_3=${round2(springRes.elementForces[2]?.force ?? 0)} kN)`}
-                      />
-                    </>
-                  )}
-                  {/* Nodes */}
-                  <circle cx="92" cy="116" r="6" fill="var(--surface-card)" stroke="var(--text-primary)" strokeWidth="2.4" />
-                  <circle cx="282" cy="116" r="6" fill="var(--surface-card)" stroke="var(--diagram-blue)" strokeWidth="2.4" />
-                  <circle cx="472" cy="116" r="6" fill="var(--surface-card)" stroke="var(--diagram-emerald)" strokeWidth="2.4" />
-
-                  <SvgMathText x={187} y={88} textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--diagram-blue)" text={`k_1 = ${springRes.k1} kN/m`} />
-                  <SvgMathText x={377} y={88} textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--diagram-emerald)" text={`k_2 = ${springRes.k2} kN/m`} />
-
-                  <SvgMathText x={92} y={56} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--text-muted)" text={`R_1=${round2(springRes.reactionR1)} kN`} />
-                  <SvgMathText x={282} y={56} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--diagram-blue)" text={`F_2=${springRes.f2} kN, u_2=${round3(springRes.displacements[1])} m`} />
-                  <SvgMathText x={472} y={56} textAnchor="middle" fontSize="10.5" fontWeight="700" fill="var(--diagram-emerald)" text={`F_3=${springRes.f3} kN, u_3=${round3(springRes.displacements[2])} m`} />
-
-                  <rect x="44" y="202" width="552" height="28" rx="6" fill="var(--surface-card)" stroke="var(--border-subtle)" />
-                  <SvgMathText
-                    x={320}
-                    y={220}
-                    textAnchor="middle"
-                    fontSize="11"
-                    fontWeight="700"
-                    fill="var(--text-primary)"
-                    text={`N_1 = ${round2(springRes.elementForces[0].force)} kN  |  N_2 = ${round2(springRes.elementForces[1].force)} kN  |  ΣF = ${round2(springRes.equilibriumResidual)} kN`}
-                  />
-                </svg>
+                <SpringModelView springTopology={springTopology} springRes={springRes} />
               )}
 
-              {state.model === 'truss' && (
-                <svg
-                  viewBox="0 0 640 280"
-                  className="w-full h-auto"
-                  role="img"
-                  aria-label={t('2次元2部材トラスの変形と部材軸力（引張正・圧縮負）の図解', '2D 2-bar truss deformation and axial forces diagram')}
-                >
-                  <defs>
-                    <marker id={arrowRedId} markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto">
-                      <path d="M 0 1 L 7 3.5 L 0 6 z" fill="var(--diagram-red)" />
-                    </marker>
-                    <marker id={arrowBlueId} markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto">
-                      <path d="M 0 1 L 7 3.5 L 0 6 z" fill="var(--diagram-blue)" />
-                    </marker>
-                  </defs>
-
-                  <SvgMathText
-                    x={320}
-                    y={22}
-                    textAnchor="middle"
-                    fontSize="12"
-                    fontWeight="700"
-                    fill="var(--text-primary)"
-                    text={t('2次元トラス直接剛性法：実線=変形後 (拡大) / 破線=初期形状', '2D Truss Direct Stiffness: Solid = Deformed (Scaled) / Dashed = Undeformed')}
-                  />
-
-                  {/* Undeformed dashed truss */}
-                  <line x1={tx1} y1={tyBot} x2={tx3} y2={ty3} stroke="var(--diagram-muted)" strokeWidth="2" strokeDasharray="5 4" />
-                  <line x1={tx2} y1={tyBot} x2={tx3} y2={ty3} stroke="var(--diagram-muted)" strokeWidth="2" strokeDasharray="5 4" />
-
-                  {/* Deformed truss colored by tension (blue) vs compression (red) */}
-                  <line
-                    x1={tx1}
-                    y1={tyBot}
-                    x2={tx3Def}
-                    y2={ty3Def}
-                    stroke={trussRes.members[0].axialForce >= 0 ? 'var(--diagram-blue)' : 'var(--diagram-red)'}
-                    strokeWidth="4"
-                  />
-                  <line
-                    x1={tx2}
-                    y1={tyBot}
-                    x2={tx3Def}
-                    y2={ty3Def}
-                    stroke={trussRes.members[1].axialForce >= 0 ? 'var(--diagram-blue)' : 'var(--diagram-red)'}
-                    strokeWidth="4"
-                  />
-
-                  {/* Supports */}
-                  <polygon points={`${tx1},${tyBot + 2} ${tx1 - 10},${tyBot + 16} ${tx1 + 10},${tyBot + 16}`} fill="none" stroke="var(--text-primary)" strokeWidth="1.8" />
-                  <polygon points={`${tx2},${tyBot + 2} ${tx2 - 10},${tyBot + 16} ${tx2 + 10},${tyBot + 16}`} fill="none" stroke="var(--text-primary)" strokeWidth="1.8" />
-                  <circle cx={tx3Def} cy={ty3Def} r="5.5" fill="var(--surface-card)" stroke="var(--text-primary)" strokeWidth="2.2" />
-
-                  <SvgMathText
-                    x={clampNum((tx1 + tx3) / 2 - 42, 74, 240)}
-                    y={clampNum((tyBot + ty3) / 2, 70, 185)}
-                    textAnchor="end"
-                    fontSize="11"
-                    fontWeight="700"
-                    fill={trussRes.members[0].axialForce >= 0 ? 'var(--diagram-blue)' : 'var(--diagram-red)'}
-                    text={`N_1=${round2(trussRes.members[0].axialForce)} kN`}
-                  />
-                  <SvgMathText
-                    x={clampNum((tx2 + tx3) / 2 + 42, 400, 566)}
-                    y={clampNum((tyBot + ty3) / 2, 70, 185)}
-                    fontSize="11"
-                    fontWeight="700"
-                    fill={trussRes.members[1].axialForce >= 0 ? 'var(--diagram-blue)' : 'var(--diagram-red)'}
-                    text={`N_2=${round2(trussRes.members[1].axialForce)} kN`}
-                  />
-
-                  <SvgMathText
-                    x={clampNum(tx3Def, 140, 500)}
-                    y={clampNum(ty3Def - 16, 40, 120)}
-                    textAnchor="middle"
-                    fontSize="10.5"
-                    fontWeight="700"
-                    fill="var(--text-primary)"
-                    text={`(u_3, v_3) = (${round3(trussRes.u3Mm)}, ${round3(trussRes.v3Mm)}) mm`}
-                  />
-
-                  <SvgMathText x={tx1} y={tyBot + 32} textAnchor="middle" fontSize="10" fill="var(--text-muted)" text={`R_1=(${round2(trussRes.reactions.r1x)}, ${round2(trussRes.reactions.r1y)})`} />
-                  <SvgMathText x={tx2} y={tyBot + 32} textAnchor="middle" fontSize="10" fill="var(--text-muted)" text={`R_2=(${round2(trussRes.reactions.r2x)}, ${round2(trussRes.reactions.r2y)})`} />
-
-                  <rect x="44" y="246" width="552" height="24" rx="5" fill="var(--surface-card)" stroke="var(--border-subtle)" />
-                  <SvgMathText
-                    x={320}
-                    y={262}
-                    textAnchor="middle"
-                    fontSize="10.5"
-                    fontWeight="700"
-                    fill="var(--diagram-emerald)"
-                    text={`θ_1=${round2(trussRes.members[0].angleDeg)}°, θ_2=${round2(trussRes.members[1].angleDeg)}° | ΣFx=${round2(trussRes.residualFx)}, ΣFy=${round2(trussRes.residualFy)} kN`}
-                  />
-                </svg>
-              )}
+              {state.model === 'truss' && <TrussModelView trussRes={trussRes} />}
 
               {state.model === 'beam' && (
-                <svg
-                  viewBox="0 0 640 270"
-                  className="w-full h-auto"
-                  role="img"
-                  aria-label={t('2要素オイラー・ベルヌーイ梁のHermiteたわみ曲線と厳密解との比較図', '2-element Euler-Bernoulli beam Hermite deflection vs analytical check')}
-                >
-                  <defs>
-                    <marker id={arrowRedId} markerWidth="7" markerHeight="7" refX="3.5" refY="3.5" orient="auto">
-                      <path d="M 0 1 L 7 3.5 L 0 6 z" fill="var(--diagram-red)" />
-                    </marker>
-                  </defs>
-
-                  <SvgMathText
-                    x={320}
-                    y={22}
-                    textAnchor="middle"
-                    fontSize="12"
-                    fontWeight="700"
-                    fill="var(--text-primary)"
-                    text={t('2要素 Hermite 梁要素のたわみ曲線 (要素数2で集中荷重解に厳密一致)', '2-Element Hermite Beam Deflection (Exact Agreement for Point Load)')}
-                  />
-
-                  {/* Baseline */}
-                  <line x1={bxL} y1={byBeam} x2={bxR} y2={byBeam} stroke="var(--diagram-muted)" strokeWidth="2" strokeDasharray="5 4" />
-
-                  {/* Supports */}
-                  {beamSupport === 'propped-cantilever' ? (
-                    <line x1={bxL} y1={byBeam - 22} x2={bxL} y2={byBeam + 22} stroke="var(--text-primary)" strokeWidth="4" />
-                  ) : (
-                    <polygon points={`${bxL},${byBeam + 2} ${bxL - 9},${byBeam + 16} ${bxL + 9},${byBeam + 16}`} fill="none" stroke="var(--text-primary)" strokeWidth="1.8" />
-                  )}
-                  <polygon points={`${bxR},${byBeam + 2} ${bxR - 9},${byBeam + 16} ${bxR + 9},${byBeam + 16}`} fill="none" stroke="var(--text-primary)" strokeWidth="1.8" />
-
-                  {/* Deflection curve */}
-                  <path d={beamDefPath} fill="none" stroke="var(--diagram-blue)" strokeWidth="3.2" />
-
-                  {/* Midspan load P */}
-                  <line
-                    x1={320}
-                    y1={byBeam - 40}
-                    x2={320}
-                    y2={byBeam - 5}
-                    stroke="var(--diagram-red)"
-                    strokeWidth="2.5"
-                    markerEnd={`url(#${arrowRedId})`}
-                  />
-                  <SvgMathText x={320} y={56} textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--diagram-red)" text={`P = ${beamRes.pointLoad} kN (Node 2)`} />
-
-                  <circle cx={320} cy={byBeam + beamRes.midspanDeflectionMm * bScalePx} r="5" fill="var(--diagram-emerald)" />
-                  <SvgMathText
-                    x={320}
-                    y={clampNum(byBeam + beamRes.midspanDeflectionMm * bScalePx + 22, 136, 214)}
-                    textAnchor="middle"
-                    fontSize="11"
-                    fontWeight="700"
-                    fill="var(--diagram-emerald)"
-                    text={`v_2(FEM) = ${round2(beamRes.midspanDeflectionMm)} mm  vs  Exact = ${round2(beamRes.analyticalDeflectionMm)} mm`}
-                  />
-
-                  <SvgMathText x={bxL} y={byBeam + 38} textAnchor="middle" fontSize="10" fill="var(--text-muted)" text={`R_A=${round2(beamRes.reactionA_kN)} kN`} />
-                  <SvgMathText x={bxR} y={byBeam + 38} textAnchor="middle" fontSize="10" fill="var(--text-muted)" text={`R_B=${round2(beamRes.reactionB_kN)} kN`} />
-
-                  <rect x="44" y="232" width="552" height="26" rx="5" fill="var(--surface-card)" stroke="var(--border-subtle)" />
-                  <SvgMathText
-                    x={320}
-                    y={249}
-                    textAnchor="middle"
-                    fontSize="10.5"
-                    fontWeight="700"
-                    fill="var(--text-primary)"
-                    text={`L_e = ${round2(beamRes.elementLength)} m | θ_1=${round2(beamRes.displacementsMmMrad[1])} mrad, θ_3=${round2(beamRes.displacementsMmMrad[5])} mrad, M_A=${round2(beamRes.momentA_kNm)} kN·m`}
-                  />
-                </svg>
+                <BeamModelView
+                  beamSupport={beamSupport}
+                  beamRes={beamRes}
+                  arrowRedId={arrowRedId}
+                />
               )}
-</div>
+            </div>
           </SimulatorStageCard>
 
           <aside className="simulator-controls app-surface-subtle rounded-xl p-3 sm:p-4 space-y-2.5 sm:space-y-3.5">

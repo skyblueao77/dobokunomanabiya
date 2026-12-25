@@ -20,7 +20,7 @@ const CompoundCh2EquivalentRoughness = lazy(() =>
   }))
 );
 
-export type CompoundChapterIndex = 1 | 2;
+type CompoundChapterIndex = 1 | 2;
 
 export const CompoundChannelCourseModule: React.FC<StandardUnitModuleProps> = ({
   unitId,

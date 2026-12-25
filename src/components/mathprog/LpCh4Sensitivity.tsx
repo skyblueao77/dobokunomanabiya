@@ -15,12 +15,7 @@ import { SimplexTableauView } from './SimplexTableauView';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
 import { buildLpCh4Exercises, type LpCh4Preset } from './lpCh4Exercises';
 import { useI18n } from '../../utils/i18n';
-
-interface LpCh4Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
-}
+import type { StandardChapterProps } from '../CourseModuleShell';
 
 const BASE_PROBLEM: SimplexProblemInput = {
   sense: 'max',
@@ -40,7 +35,7 @@ function formatBoundLatex(val: number): string {
   return formatRationalLatex(val);
 }
 
-export const LpCh4Sensitivity: React.FC<LpCh4Props> = ({
+export const LpCh4Sensitivity: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,

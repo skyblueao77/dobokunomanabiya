@@ -4,6 +4,14 @@ import seoUnitsCatalogEn from './seoUnitsCatalog.en.json';
 
 export type SeoUnitsCatalog = typeof seoUnitsCatalogJa;
 
+export interface SeoKeyFormula {
+  name: string;
+  formula: string;
+  tex?: string;
+  meaning: string;
+  meaningMath?: string;
+}
+
 export function getSeoUnitsCatalog(locale: Locale): SeoUnitsCatalog {
   return (locale === 'en' ? seoUnitsCatalogEn : seoUnitsCatalogJa) as SeoUnitsCatalog;
 }

@@ -1,14 +1,10 @@
-import React, { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import React, { useCallback, useId, useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import type { StandardUnitModuleProps } from '../../data/unitRegistry';
+import { getSubjectMeta, getSubjectName } from '../../data/curriculum';
 import { calculateSimplySupportedBeam, type BeamInputs } from '../../utils/civilPhysics';
-import {
-  buildRoutePath,
-  getSearchParamFromLocation,
-  normalizePathname,
-  replaceHistoryUrl,
-} from '../../utils/router';
-import { buildUrlWithPreservedParams } from '../../utils/exerciseUtils';
+import { buildRoutePath } from '../../utils/router';
+import { readLocationClampedParam, useUnitQuerySync } from '../../utils/unitQueryParams';
 import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
@@ -46,18 +42,12 @@ const BEAM_PRESETS: { label: string; labelEn: string; inputs: BeamInputs }[] = [
 
 function parseInitialBeamInputs(): BeamInputs {
   try {
-    const num = (key: string, fallback: number) => {
-      const val = getSearchParamFromLocation(key);
-      if (val === null) return fallback;
-      const parsed = Number(val);
-      return Number.isFinite(parsed) ? parsed : fallback;
-    };
-    const span = Math.max(2, Math.min(12, num('L', DEFAULT_BEAM.span)));
+    const span = readLocationClampedParam('L', DEFAULT_BEAM.span, 2, 12);
     return {
       span,
-      pointLoad: Math.max(0, Math.min(100, num('P', DEFAULT_BEAM.pointLoad))),
-      loadPos: Math.max(0, Math.min(span, num('a', DEFAULT_BEAM.loadPos))),
-      udl: Math.max(0, Math.min(30, num('w', DEFAULT_BEAM.udl))),
+      pointLoad: readLocationClampedParam('P', DEFAULT_BEAM.pointLoad, 0, 100),
+      loadPos: readLocationClampedParam('a', DEFAULT_BEAM.loadPos, 0, span),
+      udl: readLocationClampedParam('w', DEFAULT_BEAM.udl, 0, 30),
     };
   } catch {
     return DEFAULT_BEAM;
@@ -83,28 +73,22 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
   const arrowAmberId = `${svgUid}-arrow-amber`;
   const arrowEmeraldId = `${svgUid}-arrow-emerald`;
 
-  useEffect(() => {
-    if (normalizePathname(window.location.pathname) !== unitPath) {
-      return;
-    }
-    const isDefault =
-      inputs.span === DEFAULT_BEAM.span &&
-      inputs.pointLoad === DEFAULT_BEAM.pointLoad &&
-      inputs.loadPos === DEFAULT_BEAM.loadPos &&
-      inputs.udl === DEFAULT_BEAM.udl;
-    const ownParams = isDefault
+  const isDefault =
+    inputs.span === DEFAULT_BEAM.span &&
+    inputs.pointLoad === DEFAULT_BEAM.pointLoad &&
+    inputs.loadPos === DEFAULT_BEAM.loadPos &&
+    inputs.udl === DEFAULT_BEAM.udl;
+  useUnitQuerySync(
+    unitPath,
+    isDefault
       ? null
-      : new URLSearchParams({
+      : {
           L: String(inputs.span),
           P: String(inputs.pointLoad),
           a: String(inputs.loadPos),
           w: String(inputs.udl),
-        });
-    const nextUrl = buildUrlWithPreservedParams(unitPath, ownParams);
-    if (window.location.pathname + window.location.search !== nextUrl) {
-      replaceHistoryUrl(nextUrl);
-    }
-  }, [inputs, unitPath]);
+        }
+  );
 
   const applyPresetAndScroll = useCallback((preset: BeamInputs) => {
     setInputs(preset);
@@ -161,7 +145,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
       <UnitHeaderShell
         unitId={unitId}
         subjectTheme="structural"
-        subjectName={t('構造力学', 'Structural Mechanics')}
+        subjectName={getSubjectName(getSubjectMeta('structural'), locale)}
         title={t('構造力学｜単純梁の SFD・BMD 解析', 'Structural Mechanics | Simply Supported Beam SFD & BMD')}
         description={
           <MathText

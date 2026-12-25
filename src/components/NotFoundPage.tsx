@@ -1,7 +1,7 @@
 import React from 'react';
 import { ArrowLeft, Compass, FileQuestion } from 'lucide-react';
 import { SUBJECTS, getSubjectName, type SubjectId } from '../data/curriculum';
-import { buildRoutePath, isPlainLeftClick, type AppRoute } from '../utils/router';
+import { buildRoutePath, handleSpaLinkClick, type AppRoute } from '../utils/router';
 import { useI18n } from '../utils/i18n';
 
 interface NotFoundPageProps {
@@ -34,12 +34,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({ onNavigate }) => {
       <div className="flex flex-wrap gap-2.5">
         <a
           href={buildRoutePath('home', 'all', '', locale)}
-          onClick={(e) => {
-            if (isPlainLeftClick(e)) {
-              e.preventDefault();
-              onNavigate('home', 'all');
-            }
-          }}
+          onClick={(e) => handleSpaLinkClick(e, () => onNavigate('home', 'all'))}
           className="interactive-btn inline-flex items-center gap-1.5 rounded-lg bg-blue-700 text-white px-4 py-2 text-sm font-semibold cursor-pointer"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -57,12 +52,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({ onNavigate }) => {
             <a
               key={subject.id}
               href={buildRoutePath('home', subject.id, '', locale)}
-              onClick={(e) => {
-                if (isPlainLeftClick(e)) {
-                  e.preventDefault();
-                  onNavigate('home', subject.id);
-                }
-              }}
+              onClick={(e) => handleSpaLinkClick(e, () => onNavigate('home', subject.id))}
               className="interactive-btn app-surface-subtle rounded-lg px-3 py-1.5 text-xs font-semibold hover:underline cursor-pointer"
             >
               {getSubjectName(subject, locale)}

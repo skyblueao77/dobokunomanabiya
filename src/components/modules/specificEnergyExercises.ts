@@ -13,7 +13,7 @@ import {
   type ParametricExerciseTemplate,
 } from '../../utils/parametricEngine';
 
-export interface EnergyPreset {
+interface EnergyPreset {
   label: string;
   labelEn: string;
   description: string;

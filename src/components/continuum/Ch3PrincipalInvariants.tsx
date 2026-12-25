@@ -15,14 +15,9 @@ import {
   type Ch3PrincipalPreset,
 } from './ch3PrincipalInvariantsExercises';
 import { useI18n } from '../../utils/i18n';
+import type { StandardChapterProps } from '../CourseModuleShell';
 
-interface Ch3Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
-}
-
-export const Ch3PrincipalInvariants: React.FC<Ch3Props> = ({
+export const Ch3PrincipalInvariants: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,

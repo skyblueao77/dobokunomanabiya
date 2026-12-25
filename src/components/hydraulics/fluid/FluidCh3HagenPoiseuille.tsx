@@ -15,12 +15,7 @@ import {
   buildFluidCh3Exercises,
   buildFluidCh3ParametricTemplates,
 } from './fluidCh3Exercises';
-
-interface Ch3Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
-}
+import type { StandardChapterProps } from '../../CourseModuleShell';
 
 const DEFAULT_PIPE: HagenPoiseuilleInputs = {
   diameter: 0.02,
@@ -44,7 +39,7 @@ const PRESETS: { label: string; labelEn: string; inputs: HagenPoiseuilleInputs }
   },
 ];
 
-export const FluidCh3HagenPoiseuille: React.FC<Ch3Props> = ({
+export const FluidCh3HagenPoiseuille: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,

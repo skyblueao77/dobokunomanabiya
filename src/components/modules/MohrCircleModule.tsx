@@ -1,14 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2 } from 'lucide-react';
 import type { StandardUnitModuleProps } from '../../data/unitRegistry';
+import { getSubjectMeta, getSubjectName } from '../../data/curriculum';
 import { calculateMohrCircle, type MohrInputs } from '../../utils/mohrPhysics';
-import {
-  buildRoutePath,
-  getSearchParamFromLocation,
-  normalizePathname,
-  replaceHistoryUrl,
-} from '../../utils/router';
-import { buildUrlWithPreservedParams } from '../../utils/exerciseUtils';
+import { buildRoutePath, getSearchParamFromLocation } from '../../utils/router';
+import { readLocationClampedParam, useUnitQuerySync } from '../../utils/unitQueryParams';
 import { SliderInput } from '../SliderInput';
 import { MohrCircleSVG } from '../MohrCircleSVG';
 import { SoilElementSVG } from '../SoilElementSVG';
@@ -33,21 +29,15 @@ const DEFAULT_INPUTS: MohrInputs = {
 
 function parseInitialInputs(): MohrInputs {
   try {
-    const num = (key: string, fallback: number) => {
-      const val = getSearchParamFromLocation(key);
-      if (val === null) return fallback;
-      const parsed = Number(val);
-      return Number.isFinite(parsed) ? parsed : fallback;
-    };
-    const sigma1 = Math.max(0, Math.min(500, num('s1', DEFAULT_INPUTS.sigma1)));
-    const sigma3 = Math.max(-50, Math.min(sigma1, num('s3', DEFAULT_INPUTS.sigma3)));
+    const sigma1 = readLocationClampedParam('s1', DEFAULT_INPUTS.sigma1, 0, 500);
+    const sigma3 = readLocationClampedParam('s3', DEFAULT_INPUTS.sigma3, -50, sigma1);
     return {
       sigma1,
       sigma3,
-      theta: Math.max(0, Math.min(90, num('th', DEFAULT_INPUTS.theta))),
-      c: Math.max(0, Math.min(100, num('c', DEFAULT_INPUTS.c))),
-      phi: Math.max(0, Math.min(45, num('phi', DEFAULT_INPUTS.phi))),
-      u: Math.max(0, Math.min(200, num('u', DEFAULT_INPUTS.u))),
+      theta: readLocationClampedParam('th', DEFAULT_INPUTS.theta, 0, 90),
+      c: readLocationClampedParam('c', DEFAULT_INPUTS.c, 0, 100),
+      phi: readLocationClampedParam('phi', DEFAULT_INPUTS.phi, 0, 45),
+      u: readLocationClampedParam('u', DEFAULT_INPUTS.u, 0, 200),
       useEffectiveStress: getSearchParamFromLocation('eff') === '1',
     };
   } catch {
@@ -72,21 +62,19 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
 
   const result = useMemo(() => calculateMohrCircle(inputs), [inputs]);
 
-  useEffect(() => {
-    if (normalizePathname(window.location.pathname) !== unitPath) {
-      return;
-    }
-    const isDefault =
-      inputs.sigma1 === DEFAULT_INPUTS.sigma1 &&
-      inputs.sigma3 === DEFAULT_INPUTS.sigma3 &&
-      inputs.theta === DEFAULT_INPUTS.theta &&
-      inputs.c === DEFAULT_INPUTS.c &&
-      inputs.phi === DEFAULT_INPUTS.phi &&
-      inputs.u === DEFAULT_INPUTS.u &&
-      inputs.useEffectiveStress === DEFAULT_INPUTS.useEffectiveStress;
-    const ownParams = isDefault
+  const isDefault =
+    inputs.sigma1 === DEFAULT_INPUTS.sigma1 &&
+    inputs.sigma3 === DEFAULT_INPUTS.sigma3 &&
+    inputs.theta === DEFAULT_INPUTS.theta &&
+    inputs.c === DEFAULT_INPUTS.c &&
+    inputs.phi === DEFAULT_INPUTS.phi &&
+    inputs.u === DEFAULT_INPUTS.u &&
+    inputs.useEffectiveStress === DEFAULT_INPUTS.useEffectiveStress;
+  useUnitQuerySync(
+    unitPath,
+    isDefault
       ? null
-      : new URLSearchParams({
+      : {
           s1: String(inputs.sigma1),
           s3: String(inputs.sigma3),
           th: String(inputs.theta),
@@ -94,12 +82,8 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
           phi: String(inputs.phi),
           u: String(inputs.u),
           eff: inputs.useEffectiveStress ? '1' : '0',
-        });
-    const nextUrl = buildUrlWithPreservedParams(unitPath, ownParams);
-    if (window.location.pathname + window.location.search !== nextUrl) {
-      replaceHistoryUrl(nextUrl);
-    }
-  }, [inputs, unitPath]);
+        }
+  );
 
   const updateField = <K extends keyof MohrInputs>(key: K, value: MohrInputs[K]) => {
     setInputs((prev) => {
@@ -135,7 +119,7 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
       <UnitHeaderShell
         unitId={unitId}
         subjectTheme="soil"
-        subjectName={t('土質力学', 'Soil Mechanics')}
+        subjectName={getSubjectName(getSubjectMeta('soil'), locale)}
         title={t('土質力学｜モールの応力円・破壊規準', "Soil Mechanics | Mohr's Circle & Failure Criterion")}
         description={t(
           '圧縮正（＋）・引張負（−）の教科書規約に基づき、主応力・任意面の応力・有効応力・破壊判定をリアルタイム可視化します。',
@@ -178,7 +162,7 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
             )
           }
         >
-          <MohrCircleSVG inputs={inputs} result={result} hideHeader />
+          <MohrCircleSVG inputs={inputs} result={result} />
         </SimulatorStageCard>
 
         <aside className="simulator-controls app-surface rounded-xl p-3 sm:p-4 shadow-sm space-y-3 sm:space-y-4">

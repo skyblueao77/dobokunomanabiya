@@ -16,14 +16,9 @@ import {
   type SoilShearCh1Preset,
 } from './ch1StrainDefinitionExercises';
 import { useI18n } from '../../utils/i18n';
+import type { StandardChapterProps } from '../CourseModuleShell';
 
-interface Ch1Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
-}
-
-export const Ch1StrainDefinition: React.FC<Ch1Props> = ({
+export const Ch1StrainDefinition: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,

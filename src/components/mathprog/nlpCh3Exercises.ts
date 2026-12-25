@@ -1,7 +1,7 @@
 import type { Exercise } from '../../utils/exerciseUtils';
 import type { TranslateFn } from '../../utils/i18n';
 
-export type NlpCh3ModelId = 'infra-cost' | 'log-quad' | 'quad-convex';
+type NlpCh3ModelId = 'infra-cost' | 'log-quad' | 'quad-convex';
 
 export interface NlpCh3Preset {
   modelId: NlpCh3ModelId;

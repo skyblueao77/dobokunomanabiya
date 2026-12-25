@@ -13,17 +13,12 @@ import { SimplexTableauView } from './SimplexTableauView';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
 import { buildLpCh2Exercises, type LpCh2PresetId } from './lpCh2Exercises';
 import { useI18n, type TranslateFn } from '../../utils/i18n';
+import type { StandardChapterProps } from '../CourseModuleShell';
 
 function formatSimplexTextTokens(src: string): string {
   return src
     .replace(/\[A \| b\]/g, '$[A \\mid b]$')
     .replace(/\b([xsav])(\d+)\b/g, (_, sym: string, idx: string) => `$${sym}_{${idx}}$`);
-}
-
-interface LpCh2Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
 }
 
 type SimplexPresetId = 'standard-3var' | 'neg-coeff' | 'two-phase';
@@ -117,7 +112,7 @@ function getSimplexPresets(t: TranslateFn): Record<SimplexPresetId, SimplexPrese
   };
 }
 
-export const LpCh2Simplex: React.FC<LpCh2Props> = ({
+export const LpCh2Simplex: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,

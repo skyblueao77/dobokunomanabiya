@@ -15,14 +15,9 @@ import {
   type SoilShearCh4Preset,
 } from './ch4TriaxialShearExercises';
 import { useI18n } from '../../utils/i18n';
+import type { StandardChapterProps } from '../CourseModuleShell';
 
-interface Ch4Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
-}
-
-export const Ch4TriaxialShear: React.FC<Ch4Props> = ({
+export const Ch4TriaxialShear: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,

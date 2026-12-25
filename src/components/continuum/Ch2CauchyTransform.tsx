@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useId, useMemo, useState } from 'react';
 import {
   calculateCauchy3D,
   calculateTransform2D,
@@ -11,6 +11,7 @@ import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { SvgMathText } from '../svg/SvgMathText';
+import { type StandardChapterProps } from '../CourseModuleShell';
 import { ChapterExercisePanel } from './ChapterExercisePanel';
 import {
   buildCh2CauchyTransformExercises,
@@ -19,18 +20,17 @@ import {
 } from './ch2CauchyTransformExercises';
 import { useI18n } from '../../utils/i18n';
 
-interface Ch2Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
-}
-
-export const Ch2CauchyTransform: React.FC<Ch2Props> = ({
+export const Ch2CauchyTransform: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,
 }) => {
   const { t } = useI18n();
+  const uid = useId();
+  const arrNId = `${uid}-c2-n`;
+  const arrTId = `${uid}-c2-t`;
+  const arrSnId = `${uid}-c2-sn`;
+  const arrTsId = `${uid}-c2-ts`;
   const [sxx, setSxx] = useState(160);
   const [syy, setSyy] = useState(80);
   const [txy, setTxy] = useState(30);
@@ -233,16 +233,16 @@ export const Ch2CauchyTransform: React.FC<Ch2Props> = ({
                 )}
               >
                 <defs>
-                  <marker id="c2-n" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <marker id={arrNId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                     <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diagram-muted)" />
                   </marker>
-                  <marker id="c2-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <marker id={arrTId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                     <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diagram-violet)" />
                   </marker>
-                  <marker id="c2-sn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <marker id={arrSnId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                     <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diagram-blue)" />
                   </marker>
-                  <marker id="c2-ts" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <marker id={arrTsId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                     <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diagram-teal)" />
                   </marker>
                 </defs>
@@ -285,7 +285,7 @@ export const Ch2CauchyTransform: React.FC<Ch2Props> = ({
                   y2={cy + ny * 38}
                   stroke="var(--diagram-muted)"
                   strokeWidth="2"
-                  markerEnd="url(#c2-n)"
+                  markerEnd={`url(#${arrNId})`}
                 />
                 <text x={cx + nx * 46} y={cy + ny * 46} className="text-xs font-bold fill-[var(--text-muted)]">
                   n
@@ -301,7 +301,7 @@ export const Ch2CauchyTransform: React.FC<Ch2Props> = ({
                       y2={cy + tySvg}
                       stroke="var(--diagram-violet)"
                       strokeWidth="2.5"
-                      markerEnd="url(#c2-t)"
+                      markerEnd={`url(#${arrTId})`}
                     />
                     <text x={cx + txSvg + 6} y={cy + tySvg} className="text-xs font-bold fill-[var(--diagram-violet)]">
                       t
@@ -318,7 +318,7 @@ export const Ch2CauchyTransform: React.FC<Ch2Props> = ({
                     y2={cy + snSvgY}
                     stroke="var(--diagram-blue)"
                     strokeWidth="2.2"
-                    markerEnd="url(#c2-sn)"
+                    markerEnd={`url(#${arrSnId})`}
                   />
                 )}
 
@@ -333,7 +333,7 @@ export const Ch2CauchyTransform: React.FC<Ch2Props> = ({
                       stroke="var(--diagram-teal)"
                       strokeWidth="1.8"
                       strokeDasharray="3 2"
-                      markerEnd="url(#c2-ts)"
+                      markerEnd={`url(#${arrTsId})`}
                     />
                   </>
                 )}

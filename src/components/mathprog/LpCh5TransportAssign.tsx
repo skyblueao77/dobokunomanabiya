@@ -13,12 +13,7 @@ import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
 import { buildLpCh5Exercises, type LpCh5Preset } from './lpCh5Exercises';
-
-interface LpCh5Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
-}
+import type { StandardChapterProps } from '../CourseModuleShell';
 
 const TRANSPORT_COSTS = [
   [4, 7, 11],
@@ -28,7 +23,7 @@ const TRANSPORT_COSTS = [
 const DEMAND = [25, 25, 30];
 const DEFAULT_SUPPLY: [number, number, number] = [40, 28, 22];
 
-export const LpCh5TransportAssign: React.FC<LpCh5Props> = ({
+export const LpCh5TransportAssign: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,

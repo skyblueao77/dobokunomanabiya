@@ -25,7 +25,7 @@ const FluidCh3HagenPoiseuille = lazy(() =>
   }))
 );
 
-export type FluidChapterIndex = 1 | 2 | 3;
+type FluidChapterIndex = 1 | 2 | 3;
 
 export const FluidEquationsCourseModule: React.FC<StandardUnitModuleProps> = ({
   unitId,

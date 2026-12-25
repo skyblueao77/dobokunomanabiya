@@ -15,12 +15,7 @@ import {
   buildCompoundCh1Exercises,
   buildCompoundCh1ParametricTemplates,
 } from './compoundCh1Exercises';
-
-interface Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
-}
+import type { StandardChapterProps } from '../../CourseModuleShell';
 
 const DEFAULT_COMPOUND: CompoundChannelInputs = {
   mainWidth: 4,
@@ -39,7 +34,7 @@ const PRESETS: { label: string; labelEn: string; inputs: CompoundChannelInputs }
   { label: '広大高水敷（植生密）', labelEn: 'Wide Vegetated Floodplain', inputs: { ...DEFAULT_COMPOUND, floodWidthLeft: 10, floodWidthRight: 10, floodRoughness: 0.06, depth: 2.2 } },
 ];
 
-export const CompoundCh1Uniform: React.FC<Props> = ({
+export const CompoundCh1Uniform: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,

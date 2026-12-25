@@ -13,12 +13,7 @@ import { MathText } from '../MathText';
 import { CopyTextButton } from '../CopyTextButton';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
 import { buildFemCh2Exercises, type FemCh2Preset } from './femCh2Exercises';
-
-interface FemCh2Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
-}
+import type { StandardChapterProps } from '../CourseModuleShell';
 
 const EXCEL_HEADER_MATH: Record<string, string> = {
   'K_ff (2x2)': '$\\mathbf{K}_{ff}$ (2×2)',
@@ -44,7 +39,7 @@ function downloadSheetFile(content: string, filename: string, mimeType: string):
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-export const FemCh2ExcelFem: React.FC<FemCh2Props> = ({
+export const FemCh2ExcelFem: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,

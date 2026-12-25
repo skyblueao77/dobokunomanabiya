@@ -15,17 +15,12 @@ import { MathText } from '../MathText';
 import { NlpContourPlot } from './NlpContourPlot';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
 import { buildNlpCh3Exercises, type NlpCh3Preset } from './nlpCh3Exercises';
-
-interface NlpCh3Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
-}
+import type { StandardChapterProps } from '../CourseModuleShell';
 
 type NewtonModelId = 'infra-cost' | 'log-quad' | 'quad-convex';
 const NEWTON_MODELS: NewtonModelId[] = ['infra-cost', 'log-quad', 'quad-convex'];
 
-export const NlpCh3Newton: React.FC<NlpCh3Props> = ({
+export const NlpCh3Newton: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,

@@ -17,14 +17,9 @@ import {
   type Ch6DeformationPreset,
 } from './ch6ElasticDeformationExercises';
 import { useI18n } from '../../utils/i18n';
+import type { StandardChapterProps } from '../CourseModuleShell';
 
-interface Ch6Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
-}
-
-export const Ch6ElasticDeformation: React.FC<Ch6Props> = ({
+export const Ch6ElasticDeformation: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,

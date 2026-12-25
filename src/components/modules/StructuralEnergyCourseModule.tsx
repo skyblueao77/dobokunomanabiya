@@ -29,7 +29,7 @@ const EnergyCh4CastiglianoEnergy = lazy(() =>
   }))
 );
 
-export type StructuralEnergyChapterIndex = 1 | 2 | 3 | 4;
+type StructuralEnergyChapterIndex = 1 | 2 | 3 | 4;
 
 export const StructuralEnergyCourseModule: React.FC<StandardUnitModuleProps> = ({
   unitId,

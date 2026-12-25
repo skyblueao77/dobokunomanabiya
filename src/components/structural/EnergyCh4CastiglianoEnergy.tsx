@@ -13,14 +13,9 @@ import { MathText } from '../MathText';
 import { SvgMathText } from '../svg/SvgMathText';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
 import { buildEnergyCh4Exercises, type EnergyCh4Preset } from './energyCh4Exercises';
+import type { StandardChapterProps } from '../CourseModuleShell';
 
-interface EnergyCh4Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
-}
-
-export const EnergyCh4CastiglianoEnergy: React.FC<EnergyCh4Props> = ({
+export const EnergyCh4CastiglianoEnergy: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,

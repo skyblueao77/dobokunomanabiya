@@ -18,12 +18,7 @@ import {
   buildFluidCh1ParametricTemplates,
   type FluidCh1Preset,
 } from './fluidCh1Exercises';
-
-interface Ch1Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
-}
+import type { StandardChapterProps } from '../../CourseModuleShell';
 
 const DEFAULT_STATE = {
   velocity: 0.5,
@@ -77,7 +72,7 @@ const PRESETS: { label: string; labelEn: string; state: typeof DEFAULT_STATE }[]
   },
 ];
 
-export const FluidCh1Equations: React.FC<Ch1Props> = ({
+export const FluidCh1Equations: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,

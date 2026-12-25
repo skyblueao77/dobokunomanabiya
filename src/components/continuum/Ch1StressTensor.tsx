@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useId, useMemo, useState } from 'react';
 import {
   flipTensorSign,
   round2,
@@ -9,18 +9,13 @@ import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { SvgMathText } from '../svg/SvgMathText';
+import { type StandardChapterProps } from '../CourseModuleShell';
 import { ChapterExercisePanel } from './ChapterExercisePanel';
 import {
   buildCh1StressTensorExercises,
   type Ch1StressPreset,
 } from './ch1StressTensorExercises';
 import { useI18n } from '../../utils/i18n';
-
-interface Ch1Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
-}
 
 const DEFAULT_TENSOR: StressTensor3D = {
   sxx: 120,
@@ -31,12 +26,16 @@ const DEFAULT_TENSOR: StressTensor3D = {
   tzx: 25,
 };
 
-export const Ch1StressTensor: React.FC<Ch1Props> = ({
+export const Ch1StressTensor: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,
 }) => {
   const { isEn, t } = useI18n();
+  const uid = useId();
+  const arrBlueId = `${uid}-c1-arr-blue`;
+  const arrRedId = `${uid}-c1-arr-red`;
+  const arrTealId = `${uid}-c1-arr-teal`;
   const [tensor, setTensor] = useState<StressTensor3D>(DEFAULT_TENSOR);
   const [convention, setConvention] = useState<SignConvention>('compression');
 
@@ -336,13 +335,13 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
                 )}
               >
                 <defs>
-                  <marker id="c1-arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <marker id={arrBlueId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                     <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diagram-blue)" />
                   </marker>
-                  <marker id="c1-arr-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <marker id={arrRedId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                     <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diagram-red)" />
                   </marker>
-                  <marker id="c1-arr-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                  <marker id={arrTealId} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
                     <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diagram-teal)" />
                   </marker>
                 </defs>
@@ -372,7 +371,7 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
                     y2={zIsComp ? topC[1] : topC[1] - zLen}
                     stroke={zIsComp ? 'var(--diagram-blue)' : 'var(--diagram-red)'}
                     strokeWidth="2.5"
-                    markerEnd={`url(#${zIsComp ? 'c1-arr-blue' : 'c1-arr-red'})`}
+                    markerEnd={`url(#${zIsComp ? arrBlueId : arrRedId})`}
                   />
                 )}
                 <SvgMathText
@@ -395,7 +394,7 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
                     y2={xIsComp ? frontRightC[1] : frontRightC[1] + xLen * 0.5}
                     stroke={xIsComp ? 'var(--diagram-blue)' : 'var(--diagram-red)'}
                     strokeWidth="2.5"
-                    markerEnd={`url(#${xIsComp ? 'c1-arr-blue' : 'c1-arr-red'})`}
+                    markerEnd={`url(#${xIsComp ? arrBlueId : arrRedId})`}
                   />
                 )}
                 <SvgMathText
@@ -418,7 +417,7 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
                     y2={yIsComp ? frontLeftC[1] : frontLeftC[1] + yLen * 0.5}
                     stroke={yIsComp ? 'var(--diagram-blue)' : 'var(--diagram-red)'}
                     strokeWidth="2.5"
-                    markerEnd={`url(#${yIsComp ? 'c1-arr-blue' : 'c1-arr-red'})`}
+                    markerEnd={`url(#${yIsComp ? arrBlueId : arrRedId})`}
                   />
                 )}
                 <SvgMathText
@@ -441,7 +440,7 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
                     y2={topC[1] + Math.sign(physicalComp.tzx) * 8}
                     stroke="var(--diagram-teal)"
                     strokeWidth="2"
-                    markerEnd="url(#c1-arr-teal)"
+                    markerEnd={`url(#${arrTealId})`}
                   />
                 )}
                 {Math.abs(tensor.txy) > 1 && (
@@ -452,7 +451,7 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
                     y2={frontRightC[1] + Math.sign(physicalComp.txy) * 7}
                     stroke="var(--diagram-teal)"
                     strokeWidth="2"
-                    markerEnd="url(#c1-arr-teal)"
+                    markerEnd={`url(#${arrTealId})`}
                   />
                 )}
                 {Math.abs(tensor.tyz) > 1 && (
@@ -463,7 +462,7 @@ export const Ch1StressTensor: React.FC<Ch1Props> = ({
                     y2={frontLeftC[1] - Math.sign(physicalComp.tyz) * 14}
                     stroke="var(--diagram-teal)"
                     strokeWidth="2"
-                    markerEnd="url(#c1-arr-teal)"
+                    markerEnd={`url(#${arrTealId})`}
                   />
                 )}
               </svg>

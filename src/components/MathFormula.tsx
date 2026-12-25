@@ -11,6 +11,9 @@ interface MathFormulaProps {
   className?: string;
 }
 
+const BLOCK_FORMULA_CLASSES =
+  'block my-2 min-h-[1.75rem] max-w-full overflow-x-auto overflow-y-hidden pb-1 overscroll-x-contain rounded text-[clamp(0.8rem,0.75rem+0.25vw,0.95rem)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-color)]';
+
 export const MathFormula: React.FC<MathFormulaProps> = ({
   math,
   block = false,
@@ -44,9 +47,9 @@ export const MathFormula: React.FC<MathFormulaProps> = ({
       tabIndex={isBlockLayout ? 0 : undefined}
       className={`${
         useInlineWrap
-          ? 'block my-2 min-h-[1.75rem] max-w-full overflow-x-auto overflow-y-hidden pb-1 overscroll-x-contain rounded leading-loose text-[clamp(0.8rem,0.75rem+0.25vw,0.95rem)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-color)]'
+          ? `${BLOCK_FORMULA_CLASSES} leading-loose`
           : isBlockLayout
-            ? 'block my-2 min-h-[1.75rem] max-w-full overflow-x-auto overflow-y-hidden pb-1 overscroll-x-contain rounded text-[clamp(0.8rem,0.75rem+0.25vw,0.95rem)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-color)]'
+            ? BLOCK_FORMULA_CLASSES
             : 'inline align-baseline'
       } ${className}`}
     />

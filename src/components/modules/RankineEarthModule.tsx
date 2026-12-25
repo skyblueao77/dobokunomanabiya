@@ -1,17 +1,13 @@
-import React, { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import React, { useCallback, useId, useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import type { StandardUnitModuleProps } from '../../data/unitRegistry';
+import { getSubjectMeta, getSubjectName } from '../../data/curriculum';
 import {
   calculateRankineEarthPressure,
   type RankineInputs,
 } from '../../utils/civilPhysics';
-import {
-  buildRoutePath,
-  getSearchParamFromLocation,
-  normalizePathname,
-  replaceHistoryUrl,
-} from '../../utils/router';
-import { buildUrlWithPreservedParams } from '../../utils/exerciseUtils';
+import { buildRoutePath, getSearchParamFromLocation } from '../../utils/router';
+import { readLocationClampedParam, useUnitQuerySync } from '../../utils/unitQueryParams';
 import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
@@ -58,20 +54,14 @@ const RANKINE_PRESETS: {
 
 function parseInitialRankineState(): { inputs: RankineInputs; mode: 'active' | 'passive' } {
   try {
-    const num = (key: string, fallback: number) => {
-      const val = getSearchParamFromLocation(key);
-      if (val === null) return fallback;
-      const parsed = Number(val);
-      return Number.isFinite(parsed) ? parsed : fallback;
-    };
     const rawMode = getSearchParamFromLocation('mode');
     return {
       inputs: {
-        height: Math.max(1, Math.min(12, num('H', DEFAULT_RANKINE.height))),
-        gamma: Math.max(14, Math.min(22, num('g', DEFAULT_RANKINE.gamma))),
-        phi: Math.max(0, Math.min(45, num('phi', DEFAULT_RANKINE.phi))),
-        c: Math.max(0, Math.min(40, num('c', DEFAULT_RANKINE.c))),
-        q: Math.max(0, Math.min(50, num('q', DEFAULT_RANKINE.q))),
+        height: readLocationClampedParam('H', DEFAULT_RANKINE.height, 1, 12),
+        gamma: readLocationClampedParam('g', DEFAULT_RANKINE.gamma, 14, 22),
+        phi: readLocationClampedParam('phi', DEFAULT_RANKINE.phi, 0, 45),
+        c: readLocationClampedParam('c', DEFAULT_RANKINE.c, 0, 40),
+        q: readLocationClampedParam('q', DEFAULT_RANKINE.q, 0, 50),
       },
       mode: rawMode === 'passive' ? 'passive' : 'active',
     };
@@ -100,32 +90,26 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
   const arrowAmberId = `${svgUid}-rankine-amber`;
   const arrowResultId = `${svgUid}-rankine-result`;
 
-  useEffect(() => {
-    if (normalizePathname(window.location.pathname) !== unitPath) {
-      return;
-    }
-    const isDefault =
-      mode === 'active' &&
-      inputs.height === DEFAULT_RANKINE.height &&
-      inputs.gamma === DEFAULT_RANKINE.gamma &&
-      inputs.phi === DEFAULT_RANKINE.phi &&
-      inputs.c === DEFAULT_RANKINE.c &&
-      inputs.q === DEFAULT_RANKINE.q;
-    const ownParams = isDefault
+  const isDefault =
+    mode === 'active' &&
+    inputs.height === DEFAULT_RANKINE.height &&
+    inputs.gamma === DEFAULT_RANKINE.gamma &&
+    inputs.phi === DEFAULT_RANKINE.phi &&
+    inputs.c === DEFAULT_RANKINE.c &&
+    inputs.q === DEFAULT_RANKINE.q;
+  useUnitQuerySync(
+    unitPath,
+    isDefault
       ? null
-      : new URLSearchParams({
+      : {
           H: String(inputs.height),
           g: String(inputs.gamma),
           phi: String(inputs.phi),
           c: String(inputs.c),
           q: String(inputs.q),
           mode,
-        });
-    const nextUrl = buildUrlWithPreservedParams(unitPath, ownParams);
-    if (window.location.pathname + window.location.search !== nextUrl) {
-      replaceHistoryUrl(nextUrl);
-    }
-  }, [inputs, mode, unitPath]);
+        }
+  );
 
   const applyPresetAndScroll = useCallback(
     (preset: RankineInputs, nextMode: 'active' | 'passive' = 'active') => {
@@ -172,7 +156,7 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
       <UnitHeaderShell
         unitId={unitId}
         subjectTheme="soil"
-        subjectName={t('土質力学', 'Soil Mechanics')}
+        subjectName={getSubjectName(getSubjectMeta('soil'), locale)}
         title={t('土質力学｜ランキン土圧（主働・受働土圧）', 'Soil Mechanics | Rankine Earth Pressure (Active & Passive)')}
         description={
           <MathText

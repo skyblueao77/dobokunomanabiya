@@ -15,12 +15,7 @@ import {
   buildCompoundCh2Exercises,
   buildCompoundCh2ParametricTemplates,
 } from './compoundCh2Exercises';
-
-interface Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
-}
+import type { StandardChapterProps } from '../../CourseModuleShell';
 
 const DEFAULT_EQ: EquivalentRoughnessInputs = {
   segments: [
@@ -32,7 +27,7 @@ const DEFAULT_EQ: EquivalentRoughnessInputs = {
   slope: 0.001,
 };
 
-export const CompoundCh2EquivalentRoughness: React.FC<Props> = ({
+export const CompoundCh2EquivalentRoughness: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,

@@ -1,7 +1,7 @@
 import React from 'react';
 import { ChevronRight, Home } from 'lucide-react';
 import { getSubjectMeta, getSubjectName, type SubjectId } from '../data/curriculum';
-import { buildRoutePath, isPlainLeftClick, type AppRoute } from '../utils/router';
+import { buildRoutePath, handleSpaLinkClick, type AppRoute } from '../utils/router';
 import { useI18n } from '../utils/i18n';
 import { PhraseText } from './PhraseText';
 
@@ -27,12 +27,7 @@ export const UnitBreadcrumb: React.FC<UnitBreadcrumbProps> = ({
         <li>
           <a
             href={homePath}
-            onClick={(e) => {
-              if (isPlainLeftClick(e)) {
-                e.preventDefault();
-                onNavigate('home', 'all');
-              }
-            }}
+            onClick={(e) => handleSpaLinkClick(e, () => onNavigate('home', 'all'))}
             className="inline-flex items-center gap-1 font-medium hover:text-[var(--text-primary)] hover:underline"
           >
             <Home className="h-3.5 w-3.5" aria-hidden="true" />
@@ -45,12 +40,7 @@ export const UnitBreadcrumb: React.FC<UnitBreadcrumbProps> = ({
         <li>
           <a
             href={subjectPath}
-            onClick={(e) => {
-              if (isPlainLeftClick(e)) {
-                e.preventDefault();
-                onNavigate('home', subjectId);
-              }
-            }}
+            onClick={(e) => handleSpaLinkClick(e, () => onNavigate('home', subjectId))}
             className="font-medium hover:text-[var(--text-primary)] hover:underline"
           >
             {getSubjectName(subject, locale)}

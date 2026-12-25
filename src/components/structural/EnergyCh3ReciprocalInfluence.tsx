@@ -14,14 +14,9 @@ import { MathText } from '../MathText';
 import { SvgMathText } from '../svg/SvgMathText';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
 import { buildEnergyCh3Exercises, type EnergyCh3Preset } from './energyCh3Exercises';
+import type { StandardChapterProps } from '../CourseModuleShell';
 
-interface EnergyCh3Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
-}
-
-export const EnergyCh3ReciprocalInfluence: React.FC<EnergyCh3Props> = ({
+export const EnergyCh3ReciprocalInfluence: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,

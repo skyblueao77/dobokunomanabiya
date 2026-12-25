@@ -17,16 +17,11 @@ import {
   type Ch5GroundStressPreset,
 } from './ch5ElasticGroundStressExercises';
 import { useI18n } from '../../utils/i18n';
-
-interface Ch5Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
-}
+import type { StandardChapterProps } from '../CourseModuleShell';
 
 type GroundSubMode = 'equilibrium' | 'boussinesq' | 'superposition';
 
-export const Ch5ElasticGroundStress: React.FC<Ch5Props> = ({
+export const Ch5ElasticGroundStress: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,

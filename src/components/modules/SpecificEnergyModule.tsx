@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import type { StandardUnitModuleProps } from '../../data/unitRegistry';
+import { getSubjectMeta, getSubjectName } from '../../data/curriculum';
 import {
   calculateSpecificEnergyAndJump,
   formatFlowRegime,
@@ -17,13 +18,8 @@ import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
 import { HydraulicsNavStrip } from '../hydraulics/HydraulicsNavStrip';
 import { LongitudinalProfileGraphic } from '../hydraulics/LongitudinalProfileGraphic';
 import { SpecificEnergyTransitionCard } from '../hydraulics/SpecificEnergyTransitionCard';
-import {
-  buildRoutePath,
-  getSearchParamFromLocation,
-  normalizePathname,
-  replaceHistoryUrl,
-} from '../../utils/router';
-import { buildUrlWithPreservedParams } from '../../utils/exerciseUtils';
+import { buildRoutePath } from '../../utils/router';
+import { readLocationClampedParam, useUnitQuerySync } from '../../utils/unitQueryParams';
 import { mathMarkupToPlain } from '../../utils/mathMarkup';
 import { useI18n } from '../../utils/i18n';
 import {
@@ -38,19 +34,12 @@ const DEFAULT_ENERGY: SpecificEnergyInputs = {
   depth1: 0.4,
 };
 
-function clampNum(raw: string | null, fallback: number, min: number, max: number): number {
-  if (raw === null) return fallback;
-  const n = Number(raw);
-  if (!Number.isFinite(n)) return fallback;
-  return Math.max(min, Math.min(max, n));
-}
-
 function parseInitialEnergy(): SpecificEnergyInputs {
   if (typeof window === 'undefined') return DEFAULT_ENERGY;
   return {
-    discharge: clampNum(getSearchParamFromLocation('Q'), DEFAULT_ENERGY.discharge, 1, 30),
-    width: clampNum(getSearchParamFromLocation('B'), DEFAULT_ENERGY.width, 0.5, 10),
-    depth1: clampNum(getSearchParamFromLocation('h1'), DEFAULT_ENERGY.depth1, 0.15, 2.5),
+    discharge: readLocationClampedParam('Q', DEFAULT_ENERGY.discharge, 1, 30),
+    width: readLocationClampedParam('B', DEFAULT_ENERGY.width, 0.5, 10),
+    depth1: readLocationClampedParam('h1', DEFAULT_ENERGY.depth1, 0.15, 2.5),
   };
 }
 
@@ -69,28 +58,20 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
   const unitPath = buildRoutePath('specific-energy-jump', 'all', '', locale);
   const [inputs, setInputs] = useState<SpecificEnergyInputs>(() => parseInitialEnergy());
 
-  useEffect(() => {
-    try {
-      if (normalizePathname(window.location.pathname) !== unitPath) return;
-      const isDefault =
-        inputs.discharge === DEFAULT_ENERGY.discharge &&
-        inputs.width === DEFAULT_ENERGY.width &&
-        inputs.depth1 === DEFAULT_ENERGY.depth1;
-      let ownParams: URLSearchParams | null = null;
-      if (!isDefault) {
-        ownParams = new URLSearchParams();
-        ownParams.set('Q', String(inputs.discharge));
-        ownParams.set('B', String(inputs.width));
-        ownParams.set('h1', String(inputs.depth1));
-      }
-      const nextUrl = buildUrlWithPreservedParams(unitPath, ownParams);
-      if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
-        replaceHistoryUrl(nextUrl);
-      }
-    } catch {
-      // ignore history errors
-    }
-  }, [inputs, unitPath]);
+  const isDefault =
+    inputs.discharge === DEFAULT_ENERGY.discharge &&
+    inputs.width === DEFAULT_ENERGY.width &&
+    inputs.depth1 === DEFAULT_ENERGY.depth1;
+  useUnitQuerySync(
+    unitPath,
+    isDefault
+      ? null
+      : {
+          Q: String(inputs.discharge),
+          B: String(inputs.width),
+          h1: String(inputs.depth1),
+        }
+  );
 
   const res = useMemo(() => calculateSpecificEnergyAndJump(inputs), [inputs]);
   const regimeLabel = formatFlowRegime(res.regimeCode, locale);
@@ -175,7 +156,7 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
       <UnitHeaderShell
         unitId={unitId}
         subjectTheme="hydraulics"
-        subjectName={t('水理学', 'Hydraulics')}
+        subjectName={getSubjectName(getSubjectMeta('hydraulics'), locale)}
         title={t(
           '比エネルギー曲線・限界水深・跳水（Hydraulic Jump）',
           'Specific Energy Curve, Critical Depth & Hydraulic Jump'
