@@ -499,7 +499,7 @@ function parseAcceptQuality(acceptHeader, targetType) {
   return best;
 }
 
-export function prefersMarkdownResponse(request) {
+function prefersMarkdownResponse(request) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return false;
   const accept = request.headers.get('Accept');
   if (!accept || !accept.toLowerCase().includes('text/markdown')) return false;
@@ -509,7 +509,7 @@ export function prefersMarkdownResponse(request) {
   return mdQ >= htmlQ;
 }
 
-export function resolveMarkdownAlternatePath(pathname) {
+function resolveMarkdownAlternatePath(pathname) {
   if (pathname === '/') return '/llms-full.txt';
   if (pathname === '/en') return '/en/llms-full.txt';
   if (/^\/unit\/[a-z0-9-]+$/.test(pathname)) return `${pathname}.md`;
@@ -520,8 +520,34 @@ export function resolveMarkdownAlternatePath(pathname) {
 const STATIC_ASSET_EXT_RE =
   /\.(?:js|mjs|cjs|css|map|woff2|woff|ttf|png|jpg|jpeg|webp|svg|ico|json|webmanifest|xml|txt|md)$/i;
 
-export function isStaticAssetNotFoundPath(pathname) {
+function isStaticAssetNotFoundPath(pathname) {
   return pathname.startsWith('/assets/') || STATIC_ASSET_EXT_RE.test(pathname);
+}
+
+function isEnglishPath(pathname) {
+  return pathname === '/en' || pathname.startsWith('/en/');
+}
+
+function toReadMethod(method) {
+  return method === 'HEAD' ? 'HEAD' : 'GET';
+}
+
+function applyBaseSecurityHeaders(headers) {
+  for (const [key, value] of Object.entries(BASE_SECURITY_HEADERS)) {
+    if (!headers.has(key)) {
+      headers.set(key, value);
+    }
+  }
+}
+
+function plainTextNotFoundResponse() {
+  return new Response('Not Found', {
+    status: 404,
+    headers: buildWorkerHeaders({
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Cache-Control': 'no-store',
+    }),
+  });
 }
 
 function appendVaryAccept(headers) {
@@ -539,11 +565,7 @@ function appendVaryAccept(headers) {
 function rewriteHtmlWithNonce(response, statusOverride, varyAccept = false) {
   const nonce = generateNonce();
   const headers = new Headers(response.headers);
-  for (const [key, value] of Object.entries(BASE_SECURITY_HEADERS)) {
-    if (!headers.has(key)) {
-      headers.set(key, value);
-    }
-  }
+  applyBaseSecurityHeaders(headers);
   headers.set('Content-Type', 'text/html; charset=utf-8');
   headers.set('Content-Security-Policy', buildStrictCsp(nonce));
   // Preserve BFCache (avoid no-store) while removing validators so browsers never
@@ -572,6 +594,21 @@ function rewriteHtmlWithNonce(response, statusOverride, varyAccept = false) {
   });
 }
 
+async function serveLocalizedNotFound(request, url, env, varyAccept = false) {
+  const notFoundPath = isEnglishPath(url.pathname) ? '/en/404.html' : '/404.html';
+  const notFoundReq = stripConditionalRequestHeaders(
+    new Request(new URL(notFoundPath, url.origin), {
+      method: toReadMethod(request.method),
+      headers: request.headers,
+    })
+  );
+  const notFoundRes = await env.ASSETS.fetch(notFoundReq);
+  if (notFoundRes.ok) {
+    return rewriteHtmlWithNonce(notFoundRes, 404, varyAccept);
+  }
+  return plainTextNotFoundResponse();
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -588,13 +625,7 @@ export default {
       });
     }
     if (url.pathname.startsWith('/.well-known/')) {
-      return new Response('Not Found', {
-        status: 404,
-        headers: buildWorkerHeaders({
-          'Content-Type': 'text/plain; charset=utf-8',
-          'Cache-Control': 'no-store',
-        }),
-      });
+      return plainTextNotFoundResponse();
     }
 
     const redirectUrl = normalizeTrailingSlashUrl(url);
@@ -612,18 +643,14 @@ export default {
     const mdAlternatePath = resolveMarkdownAlternatePath(url.pathname);
     if (mdAlternatePath && prefersMarkdownResponse(request)) {
       const mdReq = new Request(new URL(mdAlternatePath, url.origin), {
-        method: request.method === 'HEAD' ? 'HEAD' : 'GET',
+        method: toReadMethod(request.method),
         headers: request.headers,
       });
       const mdRes = await env.ASSETS.fetch(mdReq);
       if (mdRes.ok) {
         const canonicalHtmlUrl = `${url.origin}${url.pathname}`;
         const mdHeaders = new Headers(mdRes.headers);
-        for (const [key, value] of Object.entries(BASE_SECURITY_HEADERS)) {
-          if (!mdHeaders.has(key)) {
-            mdHeaders.set(key, value);
-          }
-        }
+        applyBaseSecurityHeaders(mdHeaders);
         mdHeaders.set('Content-Type', 'text/markdown; charset=utf-8');
         mdHeaders.set('Link', `<${canonicalHtmlUrl}>; rel="canonical"`);
         mdHeaders.set('Cache-Control', 'public, max-age=3600');
@@ -633,26 +660,7 @@ export default {
           headers: mdHeaders,
         });
       }
-      const notFoundPath =
-        url.pathname === '/en' || url.pathname.startsWith('/en/') ? '/en/404.html' : '/404.html';
-      const notFoundRes = await env.ASSETS.fetch(
-        stripConditionalRequestHeaders(
-          new Request(new URL(notFoundPath, url.origin), {
-            method: request.method === 'HEAD' ? 'HEAD' : 'GET',
-            headers: request.headers,
-          })
-        )
-      );
-      if (notFoundRes.ok) {
-        return rewriteHtmlWithNonce(notFoundRes, 404, true);
-      }
-      return new Response('Not Found', {
-        status: 404,
-        headers: buildWorkerHeaders({
-          'Content-Type': 'text/plain; charset=utf-8',
-          'Cache-Control': 'no-store',
-        }),
-      });
+      return serveLocalizedNotFound(request, url, env, true);
     }
 
     // Markdown guides allow conditional caching; HTML documents must bypass 304 so
@@ -663,33 +671,9 @@ export default {
 
     if (assetRes.status === 404) {
       if (isStaticAssetNotFoundPath(url.pathname)) {
-        return new Response('Not Found', {
-          status: 404,
-          headers: buildWorkerHeaders({
-            'Content-Type': 'text/plain; charset=utf-8',
-            'Cache-Control': 'no-store',
-          }),
-        });
+        return plainTextNotFoundResponse();
       }
-      const notFoundPath =
-        url.pathname === '/en' || url.pathname.startsWith('/en/') ? '/en/404.html' : '/404.html';
-      const notFoundReq = stripConditionalRequestHeaders(
-        new Request(new URL(notFoundPath, url.origin), {
-          method: request.method === 'HEAD' ? 'HEAD' : 'GET',
-          headers: request.headers,
-        })
-      );
-      const notFoundRes = await env.ASSETS.fetch(notFoundReq);
-      if (notFoundRes.ok) {
-        return rewriteHtmlWithNonce(notFoundRes, 404);
-      }
-      return new Response('Not Found', {
-        status: 404,
-        headers: buildWorkerHeaders({
-          'Content-Type': 'text/plain; charset=utf-8',
-          'Cache-Control': 'no-store',
-        }),
-      });
+      return serveLocalizedNotFound(request, url, env, false);
     }
 
     const contentType = assetRes.headers.get('Content-Type') || '';
@@ -700,7 +684,7 @@ export default {
     // Defensive guard in case an upstream asset store still returns 304 for HTML
     if (assetRes.status === 304) {
       assetRes = await env.ASSETS.fetch(
-        new Request(request.url, { method: request.method === 'HEAD' ? 'HEAD' : 'GET' })
+        new Request(request.url, { method: toReadMethod(request.method) })
       );
     }
 

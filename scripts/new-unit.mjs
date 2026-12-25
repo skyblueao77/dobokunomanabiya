@@ -184,6 +184,20 @@ fs.writeFileSync(modulePath, moduleTemplate.replace(/\r\n/g, '\n'), 'utf8');
 
 const safeMinutes = Number.isFinite(minutes) ? minutes : 20;
 
+const seoHomeJa = JSON.parse(
+  fs.readFileSync(path.join(rootDir, 'src', 'data', 'seoHomeCatalog.json'), 'utf8')
+);
+const seoHomeEn = JSON.parse(
+  fs.readFileSync(path.join(rootDir, 'src', 'data', 'seoHomeCatalog.en.json'), 'utf8')
+);
+const validSubjectIds = Object.keys(seoHomeJa.subjects);
+if (!validSubjectIds.includes(subjectId)) {
+  console.error(`Error: Unknown --subject "${subjectId}". Valid values: ${validSubjectIds.join(', ')}`);
+  process.exit(1);
+}
+const subjectJaLabel = seoHomeJa.subjects[subjectId]?.name || subjectId;
+const subjectEnLabel = seoHomeEn.subjects[subjectId]?.englishName || seoHomeEn.subjects[subjectId]?.name || subjectId;
+
 const seoUnitsPath = path.join(rootDir, 'src', 'data', 'seoUnitsCatalog.json');
 const seoUnits = JSON.parse(fs.readFileSync(seoUnitsPath, 'utf8'));
 if (!seoUnits.units[unitId]) {
@@ -191,12 +205,12 @@ if (!seoUnits.units[unitId]) {
     path: `/unit/${unitId}`,
     markdownPath: `/unit/${unitId}.md`,
     subjectId,
-    title: `${title}｜${subjectId}｜土木の学び舎`,
+    title: `${title}｜${subjectJaLabel}｜土木の学び舎`,
     shortTitle: title,
     description: `${title}の図解シミュレーターと計算途中式・演習問題を学べます。`,
     h1: title,
     lead: `${title}をインタラクティブな図解と演習問題で学びます。`,
-    keywords: [title, '土木工学', '学習シミュレーター'],
+    keywords: [title, subjectJaLabel, '土木工学', '学習シミュレーター'],
     educationalLevel: '大学・高専',
     timeRequired: `PT${safeMinutes}M`,
     keyFormulas: [
@@ -217,14 +231,6 @@ if (!seoUnits.units[unitId]) {
   ];
   fs.writeFileSync(seoUnitsPath, JSON.stringify(seoUnits, null, 2) + '\n', 'utf8');
 }
-
-const subjectEnMap = {
-  structural: 'Structural Mechanics',
-  hydraulics: 'Hydraulics',
-  soil: 'Soil Mechanics',
-  'math-programming': 'Mathematical Programming',
-};
-const subjectEnLabel = subjectEnMap[subjectId] || subjectId;
 
 const seoUnitsEnPath = path.join(rootDir, 'src', 'data', 'seoUnitsCatalog.en.json');
 if (fs.existsSync(seoUnitsEnPath)) {

@@ -766,7 +766,3 @@ export const UNIT_REGISTRY: readonly UnitRegistryItem[] = UNIT_METADATA_LIST.map
   exerciseCount: meta.exerciseIds.length,
   loadModule: UNIT_LOADERS[meta.id],
 }));
-
-export function getUnitRegistryItem(unitId: UnitId): UnitRegistryItem | undefined {
-  return UNIT_REGISTRY.find((u) => u.id === unitId);
-}

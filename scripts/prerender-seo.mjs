@@ -3,11 +3,81 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { INDEXNOW_KEY } from './notify-indexnow.mjs';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = path.join(rootDir, 'dist');
 const publicDir = path.join(rootDir, 'public');
 const ssrEntryPath = path.join(rootDir, '.ssr-tmp', 'entry-server.js');
+
+const AI_CRAWLER_BOTS = [
+  'OAI-SearchBot',
+  'ChatGPT-User',
+  'GPTBot',
+  'ClaudeBot',
+  'Claude-SearchBot',
+  'PerplexityBot',
+  'Google-Extended',
+  'Applebot-Extended',
+];
+
+const SIGN_CONVENTIONS = {
+  soil: {
+    html: {
+      ja: "日本の標準教科書規約：圧縮正（＋）・引張負（−）。有効応力 σ' = σ − u。",
+      en: "Japanese textbook standard: Compression positive (+), tension negative (−). Effective stress σ' = σ − u.",
+    },
+    md: {
+      ja: '日本の標準教科書規約に基づき圧縮正（＋）・引張負（−）を採用。',
+      en: 'Compression positive (+), tension negative (−) per standard Japanese civil engineering textbooks.',
+    },
+  },
+  structural: {
+    html: {
+      ja: '日本の標準教科書規約：曲げモーメント図 (BMD) は下側引張正（正値は下側・負値は上側に描画）、鉛直たわみは下向き正。',
+      en: 'Japanese textbook standard: Bending Moment Diagram (BMD) drawn on the tension side (positive downward); downward vertical deflection is positive.',
+    },
+    md: {
+      ja: '曲げモーメント図 (BMD) は下側引張正、鉛直たわみは下向き正を採用。',
+      en: 'Bending Moment Diagram (BMD) drawn on the tension side (positive downward); downward vertical deflection is positive.',
+    },
+  },
+  hydraulics: {
+    html: {
+      ja: '標準重力加速度 g = 9.80665 m/s²、下り勾配 I > 0 を正。',
+      en: 'Standard gravity g = 9.80665 m/s²; downward channel bed slope I > 0 is positive.',
+    },
+    md: {
+      ja: '標準重力加速度 g = 9.80665 m/s²、下り勾配 I > 0 を正として採用。',
+      en: 'Standard gravity g = 9.80665 m/s²; downward channel slope I > 0 is positive.',
+    },
+  },
+  'math-programming': {
+    html: {
+      ja: '標準形主問題・双対問題の強双対性（cᵀx* = bᵀy*）およびヘッセ行列の正定値判定（H ≻ 0 で狭義極小）。',
+      en: 'Standard primal–dual optimality (cᵀx* = bᵀy*) and Hessian definiteness conventions (H ≻ 0 for strict local minimum).',
+    },
+    md: {
+      ja: '標準形主問題・双対問題の強双対性（cᵀx* = bᵀy*）およびヘッセ行列の正定値判定（H ≻ 0 で狭義極小）を採用。',
+      en: 'Standard primal–dual optimality (cᵀx* = bᵀy*) and Hessian definiteness (H ≻ 0 for strict local minimum).',
+    },
+  },
+  default: {
+    html: {
+      ja: '日本の大学・高専の標準教科書規約に準拠しています。',
+      en: 'Follows Japanese university/KOSEN civil engineering textbook conventions.',
+    },
+    md: {
+      ja: '日本の標準教科書規約に準拠。',
+      en: 'Follows standard Japanese civil engineering textbook conventions.',
+    },
+  },
+};
+
+function getSignConvention(subjectId, format, isEn) {
+  const entry = SIGN_CONVENTIONS[subjectId] ?? SIGN_CONVENTIONS.default;
+  return entry[format][isEn ? 'en' : 'ja'];
+}
 
 function resolveGitLastModForPaths(relPaths, fallbackDate) {
   const existing = relPaths.filter((p) => fs.existsSync(path.join(rootDir, p)));
@@ -56,30 +126,24 @@ function collectUnitSourcePaths() {
 
 const unitSourcePathsMap = collectUnitSourcePaths();
 
-function interpolateStringsDeep(value, counts) {
+function interpolateStringsDeep(value, counts, interpolateFn) {
   if (typeof value === 'string') {
-    return value
-      .replace(/\{\{UNIT_COUNT\}\}/g, String(counts.unitCount))
-      .replace(/\{\{SUBJECT_COUNT\}\}/g, String(counts.subjectCount))
-      .replace(/\{\{EXERCISE_COUNT\}\}/g, String(counts.exerciseCount))
-      .replace(/\{\{SUBJECT_UNITS:([a-z0-9-]+)\}\}/g, (_m, id) =>
-        String(counts.subjectUnitCounts[id] ?? 0)
-      );
+    return interpolateFn(value, counts);
   }
   if (Array.isArray(value)) {
-    return value.map((item) => interpolateStringsDeep(item, counts));
+    return value.map((item) => interpolateStringsDeep(item, counts, interpolateFn));
   }
   if (value && typeof value === 'object') {
     const out = {};
     for (const [k, v] of Object.entries(value)) {
-      out[k] = interpolateStringsDeep(v, counts);
+      out[k] = interpolateStringsDeep(v, counts, interpolateFn);
     }
     return out;
   }
   return value;
 }
 
-function loadCatalogForLocale(locale) {
+function loadCatalogForLocale(locale, counts, interpolateFn) {
   const homeFile = locale === 'en' ? 'seoHomeCatalog.en.json' : 'seoHomeCatalog.json';
   const unitsFile = locale === 'en' ? 'seoUnitsCatalog.en.json' : 'seoUnitsCatalog.json';
   const homeCatalog = JSON.parse(
@@ -88,20 +152,7 @@ function loadCatalogForLocale(locale) {
   const unitsCatalog = JSON.parse(
     fs.readFileSync(path.join(rootDir, 'src', 'data', unitsFile), 'utf8')
   );
-  const subjectIds = Object.keys(homeCatalog.subjects);
-  const unitEntries = Object.entries(unitsCatalog.units);
-  const subjectUnitCounts = {};
-  for (const sid of subjectIds) subjectUnitCounts[sid] = 0;
-  for (const [, u] of unitEntries) {
-    subjectUnitCounts[u.subjectId] = (subjectUnitCounts[u.subjectId] ?? 0) + 1;
-  }
-  const counts = {
-    subjectCount: subjectIds.length,
-    unitCount: unitEntries.length,
-    exerciseCount: 0,
-    subjectUnitCounts,
-  };
-  const merged = interpolateStringsDeep(
+  return interpolateStringsDeep(
     {
       ...homeCatalog,
       lastModified: repoLatestDate,
@@ -112,19 +163,28 @@ function loadCatalogForLocale(locale) {
       units: unitsCatalog.units,
       unitFaqs: unitsCatalog.unitFaqs,
     },
-    counts
+    counts,
+    interpolateFn
   );
-  return merged;
 }
 
+if (!fs.existsSync(ssrEntryPath)) {
+  throw new Error(`SSR entry bundle not found: ${ssrEntryPath}`);
+}
+const {
+  renderRouteToHtml,
+  buildRouteSeoData,
+  SEO_COUNTS,
+  interpolateSeoCounts,
+} = await import(pathToFileURL(ssrEntryPath).href);
+
 const catalogs = {
-  ja: loadCatalogForLocale('ja'),
-  en: loadCatalogForLocale('en'),
+  ja: loadCatalogForLocale('ja', SEO_COUNTS, interpolateSeoCounts),
+  en: loadCatalogForLocale('en', SEO_COUNTS, interpolateSeoCounts),
 };
 
 const rawSiteUrl = process.env.SITE_URL || process.env.VITE_SITE_URL || catalogs.ja.defaultSiteUrl;
 const siteUrl = rawSiteUrl.replace(/\/+$/, '');
-const ogImageUrl = `${siteUrl}${catalogs.ja.ogImagePath}`;
 
 function escapeHtml(value) {
   return String(value)
@@ -206,38 +266,13 @@ function buildDescriptorsForLocale(locale, catalog, buildRouteSeoData) {
     });
   }
 
-  const getSignConventionText = (subjectId) => {
-    switch (subjectId) {
-      case 'soil':
-        return isEn
-          ? 'Japanese textbook standard: Compression positive (+), tension negative (−). Effective stress σ\' = σ − u.'
-          : '日本の標準教科書規約：圧縮正（＋）・引張負（−）。有効応力 σ\' = σ − u。';
-      case 'structural':
-        return isEn
-          ? 'Japanese textbook standard: Bending Moment Diagram (BMD) drawn on the tension side (positive downward); downward vertical deflection is positive.'
-          : '日本の標準教科書規約：曲げモーメント図 (BMD) は下側引張正（正値は下側・負値は上側に描画）、鉛直たわみは下向き正。';
-      case 'hydraulics':
-        return isEn
-          ? 'Standard gravity g = 9.80665 m/s²; downward channel bed slope I > 0 is positive.'
-          : '標準重力加速度 g = 9.80665 m/s²、下り勾配 I > 0 を正。';
-      case 'math-programming':
-        return isEn
-          ? 'Standard primal–dual optimality (cᵀx* = bᵀy*) and Hessian definiteness conventions (H ≻ 0 for strict local minimum).'
-          : '標準形主問題・双対問題の強双対性（cᵀx* = bᵀy*）およびヘッセ行列の正定値判定（H ≻ 0 で狭義極小）。';
-      default:
-        return isEn
-          ? 'Follows Japanese university/KOSEN civil engineering textbook conventions.'
-          : '日本の大学・高専の標準教科書規約に準拠しています。';
-    }
-  };
-
   // 3. Unit pages ("/unit/<id>" or "/en/unit/<id>")
   for (const [unitId, uMeta] of allUnits) {
     const sMeta = catalog.subjects[uMeta.subjectId];
     const faqs = catalog.unitFaqs[unitId] ?? [];
     const unitLastMod = unitLastModMap.get(unitId) ?? repoLatestDate;
     const seo = buildRouteSeoData(unitId, uMeta.subjectId, siteUrl, locale, unitLastMod);
-    const signConvention = getSignConventionText(uMeta.subjectId);
+    const signConvention = getSignConvention(uMeta.subjectId, 'html', isEn);
     const siblingUnits = allUnits.filter(
       ([id, meta]) => id !== unitId && meta.subjectId === uMeta.subjectId
     );
@@ -364,7 +399,7 @@ function buildDescriptorsForLocale(locale, catalog, buildRouteSeoData) {
     const signRows = Object.entries(catalog.subjects)
       .map(
         ([sid, sMeta]) =>
-          `<tr><th scope="row" class="text-left p-2">${escapeHtml(sMeta.name)}</th><td class="p-2">${escapeHtml(getSignConventionText(sid))}</td></tr>`
+          `<tr><th scope="row" class="text-left p-2">${escapeHtml(sMeta.name)}</th><td class="p-2">${escapeHtml(getSignConvention(sid, 'html', isEn))}</td></tr>`
       )
       .join('\n        ');
     const subjectLinks = Object.entries(catalog.subjects)
@@ -519,6 +554,15 @@ function inlineAppStylesheet(html) {
   return html.replace(linkMatch[0], () => `<style id="app-styles">${cssText}</style>`);
 }
 
+function replaceMetaContent(html, attr, key, value) {
+  const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const re = new RegExp(`(<meta\\s+${attr}="${escapedKey}"\\s+content=")[^"]*(")`, 'is');
+  if (!re.test(html)) {
+    throw new Error(`Template index.html is missing <meta ${attr}="${key}" content="...">`);
+  }
+  return html.replace(re, (_m, p1, p2) => `${p1}${escapeHtml(value)}${p2}`);
+}
+
 function renderHtmlFromTemplate(template, descriptor, renderRouteToHtml) {
   let html = template.replace(
     /<html\s+lang="[^"]*"/i,
@@ -526,15 +570,9 @@ function renderHtmlFromTemplate(template, descriptor, renderRouteToHtml) {
   );
   html = replaceTitleElement(html, descriptor.title);
 
-  html = html.replace(
-    /(<meta\s+name="description"\s+content=")[^"]*(")/i,
-    (_m, p1, p2) => `${p1}${escapeHtml(descriptor.description)}${p2}`
-  );
+  html = replaceMetaContent(html, 'name', 'description', descriptor.description);
   if (descriptor.robots) {
-    html = html.replace(
-      /(<meta\s+name="robots"\s+content=")[^"]*(")/i,
-      (_m, p1, p2) => `${p1}${escapeHtml(descriptor.robots)}${p2}`
-    );
+    html = replaceMetaContent(html, 'name', 'robots', descriptor.robots);
   }
 
   // Strip template hreflang links, then insert route-specific hreflang links right after canonical
@@ -555,63 +593,21 @@ function renderHtmlFromTemplate(template, descriptor, renderRouteToHtml) {
     (_m, p1, p2) => `${p1}${escapeHtml(descriptor.alternateMarkdownUrl)}${p2}`
   );
 
-  html = html.replace(
-    /(<meta\s+property="og:type"\s+content=")[^"]*(")/i,
-    (_m, p1, p2) => `${p1}${escapeHtml(descriptor.ogType)}${p2}`
-  );
-  html = html.replace(
-    /(<meta\s+property="og:locale"\s+content=")[^"]*(")/i,
-    (_m, p1, p2) => `${p1}${escapeHtml(descriptor.ogLocale)}${p2}`
-  );
-  html = html.replace(
-    /(<meta\s+property="og:locale:alternate"\s+content=")[^"]*(")/i,
-    (_m, p1, p2) => `${p1}${escapeHtml(descriptor.ogLocaleAlternate)}${p2}`
-  );
-  html = html.replace(
-    /(<meta\s+property="og:site_name"\s+content=")[^"]*(")/i,
-    (_m, p1, p2) => `${p1}${escapeHtml(descriptor.ogSiteName)}${p2}`
-  );
-  html = html.replace(
-    /(<meta\s+property="og:url"\s+content=")[^"]*(")/i,
-    (_m, p1, p2) => `${p1}${escapeHtml(descriptor.canonicalUrl)}${p2}`
-  );
-  html = html.replace(
-    /(<meta\s+property="og:title"\s+content=")[^"]*(")/i,
-    (_m, p1, p2) => `${p1}${escapeHtml(descriptor.title)}${p2}`
-  );
-  html = html.replace(
-    /(<meta\s+property="og:description"\s+content=")[^"]*(")/i,
-    (_m, p1, p2) => `${p1}${escapeHtml(descriptor.description)}${p2}`
-  );
-  html = html.replace(
-    /(<meta\s+property="og:image"\s+content=")[^"]*(")/i,
-    (_m, p1, p2) => `${p1}${escapeHtml(ogImageUrl)}${p2}`
-  );
-  html = html.replace(
-    /(<meta\s+property="og:image:alt"\s+content=")[^"]*(")/is,
-    (_m, p1, p2) => `${p1}${escapeHtml(descriptor.ogImageAlt)}${p2}`
-  );
+  html = replaceMetaContent(html, 'property', 'og:type', descriptor.ogType);
+  html = replaceMetaContent(html, 'property', 'og:locale', descriptor.ogLocale);
+  html = replaceMetaContent(html, 'property', 'og:locale:alternate', descriptor.ogLocaleAlternate);
+  html = replaceMetaContent(html, 'property', 'og:site_name', descriptor.ogSiteName);
+  html = replaceMetaContent(html, 'property', 'og:url', descriptor.canonicalUrl);
+  html = replaceMetaContent(html, 'property', 'og:title', descriptor.title);
+  html = replaceMetaContent(html, 'property', 'og:description', descriptor.description);
+  html = replaceMetaContent(html, 'property', 'og:image', descriptor.ogImageUrl);
+  html = replaceMetaContent(html, 'property', 'og:image:alt', descriptor.ogImageAlt);
 
-  html = html.replace(
-    /(<meta\s+name="twitter:title"\s+content=")[^"]*(")/i,
-    (_m, p1, p2) => `${p1}${escapeHtml(descriptor.title)}${p2}`
-  );
-  html = html.replace(
-    /(<meta\s+name="twitter:description"\s+content=")[^"]*(")/i,
-    (_m, p1, p2) => `${p1}${escapeHtml(descriptor.description)}${p2}`
-  );
-  html = html.replace(
-    /(<meta\s+name="twitter:image"\s+content=")[^"]*(")/i,
-    (_m, p1, p2) => `${p1}${escapeHtml(ogImageUrl)}${p2}`
-  );
-  html = html.replace(
-    /(<meta\s+name="application-name"\s+content=")[^"]*(")/i,
-    (_m, p1, p2) => `${p1}${escapeHtml(descriptor.ogSiteName)}${p2}`
-  );
-  html = html.replace(
-    /(<meta\s+name="apple-mobile-web-app-title"\s+content=")[^"]*(")/i,
-    (_m, p1, p2) => `${p1}${escapeHtml(descriptor.ogSiteName)}${p2}`
-  );
+  html = replaceMetaContent(html, 'name', 'twitter:title', descriptor.title);
+  html = replaceMetaContent(html, 'name', 'twitter:description', descriptor.description);
+  html = replaceMetaContent(html, 'name', 'twitter:image', descriptor.ogImageUrl);
+  html = replaceMetaContent(html, 'name', 'application-name', descriptor.ogSiteName);
+  html = replaceMetaContent(html, 'name', 'apple-mobile-web-app-title', descriptor.ogSiteName);
 
   const jsonLdEl = extractScriptElements(html).find((el) =>
     /id\s*=\s*["']route-jsonld["']/i.test(el.attrs)
@@ -662,69 +658,17 @@ ${entries}
 }
 
 function generateRobotsTxt() {
+  const botBlocks = AI_CRAWLER_BOTS.map(
+    (bot) => `User-agent: ${bot}\nAllow: /\nDisallow: /api/`
+  ).join('\n\n');
   return `User-agent: *
 Allow: /
 Disallow: /api/
 
-User-agent: OAI-SearchBot
-Allow: /
-Disallow: /api/
-
-User-agent: ChatGPT-User
-Allow: /
-Disallow: /api/
-
-User-agent: GPTBot
-Allow: /
-Disallow: /api/
-
-User-agent: ClaudeBot
-Allow: /
-Disallow: /api/
-
-User-agent: Claude-SearchBot
-Allow: /
-Disallow: /api/
-
-User-agent: PerplexityBot
-Allow: /
-Disallow: /api/
-
-User-agent: Google-Extended
-Allow: /
-Disallow: /api/
-
-User-agent: Applebot-Extended
-Allow: /
-Disallow: /api/
+${botBlocks}
 
 Sitemap: ${siteUrl}/sitemap.xml
 `;
-}
-
-function getSignConventionMarkdown(subjectId, isEn) {
-  switch (subjectId) {
-    case 'soil':
-      return isEn
-        ? 'Compression positive (+), tension negative (−) per standard Japanese civil engineering textbooks.'
-        : '日本の標準教科書規約に基づき圧縮正（＋）・引張負（−）を採用。';
-    case 'structural':
-      return isEn
-        ? 'Bending Moment Diagram (BMD) drawn on the tension side (positive downward); downward vertical deflection is positive.'
-        : '曲げモーメント図 (BMD) は下側引張正、鉛直たわみは下向き正を採用。';
-    case 'hydraulics':
-      return isEn
-        ? 'Standard gravity g = 9.80665 m/s²; downward channel slope I > 0 is positive.'
-        : '標準重力加速度 g = 9.80665 m/s²、下り勾配 I > 0 を正として採用。';
-    case 'math-programming':
-      return isEn
-        ? 'Standard primal–dual optimality (cᵀx* = bᵀy*) and Hessian definiteness (H ≻ 0 for strict local minimum).'
-        : '標準形主問題・双対問題の強双対性（cᵀx* = bᵀy*）およびヘッセ行列の正定値判定（H ≻ 0 で狭義極小）を採用。';
-    default:
-      return isEn
-        ? 'Follows standard Japanese civil engineering textbook conventions.'
-        : '日本の標準教科書規約に準拠。';
-  }
 }
 
 function generateUnitMarkdown(locale, unitId, uMeta) {
@@ -734,7 +678,7 @@ function generateUnitMarkdown(locale, unitId, uMeta) {
   const isEn = locale === 'en';
   const homeUrl = isEn ? `${siteUrl}/en` : `${siteUrl}/`;
   const refUrl = isEn ? `${siteUrl}/en/reference` : `${siteUrl}/reference`;
-  const signConvention = getSignConventionMarkdown(uMeta.subjectId, isEn);
+  const signConvention = getSignConvention(uMeta.subjectId, 'md', isEn);
   const formulasMd = uMeta.keyFormulas
     .map((f) => `- **${f.name}**: \`${f.formula}\` — ${f.meaning}`)
     .join('\n');
@@ -943,23 +887,6 @@ function writeTrustedRegisterSw() {
   }
 }
 
-function updateServiceWorkerIndexRevision(indexHtmlContent) {
-  const swPath = path.join(distDir, 'sw.js');
-  if (!fs.existsSync(swPath)) {
-    return;
-  }
-  const md5 = crypto.createHash('md5').update(indexHtmlContent, 'utf8').digest('hex');
-  const swContent = fs.readFileSync(swPath, 'utf8');
-  const updated = swContent.replace(
-    /(\{url:"index\.html",revision:")[a-f0-9]+("\})/i,
-    `$1${md5}$2`
-  );
-  if (updated !== swContent) {
-    writeUtf8Lf(swPath, updated);
-    console.log(`[prerender-seo] Updated dist/sw.js index.html precache revision => ${md5}`);
-  }
-}
-
 function getCspHeaderLine() {
   const headersPath = fs.existsSync(path.join(distDir, '_headers'))
     ? path.join(distDir, '_headers')
@@ -1003,7 +930,7 @@ const REQUIRED_DIST_ARTIFACTS = [
   'sw.js',
   'registerSW.js',
   'robots.txt',
-  '1ec4909f94471c30934ae3cd04c67f92.txt',
+  `${INDEXNOW_KEY}.txt`,
   'sitemap.xml',
   'llms.txt',
   'llms-full.txt',
@@ -1380,16 +1307,7 @@ function verifyGeneratedOutputs(routes, notFoundDescriptors) {
   if (!robotsText.includes('Disallow: /api/')) {
     throw new Error('dist/robots.txt must include Disallow: /api/');
   }
-  for (const bot of [
-    'OAI-SearchBot',
-    'ChatGPT-User',
-    'GPTBot',
-    'ClaudeBot',
-    'Claude-SearchBot',
-    'PerplexityBot',
-    'Google-Extended',
-    'Applebot-Extended',
-  ]) {
+  for (const bot of AI_CRAWLER_BOTS) {
     if (!robotsText.includes(`User-agent: ${bot}`)) {
       throw new Error(`dist/robots.txt missing User-agent: ${bot}`);
     }
@@ -1425,9 +1343,8 @@ function verifyGeneratedOutputs(routes, notFoundDescriptors) {
   }
 
   // 6. IndexNow verification key file check
-  const indexNowKey = '1ec4909f94471c30934ae3cd04c67f92';
-  const indexNowBody = fs.readFileSync(path.join(distDir, `${indexNowKey}.txt`), 'utf8').trim();
-  if (indexNowBody !== indexNowKey) {
+  const indexNowBody = fs.readFileSync(path.join(distDir, `${INDEXNOW_KEY}.txt`), 'utf8').trim();
+  if (indexNowBody !== INDEXNOW_KEY) {
     throw new Error('dist IndexNow verification file content mismatch');
   }
 
@@ -1477,11 +1394,6 @@ function buildNotFoundDescriptor(buildRouteSeoData, locale) {
 }
 
 // Main execution
-if (!fs.existsSync(ssrEntryPath)) {
-  throw new Error(`SSR entry bundle not found: ${ssrEntryPath}`);
-}
-const { renderRouteToHtml, buildRouteSeoData } = await import(pathToFileURL(ssrEntryPath).href);
-
 const rawTemplateHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
 const templateHtml = inlineAppStylesheet(rawTemplateHtml);
 const routes = buildAllRouteDescriptors(buildRouteSeoData);
@@ -1502,8 +1414,6 @@ for (const notFoundDesc of notFoundDescriptors) {
 }
 
 writeTrustedRegisterSw();
-const finalHomeHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
-updateServiceWorkerIndexRevision(finalHomeHtml);
 
 // Unit Markdown equivalents (JA + EN)
 for (const locale of ['ja', 'en']) {

@@ -4,14 +4,11 @@ import React, { createContext, useContext, useMemo } from 'react';
 export type Locale = 'ja' | 'en';
 
 export const DEFAULT_LOCALE: Locale = 'ja';
-export const SUPPORTED_LOCALES = ['ja', 'en'] as const;
 
 export interface LocalizedValue<T> {
   readonly ja: T;
   readonly en: T;
 }
-
-export type LocalizedText = LocalizedValue<string>;
 
 export function getAlternateLocale(locale: Locale): Locale {
   return locale === 'en' ? 'ja' : 'en';

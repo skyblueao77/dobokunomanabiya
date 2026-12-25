@@ -40,8 +40,8 @@ if (entryJsGzip > BUDGETS.entryJsGzipMaxBytes) {
 
 // 2. Course shell chunk raw budgets (verifies chapter-level lazy splitting stays intact)
 const courseShellFiles = assetFiles.filter((f) => /CourseModule-[^.]+\.js$/.test(f));
-if (courseShellFiles.length < 4) {
-  fail(`Expected at least 4 *CourseModule-*.js chunks, found ${courseShellFiles.length}`);
+if (courseShellFiles.length < 10) {
+  fail(`Expected at least 10 *CourseModule-*.js chunks, found ${courseShellFiles.length}`);
 }
 for (const file of courseShellFiles) {
   const size = fs.statSync(path.join(assetsDir, file)).size;

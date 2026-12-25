@@ -219,7 +219,7 @@
         "Soil Mechanics"
       ],
       "educationalLevel": "Undergraduate Year 2–3 / Applied",
-      "timeRequired": "PT12M",
+      "timeRequired": "PT15M",
       "keyFormulas": [
         {
           "name": "Active & Passive Earth Pressure Coefficients",
@@ -300,7 +300,7 @@
         "Hydraulics"
       ],
       "educationalLevel": "Undergraduate Year 1–2 / Fundamentals",
-      "timeRequired": "PT12M",
+      "timeRequired": "PT15M",
       "keyFormulas": [
         {
           "name": "Trapezoidal Channel Geometry & Hydraulic Radius",

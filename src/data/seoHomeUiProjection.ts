@@ -1,14 +1,8 @@
-export interface PortalHomeUiFormula {
-  readonly name: string;
-  readonly formula: string;
-  readonly tex?: string;
-}
+import { interpolateSeoCounts, type SeoCatalogCounts } from '../utils/seoCountTokens.ts';
 
 export interface PortalHomeUiSubject {
   readonly h1: string;
   readonly lead: string;
-  readonly educationalLevel: string;
-  readonly keyFormulas: readonly PortalHomeUiFormula[];
 }
 
 export interface PortalHomeUiFaq {
@@ -23,7 +17,6 @@ export interface PortalHomeUiCatalog {
     readonly lead: string;
   };
   readonly subjects: Record<string, PortalHomeUiSubject | undefined>;
-  readonly portalFaqs: readonly PortalHomeUiFaq[];
 }
 
 export interface RawPortalHomeCatalog {
@@ -40,12 +33,6 @@ export interface RawPortalHomeCatalog {
       {
         readonly h1: string;
         readonly lead: string;
-        readonly educationalLevel: string;
-        readonly keyFormulas: readonly {
-          readonly name: string;
-          readonly formula: string;
-          readonly tex?: string;
-        }[];
       }
     >
   >;
@@ -61,12 +48,6 @@ export function projectPortalHomeUi(raw: RawPortalHomeCatalog): PortalHomeUiCata
     subjects[key] = {
       h1: subj.h1,
       lead: subj.lead,
-      educationalLevel: subj.educationalLevel,
-      keyFormulas: subj.keyFormulas.map((kf) => ({
-        name: kf.name,
-        formula: kf.formula,
-        ...(typeof kf.tex === 'string' ? { tex: kf.tex } : {}),
-      })),
     };
   }
 
@@ -77,9 +58,41 @@ export function projectPortalHomeUi(raw: RawPortalHomeCatalog): PortalHomeUiCata
       lead: raw.routes.home.lead,
     },
     subjects,
-    portalFaqs: raw.portalFaqs.map((faq) => ({
-      question: faq.question,
-      answer: faq.answer,
-    })),
   };
+}
+
+export function interpolatePortalHomeUi(
+  ui: PortalHomeUiCatalog,
+  counts: SeoCatalogCounts
+): PortalHomeUiCatalog {
+  return {
+    ...ui,
+    home: {
+      ...ui.home,
+      lead: interpolateSeoCounts(ui.home.lead, counts),
+    },
+    subjects: Object.fromEntries(
+      Object.entries(ui.subjects).map(([k, v]) => [
+        k,
+        v ? { ...v, lead: interpolateSeoCounts(v.lead, counts) } : v,
+      ])
+    ),
+  };
+}
+
+export function projectPortalFaqs(raw: Pick<RawPortalHomeCatalog, 'portalFaqs'>): readonly PortalHomeUiFaq[] {
+  return raw.portalFaqs.map((faq) => ({
+    question: faq.question,
+    answer: faq.answer,
+  }));
+}
+
+export function interpolatePortalFaqs(
+  faqs: readonly PortalHomeUiFaq[],
+  counts: SeoCatalogCounts
+): readonly PortalHomeUiFaq[] {
+  return faqs.map((faq) => ({
+    question: interpolateSeoCounts(faq.question, counts),
+    answer: interpolateSeoCounts(faq.answer, counts),
+  }));
 }

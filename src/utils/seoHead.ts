@@ -1,14 +1,10 @@
-import {
-  buildRouteSeoData,
-  getSiteUrl,
-  type RouteSeoData,
-} from './seoDataBuilder';
+import { buildRouteSeoData, getSiteUrl } from './seoDataBuilder';
 import type { SubjectId } from '../data/curriculum';
 import type { Locale } from './i18n';
 import type { AppRoute } from './router';
 import { toTrustedJsonLdScript } from './trustedTypes';
 
-export { buildRouteSeoData, getSiteUrl, type RouteSeoData };
+export { buildRouteSeoData };
 
 function upsertMetaByName(name: string, content: string): void {
   let el = document.head.querySelector<HTMLMetaElement>(`meta[name="${name}"]`);
