@@ -16,12 +16,7 @@ import {
   buildPipeCh1Exercises,
   buildPipeCh1ParametricTemplates,
 } from './pipeCh1Exercises';
-
-interface Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
-}
+import type { StandardChapterProps } from '../../CourseModuleShell';
 
 const DEFAULT_REYNOLDS: ReynoldsStressInputs = {
   density: 1000,
@@ -39,7 +34,7 @@ const PRESETS: { label: string; labelEn: string; inputs: ReynoldsStressInputs }[
   { label: '粘性底層付近（粘性卓越）', labelEn: 'Viscous Sublayer', inputs: { ...DEFAULT_REYNOLDS, uPrimeRms: 0.005, vPrimeRms: 0.002, meanShearRate: 500 } },
 ];
 
-export const PipeCh1Reynolds: React.FC<Props> = ({
+export const PipeCh1Reynolds: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,

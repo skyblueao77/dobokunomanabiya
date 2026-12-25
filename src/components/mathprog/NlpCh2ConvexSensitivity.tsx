@@ -18,12 +18,7 @@ import {
   buildNlpCh2ParametricTemplates,
   type NlpCh2Preset,
 } from './nlpCh2Exercises';
-
-interface NlpCh2Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
-}
+import type { StandardChapterProps } from '../CourseModuleShell';
 
 type ParamModelId = 'infra-cost' | 'log-quad';
 
@@ -34,7 +29,7 @@ const CONVEX_PROOF_LATEX: Record<ParamModelId, string> = {
     'D_1 = 2\\theta + \\frac{6}{x_1^2} > 0,\\quad D_2 = \\left(2\\theta + \\frac{6}{x_1^2}\\right)\\left(4 + \\frac{2}{x_2^2}\\right) - 1 > 8\\theta - 1 > 0\\quad (\\theta > 0.25,\\; x_1,x_2 > 0)',
 };
 
-export const NlpCh2ConvexSensitivity: React.FC<NlpCh2Props> = ({
+export const NlpCh2ConvexSensitivity: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,

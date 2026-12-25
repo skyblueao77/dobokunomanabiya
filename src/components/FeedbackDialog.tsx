@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 import {
   AlertCircle,
   Check,
@@ -23,6 +23,8 @@ import {
 } from '../utils/feedback';
 import { buildRoutePath } from '../utils/router';
 import { useI18n } from '../utils/i18n';
+import { useClipboardCopy } from '../utils/clipboard';
+import { closeDialogSafe, useModalDialog } from '../utils/useModalDialog';
 import type { UnitId } from '../data/unitRegistry';
 
 interface FeedbackDialogProps {
@@ -49,7 +51,6 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
 
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const messageRef = useRef<HTMLTextAreaElement | null>(null);
-  const pressedOutsideRef = useRef(false);
 
   const [category, setCategory] = useState<FeedbackCategory>(
     initialContext.category ?? 'formula'
@@ -65,67 +66,17 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
     | { kind: 'success'; reportId: string }
     | { kind: 'error'; detail: string }
   >({ kind: 'idle' });
-  const [copiedFallback, setCopiedFallback] = useState(false);
+  const { status: copyReportStatus, copy: copyReport } = useClipboardCopy({ resetMs: 2500 });
+  const copiedFallback = copyReportStatus === 'copied';
 
   const hasDraft = message.trim().length > 0 || locationHint.trim().length > 0;
 
-  // Synchronize native <dialog> modal state
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (open) {
-      if (!dialog.open) {
-        dialog.returnValue = '';
-        if (typeof dialog.showModal === 'function') {
-          dialog.showModal();
-        } else {
-          dialog.setAttribute('open', '');
-        }
-      }
-    } else if (dialog.open) {
-      if (typeof dialog.close === 'function') {
-        dialog.close();
-      } else {
-        dialog.removeAttribute('open');
-      }
-    }
-  }, [open]);
-
-  // Safari / pre-Chrome134 fallback for closedby="any" light dismiss (only when no draft)
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog || !open) return;
-    if (typeof HTMLDialogElement !== 'undefined' && 'closedBy' in HTMLDialogElement.prototype) {
-      return;
-    }
-
-    const isOutside = (e: PointerEvent) => {
-      const r = dialog.getBoundingClientRect();
-      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-    };
-
-    const onPointerDown = (e: PointerEvent) => {
-      pressedOutsideRef.current = !hasDraft && isOutside(e);
-    };
-    const onPointerUp = (e: PointerEvent) => {
-      if (pressedOutsideRef.current && !hasDraft && isOutside(e)) {
-        if (typeof dialog.close === 'function') {
-          dialog.close('backdrop');
-        } else {
-          dialog.removeAttribute('open');
-          onClose();
-        }
-      }
-      pressedOutsideRef.current = false;
-    };
-
-    dialog.addEventListener('pointerdown', onPointerDown);
-    dialog.addEventListener('pointerup', onPointerUp);
-    return () => {
-      dialog.removeEventListener('pointerdown', onPointerDown);
-      dialog.removeEventListener('pointerup', onPointerUp);
-    };
-  }, [open, hasDraft, onClose]);
+  useModalDialog({
+    dialogRef,
+    open,
+    onClose,
+    allowLightDismiss: !hasDraft,
+  });
 
   const defaultHomePath = buildRoutePath('home', 'all', '', locale);
   const effectiveTargetPath = includeUrl
@@ -236,13 +187,7 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
           ...(locationHint.trim() ? [`該当箇所: ${locationHint.trim()}`] : []),
           `詳細:\n${message.trim()}`,
         ].join('\n');
-    try {
-      await navigator.clipboard.writeText(summary);
-      setCopiedFallback(true);
-      window.setTimeout(() => setCopiedFallback(false), 2500);
-    } catch {
-      setCopiedFallback(false);
-    }
+    await copyReport(summary);
   };
 
   const githubIssueUrl = buildPrefilledGitHubIssueUrl(
@@ -290,15 +235,7 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
           </div>
           <button
             type="button"
-            onClick={() => {
-              const dialog = dialogRef.current;
-              if (dialog && typeof dialog.close === 'function') {
-                dialog.close('close-btn');
-              } else {
-                dialog?.removeAttribute('open');
-                onClose();
-              }
-            }}
+            onClick={() => closeDialogSafe(dialogRef.current, 'close-btn', onClose)}
             aria-label={t('報告ダイアログを閉じる', 'Close feedback dialog')}
             className="interactive-btn app-surface rounded-lg p-2 text-xs font-semibold cursor-pointer shrink-0"
           >
@@ -330,15 +267,7 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
             <div className="flex justify-end">
               <button
                 type="button"
-                onClick={() => {
-                  const dialog = dialogRef.current;
-                  if (dialog && typeof dialog.close === 'function') {
-                    dialog.close('done');
-                  } else {
-                    dialog?.removeAttribute('open');
-                    onClose();
-                  }
-                }}
+                onClick={() => closeDialogSafe(dialogRef.current, 'done', onClose)}
                 className="interactive-btn rounded-lg bg-blue-700 text-white px-4 py-2 text-xs sm:text-sm font-semibold cursor-pointer"
               >
                 {t('学習画面に戻る', 'Return to Simulator')}
@@ -556,15 +485,7 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
               <div className="flex flex-wrap items-center gap-2 ml-auto">
                 <button
                   type="button"
-                  onClick={() => {
-                    const dialog = dialogRef.current;
-                    if (dialog && typeof dialog.close === 'function') {
-                      dialog.close('cancel');
-                    } else {
-                      dialog?.removeAttribute('open');
-                      onClose();
-                    }
-                  }}
+                  onClick={() => closeDialogSafe(dialogRef.current, 'cancel', onClose)}
                   className="interactive-btn app-surface rounded-lg px-4 py-2 text-xs sm:text-sm font-semibold cursor-pointer"
                 >
                   {t('キャンセル', 'Cancel')}

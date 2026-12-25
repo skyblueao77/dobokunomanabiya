@@ -16,14 +16,9 @@ import {
   buildEnergyCh1ParametricTemplates,
   type EnergyCh1Preset,
 } from './energyCh1Exercises';
+import type { StandardChapterProps } from '../CourseModuleShell';
 
-interface EnergyCh1Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
-}
-
-export const EnergyCh1RigidVirtualWork: React.FC<EnergyCh1Props> = ({
+export const EnergyCh1RigidVirtualWork: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,

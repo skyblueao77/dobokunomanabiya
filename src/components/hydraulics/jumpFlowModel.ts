@@ -3,7 +3,7 @@ import type { FlowRegimeCode, JumpTypeCode } from '../../utils/civilPhysics';
 export const PROFILE_VIEW_W = 420;
 export const PROFILE_VIEW_H = 250;
 export const PROFILE_BED_Y = 205;
-export const PROFILE_TOP_PAD = 36;
+const PROFILE_TOP_PAD = 36;
 export const PROFILE_X_LEFT = 24;
 export const PROFILE_X_RIGHT = PROFILE_VIEW_W - 24;
 
@@ -34,7 +34,7 @@ export interface ProfileGeometry {
   toProfY: (val: number) => number;
 }
 
-export interface ProfileModelParams {
+interface ProfileModelParams {
   depth1: number;
   velocity1: number;
   froude1: number;
@@ -51,7 +51,7 @@ export function clamp(val: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, val));
 }
 
-export function smoothstep(edge0: number, edge1: number, x: number): number {
+function smoothstep(edge0: number, edge1: number, x: number): number {
   if (edge1 <= edge0) return x >= edge1 ? 1 : 0;
   const u = clamp((x - edge0) / (edge1 - edge0), 0, 1);
   return u * u * (3 - 2 * u);
@@ -77,7 +77,7 @@ export function computeJumpIntensity(froude1: number): number {
 /**
  * Compute target entrained air-bubble count based on Froude number and jump type.
  */
-export function computeTargetBubbleCount(
+function computeTargetBubbleCount(
   canJump: boolean,
   froude1: number,
   jumpTypeCode: JumpTypeCode

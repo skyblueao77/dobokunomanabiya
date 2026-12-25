@@ -16,12 +16,7 @@ import {
   buildPipeCh2Exercises,
   buildPipeCh2ParametricTemplates,
 } from './pipeCh2Exercises';
-
-interface Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
-}
+import type { StandardChapterProps } from '../../CourseModuleShell';
 
 const DEFAULT_PIPE: PipeFrictionInputs = {
   diameter: 0.2,
@@ -39,7 +34,7 @@ const PRESETS: { label: string; labelEn: string; inputs: PipeFrictionInputs }[] 
   { label: '高粘性層流 (Re<2100)', labelEn: 'Laminar Viscous', inputs: { ...DEFAULT_PIPE, discharge: 0.01, kinematicViscosity: 5.0e-5, roughnessMm: 0.1 } },
 ];
 
-export const PipeCh2DarcyMoody: React.FC<Props> = ({
+export const PipeCh2DarcyMoody: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,

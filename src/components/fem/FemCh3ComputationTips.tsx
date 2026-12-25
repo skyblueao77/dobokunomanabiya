@@ -12,16 +12,11 @@ import { MathText } from '../MathText';
 import { SvgMathText } from '../svg/SvgMathText';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
 import { buildFemCh3Exercises } from './femCh3Exercises';
-
-interface FemCh3Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
-}
+import type { StandardChapterProps } from '../CourseModuleShell';
 
 type BcDemoMode = 'unconstrained' | 'isostatic-3dof' | 'symmetry-half';
 
-export const FemCh3ComputationTips: React.FC<FemCh3Props> = ({
+export const FemCh3ComputationTips: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,

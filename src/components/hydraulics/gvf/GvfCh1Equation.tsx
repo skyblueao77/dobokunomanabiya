@@ -15,12 +15,7 @@ import {
   buildGvfCh1Exercises,
   buildGvfCh1ParametricTemplates,
 } from './gvfCh1Exercises';
-
-interface Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
-}
+import type { StandardChapterProps } from '../../CourseModuleShell';
 
 const DEFAULT_INPUTS: GvfClassificationInputs = {
   discharge: 6,
@@ -37,7 +32,7 @@ const PRESETS: { label: string; labelEn: string; inputs: GvfClassificationInputs
   { label: '限界近傍（Fr≈1）', labelEn: 'Near Critical (Fr≈1)', inputs: { ...DEFAULT_INPUTS, depth: 0.74 } },
 ];
 
-export const GvfCh1Equation: React.FC<Props> = ({
+export const GvfCh1Equation: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,

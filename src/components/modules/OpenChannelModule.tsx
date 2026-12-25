@@ -1,18 +1,14 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import type { StandardUnitModuleProps } from '../../data/unitRegistry';
+import { getSubjectMeta, getSubjectName } from '../../data/curriculum';
 import {
   calculateOpenChannelFlow,
   formatFlowRegime,
   type ChannelInputs,
 } from '../../utils/civilPhysics';
-import {
-  buildRoutePath,
-  getSearchParamFromLocation,
-  normalizePathname,
-  replaceHistoryUrl,
-} from '../../utils/router';
-import { buildUrlWithPreservedParams } from '../../utils/exerciseUtils';
+import { buildRoutePath } from '../../utils/router';
+import { readLocationClampedParam, useUnitQuerySync } from '../../utils/unitQueryParams';
 import { useI18n } from '../../utils/i18n';
 import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
@@ -51,18 +47,12 @@ const CHANNEL_PRESETS: { label: string; labelEn: string; inputs: ChannelInputs }
 
 function parseInitialChannelInputs(): ChannelInputs {
   try {
-    const num = (key: string, fallback: number) => {
-      const val = getSearchParamFromLocation(key);
-      if (val === null) return fallback;
-      const parsed = Number(val);
-      return Number.isFinite(parsed) ? parsed : fallback;
-    };
     return {
-      bottomWidth: Math.max(0.5, Math.min(6, num('B', DEFAULT_CHANNEL.bottomWidth))),
-      depth: Math.max(0.2, Math.min(3, num('h', DEFAULT_CHANNEL.depth))),
-      sideSlope: Math.max(0, Math.min(2.5, num('m', DEFAULT_CHANNEL.sideSlope))),
-      slopeRatio: Math.max(0.0005, Math.min(0.02, num('I', DEFAULT_CHANNEL.slopeRatio))),
-      roughness: Math.max(0.01, Math.min(0.04, num('n', DEFAULT_CHANNEL.roughness))),
+      bottomWidth: readLocationClampedParam('B', DEFAULT_CHANNEL.bottomWidth, 0.5, 6),
+      depth: readLocationClampedParam('h', DEFAULT_CHANNEL.depth, 0.2, 3),
+      sideSlope: readLocationClampedParam('m', DEFAULT_CHANNEL.sideSlope, 0, 2.5),
+      slopeRatio: readLocationClampedParam('I', DEFAULT_CHANNEL.slopeRatio, 0.0005, 0.02),
+      roughness: readLocationClampedParam('n', DEFAULT_CHANNEL.roughness, 0.01, 0.04),
     };
   } catch {
     return DEFAULT_CHANNEL;
@@ -86,30 +76,24 @@ export const OpenChannelModule: React.FC<StandardUnitModuleProps> = ({
   const res = useMemo(() => calculateOpenChannelFlow(inputs), [inputs]);
   const regimeLabel = formatFlowRegime(res.regimeCode, locale);
 
-  useEffect(() => {
-    if (normalizePathname(window.location.pathname) !== unitPath) {
-      return;
-    }
-    const isDefault =
-      inputs.bottomWidth === DEFAULT_CHANNEL.bottomWidth &&
-      inputs.depth === DEFAULT_CHANNEL.depth &&
-      inputs.sideSlope === DEFAULT_CHANNEL.sideSlope &&
-      inputs.slopeRatio === DEFAULT_CHANNEL.slopeRatio &&
-      inputs.roughness === DEFAULT_CHANNEL.roughness;
-    const ownParams = isDefault
+  const isDefault =
+    inputs.bottomWidth === DEFAULT_CHANNEL.bottomWidth &&
+    inputs.depth === DEFAULT_CHANNEL.depth &&
+    inputs.sideSlope === DEFAULT_CHANNEL.sideSlope &&
+    inputs.slopeRatio === DEFAULT_CHANNEL.slopeRatio &&
+    inputs.roughness === DEFAULT_CHANNEL.roughness;
+  useUnitQuerySync(
+    unitPath,
+    isDefault
       ? null
-      : new URLSearchParams({
+      : {
           B: String(inputs.bottomWidth),
           h: String(inputs.depth),
           m: String(inputs.sideSlope),
           I: String(inputs.slopeRatio),
           n: String(inputs.roughness),
-        });
-    const nextUrl = buildUrlWithPreservedParams(unitPath, ownParams);
-    if (window.location.pathname + window.location.search !== nextUrl) {
-      replaceHistoryUrl(nextUrl);
-    }
-  }, [inputs, unitPath]);
+        }
+  );
 
   const applyPresetAndScroll = useCallback((preset: ChannelInputs) => {
     setInputs(preset);
@@ -162,7 +146,7 @@ export const OpenChannelModule: React.FC<StandardUnitModuleProps> = ({
       <UnitHeaderShell
         unitId={unitId}
         subjectTheme="hydraulics"
-        subjectName={t('水理学', 'Hydraulics')}
+        subjectName={getSubjectName(getSubjectMeta('hydraulics'), locale)}
         title={t('水理学｜開水路等流・マニングの公式', "Hydraulics | Uniform Open-Channel Flow & Manning's Formula")}
         description={
           <MathText

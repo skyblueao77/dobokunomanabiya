@@ -1,7 +1,7 @@
 import React from 'react';
 import { parseSvgMath } from '../../utils/svgMath';
 
-export interface SvgMathTextProps extends Omit<React.SVGProps<SVGTextElement>, 'children'> {
+interface SvgMathTextProps extends Omit<React.SVGProps<SVGTextElement>, 'children'> {
   text: string;
 }
 

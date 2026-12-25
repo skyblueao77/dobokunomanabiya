@@ -16,14 +16,9 @@ import {
   type SoilShearCh3Preset,
 } from './ch3DirectShearExercises';
 import { useI18n } from '../../utils/i18n';
+import type { StandardChapterProps } from '../CourseModuleShell';
 
-interface Ch3Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
-}
-
-export const Ch3DirectShear: React.FC<Ch3Props> = ({
+export const Ch3DirectShear: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,

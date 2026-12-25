@@ -8,6 +8,7 @@ import {
 import { useI18n } from '../../../utils/i18n';
 import { roundTo } from '../../../utils/parametricEngine';
 import { getSearchParamFromLocation } from '../../../utils/router';
+import { readClampedSearchParam } from '../../../utils/unitQueryParams';
 import { SliderInput } from '../../SliderInput';
 import { CopyShareButton } from '../../CopyShareButton';
 import { MathFormula } from '../../MathFormula';
@@ -18,12 +19,7 @@ import {
   buildGvfCh3Exercises,
   buildGvfCh3ParametricTemplates,
 } from './gvfCh3Exercises';
-
-interface Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
-}
+import type { StandardChapterProps } from '../../CourseModuleShell';
 
 const DEFAULT_GVF: GvfComputationInputs = {
   discharge: 6,
@@ -36,10 +32,9 @@ const DEFAULT_GVF: GvfComputationInputs = {
 
 function parseNum(key: string, fallback: number, min: number, max: number): number {
   const raw = getSearchParamFromLocation(key);
-  if (!raw) return fallback;
-  const n = Number(raw);
-  if (!Number.isFinite(n)) return fallback;
-  return Math.min(max, Math.max(min, n));
+  const params = new URLSearchParams();
+  if (raw !== null) params.set(key, raw);
+  return readClampedSearchParam(params, key, fallback, min, max, { emptyAsFallback: true });
 }
 
 function readInitialInputs(): GvfComputationInputs {
@@ -60,7 +55,7 @@ const PRESETS: { label: string; labelEn: string; inputs: GvfComputationInputs }[
   { label: 'M3（ゲート流出）', labelEn: 'M3 (Sluice Gate)', inputs: { ...DEFAULT_GVF, boundaryDepth: 0.4, reachLength: 100 } },
 ];
 
-export const GvfCh3Computation: React.FC<Props> = ({
+export const GvfCh3Computation: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,

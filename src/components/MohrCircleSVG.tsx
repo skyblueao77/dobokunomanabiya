@@ -1,21 +1,17 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { degToRad, type MohrInputs, type MohrResult } from '../utils/mohrPhysics';
 import { useI18n } from '../utils/i18n';
-import { MathText } from './MathText';
 import { SvgMathText } from './svg/SvgMathText';
+import { MathText } from './MathText';
 
 interface MohrCircleSVGProps {
   inputs: MohrInputs;
   result: MohrResult;
-  hideHeader?: boolean;
 }
 
-export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({
-  inputs,
-  result,
-  hideHeader = false,
-}) => {
+export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) => {
   const { t } = useI18n();
+  const clipId = `${useId()}-mohr-plot-area`;
   const width = 640;
   const height = 440;
   const padLeft = 56;
@@ -92,38 +88,7 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({
   const circleFill = result.isFailure ? 'var(--diagram-red-fill)' : 'var(--diagram-blue-fill)';
 
   return (
-    <div className={hideHeader ? 'relative w-full overflow-hidden' : 'app-surface relative w-full overflow-hidden rounded-xl shadow-sm'}>
-      {!hideHeader && (
-        <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm font-semibold">
-              {t('モールの応力円（圧縮正・1:1 縮尺）', "Mohr's Circle of Stress (+Comp., 1:1 Scale)")}
-            </span>
-            {inputs.useEffectiveStress && (
-              <span className="rounded-full bg-indigo-500/15 px-2.5 py-0.5 text-xs font-medium text-indigo-800 dark:text-indigo-300 border border-indigo-500/30">
-                <MathText
-                  text={t(
-                    `有効応力モード ($u = ${inputs.u}$ kPa)`,
-                    `Effective Stress Mode ($u = ${inputs.u}$ kPa)`
-                  )}
-                />
-              </span>
-            )}
-          </div>
-          {result.isFailure ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-red-500/15 px-3 py-0.5 text-xs font-bold text-red-800 dark:text-red-300 border border-red-500/40">
-              <span className="h-2 w-2 rounded-full bg-[var(--diagram-red)]" aria-hidden="true" />
-              {t('破壊 (Failure)', 'Failure')}
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-3 py-0.5 text-xs font-semibold text-emerald-800 dark:text-emerald-300 border border-emerald-500/30">
-              <span className="h-2 w-2 rounded-full bg-[var(--diagram-emerald)]" aria-hidden="true" />
-              {t('安定 (Safe)', 'Safe')}
-            </span>
-          )}
-        </div>
-      )}
-
+    <div className="relative w-full overflow-hidden">
       <svg
         viewBox={`0 0 ${width} ${height}`}
         className="w-full h-auto block select-none"
@@ -134,7 +99,7 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({
         )}
       >
         <defs>
-          <clipPath id="mohr-plot-area">
+          <clipPath id={clipId}>
             <rect x={padLeft} y={padTop} width={plotW} height={plotH} />
           </clipPath>
         </defs>
@@ -210,7 +175,7 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({
           τ (kPa)
         </text>
 
-        <g clipPath="url(#mohr-plot-area)">
+        <g clipPath={`url(#${clipId})`}>
           {/* 破壊包絡線 */}
           <line
             x1={toX(envStartSigma)}

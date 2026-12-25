@@ -29,7 +29,7 @@ const Ch4TriaxialShear = lazy(() =>
   }))
 );
 
-export type SoilShearChapterIndex = 1 | 2 | 3 | 4;
+type SoilShearChapterIndex = 1 | 2 | 3 | 4;
 
 export const SoilStrainShearCourseModule: React.FC<StandardUnitModuleProps> = ({
   unitId,

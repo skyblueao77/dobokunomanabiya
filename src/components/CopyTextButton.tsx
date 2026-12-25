@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import { AlertCircle, Check, Copy } from 'lucide-react';
 import { useI18n } from '../utils/i18n';
+import { useClipboardCopy } from '../utils/clipboard';
 
 interface CopyTextButtonProps {
   getTextToCopy: () => string;
@@ -8,21 +9,6 @@ interface CopyTextButtonProps {
   copiedLabel?: string;
   ariaLabel?: string;
   className?: string;
-}
-
-function legacyCopyWithFocusRestore(text: string): boolean {
-  const previousFocus = document.activeElement as HTMLElement | null;
-  const field = Object.assign(document.createElement('textarea'), { value: text });
-  field.setAttribute('readonly', '');
-  field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
-  document.body.append(field);
-  field.select();
-  try {
-    return document.execCommand('copy');
-  } finally {
-    field.remove();
-    previousFocus?.focus({ preventScroll: true });
-  }
 }
 
 export const CopyTextButton: React.FC<CopyTextButtonProps> = ({
@@ -33,44 +19,15 @@ export const CopyTextButton: React.FC<CopyTextButtonProps> = ({
   className = '',
 }) => {
   const { t } = useI18n();
-  const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
-  const [liveMessage, setLiveMessage] = useState('');
-  const timerRef = useRef<number | null>(null);
-  const lastAnnouncementRef = useRef('');
+  const { status, liveMessage, copy } = useClipboardCopy({ resetMs: 2000 });
 
-  useEffect(() => {
-    return () => {
-      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  const handleCopy = async () => {
-    if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+  const handleCopy = () => {
     const text = getTextToCopy();
     if (!text) return;
-
-    let ok = false;
-    try {
-      await navigator.clipboard.writeText(text);
-      ok = true;
-    } catch {
-      ok = legacyCopyWithFocusRestore(text);
-    }
-
-    setStatus(ok ? 'copied' : 'failed');
-    let msg = ok
-      ? (copiedLabel ?? t('コピーしました', 'Copied'))
-      : t('コピーに失敗しました', 'Copy failed');
-    if (msg === lastAnnouncementRef.current) {
-      msg += '\u00A0';
-    }
-    lastAnnouncementRef.current = msg;
-    setLiveMessage(msg);
-
-    timerRef.current = window.setTimeout(() => {
-      setStatus('idle');
-      setLiveMessage('');
-    }, 2000);
+    void copy(text, {
+      success: copiedLabel ?? t('コピーしました', 'Copied'),
+      failure: t('コピーに失敗しました', 'Copy failed'),
+    });
   };
 
   return (

@@ -17,12 +17,7 @@ import {
   type LpCh1ParametricPreset,
 } from './lpCh1Exercises';
 import { useI18n, type TranslateFn } from '../../utils/i18n';
-
-interface LpCh1Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
-}
+import type { StandardChapterProps } from '../CourseModuleShell';
 
 type PresetId = 'concrete-mix' | 'soil-stabilizer';
 
@@ -136,7 +131,7 @@ function clipLineToBox(
   return [uniq[0], uniq[1]];
 }
 
-export const LpCh1Graphical: React.FC<LpCh1Props> = ({
+export const LpCh1Graphical: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,

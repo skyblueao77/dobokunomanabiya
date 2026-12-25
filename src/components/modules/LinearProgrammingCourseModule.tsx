@@ -26,7 +26,7 @@ const LpCh5TransportAssign = lazy(() =>
   }))
 );
 
-export type LpChapterIndex = 1 | 2 | 3 | 4 | 5;
+type LpChapterIndex = 1 | 2 | 3 | 4 | 5;
 
 export const LinearProgrammingCourseModule: React.FC<StandardUnitModuleProps> = ({
   unitId,

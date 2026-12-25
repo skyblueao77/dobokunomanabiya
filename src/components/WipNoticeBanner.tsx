@@ -1,6 +1,6 @@
 import React from 'react';
 import { AlertTriangle, ArrowRight, ChevronDown, MessageSquareWarning } from 'lucide-react';
-import { buildRoutePath, isPlainLeftClick } from '../utils/router';
+import { buildRoutePath, handleSpaLinkClick } from '../utils/router';
 import { useI18n } from '../utils/i18n';
 
 interface WipNoticeBannerProps {
@@ -60,12 +60,7 @@ export const WipNoticeBanner: React.FC<WipNoticeBannerProps> = ({
               {showDisclaimerLink && onOpenDisclaimer && (
                 <a
                   href={buildRoutePath('legal', 'all', '', locale)}
-                  onClick={(e) => {
-                    if (isPlainLeftClick(e)) {
-                      e.preventDefault();
-                      onOpenDisclaimer();
-                    }
-                  }}
+                  onClick={(e) => handleSpaLinkClick(e, onOpenDisclaimer)}
                   className="app-notice-accent inline-flex items-center gap-1 text-xs font-bold underline underline-offset-2 cursor-pointer min-h-[44px] md:min-h-0 py-1"
                 >
                   {t(

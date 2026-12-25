@@ -14,12 +14,7 @@ import {
   buildGvfCh2Exercises,
   buildGvfCh2ParametricTemplates,
 } from './gvfCh2Exercises';
-
-interface Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
-}
+import type { StandardChapterProps } from '../../CourseModuleShell';
 
 const DEFAULT_INPUTS: GvfClassificationInputs = {
   discharge: 6,
@@ -40,7 +35,7 @@ const PROFILE_PRESETS: { label: string; inputs: GvfClassificationInputs }[] = [
   { label: 'A2', inputs: { ...DEFAULT_INPUTS, bedSlope: -0.002, depth: 1.2 } },
 ];
 
-export const GvfCh2Classification: React.FC<Props> = ({
+export const GvfCh2Classification: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,

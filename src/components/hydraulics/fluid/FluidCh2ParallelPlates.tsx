@@ -14,12 +14,7 @@ import {
   buildFluidCh2Exercises,
   buildFluidCh2ParametricTemplates,
 } from './fluidCh2Exercises';
-
-interface Ch2Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
-}
+import type { StandardChapterProps } from '../../CourseModuleShell';
 
 const DEFAULT_PLATE: ParallelPlateInputs = {
   gapHeight: 0.02,
@@ -52,7 +47,7 @@ const PRESETS: { label: string; labelEn: string; inputs: ParallelPlateInputs }[]
   },
 ];
 
-export const FluidCh2ParallelPlates: React.FC<Ch2Props> = ({
+export const FluidCh2ParallelPlates: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,

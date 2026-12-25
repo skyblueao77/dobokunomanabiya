@@ -13,7 +13,7 @@ import {
   type ParametricExerciseTemplate,
 } from '../../utils/parametricEngine';
 
-export interface CantileverPreset {
+interface CantileverPreset {
   label: string;
   labelEn: string;
   description: string;

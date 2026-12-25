@@ -1,14 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  CheckCircle2,
-  ChevronDown,
-  ChevronUp,
-  Circle,
-  Filter,
-  HelpCircle,
-  Play,
-  XCircle,
-} from 'lucide-react';
+import { CheckCircle2, Circle, Filter, Play } from 'lucide-react';
 import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { CopyShareButton } from '../CopyShareButton';
@@ -25,6 +16,16 @@ import { mathMarkupToPlain } from '../../utils/mathMarkup';
 import { getSearchParamFromLocation } from '../../utils/router';
 import { type ParametricExerciseTemplate } from '../../utils/parametricEngine';
 import { useI18n } from '../../utils/i18n';
+import {
+  ExerciseFeedbackAlert,
+  ExerciseHintAndSteps,
+  ExerciseNumericInput,
+  type ExerciseFeedbackState,
+} from './ExerciseSharedBlocks';
+import {
+  DIFFICULTY_BADGE_CLASSES,
+  scrollElementIntoViewSafe,
+} from './exerciseUiHelpers';
 import { ParametricExerciseSection } from './ParametricExerciseSection';
 
 export type {
@@ -32,8 +33,6 @@ export type {
   ExerciseDifficulty,
   ExerciseIntentTag,
 } from '../../utils/exerciseUtils';
-
-export type ContinuumExercise = Exercise;
 
 interface ChapterExercisePanelProps {
   chapterTitle: string;
@@ -46,21 +45,11 @@ interface ChapterExercisePanelProps {
   onMarkDone: (id: string) => void;
 }
 
-type SubmissionState =
-  | { status: 'idle' }
-  | { status: 'invalid-input'; kind: 'numeric' | 'choice' }
-  | { status: 'correct' }
-  | { status: 'incorrect'; userValueText?: string };
+type SubmissionState = { status: 'idle' } | ExerciseFeedbackState;
 
 type ToolbarItemId = 'all' | ExerciseDifficulty | 'unsolved';
 
 const DIFFICULTY_ORDER: readonly ExerciseDifficulty[] = ['basic', 'standard', 'exam'];
-
-const DIFFICULTY_BADGE_CLASSES: Record<ExerciseDifficulty, string> = {
-  basic: 'bg-emerald-500/15 text-emerald-900 dark:text-emerald-200 border-emerald-500/35',
-  standard: 'bg-amber-500/15 text-amber-950 dark:text-amber-200 border-amber-500/40',
-  exam: 'bg-rose-500/15 text-rose-900 dark:text-rose-200 border-rose-500/35',
-};
 
 const FOCUSGROUP_TOOLBAR_ATTRS = {
   focusgroup: 'toolbar wrap',
@@ -86,7 +75,7 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
   const [openSteps, setOpenSteps] = useState<Record<string, boolean>>({});
   const [lastAnnounced, setLastAnnounced] = useState<{
     exId: string;
-    state: Exclude<SubmissionState, { status: 'idle' }>;
+    state: ExerciseFeedbackState;
     seq: number;
   } | null>(null);
 
@@ -141,14 +130,7 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
     ) {
       lastScrolledExRef.current = targetExId;
       window.requestAnimationFrame(() => {
-        const card = document.getElementById(`exercise-${targetExId}`);
-        if (card) {
-          const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-          card.scrollIntoView({
-            behavior: reducedMotion ? 'auto' : 'smooth',
-            block: 'start',
-          });
-        }
+        scrollElementIntoViewSafe(document.getElementById(`exercise-${targetExId}`));
       });
     }
   }, []);
@@ -248,10 +230,7 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
     );
     if (buttons.length === 0) return;
 
-    const currentIdx = Math.max(
-      0,
-      buttons.indexOf(e.target as HTMLButtonElement)
-    );
+    const currentIdx = Math.max(0, buttons.indexOf(e.target as HTMLButtonElement));
     let nextIdx = currentIdx;
     if (e.key === 'ArrowRight') {
       nextIdx = (currentIdx + 1) % buttons.length;
@@ -273,99 +252,46 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
   };
 
   const handleCheck = (ex: Exercise) => {
+    const recordSubmission = (nextState: ExerciseFeedbackState) => {
+      setSubmissions((prev) => ({
+        ...prev,
+        [ex.id]: nextState,
+      }));
+      if (nextState.status === 'correct') {
+        onMarkDone(ex.id);
+      }
+      setLastAnnounced((prev) => ({
+        exId: ex.id,
+        state: nextState,
+        seq: (prev?.seq ?? 0) + 1,
+      }));
+    };
+
     if (ex.kind === 'numeric') {
       const parsed = parseNormalizedNumber(numericInputs[ex.id] ?? '');
       if (parsed === null) {
-        const nextState: Exclude<SubmissionState, { status: 'idle' }> = {
-          status: 'invalid-input',
-          kind: 'numeric',
-        };
-        setSubmissions((prev) => ({
-          ...prev,
-          [ex.id]: nextState,
-        }));
-        setLastAnnounced((prev) => ({
-          exId: ex.id,
-          state: nextState,
-          seq: (prev?.seq ?? 0) + 1,
-        }));
+        recordSubmission({ status: 'invalid-input', kind: 'numeric' });
         return;
       }
       const expected = ex.expectedValue ?? 0;
       const tol = ex.tolerance ?? 0.5;
-      const ok = Math.abs(parsed - expected) <= tol;
-      if (ok) {
-        const nextState: Exclude<SubmissionState, { status: 'idle' }> = { status: 'correct' };
-        setSubmissions((prev) => ({
-          ...prev,
-          [ex.id]: nextState,
-        }));
-        onMarkDone(ex.id);
-        setLastAnnounced((prev) => ({
-          exId: ex.id,
-          state: nextState,
-          seq: (prev?.seq ?? 0) + 1,
-        }));
+      if (Math.abs(parsed - expected) <= tol) {
+        recordSubmission({ status: 'correct' });
       } else {
         const userValueText = `${parsed}${ex.unit ? ' ' + ex.unit : ''}`;
-        const nextState: Exclude<SubmissionState, { status: 'idle' }> = {
-          status: 'incorrect',
-          userValueText,
-        };
-        setSubmissions((prev) => ({
-          ...prev,
-          [ex.id]: nextState,
-        }));
-        setLastAnnounced((prev) => ({
-          exId: ex.id,
-          state: nextState,
-          seq: (prev?.seq ?? 0) + 1,
-        }));
+        recordSubmission({ status: 'incorrect', userValueText });
       }
-    } else {
-      const picked = choiceInputs[ex.id];
-      if (!picked) {
-        const nextState: Exclude<SubmissionState, { status: 'idle' }> = {
-          status: 'invalid-input',
-          kind: 'choice',
-        };
-        setSubmissions((prev) => ({
-          ...prev,
-          [ex.id]: nextState,
-        }));
-        setLastAnnounced((prev) => ({
-          exId: ex.id,
-          state: nextState,
-          seq: (prev?.seq ?? 0) + 1,
-        }));
-        return;
-      }
-      const ok = picked === ex.correctChoiceId;
-      if (ok) {
-        const nextState: Exclude<SubmissionState, { status: 'idle' }> = { status: 'correct' };
-        setSubmissions((prev) => ({
-          ...prev,
-          [ex.id]: nextState,
-        }));
-        onMarkDone(ex.id);
-        setLastAnnounced((prev) => ({
-          exId: ex.id,
-          state: nextState,
-          seq: (prev?.seq ?? 0) + 1,
-        }));
-      } else {
-        const nextState: Exclude<SubmissionState, { status: 'idle' }> = { status: 'incorrect' };
-        setSubmissions((prev) => ({
-          ...prev,
-          [ex.id]: nextState,
-        }));
-        setLastAnnounced((prev) => ({
-          exId: ex.id,
-          state: nextState,
-          seq: (prev?.seq ?? 0) + 1,
-        }));
-      }
+      return;
     }
+
+    const picked = choiceInputs[ex.id];
+    if (!picked) {
+      recordSubmission({ status: 'invalid-input', kind: 'choice' });
+      return;
+    }
+    recordSubmission(
+      picked === ex.correctChoiceId ? { status: 'correct' } : { status: 'incorrect' }
+    );
   };
 
   const resetFilters = () => {
@@ -380,9 +306,7 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
         <div>
           <h2 className="text-base font-bold">
             {heading ??
-              (isEn
-                ? `3. Exercises (${chapterTitle})`
-                : `3. 演習問題（${chapterTitle}）`)}
+              (isEn ? `3. Exercises (${chapterTitle})` : `3. 演習問題（${chapterTitle}）`)}
           </h2>
           <p className="text-xs app-text-muted mt-0.5">
             {t(
@@ -420,7 +344,9 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                 type="button"
                 data-toolbar-item="true"
                 data-tool-id="all"
-                tabIndex={supportsNativeFocusgroup ? undefined : resolvedActiveToolId === 'all' ? 0 : -1}
+                tabIndex={
+                  supportsNativeFocusgroup ? undefined : resolvedActiveToolId === 'all' ? 0 : -1
+                }
                 aria-pressed={difficultyFilter === 'all'}
                 onClick={() => {
                   setDifficultyFilter('all');
@@ -627,69 +553,24 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                   className="space-y-3 pt-1"
                 >
                   {ex.kind === 'numeric' ? (
-                    <div className="space-y-1.5">
-                      <label htmlFor={inputId} className="block text-xs font-semibold">
-                        {t('解答の数値', 'Numeric Answer')}
-                        {ex.unit ? ` (${ex.unit})` : ''}
-                      </label>
-                      {ex.inputHint && (
-                        <p id={`${inputId}-hint`} className="text-xs app-text-muted">
-                          <MathText text={ex.inputHint} />
-                        </p>
-                      )}
-                      <div className="flex flex-wrap items-center gap-2">
-                        <input
-                          id={inputId}
-                          type="text"
-                          inputMode="decimal"
-                          value={numericInputs[ex.id] ?? ''}
-                          onChange={(e) => {
-                            setNumericInputs((prev) => ({ ...prev, [ex.id]: e.target.value }));
-                            if (sub.status !== 'idle') {
-                              setSubmissions((prev) => ({
-                                ...prev,
-                                [ex.id]: { status: 'idle' },
-                              }));
-                            }
-                          }}
-                          onKeyDown={(e) => {
-                            if (
-                              e.key === 'Enter' &&
-                              (e.nativeEvent.isComposing || e.keyCode === 229)
-                            ) {
-                              e.preventDefault();
-                            }
-                          }}
-                          aria-invalid={isInvalid ? 'true' : 'false'}
-                          aria-describedby={
-                            [
-                              ex.inputHint ? `${inputId}-hint` : '',
-                              sub.status !== 'idle' ? errId : '',
-                            ]
-                              .filter(Boolean)
-                              .join(' ') || undefined
-                          }
-                          placeholder={
-                            ex.inputHint
-                              ? mathMarkupToPlain(ex.inputHint).replace(
-                                  /^(?:例|e\.g\.)[:：]\s*/i,
-                                  isEn ? 'e.g. ' : '例: '
-                                )
-                              : undefined
-                          }
-                          className="app-surface rounded-lg px-3 py-1.5 text-base sm:text-sm font-mono-num w-36 sm:w-44 max-w-full min-h-9"
-                        />
-                        {ex.unit && (
-                          <span className="text-xs font-semibold app-text-muted">{ex.unit}</span>
-                        )}
-                        <button
-                          type="submit"
-                          className="interactive-btn rounded-lg bg-blue-700 text-white px-4 py-1.5 text-xs font-semibold cursor-pointer min-h-9"
-                        >
-                          {t('解答を判定する', 'Check Answer')}
-                        </button>
-                      </div>
-                    </div>
+                    <ExerciseNumericInput
+                      inputId={inputId}
+                      errId={errId}
+                      value={numericInputs[ex.id] ?? ''}
+                      unit={ex.unit}
+                      inputHint={ex.inputHint}
+                      hasSubmission={sub.status !== 'idle'}
+                      isInvalid={isInvalid}
+                      onChange={(value) => {
+                        setNumericInputs((prev) => ({ ...prev, [ex.id]: value }));
+                        if (sub.status !== 'idle') {
+                          setSubmissions((prev) => ({
+                            ...prev,
+                            [ex.id]: { status: 'idle' },
+                          }));
+                        }
+                      }}
+                    />
                   ) : (
                     <fieldset
                       aria-invalid={isInvalid ? 'true' : 'false'}
@@ -716,7 +597,9 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                                 name={`choice-${ex.id}`}
                                 value={ch.id}
                                 checked={checked}
-                                aria-label={ch.label.includes('$') ? mathMarkupToPlain(ch.label) : undefined}
+                                aria-label={
+                                  ch.label.includes('$') ? mathMarkupToPlain(ch.label) : undefined
+                                }
                                 onChange={() => {
                                   setChoiceInputs((prev) => ({ ...prev, [ex.id]: ch.id }));
                                   if (sub.status !== 'idle') {
@@ -745,114 +628,25 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                   )}
 
                   {sub.status !== 'idle' && (
-                    <div
+                    <ExerciseFeedbackAlert
                       id={errId}
-                      className={`rounded-lg border px-3 py-2 text-xs flex items-start gap-2 ${
-                        sub.status === 'correct'
-                          ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-900 dark:text-emerald-200'
-                          : 'border-red-500/40 bg-red-500/10 text-red-900 dark:text-red-200'
-                      }`}
-                    >
-                      {sub.status === 'correct' ? (
-                        <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
-                      ) : (
-                        <XCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
-                      )}
-                      <span className="font-medium leading-relaxed">
-                        {sub.status === 'correct' ? (
-                          <>
-                            {t('正解です！', 'Correct!')} (<MathText text={ex.answerSummary} />)
-                          </>
-                        ) : sub.status === 'invalid-input' ? (
-                          sub.kind === 'numeric' ? (
-                            t(
-                              '有効な数値を入力してから判定してください（全角数字や全角マイナスも入力可）。',
-                              'Please enter a valid number before checking.'
-                            )
-                          ) : (
-                            t(
-                              '選択肢を1つ選んでから判定してください。',
-                              'Please select one option before checking.'
-                            )
-                          )
-                        ) : sub.userValueText ? (
-                          isEn ? (
-                            `Incorrect (entered: ${sub.userValueText}). Review the hint or step-by-step solution and try again.`
-                          ) : (
-                            `不正解です（入力値: ${sub.userValueText}）。ヒントやステップ解説を確認して再挑戦してください。`
-                          )
-                        ) : (
-                          t(
-                            '不正解です。ヒントを確認してもう一度考えてみましょう。',
-                            'Incorrect. Review the hint and try again.'
-                          )
-                        )}
-                      </span>
-                    </div>
+                      state={sub}
+                      answerSummary={ex.answerSummary}
+                    />
                   )}
                 </form>
 
-                {/* ヒント・ステップ解説トグル */}
-                <div className="flex flex-wrap items-center gap-4 pt-1">
-                  <button
-                    type="button"
-                    aria-expanded={hintOpen}
-                    aria-controls={hintId}
-                    onClick={() => setOpenHints((p) => ({ ...p, [ex.id]: !p[ex.id] }))}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-amber-800 dark:text-amber-300 hover:underline cursor-pointer min-h-7"
-                  >
-                    <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                    {hintOpen
-                      ? t('ヒントを閉じる', 'Hide hint')
-                      : t('ヒントを見る', 'Show hint')}
-                  </button>
-
-                  <button
-                    type="button"
-                    aria-expanded={stepsOpen}
-                    aria-controls={stepsId}
-                    onClick={() => setOpenSteps((p) => ({ ...p, [ex.id]: !p[ex.id] }))}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline cursor-pointer min-h-7"
-                  >
-                    {stepsOpen ? (
-                      <>
-                        <ChevronUp className="w-3.5 h-3.5" aria-hidden="true" />
-                        {t('ステップ解説を閉じる', 'Hide step-by-step')}
-                      </>
-                    ) : (
-                      <>
-                        <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
-                        {t('ステップ解説を見る', 'Show step-by-step')}
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                {hintOpen && (
-                  <div
-                    id={hintId}
-                    className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs leading-relaxed"
-                  >
-                    <span className="font-bold">{t('ヒント：', 'Hint: ')}</span>
-                    <MathText text={ex.hint} />
-                  </div>
-                )}
-
-                {stepsOpen && (
-                  <div id={stepsId} className="app-surface-subtle rounded-lg p-4 space-y-2.5">
-                    {ex.steps.map((step, idx) => (
-                      <div key={idx}>
-                        <div className="text-xs font-semibold app-text-muted">
-                          Step {idx + 1}: <MathText text={step.label} />
-                        </div>
-                        <MathFormula wrap math={step.math} />
-                      </div>
-                    ))}
-                    <div className="pt-2 border-t border-[var(--border-subtle)] text-sm font-bold text-emerald-800 dark:text-emerald-300">
-                      {t('解答:', 'Answer:')} <MathText text={ex.answerSummary} />
-                    </div>
-                  </div>
-                )}
+                <ExerciseHintAndSteps
+                  hintId={hintId}
+                  stepsId={stepsId}
+                  hint={ex.hint}
+                  steps={ex.steps}
+                  answerSummary={ex.answerSummary}
+                  hintOpen={hintOpen}
+                  stepsOpen={stepsOpen}
+                  onToggleHint={() => setOpenHints((p) => ({ ...p, [ex.id]: !p[ex.id] }))}
+                  onToggleSteps={() => setOpenSteps((p) => ({ ...p, [ex.id]: !p[ex.id] }))}
+                />
               </div>
             );
           })}

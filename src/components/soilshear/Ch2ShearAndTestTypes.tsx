@@ -13,14 +13,9 @@ import {
   type SoilShearCh2Preset,
 } from './ch2ShearAndTestTypesExercises';
 import { useI18n } from '../../utils/i18n';
+import type { StandardChapterProps } from '../CourseModuleShell';
 
-interface Ch2Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
-}
-
-export const Ch2ShearAndTestTypes: React.FC<Ch2Props> = ({
+export const Ch2ShearAndTestTypes: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,

@@ -159,6 +159,34 @@ export function isPlainLeftClick(e: React.MouseEvent): boolean {
   );
 }
 
+export function handleSpaLinkClick(e: React.MouseEvent, handler: () => void): void {
+  if (isPlainLeftClick(e)) {
+    e.preventDefault();
+    handler();
+  }
+}
+
+export function getNextTabIndex(
+  key: string,
+  currentIndex: number,
+  length: number
+): number | null {
+  if (length <= 0) return null;
+  if (key === 'ArrowRight' || key === 'ArrowDown') {
+    return (currentIndex + 1) % length;
+  }
+  if (key === 'ArrowLeft' || key === 'ArrowUp') {
+    return (currentIndex - 1 + length) % length;
+  }
+  if (key === 'Home') {
+    return 0;
+  }
+  if (key === 'End') {
+    return length - 1;
+  }
+  return null;
+}
+
 /**
  * 現在の URL からクエリパラメータを取得する（History API 優先、旧ハッシュクエリにもフォールバック）。
  */

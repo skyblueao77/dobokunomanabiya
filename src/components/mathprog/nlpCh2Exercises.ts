@@ -8,7 +8,7 @@ import {
   type ParametricExerciseTemplate,
 } from '../../utils/parametricEngine';
 
-export type NlpCh2ModelId = 'infra-cost' | 'log-quad';
+type NlpCh2ModelId = 'infra-cost' | 'log-quad';
 
 export interface NlpCh2Preset {
   modelId: NlpCh2ModelId;

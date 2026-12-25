@@ -7,7 +7,7 @@ import {
   type UnitId,
 } from '../../data/curriculum';
 import { useI18n } from '../../utils/i18n';
-import { buildRoutePath, isPlainLeftClick } from '../../utils/router';
+import { buildRoutePath, handleSpaLinkClick } from '../../utils/router';
 
 interface HydraulicsNavStripProps {
   currentUnitId: UnitId;
@@ -39,12 +39,7 @@ export const HydraulicsNavStrip: React.FC<HydraulicsNavStripProps> = ({
         {prevUnit ? (
           <a
             href={buildRoutePath(prevUnit.id, 'all', '', locale)}
-            onClick={(e) => {
-              if (isPlainLeftClick(e)) {
-                e.preventDefault();
-                onNavigateUnit(prevUnit.id);
-              }
-            }}
+            onClick={(e) => handleSpaLinkClick(e, () => onNavigateUnit(prevUnit.id))}
             className="interactive-btn app-surface-subtle rounded-lg px-3 py-2 flex items-center gap-2.5 text-left min-h-[44px]"
           >
             <ArrowLeft className="h-4 w-4 shrink-0 text-[var(--accent-color)]" aria-hidden="true" />
@@ -68,12 +63,7 @@ export const HydraulicsNavStrip: React.FC<HydraulicsNavStripProps> = ({
         {nextUnit ? (
           <a
             href={buildRoutePath(nextUnit.id, 'all', '', locale)}
-            onClick={(e) => {
-              if (isPlainLeftClick(e)) {
-                e.preventDefault();
-                onNavigateUnit(nextUnit.id);
-              }
-            }}
+            onClick={(e) => handleSpaLinkClick(e, () => onNavigateUnit(nextUnit.id))}
             className="interactive-btn app-surface-subtle rounded-lg px-3 py-2 flex items-center justify-end gap-2.5 text-right min-h-[44px]"
           >
             <span className="min-w-0">

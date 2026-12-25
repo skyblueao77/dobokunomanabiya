@@ -20,7 +20,7 @@ const NlpCh3Newton = lazy(() =>
   import('../mathprog/NlpCh3Newton').then((m) => ({ default: m.NlpCh3Newton }))
 );
 
-export type NlpChapterIndex = 1 | 2 | 3;
+type NlpChapterIndex = 1 | 2 | 3;
 
 export const NonlinearProgrammingCourseModule: React.FC<StandardUnitModuleProps> = ({
   unitId,

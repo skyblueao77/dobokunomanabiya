@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useId, useMemo, useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import {
   calculateMohrPole2D,
@@ -10,6 +10,7 @@ import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { SvgMathText } from '../svg/SvgMathText';
+import { type StandardChapterProps } from '../CourseModuleShell';
 import { ChapterExercisePanel } from './ChapterExercisePanel';
 import {
   buildCh4MohrPoleExercises,
@@ -18,10 +19,7 @@ import {
 } from './ch4MohrPoleExercises';
 import { useI18n } from '../../utils/i18n';
 
-interface Ch4Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
+interface Ch4Props extends StandardChapterProps {
   onOpenUnit?: (unitId: UnitId) => void;
 }
 
@@ -32,6 +30,7 @@ export const Ch4MohrPole: React.FC<Ch4Props> = ({
   onOpenUnit,
 }) => {
   const { isEn, t } = useI18n();
+  const clipId = `${useId()}-c4-clip`;
   const [sigmaZ, setSigmaZ] = useState(200);
   const [sigmaX, setSigmaX] = useState(120);
   const [tauH, setTauH] = useState(30);
@@ -370,7 +369,7 @@ export const Ch4MohrPole: React.FC<Ch4Props> = ({
                 aria-label={t('用極法によるモールの応力円図', "Mohr's circle construction with pole method")}
               >
                 <defs>
-                  <clipPath id="c4-clip">
+                  <clipPath id={clipId}>
                     <rect x={padL} y={padT} width={plotW} height={plotH} />
                   </clipPath>
                 </defs>
@@ -385,7 +384,7 @@ export const Ch4MohrPole: React.FC<Ch4Props> = ({
                   {t('τ (CCW正)', 'τ (+CCW)')}
                 </text>
 
-                <g clipPath="url(#c4-clip)">
+                <g clipPath={`url(#${clipId})`}>
                   {/* 3Dモール円プレビュー */}
                   {show3DPreview && (
                     <g opacity="0.85">

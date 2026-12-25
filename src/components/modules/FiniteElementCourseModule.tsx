@@ -29,7 +29,7 @@ const FemCh4PlaneElasticity = lazy(() =>
   }))
 );
 
-export type FiniteElementChapterIndex = 1 | 2 | 3 | 4;
+type FiniteElementChapterIndex = 1 | 2 | 3 | 4;
 
 export const FiniteElementCourseModule: React.FC<StandardUnitModuleProps> = ({
   unitId,

@@ -8,7 +8,7 @@ import {
   type ParametricExerciseTemplate,
 } from '../../utils/parametricEngine';
 
-export type LpCh1PresetId = 'concrete-mix' | 'soil-stabilizer';
+type LpCh1PresetId = 'concrete-mix' | 'soil-stabilizer';
 
 export function buildLpCh1Exercises(
   loadPreset: (id: LpCh1PresetId) => void,

@@ -17,16 +17,11 @@ import {
   buildNlpCh1ParametricTemplates,
   type NlpCh1Preset,
 } from './nlpCh1Exercises';
-
-interface NlpCh1Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
-}
+import type { StandardChapterProps } from '../CourseModuleShell';
 
 const OPTIMALITY_MODEL_IDS: NlpModelId[] = ['quad-convex', 'cubic-saddle', 'double-well'];
 
-export const NlpCh1Optimality: React.FC<NlpCh1Props> = ({
+export const NlpCh1Optimality: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,

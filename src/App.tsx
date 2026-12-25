@@ -37,7 +37,7 @@ import {
 import {
   HISTORY_REPLACE_EVENT,
   buildRoutePath,
-  isPlainLeftClick,
+  handleSpaLinkClick,
   parseLocation,
   replaceHistoryUrl,
   type AppRoute,
@@ -622,24 +622,14 @@ export function App({ initialLocation }: AppProps = {}) {
               </button>
               <a
                 href={buildRoutePath('reference', 'all', '', locale)}
-                onClick={(e) => {
-                  if (isPlainLeftClick(e)) {
-                    e.preventDefault();
-                    navigate('reference');
-                  }
-                }}
+                onClick={(e) => handleSpaLinkClick(e, () => navigate('reference'))}
                 className="inline-flex items-center min-h-6 py-0.5 underline hover:text-[var(--text-primary)] cursor-pointer"
               >
                 {isEn ? 'Formula Cheat Sheet & Unit Converter' : '公式チートシート・単位換算'}
               </a>
               <a
                 href={buildRoutePath('legal', 'all', '', locale)}
-                onClick={(e) => {
-                  if (isPlainLeftClick(e)) {
-                    e.preventDefault();
-                    navigate('legal');
-                  }
-                }}
+                onClick={(e) => handleSpaLinkClick(e, () => navigate('legal'))}
                 className="inline-flex items-center min-h-6 py-0.5 underline hover:text-[var(--text-primary)] cursor-pointer"
               >
                 {isEn

@@ -19,18 +19,13 @@ import {
   type LpCh3Preset,
 } from './lpCh3Exercises';
 import { useI18n, type TranslateFn } from '../../utils/i18n';
+import type { StandardChapterProps } from '../CourseModuleShell';
 
 function formatDualTextTokens(src: string): string {
   return src.replace(
     /×\s*([xy])(\d+)/g,
     (_, sym: string, idx: string) => `$\\times ${sym}_{${idx}}$`
   );
-}
-
-interface LpCh3Props {
-  completedIds: string[];
-  onToggleDone: (id: string) => void;
-  onMarkDone: (id: string) => void;
 }
 
 type DualPresetId = 'standard-3var' | 'concrete-mix' | 'soil-stabilizer';
@@ -114,7 +109,7 @@ function getDualPresets(t: TranslateFn): Record<DualPresetId, DualPreset> {
   };
 }
 
-export const LpCh3Duality: React.FC<LpCh3Props> = ({
+export const LpCh3Duality: React.FC<StandardChapterProps> = ({
   completedIds,
   onToggleDone,
   onMarkDone,

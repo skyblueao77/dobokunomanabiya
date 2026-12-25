@@ -1,6 +1,6 @@
 import React from 'react';
 import { ArrowRight, BookOpen, HelpCircle, MessageSquareWarning } from 'lucide-react';
-import { getSeoUnitsCatalog } from '../data/seoUnitsData';
+import { getSeoUnitsCatalog, type SeoKeyFormula } from '../data/seoUnitsData';
 import {
   LEARNING_UNITS,
   getSubjectMeta,
@@ -10,7 +10,7 @@ import {
   type UnitId,
 } from '../data/curriculum';
 import type { FeedbackContext } from '../utils/feedback';
-import { buildRoutePath, isPlainLeftClick } from '../utils/router';
+import { buildRoutePath, handleSpaLinkClick } from '../utils/router';
 import { useI18n } from '../utils/i18n';
 import { MathFormula } from './MathFormula';
 import { MathText } from './MathText';
@@ -22,17 +22,9 @@ interface UnitFaqSectionProps {
   onOpenReference?: () => void;
 }
 
-type RichKeyFormula = {
-  name: string;
-  formula: string;
-  tex?: string;
-  meaning: string;
-  meaningMath?: string;
-};
-
 interface UnitCatalogEntry {
   shortTitle: string;
-  keyFormulas: RichKeyFormula[];
+  keyFormulas: SeoKeyFormula[];
 }
 
 interface RichFaqMath {
@@ -97,7 +89,7 @@ export const UnitFaqSection: React.FC<UnitFaqSectionProps> = ({
           <h3 className="text-sm font-bold">{t('主要公式と定義', 'Key Formulas & Definitions')}</h3>
           <dl className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {unitMeta.keyFormulas.map((rawItem) => {
-              const item = rawItem as RichKeyFormula;
+              const item = rawItem as SeoKeyFormula;
               return (
                 <div key={item.name} className="app-surface-subtle rounded-lg p-3 space-y-1 min-w-0">
                   <dt className="text-xs font-bold">{item.name}</dt>
@@ -154,12 +146,9 @@ export const UnitFaqSection: React.FC<UnitFaqSectionProps> = ({
               <li key={rel.id}>
                 <a
                   href={buildRoutePath(rel.id, 'all', '', locale)}
-                  onClick={(e) => {
-                    if (onNavigateUnit && isPlainLeftClick(e)) {
-                      e.preventDefault();
-                      onNavigateUnit(rel.id);
-                    }
-                  }}
+                  onClick={
+                    onNavigateUnit ? (e) => handleSpaLinkClick(e, () => onNavigateUnit(rel.id)) : undefined
+                  }
                   className="interactive-btn app-surface-subtle inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-medium hover:underline"
                 >
                   <span>{getUnitTitle(rel, locale)}</span>
@@ -170,12 +159,7 @@ export const UnitFaqSection: React.FC<UnitFaqSectionProps> = ({
             <li>
               <a
                 href={buildRoutePath('reference', 'all', '', locale)}
-                onClick={(e) => {
-                  if (onOpenReference && isPlainLeftClick(e)) {
-                    e.preventDefault();
-                    onOpenReference();
-                  }
-                }}
+                onClick={onOpenReference ? (e) => handleSpaLinkClick(e, onOpenReference) : undefined}
                 className="interactive-btn app-surface inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 font-semibold text-[var(--accent-color)] hover:underline"
               >
                 <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

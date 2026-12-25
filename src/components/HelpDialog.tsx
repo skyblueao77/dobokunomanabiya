@@ -1,4 +1,4 @@
-import React, { useEffect, useId, useRef, useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
@@ -8,8 +8,9 @@ import {
   X,
 } from 'lucide-react';
 import { getPortalFaqs } from '../data/seoPortalFaqsData';
-import { buildRoutePath, isPlainLeftClick } from '../utils/router';
+import { buildRoutePath, handleSpaLinkClick } from '../utils/router';
 import { useI18n } from '../utils/i18n';
+import { closeDialogSafe, useModalDialog } from '../utils/useModalDialog';
 
 interface HelpDialogProps {
   open: boolean;
@@ -34,67 +35,16 @@ export const HelpDialog: React.FC<HelpDialogProps> = ({
   const faqHeadingId = `${baseId}-faq-heading`;
 
   const dialogRef = useRef<HTMLDialogElement | null>(null);
-  const pressedOutsideRef = useRef(false);
   const [openIndices, setOpenIndices] = useState<Set<number>>(() => new Set());
 
   const allExpanded = faqs.length > 0 && openIndices.size === faqs.length;
 
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (open) {
-      if (!dialog.open) {
-        dialog.returnValue = '';
-        if (typeof dialog.showModal === 'function') {
-          dialog.showModal();
-        } else {
-          dialog.setAttribute('open', '');
-        }
-      }
-    } else if (dialog.open) {
-      if (typeof dialog.close === 'function') {
-        dialog.close();
-      } else {
-        dialog.removeAttribute('open');
-      }
-    }
-  }, [open]);
-
-  // Safari / pre-Chrome134 fallback for closedby="any" light dismiss
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog || !open) return;
-    if (typeof HTMLDialogElement !== 'undefined' && 'closedBy' in HTMLDialogElement.prototype) {
-      return;
-    }
-
-    const isOutside = (e: PointerEvent) => {
-      const r = dialog.getBoundingClientRect();
-      return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-    };
-
-    const onPointerDown = (e: PointerEvent) => {
-      pressedOutsideRef.current = isOutside(e);
-    };
-    const onPointerUp = (e: PointerEvent) => {
-      if (pressedOutsideRef.current && isOutside(e)) {
-        if (typeof dialog.close === 'function') {
-          dialog.close('backdrop');
-        } else {
-          dialog.removeAttribute('open');
-          onClose();
-        }
-      }
-      pressedOutsideRef.current = false;
-    };
-
-    dialog.addEventListener('pointerdown', onPointerDown);
-    dialog.addEventListener('pointerup', onPointerUp);
-    return () => {
-      dialog.removeEventListener('pointerdown', onPointerDown);
-      dialog.removeEventListener('pointerup', onPointerUp);
-    };
-  }, [open, onClose]);
+  useModalDialog({
+    dialogRef,
+    open,
+    onClose,
+    allowLightDismiss: true,
+  });
 
   const handleToggleAll = () => {
     if (allExpanded) {
@@ -128,12 +78,7 @@ export const HelpDialog: React.FC<HelpDialogProps> = ({
   const closeAndRun = (action: () => void) => {
     const dialog = dialogRef.current;
     if (dialog?.open) {
-      if (typeof dialog.close === 'function') {
-        dialog.close('action');
-      } else {
-        dialog.removeAttribute('open');
-        onClose();
-      }
+      closeDialogSafe(dialog, 'action', onClose);
     }
     action();
   };
@@ -188,12 +133,7 @@ export const HelpDialog: React.FC<HelpDialogProps> = ({
           {/* Single consolidated link to /reference */}
           <a
             href={referenceHref}
-            onClick={(e) => {
-              if (isPlainLeftClick(e)) {
-                e.preventDefault();
-                closeAndRun(onOpenReference);
-              }
-            }}
+            onClick={(e) => handleSpaLinkClick(e, () => closeAndRun(onOpenReference))}
             className="app-surface-subtle group flex items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] px-4 py-3 hover:border-[var(--accent-color)] transition-colors"
           >
             <div className="flex items-start gap-3 min-w-0">
@@ -277,12 +217,7 @@ export const HelpDialog: React.FC<HelpDialogProps> = ({
             </button>
             <a
               href={legalHref}
-              onClick={(e) => {
-                if (isPlainLeftClick(e)) {
-                  e.preventDefault();
-                  closeAndRun(onOpenLegal);
-                }
-              }}
+              onClick={(e) => handleSpaLinkClick(e, () => closeAndRun(onOpenLegal))}
               className="underline app-text-muted hover:text-[var(--text-primary)] py-1"
             >
               {t('利用規約・免責事項', 'Terms & Disclaimer')}

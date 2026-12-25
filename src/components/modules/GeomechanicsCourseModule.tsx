@@ -1,4 +1,4 @@
-import React, { lazy } from 'react';
+import React, { lazy, useMemo } from 'react';
 import type { StandardUnitModuleProps } from '../../data/unitRegistry';
 import { buildRoutePath } from '../../utils/router';
 import {
@@ -6,7 +6,7 @@ import {
   type CourseChapterDescriptor,
 } from '../CourseModuleShell';
 import { useI18n } from '../../utils/i18n';
-import { UNIT_EXERCISE_IDS } from '../../data/curriculum';
+import { UNIT_EXERCISE_IDS, getSubjectMeta, getSubjectName } from '../../data/curriculum';
 
 const Ch1StressTensor = lazy(() =>
   import('../continuum/Ch1StressTensor').then((m) => ({ default: m.Ch1StressTensor }))
@@ -33,7 +33,7 @@ const Ch6ElasticDeformation = lazy(() =>
   }))
 );
 
-export type ChapterIndex = 1 | 2 | 3 | 4 | 5 | 6;
+type ChapterIndex = 1 | 2 | 3 | 4 | 5 | 6;
 
 export const GeomechanicsCourseModule: React.FC<StandardUnitModuleProps> = ({
   unitId,
@@ -48,45 +48,47 @@ export const GeomechanicsCourseModule: React.FC<StandardUnitModuleProps> = ({
 }) => {
   const { locale, t } = useI18n();
   const unitPath = buildRoutePath('geomechanics-continuum', 'all', '', locale);
-  const unitExIds = UNIT_EXERCISE_IDS['geomechanics-continuum'];
-  const chapters: readonly CourseChapterDescriptor<ChapterIndex>[] = [
-    {
-      id: 1,
-      shortTitle: t('1. 多次元応力の表現', '1. 3D Stress Tensor'),
-      exerciseIds: unitExIds.filter((id) => id.startsWith('ch1-')),
-    },
-    {
-      id: 2,
-      shortTitle: t('2. コーシーの公式・変換', '2. Cauchy & Rotation'),
-      exerciseIds: unitExIds.filter((id) => id.startsWith('ch2-')),
-    },
-    {
-      id: 3,
-      shortTitle: t('3. 主応力と不変量', '3. Principals & Invariants'),
-      exerciseIds: unitExIds.filter((id) => id.startsWith('ch3-')),
-    },
-    {
-      id: 4,
-      shortTitle: t('4. モール円と用極法', "4. Mohr's Circle & Pole"),
-      exerciseIds: unitExIds.filter((id) => id.startsWith('ch4-')),
-    },
-    {
-      id: 5,
-      shortTitle: t('5. 弾性地盤内の応力', '5. Elastic Ground Stress'),
-      exerciseIds: unitExIds.filter((id) => id.startsWith('ch5-')),
-    },
-    {
-      id: 6,
-      shortTitle: t('6. 弾性地盤の応力と変形', '6. Stress & Deformation'),
-      exerciseIds: unitExIds.filter((id) => id.startsWith('ch6-')),
-    },
-  ];
+  const chapters = useMemo<readonly CourseChapterDescriptor<ChapterIndex>[]>(() => {
+    const unitExIds = UNIT_EXERCISE_IDS['geomechanics-continuum'];
+    return [
+      {
+        id: 1,
+        shortTitle: t('1. 多次元応力の表現', '1. 3D Stress Tensor'),
+        exerciseIds: unitExIds.filter((id) => id.startsWith('ch1-')),
+      },
+      {
+        id: 2,
+        shortTitle: t('2. コーシーの公式・変換', '2. Cauchy & Rotation'),
+        exerciseIds: unitExIds.filter((id) => id.startsWith('ch2-')),
+      },
+      {
+        id: 3,
+        shortTitle: t('3. 主応力と不変量', '3. Principals & Invariants'),
+        exerciseIds: unitExIds.filter((id) => id.startsWith('ch3-')),
+      },
+      {
+        id: 4,
+        shortTitle: t('4. モール円と用極法', "4. Mohr's Circle & Pole"),
+        exerciseIds: unitExIds.filter((id) => id.startsWith('ch4-')),
+      },
+      {
+        id: 5,
+        shortTitle: t('5. 弾性地盤内の応力', '5. Elastic Ground Stress'),
+        exerciseIds: unitExIds.filter((id) => id.startsWith('ch5-')),
+      },
+      {
+        id: 6,
+        shortTitle: t('6. 弾性地盤の応力と変形', '6. Stress & Deformation'),
+        exerciseIds: unitExIds.filter((id) => id.startsWith('ch6-')),
+      },
+    ];
+  }, [t]);
 
   return (
     <CourseModuleShell
       unitId={unitId}
       subjectTheme="soil"
-      subjectName={t('土質力学', 'Soil Mechanics')}
+      subjectName={getSubjectName(getSubjectMeta('soil'), locale)}
       unitPath={unitPath}
       title={t(
         '土質力学・地盤連続体｜応力テンソル〜弾性地盤の応力と変形',
