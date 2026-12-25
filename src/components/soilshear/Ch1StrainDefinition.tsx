@@ -655,6 +655,41 @@ export const Ch1StrainDefinition: React.FC<StandardChapterProps> = ({
               {t('）', ')')}
             </p>
           </div>
+
+          {/* 物理的解釈・現場との接続サマリー（2カラム高さバランス） */}
+          <div className="app-surface rounded-xl p-4 shadow-sm space-y-2 border-l-4 border-l-[var(--subj-accent,var(--accent-color))]">
+            <h3 className="text-xs font-bold">
+              {t('現在の変形状態の物理的解釈', 'Physical Interpretation of Current Deformation')}
+            </h3>
+            <p className="text-xs app-text-muted leading-relaxed">
+              <MathText
+                text={
+                  res.deltaE < 0
+                    ? t(
+                        `供試体は体積収縮し、間隙比が $\\Delta e = ${res.deltaE}$ 減少して骨格が密実化しています（正規圧密粘土や緩い砂の圧密・負のダイレイタンシー傾向）。`,
+                        `The specimen contracts overall, lowering void ratio by $\\Delta e = ${res.deltaE}$ as soil grains pack tighter (typical of consolidation or contractive loose sand).`
+                      )
+                    : res.deltaE > 0
+                      ? t(
+                          `供試体は体積膨張し、間隙比が $\\Delta e = +${res.deltaE}$ 増加しています（密な砂がせん断時に噛み合いを乗り越える正のダイレイタンシー傾向）。`,
+                          `The specimen dilates overall, increasing void ratio by $\\Delta e = +${res.deltaE}$ (typical of dense sand overriding grain interlocking under shear).`
+                        )
+                      : t(
+                          '体積変化ゼロ（非排水飽和土と同じ $\\varepsilon_v = 0, \\Delta e = 0$ の等体積変形）状態です。形状変化のみがせん断ひずみとして現れます。',
+                          'Zero volume change ($\\varepsilon_v = 0, \\Delta e = 0$, matching undrained saturated soil): all deformation is pure shape distortion.'
+                        )
+                }
+              />
+            </p>
+            <p className="text-[11px] app-text-muted leading-relaxed">
+              <MathText
+                text={t(
+                  `実務では沈下計算（$\\varepsilon_a, \\varepsilon_v$）には土質力学の圧縮正を、鉄筋や鋼矢板の解析（FEM 等）には引張正を使うことが多いため、グラフ縦軸・符号の読み替えが不可欠です。`,
+                  `In practice, settlement calculations use soil-mechanics compression positive while steel/FEM tools often use tension positive—always confirm the active sign convention before comparing values.`
+                )}
+              />
+            </p>
+          </div>
         </div>
       </section>
 

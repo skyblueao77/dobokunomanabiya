@@ -12,6 +12,7 @@ import { CalculationSteps } from '../CalculationSteps';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
 import { buildMohrExercises, buildMohrParametricTemplates } from './mohrCircleExercises';
 import { UnitHeaderShell } from '../UnitHeaderShell';
+import { StandaloneIntroCard } from '../StandaloneIntroCard';
 import { SimulatorStageCard } from '../SimulatorStageCard';
 import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
@@ -138,6 +139,33 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
           href: buildRoutePath('geomechanics-continuum', 'all', '?ch=4', locale),
           onClick: () => onNavigateUnit('geomechanics-continuum', '?ch=4'),
         }}
+      />
+
+      <StandaloneIntroCard
+        quickTakeaway={t(
+          '実空間の角 $\\theta$ が円上では $2\\theta$ となり、間隙水圧 $u$ が増えると円が左へ移動して破壊線に近づく。',
+          'Physical angle $\\theta$ maps to $2\\theta$ on the circle; higher pore pressure $u$ shifts it left toward failure.'
+        )}
+        conventionLabel={t('土質力学：圧縮正（＋）', 'Soil Mech.: Comp. (+)')}
+        points={[
+          t(
+            '土要素を切る角度 $\\theta$ を変えると、直応力 $\\sigma$ とせん断応力 $\\tau$ の組み合わせが円周上を $2\\theta$ 回転する。',
+            'Rotating the cut plane by $\\theta$ moves the $(\\sigma, \\tau)$ stress point by $2\\theta$ around the circle.'
+          ),
+          t(
+            '円がモール・クーロン破壊包絡線に接する（$R \\ge R_f$）と、その接点に対応する角度 $\\theta_f = 45^\\circ + \\phi/2$（有効応力は $\\phi\'$）ですべり破壊が生じる。',
+            'When the circle touches the Mohr–Coulomb envelope ($R \\ge R_f$), shear failure develops along planes at $\\theta_f = 45^\\circ + \\phi/2$ ($\\phi\'$ for effective stress).'
+          ),
+          t(
+            '有効応力解析では間隙水圧 $u$ だけ円が左へ平行移動し（半径 $R$ は不変）、破壊余裕度が急速に失われる。',
+            'In effective stress, pore pressure $u$ shifts the circle left with unchanged radius $R$, shrinking the margin to failure.'
+          ),
+        ]}
+        fieldTitle={t('擁壁背面・盛土すべり面・地震時の液状化', 'Retaining Walls, Slopes & Liquefaction')}
+        fieldConnection={t(
+          '豪雨時の斜面崩壊や地震時の地盤液状化は、「間隙水圧 $u$ が上がって有効応力円が左へ滑り、破壊包絡線にぶつかる」現象そのものである。三軸圧縮試験で得た $c\', \\phi\'$ と合わせて、盛土や擁壁背面のすべり安全性を評価する。',
+          'Rainfall-triggered slope failures and earthquake liquefaction happen when rising pore pressure $u$ shifts the effective Mohr circle leftward until it touches the failure envelope. Combined with triaxial parameters $c\'$ and $\\phi\'$, this governs stability checks for slopes and retaining-wall backfills.'
+        )}
       />
 
       {/* シミュレーター本体 */}
@@ -289,7 +317,7 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
         <div className="simulator-details min-w-0 space-y-4 sm:space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div
-              className={`rounded-xl border p-4 shadow-sm ${
+              className={`rounded-xl border p-4 shadow-sm flex flex-col justify-between gap-3 ${
                 result.isFailure
                   ? 'border-red-500/40 bg-red-500/10'
                   : 'border-emerald-500/35 bg-emerald-500/10'
@@ -301,7 +329,7 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
                 ) : (
                   <CheckCircle2 className="h-5 w-5 text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" aria-hidden="true" />
                 )}
-                <div className="text-xs space-y-1">
+                <div className="text-xs space-y-1.5">
                   <div
                     className={`font-bold text-sm ${
                       result.isFailure
@@ -350,6 +378,56 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
                       </p>
                     )
                   )}
+                </div>
+              </div>
+
+              <div className="border-t border-[var(--border-subtle)] pt-3 space-y-2 text-xs leading-relaxed">
+                <div className="font-semibold">
+                  {t('現在の応力状態の物理解釈', 'Physical Interpretation')}
+                </div>
+                <p className="app-text-muted">
+                  <MathText
+                    text={
+                      result.isTensionLoss
+                        ? t(
+                            `土粒子どうしを押し付ける有効拘束圧が失われており、わずかなせん断力でも流動・破壊が進む危険域です（$u = ${inputs.u}$ kPa）。`,
+                            `Effective confining stress between soil grains is lost; even tiny shear stress drives flow or tensile failure ($u = ${inputs.u}$ kPa).`
+                          )
+                        : result.isFailure
+                          ? inputs.useEffectiveStress
+                            ? t(
+                                `モール円の半径 $R = ${result.radius}$ kPa が許容半径 $R_f = ${result.maxAllowableRadius}$ kPa を上回り、$\\tau > c' + \\sigma'\\tan\\phi'$ となる面が存在するためせん断破壊条件に達しています。間隙水圧 $u = ${inputs.u}$ kPa による左シフトが破壊を早めています。`,
+                                `Circle radius $R = ${result.radius}$ kPa exceeds allowable $R_f = ${result.maxAllowableRadius}$ kPa; planes exist with $\\tau > c' + \\sigma'\\tan\\phi'$, triggering shear failure. Pore pressure $u = ${inputs.u}$ kPa shifts the circle closer to failure.`
+                              )
+                            : t(
+                                `モール円の半径 $R = ${result.radius}$ kPa が許容半径 $R_f = ${result.maxAllowableRadius}$ kPa を上回り、$\\tau > c + \\sigma\\tan\\phi$ となる面が存在するためせん断破壊条件に達しています（理論すべり面 $\\theta_f = ${result.thetaF}^\\circ$）。`,
+                                `Circle radius $R = ${result.radius}$ kPa exceeds allowable $R_f = ${result.maxAllowableRadius}$ kPa; planes exist with $\\tau > c + \\sigma\\tan\\phi$, reaching shear failure along $\\theta_f = ${result.thetaF}^\\circ$.`
+                              )
+                          : inputs.useEffectiveStress
+                            ? t(
+                                `すべての面で $\\tau < c' + \\sigma'\\tan\\phi'$ を満たし安定です（$R = ${result.radius}$ kPa $< R_f = ${result.maxAllowableRadius}$ kPa）。ここからさらに間隙水圧 $u$ が増えると円が左へ移動して包絡線に接近します。`,
+                                `All planes satisfy $\\tau < c' + \\sigma'\\tan\\phi'$ ($R = ${result.radius}$ kPa $< R_f = ${result.maxAllowableRadius}$ kPa). Further pore-pressure rise $u$ will shift the circle left toward the envelope.`
+                              )
+                            : t(
+                                `すべての面で $\\tau < c + \\sigma\\tan\\phi$ を満たし安定です（$R = ${result.radius}$ kPa $< R_f = ${result.maxAllowableRadius}$ kPa）。「有効応力モード」をオンにして間隙水圧 $u$ の影響を確認できます。`,
+                                `All planes satisfy $\\tau < c + \\sigma\\tan\\phi$ ($R = ${result.radius}$ kPa $< R_f = ${result.maxAllowableRadius}$ kPa). Toggle Effective Stress Mode to see how pore pressure $u$ shifts the circle.`
+                              )
+                    }
+                  />
+                </p>
+                <div className="grid grid-cols-2 gap-2 pt-1 font-mono-num">
+                  <div className="app-surface rounded-lg px-2.5 py-1.5">
+                    <span className="block text-[11px] font-sans app-text-muted">
+                      {t('作用半径 R', 'Applied R')}
+                    </span>
+                    <span className="font-bold">{result.radius} kPa</span>
+                  </div>
+                  <div className="app-surface rounded-lg px-2.5 py-1.5">
+                    <span className="block text-[11px] font-sans app-text-muted">
+                      {t('限界半径 Rf', 'Limit Rf')}
+                    </span>
+                    <span className="font-bold">{result.maxAllowableRadius} kPa</span>
+                  </div>
                 </div>
               </div>
             </div>

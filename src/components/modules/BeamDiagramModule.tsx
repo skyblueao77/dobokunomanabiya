@@ -10,6 +10,7 @@ import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { SvgMathText } from '../svg/SvgMathText';
 import { UnitHeaderShell } from '../UnitHeaderShell';
+import { StandaloneIntroCard } from '../StandaloneIntroCard';
 import { SimulatorStageCard } from '../SimulatorStageCard';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
 import { useI18n } from '../../utils/i18n';
@@ -160,6 +161,33 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
         onBackToPortal={onBackToPortal}
         onResetDefaults={() => setInputs(DEFAULT_BEAM)}
         onOpenFeedback={onOpenFeedback}
+      />
+
+      <StandaloneIntroCard
+        quickTakeaway={t(
+          'せん断力 $V=0$ の位置で曲げモーメント $M$ が最大になり、引張側（下側）に正の BMD を描く。',
+          'Bending moment $M$ peaks where shear $V=0$; positive BMD is plotted on the tension (bottom) side.'
+        )}
+        conventionLabel={t('BMD：下側引張正', 'BMD: Tension-Side +')}
+        points={[
+          t(
+            '支点反力 $R_A, R_B$ は鉛直つり合い $\\sum V=0$ とモーメントつり合い $\\sum M=0$ の2式だけで決まる（静定梁）。',
+            'Support reactions $R_A, R_B$ follow solely from equilibrium: $\\sum V=0$ and $\\sum M=0$ (statically determinate).'
+          ),
+          t(
+            '微分関係 $dM/dx = V$ より、SFD が正から負へ横切る点で BMD は極大値をとる。',
+            'Since $dM/dx = V$, the bending moment attains a local maximum wherever the SFD crosses zero.'
+          ),
+          t(
+            '集中荷重 $P$ の位置では SFD が段差状にジャンプし、BMD に鋭い折れ点（角）が現れる。',
+            'Under a point load $P$, the SFD jumps discontinuously and the BMD shows a sharp kink.'
+          ),
+        ]}
+        fieldTitle={t('橋桁・建築スラブの主鉄筋配置', 'Bridge Girders & Main Rebar Placement')}
+        fieldConnection={t(
+          '日本の土木設計では「引張側に図を描く」ため、下側に膨らむ BMD はそのまま「桁の下側が引っ張られる」ことを意味する。鉄筋コンクリート (RC) 橋桁では、この下側引張域に主鉄筋（PC 鋼材）を集中配置し、ひび割れと曲げ破壊に抵抗させる。',
+          'Because Japanese convention plots BMD on the tension side, a downward positive curve directly shows where the girder bottom experiences tension. In RC bridge girders, primary reinforcing steel (or prestressing tendons) is concentrated in this bottom tension zone to resist cracking and flexural failure.'
+        )}
       />
 
       <div className="simulator-grid simulator-workspace">

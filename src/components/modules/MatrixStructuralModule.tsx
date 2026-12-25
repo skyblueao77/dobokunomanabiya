@@ -313,6 +313,18 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
             <MathFormula wrap math={`\\mathbf{u}_f = \\mathbf{K}_{ff}^{-1}\\mathbf{f}_f,\\qquad \\mathbf{R}_s = \\mathbf{K}_{sf}\\mathbf{u}_f`} />
           </div>
         </div>
+
+        <p className={`${theoryOpen ? 'block' : 'hidden md:block'} text-xs sm:text-[13px] app-text-muted rounded-lg app-surface-subtle px-3 py-2 border-l-4 border-l-[var(--subj-accent,var(--accent-color))]`}>
+          <strong className="text-[var(--text-primary)]">
+            {t('実構造物との接続：', 'Real Structure Connection: ')}
+          </strong>
+          <MathText
+            text={t(
+              '鋼トラス橋・ラーメン高架橋・連続桁の設計で使う構造解析ソフト（フレーム解析）の中身は、まさにこの直接剛性法で組み立てた連立一次方程式 $\\mathbf{K}_{ff}\\mathbf{u}_f = \\mathbf{f}_f$ の求解そのものである。',
+              'Commercial frame-analysis software used to design steel truss bridges, viaduct frames, and continuous girders solves this exact direct-stiffness system $\\mathbf{K}_{ff}\\mathbf{u}_f = \\mathbf{f}_f$ under the hood.'
+            )}
+          />
+        </p>
       </section>
 
       {/* 2. 想像パート */}
