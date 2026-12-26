@@ -5,7 +5,7 @@ import { waitForPageReady } from './auditHelpers';
 test.describe('Cross-browser & WebKit/iPad module compatibility', () => {
   test.setTimeout(180_000);
 
-  test('all 17 learning unit modules render cleanly without JS/parse/ErrorBoundary errors (JA)', async ({
+  test('all 18 learning unit modules render cleanly without JS/parse/ErrorBoundary errors (JA)', async ({
     page,
   }) => {
     const errors: string[] = [];

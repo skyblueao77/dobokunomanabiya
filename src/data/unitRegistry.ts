@@ -208,6 +208,40 @@ export const UNIT_METADATA_LIST = [
     budgetKind: 'course-shell',
   },
   {
+    id: 'soil-consolidation',
+    subjectId: 'soil',
+    title: '一次元圧密（Terzaghi の圧密理論）',
+    subtitle: '過剰間隙水圧の等時曲線、有効応力移行、時間係数 Tv と圧密度 U(Tv)、mv 法・Cc/e0 法による沈下時間予測（全2章）',
+    level: '重要単元',
+    stepLabel: 'Step 5・圧密理論',
+    recommendedOrder: 14,
+    chapterCount: 2,
+    estimatedMinutes: 35,
+    tags: ['圧密理論', '等時曲線', '時間係数 Tv', '圧密度 U', '沈下予測'],
+    en: {
+      title: '1D Consolidation (Terzaghi Theory)',
+      subtitle: 'Excess pore pressure isochrones, effective stress transfer, time factor Tv, degree of consolidation U(Tv), and mv / Cc–e0 settlement prediction (2 chapters)',
+      stepLabel: 'Step 5 · Consolidation',
+      tags: ['Consolidation', 'Isochrones', 'Time Factor Tv', 'Degree U', 'Settlement'],
+    },
+    exerciseIds: [
+      'consol-ch1-q1',
+      'consol-ch1-q2',
+      'consol-ch1-q3',
+      'consol-ch1-q4',
+      'consol-ch1-q5',
+      'consol-ch1-q6',
+      'consol-ch2-q1',
+      'consol-ch2-q2',
+      'consol-ch2-q3',
+      'consol-ch2-q4',
+      'consol-ch2-q5',
+      'consol-ch2-q6',
+    ],
+    previewKind: 'soil-consolidation',
+    budgetKind: 'course-shell',
+  },
+  {
     id: 'beam-sfd-bmd',
     subjectId: 'structural',
     title: '単純梁の SFD・BMD 解析',
@@ -696,6 +730,10 @@ export type UnitModuleLoader = () => Promise<{
 export const UNIT_LOADERS: Record<UnitId, UnitModuleLoader> = {
   'geomechanics-continuum': () =>
     import('../components/modules/GeomechanicsCourseModule') as Promise<{
+      default: React.ComponentType<StandardUnitModuleProps>;
+    }>,
+  'soil-consolidation': () =>
+    import('../components/modules/SoilConsolidationCourseModule') as Promise<{
       default: React.ComponentType<StandardUnitModuleProps>;
     }>,
   'soil-strain-shear': () =>
