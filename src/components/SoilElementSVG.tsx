@@ -15,10 +15,10 @@ export const SoilElementSVG: React.FC<SoilElementSVGProps> = ({ inputs, result }
   const arrowBlueId = `${uid}-arrow-blue`;
   const arrowTealId = `${uid}-arrow-teal`;
   const s1Label = inputs.useEffectiveStress
-    ? `σ'_1=${result.activeSigma1}`
+    ? `σ′_1=${result.activeSigma1}`
     : `σ_1=${result.activeSigma1}`;
   const s3Label = inputs.useEffectiveStress
-    ? `σ'_3=${result.activeSigma3}`
+    ? `σ′_3=${result.activeSigma3}`
     : `σ_3=${result.activeSigma3}`;
 
   return (

@@ -472,12 +472,13 @@ export const Ch5FailureCriteria: React.FC<StandardChapterProps> = ({
             <div className="app-surface rounded-xl overflow-hidden shadow-sm">
               <div className="app-surface-subtle border-x-0 border-t-0 px-3 py-2 text-xs font-semibold flex items-center justify-between gap-2">
                 <MathText
+                  className="min-w-0"
                   text={t(
                     '偏差面（$\\pi$ 平面）破壊曲面比較',
                     'Deviatoric ($\\pi$-Plane) Failure Cross-Sections'
                   )}
                 />
-                <span className="font-mono-num app-text-muted">p′={pPrimeKpa} kPa</span>
+                <span className="font-mono-num app-text-muted shrink-0 whitespace-nowrap">p′={pPrimeKpa} kPa</span>
               </div>
               <div className="p-3 space-y-2">
                 <svg
@@ -601,7 +602,7 @@ export const Ch5FailureCriteria: React.FC<StandardChapterProps> = ({
                     y={28}
                     textAnchor="middle"
                     className="text-[11px] font-bold fill-current"
-                    text={t("σ'_1（圧縮 b=0）", "σ'_1 (Comp. b=0)")}
+                    text={t('σ′_1（圧縮 b=0）', 'σ′_1 (Comp. b=0)')}
                   />
                   <SvgMathText
                     x={piCx + (axisR - 2) * s60}
@@ -615,14 +616,14 @@ export const Ch5FailureCriteria: React.FC<StandardChapterProps> = ({
                     y={piCy - axisR * c120 + 6}
                     textAnchor="start"
                     className="text-[11px] font-bold fill-current"
-                    text="σ'_2"
+                    text="σ′_2"
                   />
                   <SvgMathText
                     x={piCx - axisR * s120 - 6}
                     y={piCy - axisR * c120 + 6}
                     textAnchor="end"
                     className="text-[11px] font-bold fill-current"
-                    text="σ'_3"
+                    text="σ′_3"
                   />
                   <SvgMathText
                     x={10}
@@ -664,12 +665,13 @@ export const Ch5FailureCriteria: React.FC<StandardChapterProps> = ({
             <div className="app-surface rounded-xl overflow-hidden shadow-sm">
               <div className="app-surface-subtle border-x-0 border-t-0 px-3 py-2 text-xs font-semibold flex items-center justify-between gap-2">
                 <MathText
+                  className="min-w-0"
                   text={t(
                     "$p'-q$ 平面上の破壊包絡線比較",
                     "$p'-q$ Plane Failure Envelopes"
                   )}
                 />
-                <span className="font-mono-num app-text-muted">φ′={phiPrimeDeg}°</span>
+                <span className="font-mono-num app-text-muted shrink-0 whitespace-nowrap">φ′={phiPrimeDeg}°</span>
               </div>
               <div className="p-3 space-y-2">
                 <svg

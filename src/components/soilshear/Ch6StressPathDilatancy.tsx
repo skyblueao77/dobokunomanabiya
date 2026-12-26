@@ -449,8 +449,11 @@ export const Ch6StressPathDilatancy: React.FC<StandardChapterProps> = ({
             {/* SVG 1: p'-q Stress Path */}
             <div className="app-surface rounded-xl overflow-hidden shadow-sm">
               <div className="app-surface-subtle border-x-0 border-t-0 px-3 py-2 text-xs font-semibold flex items-center justify-between gap-2">
-                <MathText text={t("$p'-q$ 応力経路（TSP / ESP）", "$p'-q$ Stress Paths (TSP / ESP)")} />
-                <span className="font-mono-num app-text-muted">M={res.criticalRatioM.toFixed(2)}</span>
+                <MathText
+                  className="min-w-0"
+                  text={t("$p'-q$ 応力経路（TSP / ESP）", "$p'-q$ Stress Paths (TSP / ESP)")}
+                />
+                <span className="font-mono-num app-text-muted shrink-0 whitespace-nowrap">M={res.criticalRatioM.toFixed(2)}</span>
               </div>
               <div className="p-3 space-y-2">
                 <svg
@@ -584,13 +587,14 @@ export const Ch6StressPathDilatancy: React.FC<StandardChapterProps> = ({
             <div className="app-surface rounded-xl overflow-hidden shadow-sm">
               <div className="app-surface-subtle border-x-0 border-t-0 px-3 py-2 text-xs font-semibold flex items-center justify-between gap-2">
                 <MathText
+                  className="min-w-0"
                   text={
                     isUndrained
                       ? t('過剰間隙水圧 $\\Delta u$ の推移', 'Excess Pore Pressure $\\Delta u$ History')
                       : t('体積ひずみ $\\varepsilon_v$ の推移（圧縮正）', 'Volumetric Strain $\\varepsilon_v$ (Comp. +)')
                   }
                 />
-                <span className="font-mono-num app-text-muted">
+                <span className="font-mono-num app-text-muted shrink-0 whitespace-nowrap">
                   <MathFormula math={`\\varepsilon_a = ${res.current.axialStrainPct}\\%`} />
                 </span>
               </div>

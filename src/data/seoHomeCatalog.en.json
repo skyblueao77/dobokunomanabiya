@@ -260,7 +260,7 @@
           "name": "Terzaghi Effective Stress & Mohr–Coulomb Failure",
           "formula": "σ′ = σ − u, τf = c′ + σ′ tanφ′",
           "tex": "\\sigma' = \\sigma - u,\\quad \\tau_f = c' + \\sigma'\\tan\\phi'",
-          "meaning": "Effective stress σ' = σ − u after subtracting pore water pressure u governs soil strength and deformation.",
+          "meaning": "Effective stress σ′ = σ − u after subtracting pore water pressure u governs soil strength and deformation.",
           "meaningMath": "Effective stress $\\sigma' = \\sigma - u$ after subtracting pore water pressure $u$ governs soil strength and deformation."
         },
         {
@@ -272,7 +272,7 @@
       ],
       "learningObjectives": [
         "Apply compression-positive (+) sign conventions accurately for soil stress, axial/volumetric strain, and shear strain γ vs. γ/2",
-        "Interpret dilatancy, pore pressure, and p'–q effective stress paths in direct shear and triaxial (CD/CŪ/UU) tests",
+        "Interpret dilatancy, pore pressure, and p′–q effective stress paths in direct shear and triaxial (CD/CŪ/UU) tests",
         "Separate total and effective stresses and evaluate shear failure via the Mohr–Coulomb envelope",
         "Analyze Rankine active/passive retaining wall pressures and Boussinesq subsurface stress increments"
       ]

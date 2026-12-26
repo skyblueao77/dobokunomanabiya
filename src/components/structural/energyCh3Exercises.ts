@@ -163,7 +163,7 @@ export function buildEnergyCh3Exercises(
         'スパン $L = 10$ m の単純梁における $x_C = 4$ m の断面 C に対し、前輪 $P_1 = 40$ kN が $x_1 = 4$ m（影響線の頂点）、後輪 $P_2 = 20$ kN が $x_2 = 2$ m の位置に同時に載荷されている（$w = 0$）。曲げモーメント $M_C$ (kN·m) を影響線から求めよ。',
         'On a simple beam ($L = 10$ m) for section C at $x_C = 4$ m, front axle $P_1 = 40$ kN sits at $x_1 = 4$ m while rear axle $P_2 = 20$ kN sits at $x_2 = 2$ m ($w = 0$). Find bending moment $M_C$ (kN·m) using the influence line.'
       ),
-      mathContext: 'M_C = P_1 I_{M_C}(4) + P_2 I_{M_C}(2),\\quad I_{M_C}(x) = \\begin{cases} \\frac{x(L-x_C)}{L} & (x \\le x_C) \\\\ \\frac{x_C(L-x)}{L} & (x > x_C) \\end{cases}',
+      mathContext: '\\begin{aligned} M_C &= P_1 I_{M_C}(4) + P_2 I_{M_C}(2) \\\\ I_{M_C}(x) &= \\begin{cases} \\frac{x(L-x_C)}{L} & (x \\le x_C) \\\\ \\frac{x_C(L-x)}{L} & (x > x_C) \\end{cases} \\end{aligned}',
       kind: 'numeric',
       expectedValue: 120,
       tolerance: 0.5,
