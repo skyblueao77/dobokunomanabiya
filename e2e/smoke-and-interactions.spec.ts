@@ -272,7 +272,7 @@ test.describe('Core routes & interactive simulators E2E', () => {
   }) => {
     await page.goto('/subject/soil');
     await expect(
-      page.getByRole('heading', { name: 'ひずみの定義と土のせん断特性（一面せん断・三軸試験）' })
+      page.getByRole('heading', { name: 'ひずみの定義と土のせん断特性（一面・三軸・破壊条件・応力経路）' })
     ).toBeVisible();
 
     await page.goto('/unit/soil-strain-shear');
@@ -300,6 +300,49 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await ch4Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
     await expect(page.locator('#err-shear-ch4-q1')).toContainText('正解です！');
     await expect(page.locator('#err-shear-ch4-q1')).toContainText('0.75');
+
+    // Navigate to Ch5 (土の破壊条件) and auto-grade Q1 (M_e = 0.857)
+    await page.getByRole('tab', { name: /5\. 土の破壊条件/ }).click();
+    await expect(page).toHaveURL(/ch=5/);
+    await page.getByRole('button', { name: '伸張頂点一致' }).click();
+    const ch5Q1 = page.locator('#ans-shear-ch5-q1');
+    await ch5Q1.fill('0.857');
+    await ch5Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await expect(page.locator('#err-shear-ch5-q1')).toContainText('正解です！');
+
+    // Navigate to Ch6 (応力経路とダイレイタンシー) and auto-grade Q1 (q_cv = 200)
+    await page.getByRole('tab', { name: /6\. 応力経路とダイレイタンシー/ }).click();
+    await expect(page).toHaveURL(/ch=6/);
+    await page.getByRole('button', { name: '過圧密・密砂' }).click();
+    const ch6Q1 = page.locator('#ans-shear-ch6-q1');
+    await ch6Q1.fill('200');
+    await ch6Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await expect(page.locator('#err-shear-ch6-q1')).toContainText('正解です！');
+  });
+
+  test('SoilStrainShearCourseModule Ch5/Ch6 render cleanly in EN and at 375px width without overflow', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const url of [
+      '/unit/soil-strain-shear?ch=5',
+      '/unit/soil-strain-shear?ch=6',
+      '/en/unit/soil-strain-shear?ch=5',
+      '/en/unit/soil-strain-shear?ch=6',
+    ]) {
+      await page.goto(url);
+      await expect(page.locator('h1#main-content')).toBeVisible();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+      );
+      expect(overflow, `Horizontal overflow on ${url}`).toBeLessThanOrEqual(1);
+      const bodyText = await page.locator('main').innerText();
+      // Ensure no raw LaTeX delimiters leaked into visible text
+      expect(bodyText, `Raw LaTeX leak on ${url}`).not.toMatch(/\\[a-zA-Z]{2,}/);
+      if (url.startsWith('/en/')) {
+        expect(bodyText, `Japanese leak on ${url}`).not.toMatch(/[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF]/);
+      }
+    }
   });
 
   test('GeomechanicsCourseModule supports chapter navigation and auto-graded exercises', async ({

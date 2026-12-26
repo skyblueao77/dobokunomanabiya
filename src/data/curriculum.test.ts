@@ -96,7 +96,7 @@ describe('curriculum', () => {
     }
   });
 
-  it('enables practice sets on all 17 units and aggregates 224 total exercises accurately', () => {
+  it('enables practice sets on all 17 units and aggregates 234 total exercises accurately', () => {
     expect(LEARNING_UNITS).toHaveLength(17);
     for (const unit of LEARNING_UNITS) {
       expect(unit.hasPracticeSet).toBe(true);
@@ -151,9 +151,9 @@ describe('curriculum', () => {
     });
     expect(getUnitExerciseProgress('specific-energy-jump', snapshot)).toEqual({ solved: 1, total: 8 });
     expect(getUnitExerciseProgress('gradually-varied-flow', snapshot)).toEqual({ solved: 1, total: 9 });
-    expect(getUnitExerciseProgress('soil-strain-shear', snapshot)).toEqual({ solved: 1, total: 20 });
+    expect(getUnitExerciseProgress('soil-strain-shear', snapshot)).toEqual({ solved: 1, total: 30 });
     expect(getUnitExerciseProgress('mohr-circle', snapshot)).toEqual({ solved: 2, total: 8 });
-    expect(getTotalExerciseProgress(snapshot)).toEqual({ solved: 19, total: 224 });
+    expect(getTotalExerciseProgress(snapshot)).toEqual({ solved: 19, total: 234 });
     expect(getUnitCompletedExerciseIds('mohr-circle', snapshot)).toEqual(['mohr-q1', 'mohr-q3']);
     expect(getUnifiedCompletedExerciseIds(snapshot)).toContain('mohr-q1');
     expect(getUnifiedCompletedExerciseIds(snapshot)).toContain('mohr-q3');
