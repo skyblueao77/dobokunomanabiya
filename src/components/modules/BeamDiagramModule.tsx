@@ -105,21 +105,22 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
     [applyPresetAndScroll, t]
   );
 
-  const svgW = 560;
+  const svgW = 600;
+  const svgH = 324;
   const xStart = 60;
-  const xEnd = 500;
+  const xEnd = 540;
   const plotW = xEnd - xStart;
 
   const toX = (x: number) => xStart + (x / inputs.span) * plotW;
 
-  const beamY = 82;
+  const beamY = 62;
   const maxV = Math.max(res.maxShear, 1);
-  const sfdZeroY = 212;
-  const sfdScale = 44 / maxV;
+  const sfdZeroY = 168;
+  const sfdScale = 32 / maxV;
 
   const maxM = Math.max(res.maxMoment, 1);
-  const bmdZeroY = 302;
-  const bmdScale = 64 / maxM;
+  const bmdZeroY = 242;
+  const bmdScale = 48 / maxM;
 
   const sfdPoints = [
     `${xStart},${sfdZeroY}`,
@@ -142,7 +143,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
   const maxMomentY = bmdZeroY + res.maxMoment * bmdScale;
 
   return (
-    <div className="space-y-4 sm:space-y-5">
+    <div className="space-y-3 sm:space-y-3.5">
       <UnitHeaderShell
         unitId={unitId}
         subjectTheme="structural"
@@ -175,6 +176,10 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
             'Support reactions $R_A, R_B$ follow solely from equilibrium: $\\sum V=0$ and $\\sum M=0$ (statically determinate).'
           ),
           t(
+            '梁を任意の位置で仮想切断（切断）して断面力のつり合いを考えることで、その断面のせん断力 $V$ と曲げモーメント $M$ が求まる。',
+            'Taking an imaginary cut (method of sections) at any position and balancing the free-body forces yields the internal shear $V$ and bending moment $M$.'
+          ),
+          t(
             '微分関係 $dM/dx = V$ より、SFD が正から負へ横切る点で BMD は極大値をとる。',
             'Since $dM/dx = V$, the bending moment attains a local maximum wherever the SFD crosses zero.'
           ),
@@ -204,8 +209,8 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
           }
         >
           <svg
-            viewBox={`0 0 ${svgW} 420`}
-            className="w-full h-auto block select-none"
+            viewBox={`0 0 ${svgW} ${svgH}`}
+            className="w-full h-auto lg:max-h-[345px] mx-auto block select-none"
             role="img"
             aria-label={t(
               `スパン ${inputs.span} m の単純梁における構造モデル・SFD・BMD。左支点反力 ${res.ra} kN、右支点反力 ${res.rb} kN、最大曲げモーメント ${res.maxMoment} kN·m（位置 x=${res.maxMomentPos} m）。`,
@@ -254,7 +259,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
                   x1={loadX}
                   y1={beamY + 4}
                   x2={loadX}
-                  y2={bmdZeroY + 68}
+                  y2={bmdZeroY + 50}
                   stroke="var(--diagram-red)"
                   strokeOpacity="0.28"
                   strokeDasharray="4 3"
@@ -264,9 +269,9 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
               {res.maxMoment > 0 && Math.abs(maxMomentX - loadX) > 2 && (
                 <line
                   x1={maxMomentX}
-                  y1={sfdZeroY - 40}
+                  y1={sfdZeroY - 30}
                   x2={maxMomentX}
-                  y2={bmdZeroY + 68}
+                  y2={bmdZeroY + 50}
                   stroke="var(--diagram-blue)"
                   strokeOpacity="0.35"
                   strokeDasharray="4 3"
@@ -279,17 +284,17 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
                 <g>
                   <rect
                     x={xStart}
-                    y={beamY - 26}
+                    y={beamY - 22}
                     width={plotW}
-                    height="24"
+                    height="20"
                     fill="var(--diagram-amber)"
                     fillOpacity="0.1"
                   />
                   <line
                     x1={xStart}
-                    y1={beamY - 26}
+                    y1={beamY - 22}
                     x2={xEnd}
-                    y2={beamY - 26}
+                    y2={beamY - 22}
                     stroke="var(--diagram-amber)"
                     strokeWidth="1.5"
                   />
@@ -297,7 +302,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
                     <line
                       key={ax}
                       x1={ax}
-                      y1={beamY - 26}
+                      y1={beamY - 22}
                       x2={ax}
                       y2={beamY - 5}
                       stroke="var(--diagram-amber)"
@@ -307,7 +312,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
                   ))}
                   <text
                     x={xEnd - 4}
-                    y={beamY - 31}
+                    y={beamY - 26}
                     textAnchor="end"
                     className="text-[11px] font-bold fill-[var(--diagram-amber)] font-mono-num"
                   >
@@ -321,7 +326,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
                 <g>
                   <line
                     x1={loadX}
-                    y1="22"
+                    y1="19"
                     x2={loadX}
                     y2={beamY - 5}
                     stroke="var(--diagram-red)"
@@ -330,7 +335,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
                   />
                   <text
                     x={Math.max(xStart + 36, Math.min(xEnd - 36, loadX))}
-                    y="16"
+                    y="14"
                     textAnchor="middle"
                     className="text-xs font-bold fill-[var(--diagram-red)] font-mono-num"
                   >
@@ -379,7 +384,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
               {/* 支点反力ベクトル RA, RB */}
               <line
                 x1={xStart}
-                y1={beamY + 42}
+                y1={beamY + 38}
                 x2={xStart}
                 y2={beamY + 23}
                 stroke="var(--diagram-emerald)"
@@ -388,7 +393,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
               />
               <SvgMathText
                 x={xStart}
-                y={beamY + 54}
+                y={beamY + 50}
                 textAnchor="middle"
                 className="text-[11px] font-bold fill-[var(--diagram-emerald)] font-mono-num"
                 text={`R_A = ${res.ra} kN`}
@@ -396,7 +401,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
 
               <line
                 x1={xEnd}
-                y1={beamY + 42}
+                y1={beamY + 38}
                 x2={xEnd}
                 y2={beamY + 25}
                 stroke="var(--diagram-emerald)"
@@ -405,7 +410,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
               />
               <SvgMathText
                 x={xEnd}
-                y={beamY + 54}
+                y={beamY + 50}
                 textAnchor="middle"
                 className="text-[11px] font-bold fill-[var(--diagram-emerald)] font-mono-num"
                 text={`R_B = ${res.rb} kN`}
@@ -483,7 +488,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
                   <circle cx={maxMomentX} cy={maxMomentY} r="3.5" fill="var(--diagram-blue)" />
                   <SvgMathText
                     x={Math.max(xStart + 72, Math.min(xEnd - 72, maxMomentX))}
-                    y={maxMomentY + 19}
+                    y={maxMomentY + 17}
                     textAnchor="middle"
                     className="text-[11px] font-bold fill-[var(--diagram-blue)] font-mono-num"
                     text={`M_{max} = ${res.maxMoment} kN·m (x = ${res.maxMomentPos} m)`}

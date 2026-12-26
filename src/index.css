@@ -38,14 +38,14 @@
   --brand-accent-light: #1d4ed8;
   --brand-accent-dark: #60a5fa;
 
-  --notice-bg-light: #fffbeb;
-  --notice-bg-dark: #271a06;
-  --notice-border-light: #b45309;
-  --notice-border-dark: #f59e0b;
-  --notice-text-light: #451a03;
-  --notice-text-dark: #fef3c7;
-  --notice-accent-light: #92400e;
-  --notice-accent-dark: #fcd34d;
+  --notice-bg-light: #f0f4f8;
+  --notice-bg-dark: #162033;
+  --notice-border-light: #5f738c;
+  --notice-border-dark: #7186a3;
+  --notice-text-light: #1e293b;
+  --notice-text-dark: #e2e8f0;
+  --notice-accent-light: #2c476b;
+  --notice-accent-dark: #cbd5e1;
 
   /* Theme-aware SVG & chart tokens (WCAG AA >= 4.5:1 text, >= 3:1 graphics) */
   --diagram-blue-light: #1d4ed8;

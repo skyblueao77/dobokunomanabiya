@@ -253,30 +253,58 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
           <circle cx={activeCx} cy={originY} r="4" fill="currentColor" />
           <text
             x={activeCx}
-            y={originY + 16}
+            y={originY + 32}
             textAnchor="middle"
             className="text-xs font-bold fill-current"
+            stroke="var(--diagram-halo)"
+            strokeWidth="4"
+            strokeLinejoin="round"
+            paintOrder="stroke"
           >
             {inputs.useEffectiveStress ? "C'" : 'C'}
           </text>
 
-          <circle cx={toX(result.activeSigma3)} cy={originY} r="4" fill={circleColor} />
-          <SvgMathText
-            x={toX(result.activeSigma3)}
-            y={originY - 10}
-            textAnchor="middle"
-            className="text-xs font-semibold fill-current"
-            text={inputs.useEffectiveStress ? "σ'_3" : 'σ_3'}
-          />
+          {(() => {
+            const s3X = toX(result.activeSigma3);
+            const s1X = toX(result.activeSigma1);
+            const s3PreferRight =
+              s3X - padLeft < 28 ||
+              (s3X > originX + 2 && s3X - originX < 30 && s1X - s3X > 56);
+            const s3LabelX = s3PreferRight ? s3X + 7 : s3X - 7;
+            const s3Anchor: 'start' | 'end' = s3PreferRight ? 'start' : 'end';
+            const s1PreferLeft = width - padRight - s1X < 28;
+            const s1LabelX = s1PreferLeft ? s1X - 7 : s1X + 7;
+            const s1Anchor: 'start' | 'end' = s1PreferLeft ? 'end' : 'start';
+            return (
+              <>
+                <circle cx={s3X} cy={originY} r="4" fill={circleColor} />
+                <SvgMathText
+                  x={s3LabelX}
+                  y={originY - 12}
+                  textAnchor={s3Anchor}
+                  className="text-xs font-semibold fill-current"
+                  stroke="var(--diagram-halo)"
+                  strokeWidth="4"
+                  strokeLinejoin="round"
+                  paintOrder="stroke"
+                  text={inputs.useEffectiveStress ? "σ'_3" : 'σ_3'}
+                />
 
-          <circle cx={toX(result.activeSigma1)} cy={originY} r="4" fill={circleColor} />
-          <SvgMathText
-            x={toX(result.activeSigma1)}
-            y={originY - 10}
-            textAnchor="middle"
-            className="text-xs font-semibold fill-current"
-            text={inputs.useEffectiveStress ? "σ'_1" : 'σ_1'}
-          />
+                <circle cx={s1X} cy={originY} r="4" fill={circleColor} />
+                <SvgMathText
+                  x={s1LabelX}
+                  y={originY - 12}
+                  textAnchor={s1Anchor}
+                  className="text-xs font-semibold fill-current"
+                  stroke="var(--diagram-halo)"
+                  strokeWidth="4"
+                  strokeLinejoin="round"
+                  paintOrder="stroke"
+                  text={inputs.useEffectiveStress ? "σ'_1" : 'σ_1'}
+                />
+              </>
+            );
+          })()}
 
           <circle cx={ptX} cy={ptY} r="5.5" fill="var(--diagram-teal)" stroke="var(--diagram-halo)" strokeWidth="1.5" />
           {(() => {
@@ -288,7 +316,7 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
             const labelX = labelAnchorEnd ? ptX - 8 : ptX + 8;
             const labelY =
               nearSigma1 || nearSigma3
-                ? originY - 26
+                ? originY - 30
                 : ptY < padTop + 20
                   ? ptY + 16
                   : ptY - 8;

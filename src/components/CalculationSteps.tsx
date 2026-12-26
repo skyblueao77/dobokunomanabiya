@@ -24,7 +24,7 @@ export const CalculationSteps: React.FC<CalculationStepsProps> = ({ inputs, resu
   const center = result.activeCenter;
 
   return (
-    <section className="app-surface rounded-xl shadow-sm overflow-hidden">
+    <section className="@container app-surface rounded-xl shadow-sm overflow-hidden">
       <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex items-center justify-between">
         <h2 className="text-sm font-semibold">
           {t('途中式・検算パネル（リアルタイム計算）', 'Step-by-Step Calculation & Verification')}
@@ -34,7 +34,7 @@ export const CalculationSteps: React.FC<CalculationStepsProps> = ({ inputs, resu
         </span>
       </div>
 
-      <div className="@container p-4 grid grid-cols-1 @2xl:grid-cols-2 gap-4 text-sm">
+      <div className="p-4 grid grid-cols-1 @2xl:grid-cols-2 gap-4 text-sm">
         <div className="app-surface-subtle rounded-lg p-3.5 min-w-0">
           <h3 className="text-xs font-semibold app-text-muted mb-1.5">
             {t('1. モール円の中心と半径', "1. Mohr's Circle Center and Radius")}
