@@ -490,7 +490,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                               <PhraseText text={getUnitTitle(unit, locale)} />
                             </span>
                             <span className="text-xs app-text-muted">
-                              {getUnitLevelLabel(unit.level, locale)} ・{' '}
+                              {getUnitLevelLabel(unit.level, locale)} {isEn ? '·' : '・'}{' '}
                               {isEn
                                 ? `Est. ${unit.estimatedMinutes} min`
                                 : `目安 ${unit.estimatedMinutes}分`}

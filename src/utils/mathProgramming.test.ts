@@ -413,4 +413,84 @@ describe('mathProgramming', () => {
       }
     }
   });
+
+  it('Computes exact dual multipliers and strong duality for equality, mixed inequality, and flipped constraints', () => {
+    const dot = (a: number[], b: number[]) => a.reduce((sum, v, i) => sum + v * (b[i] ?? 0), 0);
+
+    // 1. Maximization with equality constraint
+    const p1 = {
+      sense: 'max' as const,
+      c: [2, 2, 1],
+      constraints: [
+        { a: [3, 3, 2], op: '=' as const, b: 1 },
+        { a: [0, 5, 3], op: '<=' as const, b: 1 },
+        { a: [4, 3, 0], op: '<=' as const, b: 20 },
+      ],
+    };
+    const r1 = runSimplexSteps(p1);
+    expect(r1.finalStatus).toBe('optimal');
+    expect(r1.optimalObjective).toBeCloseTo(2 / 3, 6);
+    expect(r1.dualSolution[0]).toBeCloseTo(2 / 3, 6);
+    expect(r1.dualSolution[1]).toBeCloseTo(0, 6);
+    expect(r1.dualSolution[2]).toBeCloseTo(0, 6);
+    expect(dot(p1.constraints.map((c) => c.b), r1.dualSolution)).toBeCloseTo(r1.optimalObjective!, 6);
+    for (const y of r1.dualSolution) {
+      expect(Object.is(y, -0)).toBe(false);
+    }
+    const cs1 = evaluateComplementarySlackness(p1, r1.primalSolution, r1.dualSolution);
+    expect(cs1.every((row) => row.isSatisfied)).toBe(true);
+
+    // 2. Minimization with mixed >= and <= constraints (no sign flip)
+    const p2 = {
+      sense: 'min' as const,
+      c: [9, 3],
+      constraints: [
+        { a: [4, 2], op: '>=' as const, b: 14 },
+        { a: [2, 2], op: '<=' as const, b: 12 },
+      ],
+    };
+    const r2 = runSimplexSteps(p2);
+    expect(r2.finalStatus).toBe('optimal');
+    expect(r2.optimalObjective).toBeCloseTo(24, 6);
+    expect(r2.dualSolution[0]).toBeCloseTo(3, 6);
+    expect(r2.dualSolution[1]).toBeCloseTo(-1.5, 6);
+    expect(dot(p2.constraints.map((c) => c.b), r2.dualSolution)).toBeCloseTo(r2.optimalObjective!, 6);
+    const cs2 = evaluateComplementarySlackness(p2, r2.primalSolution, r2.dualSolution);
+    expect(cs2.every((row) => row.isSatisfied)).toBe(true);
+
+    // 3. Maximization with negative RHS (flipped row) and minimization with equality constraint
+    const p3 = {
+      sense: 'max' as const,
+      c: [3, 2],
+      constraints: [
+        { a: [-1, -2], op: '>=' as const, b: -8 },
+        { a: [-1, 1], op: '>=' as const, b: -2 },
+      ],
+    };
+    const r3 = runSimplexSteps(p3);
+    expect(r3.finalStatus).toBe('optimal');
+    expect(r3.flippedRows).toEqual([true, true]);
+    expect(dot(p3.constraints.map((c) => c.b), r3.dualSolution)).toBeCloseTo(r3.optimalObjective!, 6);
+    for (const y of r3.dualSolution) {
+      expect(Object.is(y, -0)).toBe(false);
+    }
+
+    const p4 = {
+      sense: 'min' as const,
+      c: [4, 5],
+      constraints: [
+        { a: [1, 1], op: '=' as const, b: 6 },
+        { a: [2, 1], op: '>=' as const, b: 8 },
+      ],
+    };
+    const r4 = runSimplexSteps(p4);
+    expect(r4.finalStatus).toBe('optimal');
+    expect(r4.optimalObjective).toBeCloseTo(24, 6);
+    expect(dot(p4.constraints.map((c) => c.b), r4.dualSolution)).toBeCloseTo(r4.optimalObjective!, 6);
+    for (const y of r4.dualSolution) {
+      expect(Object.is(y, -0)).toBe(false);
+    }
+    const cs4 = evaluateComplementarySlackness(p4, r4.primalSolution, r4.dualSolution);
+    expect(cs4.every((row) => row.isSatisfied)).toBe(true);
+  });
 });

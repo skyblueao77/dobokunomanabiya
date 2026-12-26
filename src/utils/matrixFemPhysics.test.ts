@@ -287,4 +287,24 @@ describe('matrixFemPhysics', () => {
     expect(fineCant.reactionSumX_kN + fineCant.appliedSumX_kN).toBeCloseTo(0, 5);
     expect(fineCant.reactionSumY_kN + fineCant.appliedSumY_kN).toBeCloseTo(0, 5);
   });
+
+  it('returns finite zeroed matrices for collinear zero-area CST elements', () => {
+    const Dps = buildConstitutiveMatrixD(24e6, 0.2, 'plane-stress');
+    const degenerate = computeCstElement(
+      [
+        [0, 0],
+        [1, 0],
+        [2, 0],
+      ],
+      0.1,
+      Dps
+    );
+    expect(degenerate.area).toBe(0);
+    expect(Number.isFinite(degenerate.aspectRatio)).toBe(true);
+    for (const row of [...degenerate.B, ...degenerate.Ke]) {
+      for (const val of row) {
+        expect(Number.isFinite(val)).toBe(true);
+      }
+    }
+  });
 });
