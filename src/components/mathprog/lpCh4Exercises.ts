@@ -82,8 +82,8 @@ export function buildLpCh4Exercises(
         'In the same baseline LP, the objective coefficient of basic variable $x_1$ shifts to $5 + \\Delta c_1$. Find the maximum allowed $\\Delta c_1$ keeping all nonbasic $z$-row coefficients $\\ge 0$ so basis $(x_1, x_3)$ remains optimal.'
       ),
       mathContext: t(
-        '\\text{第1基底行 }(x_1\\text{行})\\text{ の非基底係数 } (x_2, s_1, s_2) = \\left(-\\frac{1}{4},\\; \\frac{3}{4},\\; -\\frac{1}{2}\\right),\\quad \\bar{\\mathbf{c}} = (1,\\; 2,\\; 1)',
-        '\\text{Row 1 (}x_1\\text{) nonbasic entries } (x_2, s_1, s_2) = \\left(-\\frac{1}{4},\\; \\frac{3}{4},\\; -\\frac{1}{2}\\right),\\quad \\bar{\\mathbf{c}} = (1,\\; 2,\\; 1)'
+        '\\begin{gathered} \\text{第1基底行 }(x_1\\text{行})\\text{ の非基底係数} \\\\ (x_2, s_1, s_2) = \\left(-\\tfrac{1}{4},\\; \\tfrac{3}{4},\\; -\\tfrac{1}{2}\\right) \\\\ \\bar{\\mathbf{c}} = (1,\\; 2,\\; 1) \\end{gathered}',
+        '\\begin{gathered} \\text{Row 1 (}x_1\\text{) nonbasic entries} \\\\ (x_2, s_1, s_2) = \\left(-\\tfrac{1}{4},\\; \\tfrac{3}{4},\\; -\\tfrac{1}{2}\\right) \\\\ \\bar{\\mathbf{c}} = (1,\\; 2,\\; 1) \\end{gathered}'
       ),
       kind: 'numeric',
       expectedValue: 2,

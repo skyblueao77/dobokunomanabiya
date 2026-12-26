@@ -292,13 +292,14 @@ export const LpCh1Graphical: React.FC<StandardChapterProps> = ({
                   </>
                 )}
               </p>
-              <MathFormula
-                wrap
-                math={t(
-                  `\\text{勾配方向 } \\nabla z = (c_1, c_2) \\text{ へ等高線を平行移動（最小化では逆向き）}`,
-                  `\\text{Translate contours along } \\nabla z = (c_1, c_2) \\text{ (or } -\\nabla z \\text{ for min)}`
-                )}
-              />
+              <p className="text-xs font-medium leading-relaxed my-2 text-center app-surface rounded-md px-3 py-2 border border-[var(--border-subtle)]">
+                <MathText
+                  text={t(
+                    '勾配方向 $\\nabla z = (c_1, c_2)$ へ等高線を平行移動（最小化では $-\\nabla z$ の向き）',
+                    'Translate contours along $\\nabla z = (c_1, c_2)$ (or $-\\nabla z$ for min)'
+                  )}
+                />
+              </p>
             </div>
           </div>
         </div>

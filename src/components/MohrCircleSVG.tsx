@@ -165,7 +165,7 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
           className="text-xs font-semibold fill-current"
         >
           {inputs.useEffectiveStress
-            ? t("σ' (kPa) [圧縮正]", "σ' (kPa) [+Comp.]")
+            ? t('σ′ (kPa) [圧縮正]', 'σ′ (kPa) [+Comp.]')
             : t('σ (kPa) [圧縮正]', 'σ (kPa) [+Comp.]')}
         </text>
         <text
@@ -261,7 +261,7 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
             strokeLinejoin="round"
             paintOrder="stroke"
           >
-            {inputs.useEffectiveStress ? "C'" : 'C'}
+            {inputs.useEffectiveStress ? 'C′' : 'C'}
           </text>
 
           {(() => {
@@ -287,7 +287,7 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
                   strokeWidth="4"
                   strokeLinejoin="round"
                   paintOrder="stroke"
-                  text={inputs.useEffectiveStress ? "σ'_3" : 'σ_3'}
+                  text={inputs.useEffectiveStress ? 'σ′_3' : 'σ_3'}
                 />
 
                 <circle cx={s1X} cy={originY} r="4" fill={circleColor} />
@@ -300,7 +300,7 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
                   strokeWidth="4"
                   strokeLinejoin="round"
                   paintOrder="stroke"
-                  text={inputs.useEffectiveStress ? "σ'_1" : 'σ_1'}
+                  text={inputs.useEffectiveStress ? 'σ′_1' : 'σ_1'}
                 />
               </>
             );

@@ -342,8 +342,8 @@ export function buildCantileverExercises(
         'A cantilever beam ($L = 4$ m) carries a downward point load $P = 25$ kN at $a = 2.5$ m, a full-span UDL $w = 6$ kN/m, and a clockwise tip couple $M_0 = 20$ kN·m. Compute the fixed-end vertical reaction $R_A$ (kN).'
       ),
       mathContext: t(
-        '\\sum V = 0 \\implies R_A = P + w L\\quad (M_0\\text{ は偶力のため鉛直反力に寄与しない})',
-        '\\sum V = 0 \\implies R_A = P + w L\\quad (\\text{couple } M_0\\text{ contributes zero vertical force})'
+        '\\begin{gathered} \\sum V = 0 \\implies R_A = P + w L \\\\ \\text{(}M_0\\text{ は偶力のため鉛直反力に寄与しない)} \\end{gathered}',
+        '\\begin{gathered} \\sum V = 0 \\implies R_A = P + w L \\\\ \\text{(couple }M_0\\text{ adds zero vertical force)} \\end{gathered}'
       ),
       kind: 'numeric',
       expectedValue: 49,

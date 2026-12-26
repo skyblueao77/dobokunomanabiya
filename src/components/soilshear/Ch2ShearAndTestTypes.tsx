@@ -454,8 +454,8 @@ export const Ch2ShearAndTestTypes: React.FC<StandardChapterProps> = ({
                   className="w-full h-auto select-none"
                   role="img"
                   aria-label={t(
-                    "p'-q 平面における圧密とせん断の応力経路および破壊線の比較図",
-                    "p'-q stress path diagram comparing consolidation and shearing against the failure line"
+                    'p′–q 平面における圧密とせん断の応力経路および破壊線の比較図',
+                    'p′–q stress path diagram comparing consolidation and shearing against the failure line'
                   )}
                 >
                   <line x1="36" y1="162" x2="250" y2="162" stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.3" />

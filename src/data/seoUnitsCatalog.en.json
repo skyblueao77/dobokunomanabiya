@@ -875,7 +875,7 @@
       },
       {
         "question": "Why does rising pore water pressure u push soil closer to shear failure?",
-        "answer": "Effective stress drops according to σ' = σ − u, translating the effective Mohr's circle leftward with unchanged radius toward the Mohr–Coulomb failure envelope."
+        "answer": "Effective stress drops according to σ′ = σ − u, translating the effective Mohr's circle leftward with unchanged radius toward the Mohr–Coulomb failure envelope."
       }
     ],
     "rankine-earth-pressure": [

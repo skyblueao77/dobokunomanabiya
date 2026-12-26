@@ -393,7 +393,7 @@ export const ReferencePage: React.FC<ReferencePageProps> = ({
                   {t('土質力学', 'Soil Mechanics')}
                 </th>
                 <td data-label={t('物理量', 'Quantity')} className="px-3.5 py-2.5">
-                  {t("垂直応力 σ / 有効応力 σ'", "Normal stress σ / Effective stress σ'")}
+                  {t('垂直応力 σ / 有効応力 σ′', 'Normal stress σ / Effective stress σ′')}
                 </td>
                 <td data-label={t('本サイトの正 (+) 規約', 'Positive (+) Convention')} className="px-3.5 py-2.5">
                   {t('圧縮正（+）・引張負（−）', 'Compression (+), Tension (−)')}
