@@ -3,6 +3,7 @@ import { STANDARD_GRAVITY } from './civilPhysics';
 import {
   classifyGvfProfile,
   computeGvfDirectStep,
+  evalRectFrictionSlope,
   solveRectNormalDepth,
 } from './hydraulicsGvfPhysics';
 
@@ -86,5 +87,11 @@ describe('hydraulicsGvfPhysics', () => {
     expect(res.stopReason).toBe('critical-boundary');
     expect(res.stations).toHaveLength(1);
     expect(Number.isFinite(res.stations[0].depth)).toBe(true);
+  });
+
+  it('returns finite friction slope even for zero-width or zero-depth extreme inputs', () => {
+    expect(Number.isFinite(evalRectFrictionSlope(0, 0, 0, 0))).toBe(true);
+    expect(evalRectFrictionSlope(0, 0, 0, 0)).toBe(0);
+    expect(Number.isFinite(evalRectFrictionSlope(2, 0, 0.015, 1))).toBe(true);
   });
 });

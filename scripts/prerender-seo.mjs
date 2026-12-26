@@ -24,8 +24,8 @@ const AI_CRAWLER_BOTS = [
 const SIGN_CONVENTIONS = {
   soil: {
     html: {
-      ja: "日本の標準教科書規約：圧縮正（＋）・引張負（−）。有効応力 σ' = σ − u。",
-      en: "Japanese textbook standard: Compression positive (+), tension negative (−). Effective stress σ' = σ − u.",
+      ja: '日本の標準教科書規約：圧縮正（＋）・引張負（−）。有効応力 σ′ = σ − u。',
+      en: 'Japanese textbook standard: Compression positive (+), tension negative (−). Effective stress σ′ = σ − u.',
     },
     md: {
       ja: '日本の標準教科書規約に基づき圧縮正（＋）・引張負（−）を採用。',

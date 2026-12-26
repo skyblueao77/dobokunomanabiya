@@ -356,8 +356,8 @@ export const LpCh4Sensitivity: React.FC<StandardChapterProps> = ({
               <span
                 className={`rounded px-2 py-0.5 font-bold ${
                   isBasisValid
-                    ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                    : 'bg-red-500/15 text-red-700 dark:text-red-300'
+                    ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300'
+                    : 'bg-red-500/15 text-red-800 dark:text-red-300'
                 }`}
               >
                 {isBasisValid ? t('基底有効', 'Basis Valid') : t('基底変更が必要', 'Re-pivot Needed')}

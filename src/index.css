@@ -1592,6 +1592,10 @@ dialog::backdrop {
     color: var(--text-primary);
     margin-inline-end: 0.25rem;
   }
+
+  :root[lang="en"] .responsive-data-table td[data-label]::before {
+    content: attr(data-label) ": ";
+  }
 }
 
 /* Defer layout & paint for strictly below-the-fold heavy sections */
