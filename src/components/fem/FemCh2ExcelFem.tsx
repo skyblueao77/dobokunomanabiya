@@ -132,7 +132,7 @@ export const FemCh2ExcelFem: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解パート */}
-      <section className="@container app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section className="@container app-surface rounded-xl p-3.5 sm:p-5 space-y-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
@@ -145,8 +145,8 @@ export const FemCh2ExcelFem: React.FC<StandardChapterProps> = ({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 @2xl:grid-cols-3 gap-4 text-sm leading-relaxed">
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2 min-w-0">
+        <div className="grid grid-cols-1 @2xl:grid-cols-3 gap-3 sm:gap-4 text-sm leading-relaxed">
+          <div className="app-surface-subtle rounded-lg p-3 sm:p-4 space-y-2 min-w-0">
             <h3 className="font-bold text-sm">
               {t('① 要素剛性と重ね合わせをセル参照で組む', '1. Cell References for Matrix Assembly')}
             </h3>
@@ -156,12 +156,12 @@ export const FemCh2ExcelFem: React.FC<StandardChapterProps> = ({
                 'Compute element stiffnesses k1 and k2 in parameter cells, then encode assembly at shared node DOF 2 directly with cell formula additions.'
               )}
             </p>
-            <code className="block rounded bg-slate-900/5 dark:bg-white/5 px-2.5 py-1.5 font-mono text-xs">
+            <code className="block rounded bg-slate-900/5 dark:bg-white/5 px-2.5 py-1.5 font-mono text-xs overflow-x-auto">
               C11: =B5+E5 &nbsp;|&nbsp; D11: =-E5
             </code>
           </div>
 
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2 min-w-0">
+          <div className="app-surface-subtle rounded-lg p-3 sm:p-4 space-y-2 min-w-0">
             <h3 className="font-bold text-sm">
               {t('② 境界条件で縮約し MINVERSE + MMULT で解く', '2. Partition Kff and Solve with MINVERSE + MMULT')}
             </h3>
@@ -171,12 +171,12 @@ export const FemCh2ExcelFem: React.FC<StandardChapterProps> = ({
                 'After extracting free DOFs into Kff, invert with MINVERSE and multiply by the force vector via MMULT to obtain nodal displacements.'
               )}
             </p>
-            <code className="block rounded bg-slate-900/5 dark:bg-white/5 px-2.5 py-1.5 font-mono text-xs">
+            <code className="block rounded bg-slate-900/5 dark:bg-white/5 px-2.5 py-1.5 font-mono text-xs overflow-x-auto">
               G15: =INDEX(MMULT(D15:E16,F11:F12),1,1)
             </code>
           </div>
 
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2 min-w-0">
+          <div className="app-surface-subtle rounded-lg p-3 sm:p-4 space-y-2 min-w-0">
             <h3 className="font-bold text-sm">
               {t('③ CSV / TSV でそのまま Excel に貼り付け可能', '3. Downloadable CSV (BOM) & Pasteable TSV')}
             </h3>
@@ -192,7 +192,7 @@ export const FemCh2ExcelFem: React.FC<StandardChapterProps> = ({
       </section>
 
       {/* 2. 想像パート（インタラクティブ Excel ワークシート） */}
-      <section className="app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section className="app-surface rounded-xl p-3.5 sm:p-5 space-y-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
           <div>
             <h2 className="text-base sm:text-lg font-bold">
@@ -395,25 +395,27 @@ export const FemCh2ExcelFem: React.FC<StandardChapterProps> = ({
           {/* Right side: Formula bar + 2D Excel grid */}
           <div className="lg:col-span-8 space-y-3 min-w-0">
             {/* Formula Bar */}
-            <div className="app-surface-subtle rounded-lg px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div className="flex items-center gap-2 min-w-0 flex-1">
+            <div className="app-surface-subtle rounded-lg px-3 py-2.5 flex flex-wrap sm:flex-nowrap items-center gap-2 text-xs">
+              <div className="order-1 flex items-center gap-1.5 min-w-0 shrink-0">
                 <span className="font-mono font-bold px-2 py-0.5 rounded bg-blue-700 text-white shrink-0">
                   {activeCell?.ref ?? selectedRef}
                 </span>
-                <span className="px-1.5 py-0.5 rounded border border-[var(--border-subtle)] text-[11px] app-text-muted shrink-0">
+                <span className="px-1.5 py-0.5 rounded border border-[var(--border-subtle)] text-[11px] app-text-muted shrink-0 whitespace-nowrap">
                   {roleLabel(activeCell?.role)}
                 </span>
                 <span className="font-mono font-semibold app-text-muted shrink-0">fx =</span>
-                <code className="font-mono text-xs break-all">
-                  {activeCell?.formula ?? String(activeCell?.rawValue ?? '')}
-                </code>
               </div>
+              <code className="order-3 sm:order-2 basis-full sm:basis-auto min-w-0 sm:flex-1 font-mono text-xs rounded bg-[var(--surface-card)] sm:bg-transparent border border-[var(--border-subtle)] sm:border-0 px-2 py-1.5 sm:p-0 overflow-x-auto overscroll-x-contain whitespace-nowrap">
+                {activeCell?.formula ?? String(activeCell?.rawValue ?? '')}
+              </code>
               {activeCell?.formula && (
-                <CopyTextButton
-                  getTextToCopy={() => activeCell.formula ?? ''}
-                  label={t('数式をコピー', 'Copy Formula')}
-                  copiedLabel={t('数式コピー済', 'Formula Copied')}
-                />
+                <div className="order-2 sm:order-3 ml-auto sm:ml-0 shrink-0">
+                  <CopyTextButton
+                    getTextToCopy={() => activeCell.formula ?? ''}
+                    label={t('数式をコピー', 'Copy Formula')}
+                    copiedLabel={t('数式コピー済', 'Formula Copied')}
+                  />
+                </div>
               )}
             </div>
 
@@ -429,15 +431,15 @@ export const FemCh2ExcelFem: React.FC<StandardChapterProps> = ({
 
             {/* 2D Excel Grid (table-scroll-region ONLY — do NOT use responsive-data-table!) */}
             <div
-              className="table-scroll-region rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)]"
+              className="table-scroll-region matrix-table-scroll rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)]"
               tabIndex={0}
               role="region"
               aria-label={t('対話型 Excel FEM ワークシート（A列〜G列）', 'Interactive Excel FEM worksheet grid (Columns A to G)')}
             >
-              <table className="w-full min-w-[740px] border-collapse text-xs">
+              <table className="w-full min-w-[740px] border-separate border-spacing-0 text-xs">
                 <thead>
-                  <tr className="app-surface-subtle border-b border-[var(--border-subtle)]">
-                    <th scope="col" className="w-10 px-2 py-1.5 text-center font-mono app-text-muted border-r border-[var(--border-subtle)]">
+                  <tr className="app-surface-subtle [&_th]:border-b [&_th]:border-[var(--border-subtle)]">
+                    <th scope="col" className="w-10 px-2 py-1.5 text-center font-mono app-text-muted border-r border-[var(--border-subtle)] whitespace-nowrap">
                       #
                     </th>
                     {Array.from({ length: workbook.numCols }, (_, colIdx) => (
@@ -451,14 +453,14 @@ export const FemCh2ExcelFem: React.FC<StandardChapterProps> = ({
                     ))}
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="[&_tr:not(:last-child)>*]:border-b [&_tr:not(:last-child)>*]:border-[var(--border-subtle)]">
                   {Array.from({ length: workbook.numRows }, (_, rIdx) => {
                     const rowNum = rIdx + 1;
                     return (
-                      <tr key={`row-${rowNum}`} className="border-b last:border-b-0 border-[var(--border-subtle)]">
+                      <tr key={`row-${rowNum}`} className="is-sticky-subtle">
                         <th
                           scope="row"
-                          className="app-surface-subtle px-2 py-1 text-center font-mono app-text-muted border-r border-[var(--border-subtle)]"
+                          className="app-surface-subtle px-2 py-1 text-center font-mono app-text-muted border-r border-[var(--border-subtle)] whitespace-nowrap"
                         >
                           {rowNum}
                         </th>
@@ -491,7 +493,7 @@ export const FemCh2ExcelFem: React.FC<StandardChapterProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => setSelectedRef(ref)}
-                                  className="w-full h-full px-2 py-1.5 text-left font-sans focus:outline-none hover:bg-blue-500/10"
+                                  className="w-full h-full px-2 py-1.5 text-left font-sans focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--accent-color)] hover:bg-blue-500/10"
                                   aria-label={`${ref}: ${cell.formula ?? cell.displayValue}`}
                                 >
                                   {renderCellDisplay(cell)}

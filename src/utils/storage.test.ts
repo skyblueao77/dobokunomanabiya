@@ -8,6 +8,7 @@ import {
   resetStudyProgress,
   saveStudyProgress,
   validateAndNormalizeProgress,
+  type StudyProgress,
 } from './storage';
 
 function createMemoryStorage(): Storage {
@@ -250,6 +251,136 @@ describe('study progress storage validation & serialization', () => {
     });
 
     window.localStorage.removeItem(PROGRESS_KEY_V2);
+    expect(loadStudyProgress()).toEqual(DEFAULT_PROGRESS);
+  });
+
+  it('tracks missed exercises safely with deduplication, normalization, and empty-field omission', async () => {
+    const { applyExerciseMissedUpdate, resolveUnitIdByExerciseId } = await import('./storage');
+
+    expect(resolveUnitIdByExerciseId('beam-q1')).toBe('beam-sfd-bmd');
+    expect(resolveUnitIdByExerciseId('mohr-q2')).toBe('mohr-circle');
+    expect(resolveUnitIdByExerciseId('nonexistent-q99')).toBeUndefined();
+
+    let state: StudyProgress = {
+      ...DEFAULT_PROGRESS,
+      completedExercisesByUnit: { 'beam-sfd-bmd': ['beam-q2'] },
+    };
+
+    // Invalid/misplaced IDs are ignored (returns same reference)
+    expect(applyExerciseMissedUpdate(state, 'beam-sfd-bmd', 'mohr-q1', 'incorrect')).toBe(state);
+    expect(applyExerciseMissedUpdate(state, 'beam-sfd-bmd', '', 'incorrect')).toBe(state);
+
+    // Add missed IDs (including legacy numeric Mohr ID normalization & deduplication)
+    state = applyExerciseMissedUpdate(state, 'beam-sfd-bmd', 'beam-q1', 'incorrect');
+    expect(state.missedExercisesByUnit).toEqual({ 'beam-sfd-bmd': ['beam-q1'] });
+    expect(applyExerciseMissedUpdate(state, 'beam-sfd-bmd', 'beam-q1', 'incorrect')).toBe(state);
+
+    state = applyExerciseMissedUpdate(state, 'mohr-circle', '2', 'incorrect');
+    expect(state.missedExercisesByUnit).toEqual({
+      'beam-sfd-bmd': ['beam-q1'],
+      'mohr-circle': ['mohr-q2'],
+    });
+    expect(applyExerciseMissedUpdate(state, 'mohr-circle', 'mohr-q2', 'incorrect')).toBe(state);
+
+    // Clear one unit's missed exercise while preserving another unit
+    state = applyExerciseMissedUpdate(state, 'beam-sfd-bmd', 'beam-q1', 'correct');
+    expect(state.missedExercisesByUnit).toEqual({ 'mohr-circle': ['mohr-q2'] });
+    expect(state.completedExercisesByUnit).toEqual({ 'beam-sfd-bmd': ['beam-q2'] });
+
+    // Clearing unknown/unmissed ID is a no-op
+    expect(applyExerciseMissedUpdate(state, 'beam-sfd-bmd', 'beam-q1', 'correct')).toBe(state);
+
+    // Clearing final missed ID omits missedExercisesByUnit completely
+    state = applyExerciseMissedUpdate(state, 'mohr-circle', 'mohr-q2', 'correct');
+    expect('missedExercisesByUnit' in state).toBe(false);
+  });
+
+  it('validates missedExercisesByUnit while preserving v1 and legacy v2 compatibility', async () => {
+    const { PROGRESS_SYNC_EVENT } = await import('./storage');
+
+    // Legacy v2 without missedExercisesByUnit loads cleanly with no extra field
+    const legacyV2 = validateAndNormalizeProgress({
+      schema: 'dobokunomanabiya-progress-v2',
+      completedUnits: ['beam-sfd-bmd'],
+      completedExercisesByUnit: { 'beam-sfd-bmd': ['beam-q1'] },
+      lastVisitedUnit: 'beam-sfd-bmd',
+    });
+    expect(legacyV2).toEqual({
+      completedUnits: ['beam-sfd-bmd'],
+      completedExercisesByUnit: { 'beam-sfd-bmd': ['beam-q1'] },
+      lastVisitedUnit: 'beam-sfd-bmd',
+    });
+    expect(legacyV2 && 'missedExercisesByUnit' in legacyV2).toBe(false);
+
+    // v2 with valid + invalid missedExercisesByUnit sanitizes cleanly
+    const normalized = validateAndNormalizeProgress({
+      schema: 'dobokunomanabiya-progress-v2',
+      completedUnits: ['beam-sfd-bmd'],
+      completedExercisesByUnit: { 'beam-sfd-bmd': ['beam-q1'] },
+      missedExercisesByUnit: {
+        'unknown-unit': ['foo'],
+        'beam-sfd-bmd': ['beam-q2', 'beam-q2', 'mohr-q1', '', 42],
+        'mohr-circle': ['1', 'mohr-q1'],
+        'cantilever-beam': [],
+      },
+      lastVisitedUnit: null,
+    });
+    expect(normalized).toEqual({
+      completedUnits: ['beam-sfd-bmd'],
+      completedExercisesByUnit: { 'beam-sfd-bmd': ['beam-q1'] },
+      missedExercisesByUnit: {
+        'beam-sfd-bmd': ['beam-q2'],
+        'mohr-circle': ['mohr-q1'],
+      },
+      lastVisitedUnit: null,
+    });
+
+    // Malformed missedExercisesByUnit values do not wipe completedExercisesByUnit
+    const partialInvalid = validateAndNormalizeProgress({
+      completedUnits: [],
+      completedExercisesByUnit: { 'beam-sfd-bmd': ['beam-q1'] },
+      missedExercisesByUnit: ['not-an-object'],
+      lastVisitedUnit: null,
+    });
+    expect(partialInvalid).toEqual({
+      completedUnits: [],
+      completedExercisesByUnit: { 'beam-sfd-bmd': ['beam-q1'] },
+      lastVisitedUnit: null,
+    });
+
+    // Payload containing only missedExercisesByUnit is recognized as valid progress
+    const missedOnly = validateAndNormalizeProgress({
+      missedExercisesByUnit: { 'lp-optimization': ['lp-ch1-q1'] },
+    });
+    expect(missedOnly).toEqual({
+      completedUnits: [],
+      completedExercisesByUnit: {},
+      missedExercisesByUnit: { 'lp-optimization': ['lp-ch1-q1'] },
+      lastVisitedUnit: null,
+    });
+
+    // Round-trip via save/load and export/import preserves missedExercisesByUnit
+    saveStudyProgress(normalized!);
+    expect(loadStudyProgress()).toEqual(normalized);
+    const exported = JSON.parse(exportProgressJson(normalized!)) as Record<string, unknown>;
+    expect(validateAndNormalizeProgress(exported)).toEqual(normalized);
+
+    // Reset clears storage and dispatches PROGRESS_SYNC_EVENT
+    let syncCount = 0;
+    const mockTarget = new EventTarget();
+    Object.defineProperty(globalThis, 'window', {
+      value: {
+        localStorage: window.localStorage,
+        dispatchEvent: (ev: Event) => mockTarget.dispatchEvent(ev),
+      } as unknown as Window & typeof globalThis,
+      configurable: true,
+      writable: true,
+    });
+    mockTarget.addEventListener(PROGRESS_SYNC_EVENT, () => {
+      syncCount += 1;
+    });
+    resetStudyProgress();
+    expect(syncCount).toBe(1);
     expect(loadStudyProgress()).toEqual(DEFAULT_PROGRESS);
   });
 });

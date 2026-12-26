@@ -163,7 +163,7 @@ export const LpCh3Duality: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解パート */}
-      <section className="app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section className="app-surface rounded-xl p-3.5 sm:p-5 space-y-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
@@ -176,8 +176,8 @@ export const LpCh3Duality: React.FC<StandardChapterProps> = ({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm leading-relaxed">
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 text-sm leading-relaxed">
+          <div className="app-surface-subtle rounded-lg p-3 sm:p-4 space-y-2 min-w-0">
             <h3 className="font-bold text-sm">
               {t('① 主問題と双対問題の対応', '1. Primal-Dual Correspondence')}
             </h3>
@@ -194,7 +194,7 @@ export const LpCh3Duality: React.FC<StandardChapterProps> = ({
             </p>
           </div>
 
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2">
+          <div className="app-surface-subtle rounded-lg p-3 sm:p-4 space-y-2 min-w-0">
             <h3 className="font-bold text-sm">
               {t('② 相補性条件（K.K.T.の原型）', '2. Complementary Slackness (KKT Prototype)')}
             </h3>
@@ -218,7 +218,7 @@ export const LpCh3Duality: React.FC<StandardChapterProps> = ({
             />
           </div>
 
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2">
+          <div className="app-surface-subtle rounded-lg p-3 sm:p-4 space-y-2 min-w-0">
             <h3 className="font-bold text-sm">
               {t('③ タブローからの読取と潜在価格', '3. Reading Shadow Prices from Tableau')}
             </h3>
@@ -238,7 +238,7 @@ export const LpCh3Duality: React.FC<StandardChapterProps> = ({
       </section>
 
       {/* 2. 想像パート */}
-      <section className="app-surface rounded-xl p-5 space-y-5 shadow-sm">
+      <section className="app-surface rounded-xl p-3.5 sm:p-5 space-y-5 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-sm sm:text-base font-bold">
             {t('2. 想像：主問題・双対問題・相補性条件の連動検証', '2. Imagine: Primal, Dual & Complementary Slackness Verifier')}
@@ -275,14 +275,14 @@ export const LpCh3Duality: React.FC<StandardChapterProps> = ({
         </div>
 
         <div className="@container">
-          <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4">
-            <div className="app-surface-subtle rounded-lg p-3.5 overflow-x-auto space-y-1">
+          <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-3 sm:gap-4">
+            <div className="app-surface-subtle rounded-lg p-3 sm:p-3.5 min-w-0 space-y-1">
               <div className="text-xs font-bold text-blue-700 dark:text-blue-300">
                 {t('主問題 (Primal) — 解', 'Primal Problem — Opt.')}: ({sim.primalSolution.map((v) => formatRational(v)).join(', ')})
               </div>
               <MathFormula wrap math={preset.primalLatex} />
             </div>
-            <div className="app-surface-subtle rounded-lg p-3.5 overflow-x-auto space-y-1">
+            <div className="app-surface-subtle rounded-lg p-3 sm:p-3.5 min-w-0 space-y-1">
               <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300">
                 {t('双対問題 (Dual) — 解', 'Dual Problem — Opt.')}: ({sim.dualSolution.map((v) => formatRational(v)).join(', ')})
               </div>
@@ -314,38 +314,38 @@ export const LpCh3Duality: React.FC<StandardChapterProps> = ({
             tabIndex={0}
             role="region"
             aria-label={t('相補性条件テーブル', 'Complementary Slackness Table')}
-            className="lg:col-span-7 overflow-x-auto overscroll-x-contain rounded-lg border border-[var(--border-subtle)]"
+            className="lg:col-span-7 min-w-0 matrix-table-scroll rounded-lg border border-[var(--border-subtle)]"
           >
-            <table className="w-full border-collapse text-xs font-mono-num">
+            <table className="w-full border-separate border-spacing-0 text-xs font-mono-num">
               <thead>
-                <tr className="app-surface-subtle border-b border-[var(--border-subtle)]">
-                  <th scope="col" className="px-3 py-2 text-left">
+                <tr className="app-surface-subtle [&_th]:border-b [&_th]:border-[var(--border-subtle)]">
+                  <th scope="col" className="px-2 py-1.5 sm:px-3 sm:py-2 text-left whitespace-nowrap">
                     {t('相補性条件チェック', 'Condition')}
                   </th>
-                  <th scope="col" className="px-3 py-2 text-right">
+                  <th scope="col" className="px-2 py-1.5 sm:px-3 sm:py-2 text-right whitespace-nowrap">
                     {t('制約余裕', 'Slack')}
                   </th>
-                  <th scope="col" className="px-3 py-2 text-right">
+                  <th scope="col" className="px-2 py-1.5 sm:px-3 sm:py-2 text-right whitespace-nowrap">
                     {t('乗数', 'Mult.')}
                   </th>
-                  <th scope="col" className="px-3 py-2 text-right">
+                  <th scope="col" className="px-2 py-1.5 sm:px-3 sm:py-2 text-right whitespace-nowrap">
                     {t('積', 'Prod.')}
                   </th>
-                  <th scope="col" className="px-3 py-2 text-center">
+                  <th scope="col" className="px-2 py-1.5 sm:px-3 sm:py-2 text-center whitespace-nowrap">
                     {t('判定', 'Status')}
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--border-subtle)]">
+              <tbody className="[&_tr:not(:last-child)>*]:border-b [&_tr:not(:last-child)>*]:border-[var(--border-subtle)]">
                 {csRows.map((row, idx) => (
                   <tr key={`cs-${idx}`}>
-                    <th scope="row" className="px-3 py-2 text-left font-medium">
+                    <th scope="row" className="px-2 py-1.5 sm:px-3 sm:py-2 text-left font-medium whitespace-nowrap">
                       <MathText text={formatDualTextTokens(row.label)} />
                     </th>
-                    <td className="px-3 py-2 text-right">{formatRational(row.slackValue)}</td>
-                    <td className="px-3 py-2 text-right">{formatRational(row.multiplierValue)}</td>
-                    <td className="px-3 py-2 text-right font-bold">{round3(row.product)}</td>
-                    <td className="px-3 py-2 text-center">
+                    <td className="px-2 py-1.5 sm:px-3 sm:py-2 text-right whitespace-nowrap">{formatRational(row.slackValue)}</td>
+                    <td className="px-2 py-1.5 sm:px-3 sm:py-2 text-right whitespace-nowrap">{formatRational(row.multiplierValue)}</td>
+                    <td className="px-2 py-1.5 sm:px-3 sm:py-2 text-right font-bold whitespace-nowrap">{round3(row.product)}</td>
+                    <td className="px-2 py-1.5 sm:px-3 sm:py-2 text-center whitespace-nowrap">
                       <span
                         className={`inline-block rounded px-1.5 py-0.5 font-semibold ${
                           row.isSatisfied

@@ -104,7 +104,7 @@ export const NlpCh2ConvexSensitivity: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解パート */}
-      <section className="app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section className="app-surface rounded-xl p-3.5 sm:p-5 space-y-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
@@ -117,8 +117,8 @@ export const NlpCh2ConvexSensitivity: React.FC<StandardChapterProps> = ({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm leading-relaxed">
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2 min-w-0">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 text-sm leading-relaxed">
+          <div className="app-surface-subtle rounded-lg p-3 sm:p-4 space-y-2 min-w-0">
             <h3 className="font-bold text-sm">
               {t(
                 '① 狭義凸性と大域的最小点の一意性',
@@ -138,7 +138,7 @@ export const NlpCh2ConvexSensitivity: React.FC<StandardChapterProps> = ({
             </p>
           </div>
 
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2 min-w-0">
+          <div className="app-surface-subtle rounded-lg p-3 sm:p-4 space-y-2 min-w-0">
             <h3 className="font-bold text-sm">
               {t('② 陰関数定理による解の感度', '2. Solution Sensitivity')} <MathFormula math="d\mathbf{x}^*/d\theta" />
             </h3>
@@ -156,7 +156,7 @@ export const NlpCh2ConvexSensitivity: React.FC<StandardChapterProps> = ({
             <MathFormula wrap math={`H(\\mathbf{x}^*;\\theta)\\frac{d\\mathbf{x}^*}{d\\theta} = -\\frac{\\partial \\nabla f}{\\partial\\theta}`} />
           </div>
 
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2 min-w-0">
+          <div className="app-surface-subtle rounded-lg p-3 sm:p-4 space-y-2 min-w-0">
             <h3 className="font-bold text-sm">
               {t('③ 包絡線定理（Envelope Theorem）', '3. Envelope Theorem')}
             </h3>
@@ -197,7 +197,7 @@ export const NlpCh2ConvexSensitivity: React.FC<StandardChapterProps> = ({
 
       {/* 2. 想像パート */}
       <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
+        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-3.5 sm:p-4 space-y-4 shadow-sm">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
             <MathText
               text={t(
@@ -224,7 +224,7 @@ export const NlpCh2ConvexSensitivity: React.FC<StandardChapterProps> = ({
             ))}
           </div>
 
-          <div className="app-surface-subtle rounded-lg p-3 overflow-x-auto space-y-1.5">
+          <div className="app-surface-subtle rounded-lg p-3 min-w-0 space-y-1.5">
             <MathFormula wrap math={model.formulaLatex} />
             <div className="text-xs font-bold text-emerald-700 dark:text-emerald-300">
               {t(

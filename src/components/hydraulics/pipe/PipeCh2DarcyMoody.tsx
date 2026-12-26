@@ -366,21 +366,23 @@ export const PipeCh2DarcyMoody: React.FC<StandardChapterProps> = ({
             <h2 className="text-sm font-semibold">
               {t('途中計算ステップ（コールブルック・ホワイト & ダルシー・ワイズバッハ）', 'Step-by-Step Colebrook–White & Darcy–Weisbach')}
             </h2>
-            <div className="@container grid grid-cols-1 @2xl:grid-cols-2 gap-3 text-sm">
-              <div className="app-surface-subtle rounded-lg p-3 min-w-0">
-                <MathFormula wrap math="\frac{1}{\sqrt{f}} = -2\log_{10}\left(\frac{\varepsilon/D}{3.7} + \frac{2.51}{Re\sqrt{f}}\right)" />
-                <MathFormula wrap math={`v = \\frac{Q}{A} = ${roundTo(res.velocity, 3)}\\text{ m/s},\\quad \\frac{v^2}{2g} = ${roundTo(res.velocityHead, 4)}\\text{ m}`} />
-              </div>
-              <div className="app-surface-subtle rounded-lg p-3 min-w-0">
-                <MathFormula
-                  wrap
-                  math={
-                    res.frictionFactor !== null
-                      ? `h_f = f\\frac{L}{D}\\frac{v^2}{2g} = ${roundTo(res.frictionFactor, 4)}\\times\\frac{${inputs.length}}{${inputs.diameter}}\\times${roundTo(res.velocityHead, 4)} = ${roundTo(res.headLoss, 3)}\\text{ m}`
-                      : 'h_f = 0\\text{ m}'
-                  }
-                />
-                <MathFormula wrap math={`I_f = \\frac{h_f}{L} = ${res.frictionSlope.toFixed(5)}`} />
+            <div className="@container">
+              <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-3 text-sm">
+                <div className="app-surface-subtle rounded-lg p-3 min-w-0">
+                  <MathFormula wrap math="\frac{1}{\sqrt{f}} = -2\log_{10}\left(\frac{\varepsilon/D}{3.7} + \frac{2.51}{Re\sqrt{f}}\right)" />
+                  <MathFormula wrap math={`v = \\frac{Q}{A} = ${roundTo(res.velocity, 3)}\\text{ m/s},\\quad \\frac{v^2}{2g} = ${roundTo(res.velocityHead, 4)}\\text{ m}`} />
+                </div>
+                <div className="app-surface-subtle rounded-lg p-3 min-w-0">
+                  <MathFormula
+                    wrap
+                    math={
+                      res.frictionFactor !== null
+                        ? `h_f = f\\frac{L}{D}\\frac{v^2}{2g} = ${roundTo(res.frictionFactor, 4)}\\times\\frac{${inputs.length}}{${inputs.diameter}}\\times${roundTo(res.velocityHead, 4)} = ${roundTo(res.headLoss, 3)}\\text{ m}`
+                        : 'h_f = 0\\text{ m}'
+                    }
+                  />
+                  <MathFormula wrap math={`I_f = \\frac{h_f}{L} = ${res.frictionSlope.toFixed(5)}`} />
+                </div>
               </div>
             </div>
             <details className="border-t border-[var(--border-subtle)] pt-2 text-xs group">

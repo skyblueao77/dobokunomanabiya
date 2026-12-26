@@ -410,40 +410,42 @@ export const OpenChannelModule: React.FC<StandardUnitModuleProps> = ({
             <h2 className="text-sm font-semibold">
               {t('途中計算ステップ（マニングの公式と流況）', "Step-by-Step Calculation (Manning's Formula & Regime)")}
             </h2>
-            <div className="@container grid grid-cols-1 @2xl:grid-cols-2 gap-3 text-sm">
-              <div className="app-surface-subtle rounded-lg p-3 space-y-1 min-w-0">
-                <h3 className="text-xs font-semibold app-text-muted">
-                  <MathText text={t('1. 断面諸量（$A, P, R$）', '1. Section Properties ($A, P, R$)')} />
-                </h3>
-                <MathFormula
-                  wrap
-                  math={`\\begin{aligned} A &= (B + mh)h \\\\ &= (${inputs.bottomWidth} + ${inputs.sideSlope}\\times${inputs.depth})\\times${inputs.depth} = ${res.area}\\text{ m}^2 \\end{aligned}`}
-                />
-                <MathFormula
-                  wrap
-                  math={`P = B + 2h\\sqrt{1+m^2} = ${res.wettedPerimeter}\\text{ m}`}
-                />
-                <MathFormula
-                  wrap
-                  math={`R = \\frac{A}{P} = ${res.hydraulicRadius}\\text{ m}`}
-                />
-              </div>
-              <div className="app-surface-subtle rounded-lg p-3 space-y-1 min-w-0">
-                <h3 className="text-xs font-semibold app-text-muted">
-                  {t('2. 平均流速・流量・フルード数', '2. Mean Velocity, Discharge & Froude Number')}
-                </h3>
-                <MathFormula
-                  wrap
-                  math={`\\begin{aligned} v &= \\frac{1}{n}R^{2/3}I^{1/2} \\\\ &= \\frac{1}{${inputs.roughness}}(${res.hydraulicRadius})^{2/3}(${inputs.slopeRatio})^{1/2} = ${res.velocity}\\text{ m/s} \\end{aligned}`}
-                />
-                <MathFormula
-                  wrap
-                  math={`Q = A \\cdot v = ${res.discharge}\\text{ m}^3/\\text{s}`}
-                />
-                <MathFormula
-                  wrap
-                  math={`Fr = \\frac{v}{\\sqrt{g(A/T)}} = ${res.froudeNumber}`}
-                />
+            <div className="@container">
+              <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-3 text-sm">
+                <div className="app-surface-subtle rounded-lg p-3 space-y-1 min-w-0">
+                  <h3 className="text-xs font-semibold app-text-muted">
+                    <MathText text={t('1. 断面諸量（$A, P, R$）', '1. Section Properties ($A, P, R$)')} />
+                  </h3>
+                  <MathFormula
+                    wrap
+                    math={`\\begin{aligned} A &= (B + mh)h \\\\ &= (${inputs.bottomWidth} + ${inputs.sideSlope}\\times${inputs.depth})\\times${inputs.depth} = ${res.area}\\text{ m}^2 \\end{aligned}`}
+                  />
+                  <MathFormula
+                    wrap
+                    math={`P = B + 2h\\sqrt{1+m^2} = ${res.wettedPerimeter}\\text{ m}`}
+                  />
+                  <MathFormula
+                    wrap
+                    math={`R = \\frac{A}{P} = ${res.hydraulicRadius}\\text{ m}`}
+                  />
+                </div>
+                <div className="app-surface-subtle rounded-lg p-3 space-y-1 min-w-0">
+                  <h3 className="text-xs font-semibold app-text-muted">
+                    {t('2. 平均流速・流量・フルード数', '2. Mean Velocity, Discharge & Froude Number')}
+                  </h3>
+                  <MathFormula
+                    wrap
+                    math={`\\begin{aligned} v &= \\frac{1}{n}R^{2/3}I^{1/2} \\\\ &= \\frac{1}{${inputs.roughness}}(${res.hydraulicRadius})^{2/3}(${inputs.slopeRatio})^{1/2} = ${res.velocity}\\text{ m/s} \\end{aligned}`}
+                  />
+                  <MathFormula
+                    wrap
+                    math={`Q = A \\cdot v = ${res.discharge}\\text{ m}^3/\\text{s}`}
+                  />
+                  <MathFormula
+                    wrap
+                    math={`Fr = \\frac{v}{\\sqrt{g(A/T)}} = ${res.froudeNumber}`}
+                  />
+                </div>
               </div>
             </div>
           </section>
