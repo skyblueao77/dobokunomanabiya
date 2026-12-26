@@ -106,26 +106,27 @@
       "path": "/en/unit/soil-strain-shear",
       "markdownPath": "/en/unit/soil-strain-shear.md",
       "subjectId": "soil",
-      "title": "Strain & Soil Shear Testing | Doboku no Manabiya",
-      "shortTitle": "Strain Definitions & Soil Shear Behavior (Direct & Triaxial Tests)",
-      "description": "Learn compression-positive normal, volumetric, and shear strains (γ vs γ/2), dilatancy, direct shear, and triaxial tests (CD/CU/UU) with 20 exercises.",
-      "h1": "Soil Mechanics | Strain Definitions & Soil Shear Behavior (Direct & Triaxial)",
-      "lead": "Progress from structural vs. geotechnical strain sign conventions to shear vs. consolidation, dilatancy, direct shear tests (constant normal stress & constant volume), and triaxial effective stress paths.",
+      "title": "Shear, Failure & Stress Paths | Doboku no Manabiya",
+      "shortTitle": "Strain, Soil Shear, Failure Criteria & Stress Paths",
+      "description": "Learn strain definitions, dilatancy, direct/triaxial tests, π-plane failure criteria, TSP/ESP paths, CSL & liquefaction in 6 chapters (30 exercises).",
+      "h1": "Soil Mechanics | Strain, Shear, Failure Criteria & Stress Paths",
+      "lead": "Progress from strain sign conventions to shear vs. consolidation, direct shear and triaxial tests, effective/total and 3D failure criteria (Mohr–Coulomb, Drucker–Prager, Tresca, von Mises), and TSP/ESP stress paths with dilatancy, CSL, and liquefaction across 6 chapters.",
       "keywords": [
         "Strain Definitions",
         "Compression Positive",
-        "Engineering Shear Strain",
         "Dilatancy",
         "Direct Shear Test",
-        "Indirect Shear Test",
-        "Shear Box",
         "Triaxial Compression",
-        "Skempton Parameters",
-        "Effective Stress Path",
+        "Soil Failure Criteria",
+        "3D Failure Surfaces",
+        "Pi Plane",
+        "Stress Paths",
+        "Critical State Line",
+        "Liquefaction",
         "Soil Mechanics"
       ],
       "educationalLevel": "Undergraduate Year 2–3 / Core Unit",
-      "timeRequired": "PT45M",
+      "timeRequired": "PT70M",
       "keyFormulas": [
         {
           "name": "Axial, Volumetric & Engineering/Tensor Shear Strain (Compression +)",
@@ -147,13 +148,29 @@
           "tex": "\\Delta u = B[\\Delta\\sigma_3 + A(\\Delta\\sigma_1 - \\Delta\\sigma_3)]\\quad (\\text{saturated constant }\\sigma_3:\\; A = \\Delta u / \\Delta\\sigma_1)",
           "meaning": "Quantifies undrained dilatancy tendency (contractive A > 0, dilative A < 0) via excess pore water pressure response.",
           "meaningMath": "Quantifies undrained dilatancy tendency (contractive $A > 0$, dilative $A < 0$) via excess pore water pressure response."
+        },
+        {
+          "name": "Triaxial Compression/Extension Failure Slopes & Undrained Strength",
+          "formula": "Mc = 6sinφ′/(3 − sinφ′), Me = 6sinφ′/(3 + sinφ′), τf = cu = qf/2 (φu = 0)",
+          "tex": "M_c = \\frac{6\\sin\\phi'}{3 - \\sin\\phi'},\\quad M_e = \\frac{6\\sin\\phi'}{3 + \\sin\\phi'},\\quad \\tau_f = c_u = \\frac{q_f}{2}\\;(\\phi_u = 0)",
+          "meaning": "Under compression-positive conventions, triaxial compression slope Mc always exceeds extension slope Me, while saturated undrained clay gives a horizontal envelope.",
+          "meaningMath": "Under compression-positive conventions, triaxial compression slope $M_c$ always exceeds extension slope $M_e$, while saturated undrained clay gives a horizontal envelope."
+        },
+        {
+          "name": "TSP/ESP Horizontal Separation & Critical State Line (CSL)",
+          "formula": "p − p′ = u = u₀ + Δu, q = Mp′, CD constant cell pressure: Δq/Δp′ = 3",
+          "tex": "p - p' = u = u_0 + \\Delta u,\\quad q = M p',\\quad \\left.\\frac{\\Delta q}{\\Delta p'}\\right|_{\\text{CD}} = 3",
+          "meaning": "At equal deviator stress q, the horizontal gap between TSP and ESP equals pore water pressure u, and effective paths converge to the CSL.",
+          "meaningMath": "At equal deviator stress $q$, the horizontal gap between TSP and ESP equals pore water pressure $u$, and effective paths converge to the CSL."
         }
       ],
       "learningObjectives": [
         "Distinguish structural tension-positive vs. geotechnical compression-positive strain conventions and γ vs. γ/2",
         "Contrast constant-stress-ratio consolidation with increasing-stress-ratio shear and positive/negative dilatancy",
         "Identify constant-pressure vs. constant-volume direct shear responses and the 3 classic shear-box limitations",
-        "Interpret drained/undrained triaxial tests (UU/CU/CŪ/CD), excess pore pressure Δu, and effective stress paths"
+        "Interpret drained/undrained triaxial tests (UU/CU/CŪ/CD), excess pore pressure Δu, and effective stress paths",
+        "Compare effective-stress (c′, φ′) vs. total-stress (φu = 0) envelopes and the four 3D failure criteria on the π plane",
+        "Analyze TSP/ESP gap u, phase transformation (PTL) turnaround, CSL convergence, and liquefaction mechanics"
       ]
     },
     "mohr-circle": {
@@ -841,6 +858,14 @@
       {
         "question": "How do direct shear box tests and triaxial compression tests differ in practice?",
         "answer": "Direct shear tests are compact and quick for measuring failure along a predetermined plane under constant stress or constant volume, but suffer from area reduction, wall friction, and poor drainage control. Triaxial tests switch cleanly between drained and undrained modes while measuring pore pressure u to obtain reliable effective parameters (c′, φ′) and p′−q stress paths."
+      },
+      {
+        "question": "Why is the Mohr–Coulomb cross-section on the π plane an irregular hexagon?",
+        "answer": "Whenever φ′ > 0, the triaxial compression failure slope Mc = 6sinφ′/(3 − sinφ′) exceeds the triaxial extension slope Me = 6sinφ′/(3 + sinφ′), producing larger compression vertex radii than extension vertex radii."
+      },
+      {
+        "question": "What does the horizontal gap between TSP and ESP on the p′−q plane represent?",
+        "answer": "Because pore water sustains no shear stress, deviator stress q is identical in total and effective terms. Thus the horizontal separation p − p′ at equal q equals pore water pressure u exactly; Δu > 0 bends the ESP left and Δu < 0 bends it right."
       }
     ],
     "mohr-circle": [
@@ -1001,6 +1026,14 @@
       },
       {
         "answerMath": "Direct shear tests are compact and quick for measuring failure along a predetermined plane under constant stress or constant volume, but suffer from area reduction, wall friction, and poor drainage control. Triaxial tests switch cleanly between drained and undrained modes while measuring pore pressure $u$ to obtain reliable effective parameters ($c'$, $\\phi'$) and $p'-q$ stress paths."
+      },
+      {
+        "questionMath": "Why is the Mohr–Coulomb cross-section on the $\\pi$ plane an irregular hexagon?",
+        "answerMath": "Whenever $\\phi' > 0$, the triaxial compression failure slope $M_c = 6\\sin\\phi'/(3 - \\sin\\phi')$ exceeds the triaxial extension slope $M_e = 6\\sin\\phi'/(3 + \\sin\\phi')$, producing larger compression vertex radii than extension vertex radii."
+      },
+      {
+        "questionMath": "What does the horizontal gap between TSP and ESP on the $p'-q$ plane represent?",
+        "answerMath": "Because pore water sustains no shear stress, deviator stress $q$ is identical in total and effective terms. Thus the horizontal separation $p - p'$ at equal $q$ equals pore water pressure $u$ exactly; $\\Delta u > 0$ bends the ESP left and $\\Delta u < 0$ bends it right."
       }
     ],
     "mohr-circle": [

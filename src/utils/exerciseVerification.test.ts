@@ -23,6 +23,10 @@ import { buildSoilShearCh1Exercises } from '../components/soilshear/ch1StrainDef
 import { buildSoilShearCh2Exercises } from '../components/soilshear/ch2ShearAndTestTypesExercises';
 import { buildSoilShearCh3Exercises } from '../components/soilshear/ch3DirectShearExercises';
 import { buildSoilShearCh4Exercises } from '../components/soilshear/ch4TriaxialShearExercises';
+import { buildSoilShearCh5Exercises } from '../components/soilshear/ch5FailureCriteriaExercises';
+import { buildSoilShearCh6Exercises } from '../components/soilshear/ch6StressPathExercises';
+import { evaluateSoilFailureCriteria } from './soilFailurePhysics';
+import { calculateStressPathResponse } from './soilStressPathPhysics';
 import { buildEnergyCh1Exercises } from '../components/structural/energyCh1Exercises';
 import { buildEnergyCh2Exercises } from '../components/structural/energyCh2Exercises';
 import { buildEnergyCh3Exercises } from '../components/structural/energyCh3Exercises';
@@ -257,6 +261,8 @@ const ALL_UNIT_BUILDERS: Record<UnitId, (t: TranslateFn) => Exercise[]> = {
     ...buildSoilShearCh2Exercises(noop, t),
     ...buildSoilShearCh3Exercises(noop, t),
     ...buildSoilShearCh4Exercises(noop, t),
+    ...buildSoilShearCh5Exercises(noop, t),
+    ...buildSoilShearCh6Exercises(noop, t),
   ],
   'mohr-circle': (t) => buildMohrExercises(noop, t),
   'rankine-earth-pressure': (t) => buildRankineExercises(noop, t),
@@ -1607,6 +1613,28 @@ describe('all 17 units exercise integrity, i18n hygiene & solver verification', 
         loadRatio: 1.0,
       }).qFailure
     );
+    const ch5Res = evaluateSoilFailureCriteria({
+      phiPrimeDeg: 30,
+      cPrimeKpa: 0,
+      pPrimeKpa: 150,
+      cuKpa: 48,
+      bParam: 1.0,
+    });
+    verifyNumeric(pr4Shear, 'shear-ch5-q1', ch5Res.me);
+    verifyNumeric(pr4Shear, 'shear-ch5-q2', ch5Res.qfUndrainedKpa / 2);
+    verifyNumeric(pr4Shear, 'shear-ch5-q4', ch5Res.meToMcRatio);
+
+    const ch6CdRes = calculateStressPathResponse({
+      drainage: 'CD',
+      soilState: 'nc-clay',
+      p0PrimeKpa: 100,
+      backPressureKpa: 0,
+      criticalRatioM: 1.2,
+      progress: 1.0,
+    });
+    verifyNumeric(pr4Shear, 'shear-ch6-q1', ch6CdRes.qfCdKpa);
+    verifyNumeric(pr4Shear, 'shear-ch6-q2', 190 - 115);
+    verifyNumeric(pr4Shear, 'shear-ch6-q4', 1.25 * 80);
 
     const pr4Lp = unitExercises['lp-optimization'];
     verifyNumeric(
@@ -1875,7 +1903,7 @@ describe('all 17 units exercise integrity, i18n hygiene & solver verification', 
       (sum, unit) => sum + unit.exerciseIds.length,
       0
     );
-    expect(totalFixedExercises).toBe(224);
+    expect(totalFixedExercises).toBe(234);
     expect(totalFixedExercises).toBeGreaterThanOrEqual(180);
 
     // Exhaustiveness guarantee: every numeric exercise across all 17 units was checked
