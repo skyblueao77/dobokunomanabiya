@@ -177,7 +177,13 @@ test.describe('Responsive layout verification across mobile and desktop', () => 
     await expect(menu).toBeVisible();
     const structuralBtn = menu.getByRole('button', { name: '構造力学' });
     const soilBtn = menu.getByRole('button', { name: '土質力学' });
-    expect((await structuralBtn.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await menu.evaluate((el) =>
+      Promise.allSettled(el.getAnimations({ subtree: true }).map((anim) => anim.finished))
+    );
+    const structuralBtnBox = await structuralBtn.boundingBox();
+    expect(structuralBtnBox).not.toBeNull();
+    // Allow 0.1px for subpixel layout rounding on 2.75rem (44px) minimum touch targets
+    expect(structuralBtnBox!.height).toBeGreaterThanOrEqual(43.9);
     await structuralBtn.click();
     await expect(structuralBtn).toHaveAttribute('aria-expanded', 'true');
     await soilBtn.click();

@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { CheckCircle2, Circle, Filter, Play } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { CheckCircle2, Circle, Filter, Play, RotateCcw } from 'lucide-react';
 import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { CopyShareButton } from '../CopyShareButton';
@@ -12,6 +12,13 @@ import {
   type Exercise,
   type ExerciseDifficulty,
 } from '../../utils/exerciseUtils';
+import {
+  filterExercises,
+  readMissedIdsSnapshotKey,
+  recordExerciseAttempt,
+  subscribeProgressSync,
+  type ExerciseStatusFilter,
+} from '../../utils/exerciseRetry';
 import { mathMarkupToPlain } from '../../utils/mathMarkup';
 import { getSearchParamFromLocation } from '../../utils/router';
 import { type ParametricExerciseTemplate } from '../../utils/parametricEngine';
@@ -47,7 +54,7 @@ interface ChapterExercisePanelProps {
 
 type SubmissionState = { status: 'idle' } | ExerciseFeedbackState;
 
-type ToolbarItemId = 'all' | ExerciseDifficulty | 'unsolved';
+type ToolbarItemId = 'all' | ExerciseDifficulty | 'unsolved' | 'missed';
 
 const DIFFICULTY_ORDER: readonly ExerciseDifficulty[] = ['basic', 'standard', 'exam'];
 
@@ -77,15 +84,50 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
     exId: string;
     state: ExerciseFeedbackState;
     seq: number;
+    clearedMissed?: boolean;
   } | null>(null);
 
   const [difficultyFilter, setDifficultyFilter] = useState<'all' | ExerciseDifficulty>('all');
-  const [unsolvedOnly, setUnsolvedOnly] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<ExerciseStatusFilter>('all');
+  const [sessionRetryState, setSessionRetryState] = useState<{
+    key: string;
+    ids: string[];
+  } | null>(null);
   const [highlightedExId, setHighlightedExId] = useState<string | null>(() => {
     const targetExId = parseSafeExerciseIdParam(getSearchParamFromLocation('ex'));
     return targetExId && exercises.some((item) => item.id === targetExId) ? targetExId : null;
   });
   const [activeToolId, setActiveToolId] = useState<ToolbarItemId>('all');
+
+  const exercisesKey = useMemo(() => exercises.map((ex) => ex.id).join(','), [exercises]);
+
+  const missedSnapshotKey = useSyncExternalStore(
+    subscribeProgressSync,
+    () => readMissedIdsSnapshotKey(exercises),
+    () => ''
+  );
+  const missedIds = useMemo(
+    () => (missedSnapshotKey ? missedSnapshotKey.split(',') : []),
+    [missedSnapshotKey]
+  );
+  const missedIdSet = useMemo(() => new Set(missedIds), [missedIds]);
+  const missedCount = missedIds.length;
+
+  const activeSessionRetryIds = useMemo(
+    () =>
+      statusFilter === 'missed' && sessionRetryState && sessionRetryState.key === exercisesKey
+        ? sessionRetryState.ids
+        : [],
+    [statusFilter, sessionRetryState, exercisesKey]
+  );
+
+  const sessionSolvedIds = useMemo(
+    () =>
+      exercises
+        .filter((ex) => submissions[ex.id]?.status === 'correct')
+        .map((ex) => ex.id),
+    [exercises, submissions]
+  );
 
   const resolvedHighlightedExId =
     highlightedExId && exercises.some((item) => item.id === highlightedExId)
@@ -100,6 +142,7 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
 
   const solvedCount = exercises.filter((ex) => completedIds.includes(ex.id)).length;
   const unsolvedCount = exercises.length - solvedCount;
+  const missedBtnDisabled = missedCount === 0 && statusFilter !== 'missed';
 
   const difficultyCounts = useMemo(() => {
     const counts: Record<ExerciseDifficulty, number> = { basic: 0, standard: 0, exam: 0 };
@@ -115,7 +158,7 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
   );
 
   const toolbarOrder = useMemo<ToolbarItemId[]>(
-    () => ['all', ...presentDifficulties, 'unsolved'],
+    () => ['all', ...presentDifficulties, 'unsolved', 'missed'],
     [presentDifficulties]
   );
 
@@ -143,7 +186,8 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
         return;
       }
       setDifficultyFilter('all');
-      setUnsolvedOnly(false);
+      setStatusFilter('all');
+      setSessionRetryState(null);
       setHighlightedExId(targetExId);
       scrollToExerciseCard(targetExId, forceScroll);
     },
@@ -165,21 +209,26 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
     };
   }, [applyDeepLinkFromUrl, resolvedHighlightedExId, scrollToExerciseCard]);
 
-  const visibleExercises = useMemo(() => {
-    return exercises.filter((ex) => {
-      if (difficultyFilter !== 'all' && ex.difficulty !== difficultyFilter) {
-        return false;
-      }
-      if (
-        unsolvedOnly &&
-        completedIds.includes(ex.id) &&
-        submissions[ex.id]?.status !== 'correct'
-      ) {
-        return false;
-      }
-      return true;
-    });
-  }, [exercises, difficultyFilter, unsolvedOnly, completedIds, submissions]);
+  const visibleExercises = useMemo(
+    () =>
+      filterExercises(exercises, {
+        difficultyFilter,
+        statusFilter,
+        completedIds,
+        missedIds,
+        sessionSolvedIds,
+        sessionRetryIds: activeSessionRetryIds,
+      }),
+    [
+      exercises,
+      difficultyFilter,
+      statusFilter,
+      completedIds,
+      missedIds,
+      sessionSolvedIds,
+      activeSessionRetryIds,
+    ]
+  );
 
   const liveAnnouncement = useMemo(() => {
     if (!lastAnnounced) return '';
@@ -200,8 +249,11 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
             );
       base = mathMarkupToPlain(`${ex.title}: ${msg}`);
     } else if (st.status === 'correct') {
+      const clearedNote = lastAnnounced.clearedMissed
+        ? t(' 要再挑戦リストから解除しました。', ' Removed from retry list.')
+        : '';
       base = mathMarkupToPlain(
-        `${ex.title}: ${t('正解です！', 'Correct!')} (${ex.answerSummary})`
+        `${ex.title}: ${t('正解です！', 'Correct!')} (${ex.answerSummary})${clearedNote}`
       );
     } else if (st.userValueText) {
       base = mathMarkupToPlain(
@@ -253,17 +305,22 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
 
   const handleCheck = (ex: Exercise) => {
     const recordSubmission = (nextState: ExerciseFeedbackState) => {
+      const wasMissed = missedIdSet.has(ex.id);
       setSubmissions((prev) => ({
         ...prev,
         [ex.id]: nextState,
       }));
       if (nextState.status === 'correct') {
+        recordExerciseAttempt(ex.id, 'correct');
         onMarkDone(ex.id);
+      } else if (nextState.status === 'incorrect') {
+        recordExerciseAttempt(ex.id, 'incorrect');
       }
       setLastAnnounced((prev) => ({
         exId: ex.id,
         state: nextState,
         seq: (prev?.seq ?? 0) + 1,
+        clearedMissed: nextState.status === 'correct' && wasMissed,
       }));
     };
 
@@ -296,9 +353,35 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
 
   const resetFilters = () => {
     setDifficultyFilter('all');
-    setUnsolvedOnly(false);
+    setStatusFilter('all');
+    setSessionRetryState(null);
     setActiveToolId('all');
   };
+
+  const handleToggleUnsolved = () => {
+    setStatusFilter((prev) => (prev === 'unsolved' ? 'all' : 'unsolved'));
+    setSessionRetryState(null);
+    setActiveToolId('unsolved');
+  };
+
+  const handleToggleMissed = () => {
+    if (missedBtnDisabled) return;
+    setActiveToolId('missed');
+    if (statusFilter === 'missed') {
+      setStatusFilter('all');
+      setSessionRetryState(null);
+      return;
+    }
+    setStatusFilter('missed');
+    setSessionRetryState({ key: exercisesKey, ids: missedIds });
+  };
+
+  const showRetryClearedBanner =
+    statusFilter === 'missed' && missedCount === 0 && activeSessionRetryIds.length > 0;
+  const showRetryRefilterBanner =
+    statusFilter === 'missed' &&
+    missedCount > 0 &&
+    activeSessionRetryIds.length > missedCount;
 
   return (
     <section className="app-surface rounded-xl shadow-sm overflow-hidden">
@@ -320,7 +403,7 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
         </span>
       </div>
 
-      {/* 難易度・未解答フィルタツールバー */}
+      {/* 難易度・未解答・要再挑戦フィルタツールバー */}
       {exercises.length > 1 && (
         <div className="px-4 py-2.5 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2">
           <div
@@ -329,7 +412,7 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
             aria-label={t('演習問題の絞り込み', 'Filter exercises')}
             onKeyDown={handleToolbarKeyDown}
             {...FOCUSGROUP_TOOLBAR_ATTRS}
-            className="flex flex-wrap items-center gap-1.5"
+            className="flex flex-wrap items-center gap-1.5 min-w-0"
           >
             <span className="inline-flex items-center gap-1 text-xs font-semibold app-text-muted mr-1">
               <Filter className="w-3.5 h-3.5" aria-hidden="true" />
@@ -352,7 +435,7 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                   setDifficultyFilter('all');
                   setActiveToolId('all');
                 }}
-                className={`interactive-btn min-h-8 rounded-md px-2.5 py-1 text-xs font-semibold border cursor-pointer ${
+                className={`interactive-btn min-h-11 sm:min-h-8 rounded-md px-2.5 py-1 text-xs font-semibold border cursor-pointer ${
                   difficultyFilter === 'all'
                     ? 'bg-blue-700 text-white border-blue-700'
                     : 'app-surface'
@@ -374,7 +457,7 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                     setDifficultyFilter(diff);
                     setActiveToolId(diff);
                   }}
-                  className={`interactive-btn min-h-8 rounded-md px-2.5 py-1 text-xs font-semibold border cursor-pointer ${
+                  className={`interactive-btn min-h-11 sm:min-h-8 rounded-md px-2.5 py-1 text-xs font-semibold border cursor-pointer ${
                     difficultyFilter === diff
                       ? 'bg-blue-700 text-white border-blue-700'
                       : 'app-surface'
@@ -388,13 +471,13 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
             <span
               role="separator"
               aria-orientation="vertical"
-              className="h-5 w-px bg-[var(--border-subtle)] mx-1"
+              className="h-5 w-0 border-l border-[var(--border-subtle)] mx-0.5 max-sm:opacity-0 max-sm:mx-0 max-sm:border-0"
             />
 
             <div
               role="group"
               aria-label={t('解答状況フィルタ', 'Completion filter')}
-              className="flex items-center"
+              className="flex flex-wrap items-center gap-1.5"
             >
               <button
                 type="button"
@@ -407,16 +490,43 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                       ? 0
                       : -1
                 }
-                aria-pressed={unsolvedOnly}
-                onClick={() => {
-                  setUnsolvedOnly((prev) => !prev);
-                  setActiveToolId('unsolved');
-                }}
-                className={`interactive-btn min-h-8 rounded-md px-2.5 py-1 text-xs font-semibold border cursor-pointer ${
-                  unsolvedOnly ? 'bg-blue-700 text-white border-blue-700' : 'app-surface'
+                aria-pressed={statusFilter === 'unsolved'}
+                onClick={handleToggleUnsolved}
+                className={`interactive-btn min-h-11 sm:min-h-8 rounded-md px-2.5 py-1 text-xs font-semibold border cursor-pointer ${
+                  statusFilter === 'unsolved'
+                    ? 'bg-blue-700 text-white border-blue-700'
+                    : 'app-surface'
                 }`}
               >
                 {t(`未解答のみ (${unsolvedCount})`, `Unsolved only (${unsolvedCount})`)}
+              </button>
+              <button
+                type="button"
+                data-toolbar-item="true"
+                data-tool-id="missed"
+                tabIndex={
+                  supportsNativeFocusgroup
+                    ? undefined
+                    : resolvedActiveToolId === 'missed'
+                      ? 0
+                      : -1
+                }
+                aria-pressed={statusFilter === 'missed'}
+                aria-disabled={missedBtnDisabled ? 'true' : undefined}
+                onClick={handleToggleMissed}
+                className={`interactive-btn min-h-11 sm:min-h-8 inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-semibold border ${
+                  statusFilter === 'missed'
+                    ? 'bg-rose-700 text-white border-rose-700 cursor-pointer'
+                    : missedBtnDisabled
+                      ? 'app-surface app-text-muted border-dashed cursor-not-allowed'
+                      : 'bg-rose-500/15 text-rose-900 dark:text-rose-200 border-rose-500/35 cursor-pointer'
+                }`}
+              >
+                <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                {t(
+                  `間違えた問題のみ再挑戦 (${missedCount})`,
+                  `Retry missed (${missedCount})`
+                )}
               </button>
             </div>
           </div>
@@ -430,6 +540,48 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
         </div>
       )}
 
+      {showRetryClearedBanner && (
+        <div
+          role="status"
+          className="mx-4 mt-3 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs font-medium text-emerald-900 dark:text-emerald-200 flex flex-wrap items-center justify-between gap-2"
+        >
+          <span>
+            {t(
+              'このセッションで間違えた問題をすべて正解しました！解説を確認したら一覧に戻れます。',
+              'You answered every missed question in this session correctly! Return to the full list when ready.'
+            )}
+          </span>
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="interactive-btn app-surface rounded-md px-3 py-1 text-xs font-semibold cursor-pointer min-h-11 sm:min-h-7 shrink-0"
+          >
+            {t('一覧に戻る', 'Show all')}
+          </button>
+        </div>
+      )}
+
+      {showRetryRefilterBanner && (
+        <div
+          role="status"
+          className="mx-4 mt-3 rounded-lg border border-[var(--border-subtle)] app-surface-subtle px-3 py-2 text-xs flex flex-wrap items-center justify-between gap-2"
+        >
+          <span className="app-text-muted">
+            {t(
+              `残りの要再挑戦: ${missedCount}問（正解済みカードは解説確認のためそのまま表示中）`,
+              `Remaining to retry: ${missedCount} (newly solved cards stay visible for review)`
+            )}
+          </span>
+          <button
+            type="button"
+            onClick={() => setSessionRetryState({ key: exercisesKey, ids: missedIds })}
+            className="interactive-btn app-surface rounded-md px-3 py-1 text-xs font-semibold cursor-pointer min-h-11 sm:min-h-7 shrink-0"
+          >
+            {t('残りだけ再表示', 'Show remaining only')}
+          </button>
+        </div>
+      )}
+
       {/* スクリーンリーダー向け単一 polite live region */}
       <div aria-live="polite" className="visually-hidden">
         {liveAnnouncement}
@@ -438,15 +590,20 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
       {visibleExercises.length === 0 ? (
         <div className="p-6 text-center space-y-3">
           <p className="text-sm app-text-muted">
-            {t(
-              '選択中の条件に一致する演習問題はありません。',
-              'No exercises match the selected filters.'
-            )}
+            {statusFilter === 'missed'
+              ? t(
+                  '現在、不正解のまま残っている問題はありません。',
+                  'No missed exercises need retry right now.'
+                )
+              : t(
+                  '選択中の条件に一致する演習問題はありません。',
+                  'No exercises match the selected filters.'
+                )}
           </p>
           <button
             type="button"
             onClick={resetFilters}
-            className="interactive-btn app-surface rounded-lg px-3.5 py-1.5 text-xs font-semibold cursor-pointer min-h-8"
+            className="interactive-btn app-surface rounded-lg px-3.5 py-1.5 text-xs font-semibold cursor-pointer min-h-11 sm:min-h-8"
           >
             {t('フィルタをリセット', 'Reset filters')}
           </button>
@@ -455,6 +612,7 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
         <div className="divide-y divide-[var(--border-subtle)]">
           {visibleExercises.map((ex) => {
             const isDone = completedIds.includes(ex.id);
+            const isMissed = missedIdSet.has(ex.id);
             const sub = submissions[ex.id] ?? { status: 'idle' as const };
             const hintOpen = !!openHints[ex.id];
             const stepsOpen = !!openSteps[ex.id];
@@ -491,6 +649,12 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                     {ex.intentTag && (
                       <span className="inline-block app-surface-subtle rounded-md px-2 py-0.5 text-xs font-medium">
                         {formatExerciseIntentTag(ex.intentTag, locale)}
+                      </span>
+                    )}
+                    {isMissed && (
+                      <span className="inline-flex items-center gap-1 rounded-md bg-rose-500/15 px-2 py-0.5 text-xs font-semibold text-rose-900 dark:text-rose-200 border border-rose-500/35">
+                        <RotateCcw className="w-3 h-3 shrink-0" aria-hidden="true" />
+                        {t('要再挑戦', 'Needs Retry')}
                       </span>
                     )}
                   </div>

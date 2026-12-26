@@ -168,7 +168,7 @@ export const LpCh2Simplex: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解パート */}
-      <section className="app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section className="app-surface rounded-xl p-3.5 sm:p-5 space-y-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
@@ -181,8 +181,8 @@ export const LpCh2Simplex: React.FC<StandardChapterProps> = ({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm leading-relaxed">
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 text-sm leading-relaxed">
+          <div className="app-surface-subtle rounded-lg p-3 sm:p-4 space-y-2 min-w-0">
             <h3 className="font-bold text-sm">
               {t('① 等式標準形への変換', '1. Standard Equality Form')}
             </h3>
@@ -199,7 +199,7 @@ export const LpCh2Simplex: React.FC<StandardChapterProps> = ({
             </p>
           </div>
 
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2">
+          <div className="app-surface-subtle rounded-lg p-3 sm:p-4 space-y-2 min-w-0">
             <h3 className="font-bold text-sm">
               {t('② ピボット選択（最小比テストの注意点）', '2. Pivot Selection & Minimum-Ratio Test')}
             </h3>
@@ -227,7 +227,7 @@ export const LpCh2Simplex: React.FC<StandardChapterProps> = ({
             </ul>
           </div>
 
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2">
+          <div className="app-surface-subtle rounded-lg p-3 sm:p-4 space-y-2 min-w-0">
             <h3 className="font-bold text-sm">
               {t('③ ピボット掃き出し法と退化・複数解', '3. Pivoting, Alternative Optima & Degeneracy')}
             </h3>
@@ -247,7 +247,7 @@ export const LpCh2Simplex: React.FC<StandardChapterProps> = ({
       </section>
 
       {/* 2A. ピボット掃き出し法ステッパー */}
-      <section className="app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section className="app-surface rounded-xl p-3.5 sm:p-5 space-y-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <div>
             <h2 className="text-sm sm:text-base font-bold">
@@ -294,7 +294,7 @@ export const LpCh2Simplex: React.FC<StandardChapterProps> = ({
         </div>
 
         <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-          <div className="lg:col-span-4 app-surface-subtle rounded-lg p-3 overflow-x-auto overscroll-x-contain">
+          <div className="lg:col-span-4 app-surface-subtle rounded-lg p-3 min-w-0">
             <MathFormula
               block
               math={`\\begin{pmatrix} 2 & 0 & 1 \\\\ 0 & 4 & 0 \\\\ 1 & 2 & 0 \\end{pmatrix}\\begin{pmatrix} x_1 \\\\ x_2 \\\\ x_3 \\end{pmatrix} = \\begin{pmatrix} 11 \\\\ 12 \\\\ 9 \\end{pmatrix}`}
@@ -310,34 +310,34 @@ export const LpCh2Simplex: React.FC<StandardChapterProps> = ({
             tabIndex={0}
             role="region"
             aria-label={t('ガウス・ジョルダン法 拡大係数行列', 'Gauss-Jordan Augmented Matrix')}
-            className="lg:col-span-8 overflow-x-auto overscroll-x-contain rounded-lg border border-[var(--border-subtle)]"
+            className="lg:col-span-8 min-w-0 matrix-table-scroll rounded-lg border border-[var(--border-subtle)]"
           >
-            <table className="w-full border-collapse text-xs font-mono-num">
+            <table className="w-full border-separate border-spacing-0 text-xs font-mono-num">
               <thead>
-                <tr className="app-surface-subtle border-b border-[var(--border-subtle)]">
-                  <th scope="col" className="px-3 py-2 text-left">
+                <tr className="app-surface-subtle [&_th]:border-b [&_th]:border-[var(--border-subtle)]">
+                  <th scope="col" className="px-2 py-1.5 sm:px-3 sm:py-2 text-left whitespace-nowrap">
                     {t('対応する変数', 'Mapped Variable')}
                   </th>
-                  <th scope="col" className="px-3 py-2 text-right">
+                  <th scope="col" className="px-2 py-1.5 sm:px-3 sm:py-2 text-right whitespace-nowrap">
                     <MathFormula math="x_1" />
                   </th>
-                  <th scope="col" className="px-3 py-2 text-right">
+                  <th scope="col" className="px-2 py-1.5 sm:px-3 sm:py-2 text-right whitespace-nowrap">
                     <MathFormula math="x_2" />
                   </th>
-                  <th scope="col" className="px-3 py-2 text-right">
+                  <th scope="col" className="px-2 py-1.5 sm:px-3 sm:py-2 text-right whitespace-nowrap">
                     <MathFormula math="x_3" />
                   </th>
-                  <th scope="col" className="px-3 py-2 text-right border-l border-[var(--border-subtle)]">
+                  <th scope="col" className="px-2 py-1.5 sm:px-3 sm:py-2 text-right border-l border-[var(--border-subtle)] whitespace-nowrap">
                     <MathText text={t('右辺 $b$', 'RHS $b$')} />
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[var(--border-subtle)]">
+              <tbody className="[&_tr:not(:last-child)>*]:border-b [&_tr:not(:last-child)>*]:border-[var(--border-subtle)]">
                 {currentGj.matrix.map((row, rIdx) => {
                   const mapped = currentGj.rowVarMapping[rIdx];
                   return (
                     <tr key={`gj-r-${rIdx}`}>
-                      <th scope="row" className="px-3 py-2 text-left font-bold">
+                      <th scope="row" className="px-2 py-1.5 sm:px-3 sm:py-2 text-left font-bold whitespace-nowrap">
                         {mapped !== null ? (
                           <span className="text-emerald-700 dark:text-emerald-300">
                             <MathFormula math={`x_{${mapped + 1}} = ${formatRationalLatex(row[3])}`} />
@@ -356,7 +356,7 @@ export const LpCh2Simplex: React.FC<StandardChapterProps> = ({
                         return (
                           <td
                             key={`gj-${rIdx}-${cIdx}`}
-                            className={`px-3 py-2 text-right ${
+                            className={`px-2 py-1.5 sm:px-3 sm:py-2 text-right whitespace-nowrap ${
                               isNextPivot
                                 ? 'bg-amber-500/25 font-bold ring-2 ring-inset ring-amber-600 dark:ring-amber-400'
                                 : isJustApplied
@@ -368,7 +368,7 @@ export const LpCh2Simplex: React.FC<StandardChapterProps> = ({
                           </td>
                         );
                       })}
-                      <td className="px-3 py-2 text-right font-semibold border-l border-[var(--border-subtle)]">
+                      <td className="px-2 py-1.5 sm:px-3 sm:py-2 text-right font-semibold border-l border-[var(--border-subtle)] whitespace-nowrap">
                         {formatRational(row[3])}
                       </td>
                     </tr>
@@ -381,7 +381,7 @@ export const LpCh2Simplex: React.FC<StandardChapterProps> = ({
       </section>
 
       {/* 2B. インタラクティブ・シンプレックスタブロー */}
-      <section className="app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section className="app-surface rounded-xl p-3.5 sm:p-5 space-y-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-sm sm:text-base font-bold">
             {t('2B. 想像：シンプレックスタブロー・ステップ実行器', '2B. Imagine: Simplex Tableau Stepper')}
@@ -417,13 +417,13 @@ export const LpCh2Simplex: React.FC<StandardChapterProps> = ({
 
         <div className="@container">
           <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-3">
-            <div className="app-surface-subtle rounded-lg p-3 overflow-x-auto">
+            <div className="app-surface-subtle rounded-lg p-3 min-w-0">
               <div className="text-xs font-bold mb-1">
                 {t('元の線形計画問題', 'Original Linear Program')}
               </div>
               <MathFormula wrap math={preset.primalLatex} />
             </div>
-            <div className="app-surface-subtle rounded-lg p-3 overflow-x-auto">
+            <div className="app-surface-subtle rounded-lg p-3 min-w-0">
               <div className="text-xs font-bold mb-1">
                 {t('スラック変数等を導入した等式標準形', 'Standard Equality Form (with Slack Vars)')}
               </div>

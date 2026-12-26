@@ -155,7 +155,7 @@ export const LpCh4Sensitivity: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解パート */}
-      <section className="app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section className="app-surface rounded-xl p-3.5 sm:p-5 space-y-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t('1. 理解：条件変化に対する最適解の追跡（感度分析）', '1. Understand: Tracking Optimal Solutions under Perturbations (Sensitivity Analysis)')}
@@ -166,8 +166,8 @@ export const LpCh4Sensitivity: React.FC<StandardChapterProps> = ({
         </div>
 
         <div className="@container">
-          <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4 text-sm leading-relaxed">
-            <div className="app-surface-subtle rounded-lg p-4 space-y-2">
+          <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-3 sm:gap-4 text-sm leading-relaxed">
+            <div className="app-surface-subtle rounded-lg p-3 sm:p-4 space-y-2 min-w-0">
               <h3 className="font-bold text-sm">
                 <MathText
                   text={t(
@@ -193,7 +193,7 @@ export const LpCh4Sensitivity: React.FC<StandardChapterProps> = ({
               />
             </div>
 
-            <div className="app-surface-subtle rounded-lg p-4 space-y-2">
+            <div className="app-surface-subtle rounded-lg p-3 sm:p-4 space-y-2 min-w-0">
               <h3 className="font-bold text-sm">
                 <MathText
                   text={t(
@@ -227,12 +227,12 @@ export const LpCh4Sensitivity: React.FC<StandardChapterProps> = ({
 
       {/* 2. 想像パート */}
       <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
+        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-3.5 sm:p-4 space-y-4 shadow-sm">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
             {t('2. 想像：パラメータ摂動シミュレーター', '2. Imagine: Parameter Perturbation Simulator')}
           </h2>
 
-          <div className="app-surface-subtle rounded-lg p-3 overflow-x-auto text-xs">
+          <div className="app-surface-subtle rounded-lg p-3 min-w-0 text-xs">
             <div className="font-bold mb-1">
               <MathText
                 text={t(
@@ -477,7 +477,7 @@ export const LpCh4Sensitivity: React.FC<StandardChapterProps> = ({
           </div>
 
           {/* 更新後タブロー */}
-          <div className="app-surface rounded-xl p-4 shadow-sm space-y-2.5">
+          <div className="app-surface rounded-xl p-3.5 sm:p-4 shadow-sm space-y-2.5">
             <h3 className="text-xs font-bold app-text-muted">
               {t(
                 '摂動適用後のタブロー（負になった基底値・被約費用は赤で警告表示）',

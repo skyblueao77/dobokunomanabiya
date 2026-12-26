@@ -290,21 +290,23 @@ export const FluidCh3HagenPoiseuille: React.FC<StandardChapterProps> = ({
             <h2 className="text-sm font-semibold">
               {t('途中式（ハーゲン・ポアズイユの法則と f = 64/Re）', 'Step-by-Step Hagen–Poiseuille Equations')}
             </h2>
-            <div className="@container grid grid-cols-1 @2xl:grid-cols-2 gap-3 text-sm">
-              <div className="app-surface-subtle rounded-lg p-3 min-w-0">
-                <MathFormula wrap math="u(r) = \frac{\Delta p}{4\mu L}(R^2 - r^2) = u_{\max}\left(1 - \frac{r^2}{R^2}\right)" />
-                <MathFormula wrap math={`Q = \\frac{\\pi D^4 \\Delta p}{128\\mu L} = ${roundTo(res.discharge * 1e6, 2)}\\text{ mL/s}`} />
-              </div>
-              <div className="app-surface-subtle rounded-lg p-3 min-w-0">
-                <MathFormula wrap math={`h_f = \\frac{\\Delta p}{\\rho g} = ${roundTo(res.headLoss, 4)}\\text{ m}\\ (g=9.80665)`} />
-                <MathFormula
-                  wrap
-                  math={
-                    res.frictionFactor !== null
-                      ? `f = \\frac{64}{Re} = \\frac{64}{${Math.round(res.reynoldsNumber)}} = ${roundTo(res.frictionFactor, 4)}`
-                      : 'f = \\frac{64}{Re}\\ (Re > 0)'
-                  }
-                />
+            <div className="@container">
+              <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-3 text-sm">
+                <div className="app-surface-subtle rounded-lg p-3 min-w-0">
+                  <MathFormula wrap math="u(r) = \frac{\Delta p}{4\mu L}(R^2 - r^2) = u_{\max}\left(1 - \frac{r^2}{R^2}\right)" />
+                  <MathFormula wrap math={`Q = \\frac{\\pi D^4 \\Delta p}{128\\mu L} = ${roundTo(res.discharge * 1e6, 2)}\\text{ mL/s}`} />
+                </div>
+                <div className="app-surface-subtle rounded-lg p-3 min-w-0">
+                  <MathFormula wrap math={`h_f = \\frac{\\Delta p}{\\rho g} = ${roundTo(res.headLoss, 4)}\\text{ m}\\ (g=9.80665)`} />
+                  <MathFormula
+                    wrap
+                    math={
+                      res.frictionFactor !== null
+                        ? `f = \\frac{64}{Re} = \\frac{64}{${Math.round(res.reynoldsNumber)}} = ${roundTo(res.frictionFactor, 4)}`
+                        : 'f = \\frac{64}{Re}\\ (Re > 0)'
+                    }
+                  />
+                </div>
               </div>
             </div>
           </section>

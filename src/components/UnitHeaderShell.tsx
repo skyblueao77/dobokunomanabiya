@@ -13,6 +13,7 @@ import { useI18n } from '../utils/i18n';
 import type { FeedbackContext } from '../utils/feedback';
 import { CopyShareButton } from './CopyShareButton';
 import { PhraseText } from './PhraseText';
+import { UnitAssumptionsCard } from './UnitAssumptionsCard';
 
 interface UnitHeaderShellProps {
   unitId: UnitId;
@@ -52,10 +53,11 @@ export const UnitHeaderShell: React.FC<UnitHeaderShellProps> = ({
   const { locale, t } = useI18n();
 
   return (
-    <header
-      data-subject-theme={subjectTheme}
-      className="app-surface rounded-xl p-3 sm:px-4 sm:py-3 border-t-4 border-t-[var(--subj-accent)] flex flex-col lg:flex-row lg:items-center justify-between gap-2 sm:gap-3 shadow-sm"
-    >
+    <div className="space-y-2">
+      <header
+        data-subject-theme={subjectTheme}
+        className="app-surface rounded-xl p-3 sm:px-4 sm:py-3 border-t-4 border-t-[var(--subj-accent)] flex flex-col lg:flex-row lg:items-center justify-between gap-2 sm:gap-3 shadow-sm"
+      >
       <div className="space-y-0.5 sm:space-y-1 flex-1 min-w-0">
         <div className="flex flex-wrap items-center gap-2 no-print">
           <a
@@ -143,6 +145,8 @@ export const UnitHeaderShell: React.FC<UnitHeaderShellProps> = ({
             : t('この単元を完了にする', 'Mark Complete')}
         </button>
       </div>
-    </header>
+      </header>
+      <UnitAssumptionsCard unitId={unitId} subjectTheme={subjectTheme} />
+    </div>
   );
 };
