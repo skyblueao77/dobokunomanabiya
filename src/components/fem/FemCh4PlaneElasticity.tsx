@@ -139,7 +139,7 @@ export const FemCh4PlaneElasticity: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解パート */}
-      <section className="@container app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section className="@container app-surface rounded-xl p-3.5 sm:p-5 space-y-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
@@ -152,8 +152,8 @@ export const FemCh4PlaneElasticity: React.FC<StandardChapterProps> = ({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4 text-sm leading-relaxed">
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2 min-w-0">
+        <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-3 sm:gap-4 text-sm leading-relaxed">
+          <div className="app-surface-subtle rounded-lg p-3 sm:p-4 space-y-2 min-w-0">
             <h3 className="font-bold text-sm">
               {t('① 定ひずみ三角形要素 (CST: 3節点6自由度)', '1. Constant Strain Triangle (CST: 3 Nodes, 6 DOFs)')}
             </h3>
@@ -182,7 +182,7 @@ export const FemCh4PlaneElasticity: React.FC<StandardChapterProps> = ({
             />
           </div>
 
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2 min-w-0">
+          <div className="app-surface-subtle rounded-lg p-3 sm:p-4 space-y-2 min-w-0">
             <h3 className="font-bold text-sm">
               {t('② 構成則行列 D（平面応力 vs 平面ひずみ）', '2. Constitutive Matrix D (Plane Stress vs Plane Strain)')}
             </h3>
@@ -243,7 +243,7 @@ export const FemCh4PlaneElasticity: React.FC<StandardChapterProps> = ({
       </section>
 
       {/* 2. 想像パート */}
-      <section className="app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section className="app-surface rounded-xl p-3.5 sm:p-5 space-y-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
           <div>
             <h2 className="text-base sm:text-lg font-bold">

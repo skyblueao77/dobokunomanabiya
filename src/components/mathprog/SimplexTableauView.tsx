@@ -41,19 +41,19 @@ export const SimplexTableauView: React.FC<SimplexTableauViewProps> = ({
       tabIndex={0}
       role="region"
       aria-label={caption ?? t('シンプレックス・タブロー', 'Simplex Tableau')}
-      className="overflow-x-auto overscroll-x-contain rounded-lg border border-[var(--border-subtle)]"
+      className="matrix-table-scroll rounded-lg border border-[var(--border-subtle)]"
     >
-      <table className="w-full border-collapse text-xs font-mono-num">
+      <table className="w-full border-separate border-spacing-0 text-xs font-mono-num">
         {caption && <caption className="sr-only">{caption}</caption>}
         <thead>
-          <tr className="app-surface-subtle border-b border-[var(--border-subtle)]">
-            <th scope="col" className="px-2.5 py-2 text-left font-bold whitespace-nowrap">
+          <tr className="app-surface-subtle [&_th]:border-b [&_th]:border-[var(--border-subtle)]">
+            <th scope="col" className="px-2 py-1.5 sm:px-2.5 sm:py-2 text-left font-bold whitespace-nowrap">
               {t('基底変数', 'Basic Var.')}
             </th>
-            <th scope="col" className="px-2.5 py-2 text-right font-bold whitespace-nowrap">
+            <th scope="col" className="px-2 py-1.5 sm:px-2.5 sm:py-2 text-right font-bold whitespace-nowrap">
               {t('基底変数の値', 'RHS Value')}
             </th>
-            <th scope="col" className="px-2 py-2 text-center font-bold">
+            <th scope="col" className="px-1.5 py-1.5 sm:px-2 sm:py-2 text-center font-bold">
               <MathFormula math="z" />
             </th>
             {step.varNames.map((name, colIdx) => {
@@ -63,7 +63,7 @@ export const SimplexTableauView: React.FC<SimplexTableauViewProps> = ({
                 <th
                   key={`${name}-${colIdx}`}
                   scope="col"
-                  className={`px-2.5 py-2 text-right font-bold whitespace-nowrap ${
+                  className={`px-2 py-1.5 sm:px-2.5 sm:py-2 text-right font-bold whitespace-nowrap ${
                     isEntering
                       ? 'bg-blue-500/20 text-blue-700 dark:text-blue-300'
                       : isSpecCol
@@ -76,21 +76,21 @@ export const SimplexTableauView: React.FC<SimplexTableauViewProps> = ({
               );
             })}
             {highlightPivot && (
-              <th scope="col" className="px-2.5 py-2 text-right font-bold whitespace-nowrap">
+              <th scope="col" className="px-2 py-1.5 sm:px-2.5 sm:py-2 text-right font-bold whitespace-nowrap">
                 <MathText text={t('最小比 ($b/a$)', 'Min Ratio ($b/a$)')} />
               </th>
             )}
           </tr>
         </thead>
-        <tbody className="divide-y divide-[var(--border-subtle)]">
+        <tbody className="[&_tr:not(:last-child)>*]:border-b [&_tr:not(:last-child)>*]:border-[var(--border-subtle)]">
           {/* z 行 */}
-          <tr className="bg-[var(--surface-subtle)]/50 font-semibold">
-            <th scope="row" className="px-2.5 py-2 text-left">
+          <tr className="is-sticky-subtle bg-[var(--surface-subtle)]/50 font-semibold">
+            <th scope="row" className="px-2 py-1.5 sm:px-2.5 sm:py-2 text-left whitespace-nowrap">
               <MathFormula math="z" />
               {step.phase === 1 ? t(' (第1段階)', ' (Phase I)') : ''}
             </th>
-            <td className="px-2.5 py-2 text-right">{formatRational(zVal)}</td>
-            <td className="px-2 py-2 text-center">1</td>
+            <td className="px-2 py-1.5 sm:px-2.5 sm:py-2 text-right whitespace-nowrap">{formatRational(zVal)}</td>
+            <td className="px-1.5 py-1.5 sm:px-2 sm:py-2 text-center">1</td>
             {zRow.map((val, colIdx) => {
               const isEntering = highlightPivot && step.enteringCol === colIdx;
               const isSpecCol = highlightSet.has(colIdx);
@@ -98,7 +98,7 @@ export const SimplexTableauView: React.FC<SimplexTableauViewProps> = ({
               return (
                 <td
                   key={`z-${colIdx}`}
-                  className={`px-2.5 py-2 text-right ${
+                  className={`px-2 py-1.5 sm:px-2.5 sm:py-2 text-right whitespace-nowrap ${
                     isNegAlert
                       ? 'bg-red-500/20 text-red-700 dark:text-red-300 font-bold'
                       : isEntering
@@ -113,7 +113,7 @@ export const SimplexTableauView: React.FC<SimplexTableauViewProps> = ({
               );
             })}
             {highlightPivot && (
-              <td className="px-2.5 py-2 text-right app-text-muted">—</td>
+              <td className="px-2 py-1.5 sm:px-2.5 sm:py-2 text-right app-text-muted">—</td>
             )}
           </tr>
 
@@ -129,13 +129,13 @@ export const SimplexTableauView: React.FC<SimplexTableauViewProps> = ({
             return (
               <tr
                 key={`row-${rIdx}`}
-                className={isLeaving ? 'bg-amber-500/10' : ''}
+                className={isLeaving ? 'is-sticky-leaving bg-amber-500/10' : ''}
               >
-                <th scope="row" className="px-2.5 py-2 text-left font-bold">
+                <th scope="row" className="px-2 py-1.5 sm:px-2.5 sm:py-2 text-left font-bold whitespace-nowrap">
                   <MathFormula math={formatVarTex(bName)} />
                 </th>
                 <td
-                  className={`px-2.5 py-2 text-right font-semibold ${
+                  className={`px-2 py-1.5 sm:px-2.5 sm:py-2 text-right font-semibold whitespace-nowrap ${
                     isRhsNeg
                       ? 'bg-red-500/20 text-red-700 dark:text-red-300 font-bold'
                       : ''
@@ -143,7 +143,7 @@ export const SimplexTableauView: React.FC<SimplexTableauViewProps> = ({
                 >
                   {formatRational(rhsVal)}
                 </td>
-                <td className="px-2 py-2 text-center app-text-muted">0</td>
+                <td className="px-1.5 py-1.5 sm:px-2 sm:py-2 text-center app-text-muted">0</td>
                 {row.map((val, colIdx) => {
                   const isEntering = highlightPivot && step.enteringCol === colIdx;
                   const isPivotCell = isEntering && isLeaving;
@@ -151,7 +151,7 @@ export const SimplexTableauView: React.FC<SimplexTableauViewProps> = ({
                   return (
                     <td
                       key={`r-${rIdx}-c-${colIdx}`}
-                      className={`px-2.5 py-2 text-right ${
+                      className={`px-2 py-1.5 sm:px-2.5 sm:py-2 text-right whitespace-nowrap ${
                         isPivotCell
                           ? 'bg-amber-500/30 font-bold ring-2 ring-inset ring-amber-600 dark:ring-amber-400'
                           : isEntering
@@ -166,7 +166,7 @@ export const SimplexTableauView: React.FC<SimplexTableauViewProps> = ({
                   );
                 })}
                 {highlightPivot && (
-                  <td className="px-2.5 py-2 text-right whitespace-nowrap">
+                  <td className="px-2 py-1.5 sm:px-2.5 sm:py-2 text-right whitespace-nowrap">
                     {step.enteringCol === null ? (
                       <span className="app-text-muted">—</span>
                     ) : ratioVal === null ? (

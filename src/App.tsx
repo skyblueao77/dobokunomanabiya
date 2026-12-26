@@ -26,6 +26,7 @@ import {
   DEFAULT_PROGRESS,
   PROGRESS_KEY_V1,
   PROGRESS_KEY_V2,
+  PROGRESS_SYNC_EVENT,
   applyExerciseProgressUpdate,
   applyThemePreference,
   getThemePreference,
@@ -262,7 +263,7 @@ export function App({ initialLocation }: AppProps = {}) {
       .catch(() => {});
   }, [route, selectedSubject, locale, initialParsed.legacyHashRedirectPath]);
 
-  // Cross-tab sync for color-scheme override and study progress
+  // Cross-tab & same-tab sync for color-scheme override and study progress
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
       if (e.key === 'color-scheme' || e.key === null) {
@@ -274,8 +275,15 @@ export function App({ initialLocation }: AppProps = {}) {
         setProgressState({ value: loadStudyProgress(), source: 'sync' });
       }
     };
+    const onProgressSync = () => {
+      setProgressState({ value: loadStudyProgress(), source: 'sync' });
+    };
     window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
+    window.addEventListener(PROGRESS_SYNC_EVENT, onProgressSync);
+    return () => {
+      window.removeEventListener('storage', onStorage);
+      window.removeEventListener(PROGRESS_SYNC_EVENT, onProgressSync);
+    };
   }, []);
 
   const updateProgress = (updater: (current: StudyProgress) => StudyProgress) => {

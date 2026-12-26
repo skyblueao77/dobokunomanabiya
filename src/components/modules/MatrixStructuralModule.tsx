@@ -655,30 +655,30 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
                   tabIndex={0}
                   role="region"
                   aria-label={t('全体剛性行列 K の組み立て表', 'Assembled global stiffness matrix K table')}
-                  className="table-scroll-region rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)]"
+                  className="table-scroll-region matrix-table-scroll rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)]"
                 >
-                  <table className="w-full text-center text-xs font-mono-num">
-                    <thead className="app-surface-subtle border-b border-[var(--border-subtle)]">
+                  <table className="w-full border-separate border-spacing-0 text-center text-xs font-mono-num">
+                    <thead className="app-surface-subtle [&_th]:border-b [&_th]:border-[var(--border-subtle)]">
                       <tr>
-                        <th className="px-1.5 sm:px-3 py-1.5 sm:py-2 text-left">DOF</th>
-                        <th className="px-1.5 sm:px-3 py-1.5 sm:py-2"><MathFormula math="u_1=0" /></th>
-                        <th className="px-1.5 sm:px-3 py-1.5 sm:py-2"><MathFormula math="u_2" /></th>
-                        <th className="px-1.5 sm:px-3 py-1.5 sm:py-2"><MathFormula math="u_3" /></th>
-                        <th className="px-1.5 sm:px-3 py-1.5 sm:py-2"><MathFormula math="\mathbf{f}" /> (kN)</th>
+                        <th className="px-1.5 sm:px-3 py-1.5 sm:py-2 text-left whitespace-nowrap">DOF</th>
+                        <th className="px-1.5 sm:px-3 py-1.5 sm:py-2 whitespace-nowrap"><MathFormula math="u_1=0" /></th>
+                        <th className="px-1.5 sm:px-3 py-1.5 sm:py-2 whitespace-nowrap"><MathFormula math="u_2" /></th>
+                        <th className="px-1.5 sm:px-3 py-1.5 sm:py-2 whitespace-nowrap"><MathFormula math="u_3" /></th>
+                        <th className="px-1.5 sm:px-3 py-1.5 sm:py-2 whitespace-nowrap"><MathFormula math="\mathbf{f}" /> (kN)</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[var(--border-subtle)]">
+                    <tbody className="[&_tr:not(:last-child)>*]:border-b [&_tr:not(:last-child)>*]:border-[var(--border-subtle)]">
                       {springRes.globalK.map((row, r) => (
-                        <tr key={r} className={r === 0 ? 'app-surface-subtle' : ''}>
-                          <th scope="row" className="px-1.5 sm:px-3 py-1.5 sm:py-2 text-left font-semibold">
+                        <tr key={r} className={r === 0 ? 'is-sticky-subtle app-surface-subtle' : ''}>
+                          <th scope="row" className="px-1.5 sm:px-3 py-1.5 sm:py-2 text-left font-semibold whitespace-nowrap">
                             <MathFormula math={r === 0 ? '1\\;(u_1=0)' : String(r + 1)} />
                           </th>
                           {row.map((val, c) => (
-                            <td key={c} className={`px-1.5 sm:px-3 py-1.5 sm:py-2 ${cellHighlightClass(springRes.contributions[r][c])}`}>
+                            <td key={c} className={`px-1.5 sm:px-3 py-1.5 sm:py-2 whitespace-nowrap ${cellHighlightClass(springRes.contributions[r][c])}`}>
                               {round2(val)}
                             </td>
                           ))}
-                          <td className="px-1.5 sm:px-3 py-1.5 sm:py-2 font-semibold">
+                          <td className="px-1.5 sm:px-3 py-1.5 sm:py-2 font-semibold whitespace-nowrap">
                             {r === 0 ? round2(springRes.reactionR1) : r === 1 ? springRes.f2 : springRes.f3}
                           </td>
                         </tr>
@@ -703,29 +703,29 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
                   tabIndex={0}
                   role="region"
                   aria-label={t('トラス縮小剛性行列 K_ff', 'Reduced truss stiffness matrix K_ff')}
-                  className="table-scroll-region rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)]"
+                  className="table-scroll-region matrix-table-scroll rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)]"
                 >
-                  <table className="w-full text-center text-xs font-mono-num">
-                    <thead className="app-surface-subtle border-b border-[var(--border-subtle)]">
+                  <table className="w-full border-separate border-spacing-0 text-center text-xs font-mono-num">
+                    <thead className="app-surface-subtle [&_th]:border-b [&_th]:border-[var(--border-subtle)]">
                       <tr>
-                        <th className="px-1.5 sm:px-3 py-1.5 sm:py-2 text-left">DOF</th>
-                        <th className="px-1.5 sm:px-3 py-1.5 sm:py-2"><MathFormula math="u_3" /></th>
-                        <th className="px-1.5 sm:px-3 py-1.5 sm:py-2"><MathFormula math="v_3" /></th>
-                        <th className="px-1.5 sm:px-3 py-1.5 sm:py-2"><MathFormula math="\mathbf{f}_f" /> (kN)</th>
+                        <th className="px-1.5 sm:px-3 py-1.5 sm:py-2 text-left whitespace-nowrap">DOF</th>
+                        <th className="px-1.5 sm:px-3 py-1.5 sm:py-2 whitespace-nowrap"><MathFormula math="u_3" /></th>
+                        <th className="px-1.5 sm:px-3 py-1.5 sm:py-2 whitespace-nowrap"><MathFormula math="v_3" /></th>
+                        <th className="px-1.5 sm:px-3 py-1.5 sm:py-2 whitespace-nowrap"><MathFormula math="\mathbf{f}_f" /> (kN)</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[var(--border-subtle)]">
+                    <tbody className="[&_tr:not(:last-child)>*]:border-b [&_tr:not(:last-child)>*]:border-[var(--border-subtle)]">
                       <tr>
-                        <th scope="row" className="px-1.5 sm:px-3 py-1.5 sm:py-2 text-left"><MathFormula math="u_3" /></th>
-                        <td className="px-1.5 sm:px-3 py-1.5 sm:py-2">{round2(trussRes.reducedKff2x2[0][0])}</td>
-                        <td className="px-1.5 sm:px-3 py-1.5 sm:py-2">{round2(trussRes.reducedKff2x2[0][1])}</td>
-                        <td className="px-1.5 sm:px-3 py-1.5 sm:py-2">{trussRes.fx}</td>
+                        <th scope="row" className="px-1.5 sm:px-3 py-1.5 sm:py-2 text-left whitespace-nowrap"><MathFormula math="u_3" /></th>
+                        <td className="px-1.5 sm:px-3 py-1.5 sm:py-2 whitespace-nowrap">{round2(trussRes.reducedKff2x2[0][0])}</td>
+                        <td className="px-1.5 sm:px-3 py-1.5 sm:py-2 whitespace-nowrap">{round2(trussRes.reducedKff2x2[0][1])}</td>
+                        <td className="px-1.5 sm:px-3 py-1.5 sm:py-2 whitespace-nowrap">{trussRes.fx}</td>
                       </tr>
                       <tr>
-                        <th scope="row" className="px-1.5 sm:px-3 py-1.5 sm:py-2 text-left"><MathFormula math="v_3" /></th>
-                        <td className="px-1.5 sm:px-3 py-1.5 sm:py-2">{round2(trussRes.reducedKff2x2[1][0])}</td>
-                        <td className="px-1.5 sm:px-3 py-1.5 sm:py-2">{round2(trussRes.reducedKff2x2[1][1])}</td>
-                        <td className="px-1.5 sm:px-3 py-1.5 sm:py-2">{trussRes.fy}</td>
+                        <th scope="row" className="px-1.5 sm:px-3 py-1.5 sm:py-2 text-left whitespace-nowrap"><MathFormula math="v_3" /></th>
+                        <td className="px-1.5 sm:px-3 py-1.5 sm:py-2 whitespace-nowrap">{round2(trussRes.reducedKff2x2[1][0])}</td>
+                        <td className="px-1.5 sm:px-3 py-1.5 sm:py-2 whitespace-nowrap">{round2(trussRes.reducedKff2x2[1][1])}</td>
+                        <td className="px-1.5 sm:px-3 py-1.5 sm:py-2 whitespace-nowrap">{trussRes.fy}</td>
                       </tr>
                     </tbody>
                   </table>
@@ -742,26 +742,26 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
                   tabIndex={0}
                   role="region"
                   aria-label={t('梁要素剛性行列 k_e', 'Beam element stiffness matrix k_e')}
-                  className="table-scroll-region rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)]"
+                  className="table-scroll-region matrix-table-scroll rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)]"
                 >
-                  <table className="w-full text-center text-xs font-mono-num">
-                    <thead className="app-surface-subtle border-b border-[var(--border-subtle)]">
+                  <table className="w-full border-separate border-spacing-0 text-center text-xs font-mono-num">
+                    <thead className="app-surface-subtle [&_th]:border-b [&_th]:border-[var(--border-subtle)]">
                       <tr>
-                        <th className="px-2 py-2 text-left">DOF</th>
-                        <th className="px-2 py-2"><MathFormula math="v_i" /></th>
-                        <th className="px-2 py-2"><MathFormula math="\theta_i" /></th>
-                        <th className="px-2 py-2"><MathFormula math="v_j" /></th>
-                        <th className="px-2 py-2"><MathFormula math="\theta_j" /></th>
+                        <th className="px-2 py-2 text-left whitespace-nowrap">DOF</th>
+                        <th className="px-2 py-2 whitespace-nowrap"><MathFormula math="v_i" /></th>
+                        <th className="px-2 py-2 whitespace-nowrap"><MathFormula math="\theta_i" /></th>
+                        <th className="px-2 py-2 whitespace-nowrap"><MathFormula math="v_j" /></th>
+                        <th className="px-2 py-2 whitespace-nowrap"><MathFormula math="\theta_j" /></th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[var(--border-subtle)]">
+                    <tbody className="[&_tr:not(:last-child)>*]:border-b [&_tr:not(:last-child)>*]:border-[var(--border-subtle)]">
                       {beamRes.elementStiffness4x4.map((row, idx) => (
                         <tr key={idx}>
-                          <th scope="row" className="px-2 py-1.5 text-left">
+                          <th scope="row" className="px-2 py-1.5 text-left whitespace-nowrap">
                             <MathFormula math={['v_i', '\\theta_i', 'v_j', '\\theta_j'][idx]} />
                           </th>
                           {row.map((val, c) => (
-                            <td key={c} className="px-2 py-1.5">{round2(val)}</td>
+                            <td key={c} className="px-2 py-1.5 whitespace-nowrap">{round2(val)}</td>
                           ))}
                         </tr>
                       ))}

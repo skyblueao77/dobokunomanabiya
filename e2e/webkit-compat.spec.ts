@@ -61,8 +61,13 @@ test.describe('Cross-browser & WebKit/iPad module compatibility', () => {
     await expect(page.locator('h1#main-content')).toBeVisible();
 
     // Verify exercise panel accepts full-width / comma input without crashing
-    const openExerciseBtn = page.getByRole('button', { name: /演習|問題|Practice/i }).first();
-    if (await openExerciseBtn.isVisible().catch(() => false)) {
+    const openExerciseBtn = page
+      .getByRole('button', { name: /演習|問題|Practice/i, disabled: false })
+      .first();
+    if (
+      (await openExerciseBtn.isVisible().catch(() => false)) &&
+      (await openExerciseBtn.isEnabled().catch(() => false))
+    ) {
       await openExerciseBtn.click().catch(() => {});
     }
 

@@ -7,6 +7,7 @@ import {
 
 export const PROGRESS_KEY_V2 = 'dobokunomanabiya-progress-v2';
 export const PROGRESS_KEY_V1 = 'dobokunomanabiya-progress-v1';
+export const PROGRESS_SYNC_EVENT = 'dobokunomanabiya:progress-sync';
 const VALID_UNIT_IDS = new Set<string>(LEARNING_UNITS.map((u) => u.id));
 
 const EXERCISE_ID_TO_UNIT = new Map<string, UnitId>();
@@ -28,6 +29,7 @@ for (const [unitId, exerciseIds] of Object.entries(UNIT_EXERCISE_IDS) as [
 export interface StudyProgress {
   completedUnits: UnitId[];
   completedExercisesByUnit: Partial<Record<UnitId, string[]>>;
+  missedExercisesByUnit?: Partial<Record<UnitId, string[]>>;
   lastVisitedUnit: UnitId | null;
 }
 
@@ -36,6 +38,22 @@ export const DEFAULT_PROGRESS: StudyProgress = {
   completedExercisesByUnit: {},
   lastVisitedUnit: null,
 };
+
+export function resolveUnitIdByExerciseId(exerciseId: string): UnitId | undefined {
+  const trimmed = exerciseId.trim();
+  if (!trimmed) return undefined;
+  return EXERCISE_ID_TO_UNIT.get(trimmed);
+}
+
+export function notifyProgressSync(): void {
+  if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+    try {
+      window.dispatchEvent(new CustomEvent(PROGRESS_SYNC_EVENT));
+    } catch {
+      // Ignore environments without CustomEvent dispatch support
+    }
+  }
+}
 
 function sanitizeStringArray(val: unknown): string[] {
   if (!Array.isArray(val)) return [];
@@ -74,6 +92,26 @@ function addExerciseToMap(
   set.add(normalized);
 }
 
+function sanitizeExercisesByUnitRecord(raw: unknown): Partial<Record<UnitId, string[]>> {
+  const map = new Map<UnitId, Set<string>>();
+  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+    for (const [unitKey, rawList] of Object.entries(raw as Record<string, unknown>)) {
+      if (!VALID_UNIT_IDS.has(unitKey)) continue;
+      const unitId = unitKey as UnitId;
+      for (const exId of sanitizeStringArray(rawList)) {
+        addExerciseToMap(map, unitId, exId);
+      }
+    }
+  }
+  const result: Partial<Record<UnitId, string[]>> = {};
+  for (const [unitId, set] of map.entries()) {
+    if (set.size > 0) {
+      result[unitId] = Array.from(set);
+    }
+  }
+  return result;
+}
+
 /**
  * 単元単位で演習完了状態を切り替える（v2 宣言型スキーマ）。
  */
@@ -107,6 +145,57 @@ export function applyExerciseProgressUpdate(
   };
 }
 
+/**
+ * 単元単位で「直近の採点が不正解（要再挑戦）」状態を更新する。
+ * 不正解なら追加、正解なら解除し、空になった場合はフィールド自体を省略する。
+ */
+export function applyExerciseMissedUpdate(
+  current: StudyProgress,
+  unitId: UnitId,
+  exerciseId: string,
+  outcome: 'correct' | 'incorrect'
+): StudyProgress {
+  const normalizedId = normalizeExerciseIdForStorage(unitId, exerciseId.trim());
+  if (!normalizedId || !VALID_EXERCISE_IDS_BY_UNIT.get(unitId)?.has(normalizedId)) return current;
+
+  const currentMissed = current.missedExercisesByUnit ?? {};
+  const list = currentMissed[unitId] ?? [];
+  const exists = list.includes(normalizedId);
+
+  if (outcome === 'incorrect') {
+    if (exists) return current;
+    return {
+      ...current,
+      missedExercisesByUnit: {
+        ...currentMissed,
+        [unitId]: [...list, normalizedId],
+      },
+    };
+  }
+
+  if (!exists) return current;
+  const nextList = list.filter((id) => id !== normalizedId);
+  const nextMissed = { ...currentMissed };
+  if (nextList.length === 0) {
+    delete nextMissed[unitId];
+  } else {
+    nextMissed[unitId] = nextList;
+  }
+
+  if (Object.keys(nextMissed).length === 0) {
+    return {
+      completedUnits: current.completedUnits,
+      completedExercisesByUnit: current.completedExercisesByUnit,
+      lastVisitedUnit: current.lastVisitedUnit,
+    };
+  }
+
+  return {
+    ...current,
+    missedExercisesByUnit: nextMissed,
+  };
+}
+
 export function validateAndNormalizeProgress(raw: unknown): StudyProgress | null {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return null;
@@ -127,6 +216,7 @@ export function validateAndNormalizeProgress(raw: unknown): StudyProgress | null
   const hasKnownKey =
     'completedUnits' in obj ||
     'completedExercisesByUnit' in obj ||
+    'missedExercisesByUnit' in obj ||
     'completedProblemIds' in obj ||
     'completedContinuumExerciseIds' in obj ||
     'completedMathProgExerciseIds' in obj ||
@@ -190,11 +280,17 @@ export function validateAndNormalizeProgress(raw: unknown): StudyProgress | null
     }
   }
 
-  return {
+  const missedExercisesByUnit = sanitizeExercisesByUnitRecord(obj.missedExercisesByUnit);
+
+  const normalized: StudyProgress = {
     completedUnits,
     completedExercisesByUnit,
     lastVisitedUnit,
   };
+  if (Object.keys(missedExercisesByUnit).length > 0) {
+    normalized.missedExercisesByUnit = missedExercisesByUnit;
+  }
+  return normalized;
 }
 
 function parseStoredProgress(raw: string | null): StudyProgress | null {
@@ -234,6 +330,7 @@ export function resetStudyProgress(): void {
   } catch {
     // Graceful no-op when storage is unavailable
   }
+  notifyProgressSync();
 }
 
 export function exportProgressJson(progress: StudyProgress): string {

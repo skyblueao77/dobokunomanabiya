@@ -75,7 +75,7 @@ export const NlpCh1Optimality: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解パート */}
-      <section className="@container app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section className="@container app-surface rounded-xl p-3.5 sm:p-5 space-y-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
@@ -88,8 +88,8 @@ export const NlpCh1Optimality: React.FC<StandardChapterProps> = ({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4 text-sm leading-relaxed">
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2 min-w-0">
+        <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-3 sm:gap-4 text-sm leading-relaxed">
+          <div className="app-surface-subtle rounded-lg p-3 sm:p-4 space-y-2 min-w-0">
             <h3 className="font-bold text-sm">
               {t('一階の必要条件（停留点）', 'First-Order Necessary Condition (Stationary Point)')}
             </h3>
@@ -110,7 +110,7 @@ export const NlpCh1Optimality: React.FC<StandardChapterProps> = ({
             <MathFormula wrap math={`\\nabla f(\\mathbf{x}^*) = \\mathbf{0} \\iff \\frac{\\partial f}{\\partial x_1} = 0,\\; \\frac{\\partial f}{\\partial x_2} = 0`} />
           </div>
 
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2 min-w-0">
+          <div className="app-surface-subtle rounded-lg p-3 sm:p-4 space-y-2 min-w-0">
             <h3 className="font-bold text-sm">
               {t(
                 '二階の十分条件（ヘッセ行列の正定値性）',
@@ -144,7 +144,7 @@ export const NlpCh1Optimality: React.FC<StandardChapterProps> = ({
 
       {/* 2. 想像パート */}
       <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
+        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-3.5 sm:p-4 space-y-4 shadow-sm">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
             {t(
               '2. 想像：等高線とヘッセ行列の定値性探索',
@@ -169,7 +169,7 @@ export const NlpCh1Optimality: React.FC<StandardChapterProps> = ({
             ))}
           </div>
 
-          <div className="app-surface-subtle rounded-lg p-3 overflow-x-auto">
+          <div className="app-surface-subtle rounded-lg p-3 min-w-0">
             <MathFormula wrap math={model.formulaLatex} />
           </div>
 
@@ -252,7 +252,7 @@ export const NlpCh1Optimality: React.FC<StandardChapterProps> = ({
           </div>
 
           {/* 勾配・ヘッセ行列詳細パネル */}
-          <div className="@container app-surface rounded-xl p-4 shadow-sm space-y-3">
+          <div className="@container app-surface rounded-xl p-3.5 sm:p-4 shadow-sm space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-xs font-bold app-text-muted">
                 {t(
@@ -274,13 +274,13 @@ export const NlpCh1Optimality: React.FC<StandardChapterProps> = ({
             </div>
 
             <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-3 text-xs">
-              <div className="app-surface-subtle rounded-lg p-3 overflow-x-auto min-w-0">
+              <div className="app-surface-subtle rounded-lg p-3 min-w-0">
                 <MathFormula
                   wrap
                   math={`\\nabla f = \\begin{pmatrix} ${round3(ev.grad[0])} \\\\ ${round3(ev.grad[1])} \\end{pmatrix},\\quad \\|\\nabla f\\| = ${round3(ev.gradNorm)}`}
                 />
               </div>
-              <div className="app-surface-subtle rounded-lg p-3 overflow-x-auto min-w-0">
+              <div className="app-surface-subtle rounded-lg p-3 min-w-0">
                 <MathFormula
                   wrap
                   math={`H = \\begin{pmatrix} ${round3(ev.hessian[0][0])} & ${round3(ev.hessian[0][1])} \\\\ ${round3(ev.hessian[1][0])} & ${round3(ev.hessian[1][1])} \\end{pmatrix}`}

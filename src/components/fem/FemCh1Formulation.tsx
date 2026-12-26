@@ -110,7 +110,7 @@ export const FemCh1Formulation: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解パート */}
-      <section className="@container app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section className="@container app-surface rounded-xl p-3.5 sm:p-5 space-y-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
@@ -123,8 +123,8 @@ export const FemCh1Formulation: React.FC<StandardChapterProps> = ({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 @2xl:grid-cols-3 gap-4 text-sm leading-relaxed">
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2 min-w-0">
+        <div className="grid grid-cols-1 @2xl:grid-cols-3 gap-3 sm:gap-4 text-sm leading-relaxed">
+          <div className="app-surface-subtle rounded-lg p-3 sm:p-4 space-y-2 min-w-0">
             <h3 className="font-bold text-sm">
               {t('① 強形式から弱形式（仮想仕事）へ', '1. From Strong Form to Weak Form')}
             </h3>
@@ -148,7 +148,7 @@ export const FemCh1Formulation: React.FC<StandardChapterProps> = ({
             />
           </div>
 
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2 min-w-0">
+          <div className="app-surface-subtle rounded-lg p-3 sm:p-4 space-y-2 min-w-0">
             <h3 className="font-bold text-sm">
               {t('② 形状関数とひずみ-変位行列 B', '2. Shape Functions & Strain Matrix B')}
             </h3>
@@ -176,7 +176,7 @@ export const FemCh1Formulation: React.FC<StandardChapterProps> = ({
             />
           </div>
 
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2 min-w-0">
+          <div className="app-surface-subtle rounded-lg p-3 sm:p-4 space-y-2 min-w-0">
             <h3 className="font-bold text-sm">
               {t('③ 等価節点力と不連続応力の意味', '3. Consistent Nodal Loads & Stepped Stress')}
             </h3>
@@ -206,7 +206,7 @@ export const FemCh1Formulation: React.FC<StandardChapterProps> = ({
       </section>
 
       {/* 2. 想像パート */}
-      <section className="app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section className="app-surface rounded-xl p-3.5 sm:p-5 space-y-4 shadow-sm">
         <div className="border-b border-[var(--border-subtle)] pb-3">
           <h2 className="text-base sm:text-lg font-bold">
             {t(

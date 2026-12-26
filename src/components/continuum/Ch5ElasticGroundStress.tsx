@@ -258,7 +258,8 @@ export const Ch5ElasticGroundStress: React.FC<StandardChapterProps> = ({
               <SliderInput label={t('注目する深さ', 'Evaluation depth')} symbol="z" symbolTex="z" unit="m" value={evalZGeo} min={0.5} max={10} step={0.5} onChange={setEvalZGeo} />
             </aside>
 
-            <div className="@container lg:col-span-8 grid grid-cols-1 @2xl:grid-cols-2 gap-4">
+            <div className="@container lg:col-span-8 min-w-0">
+              <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4">
               {/* 微分つり合い要素SVG */}
               <div className="app-surface rounded-xl p-4 space-y-2 shadow-sm min-w-0">
                 <h3 className="text-xs font-bold">
@@ -413,6 +414,7 @@ export const Ch5ElasticGroundStress: React.FC<StandardChapterProps> = ({
                     <MathText text={`$\\sigma'_h = ${round2(geoEval.sigmaHEff)}$ kPa`} />
                   </div>
                 </div>
+              </div>
               </div>
             </div>
           </div>
