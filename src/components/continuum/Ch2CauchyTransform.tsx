@@ -264,7 +264,7 @@ export const Ch2CauchyTransform: React.FC<StandardChapterProps> = ({
                   strokeDasharray="3 3"
                 />
                 <text x={cx + nx * 114} y={cy + ny * 114} className="text-xs font-bold fill-[var(--diagram-blue)]">
-                  x'
+                  x′
                 </text>
 
                 {/* 切断面 */}

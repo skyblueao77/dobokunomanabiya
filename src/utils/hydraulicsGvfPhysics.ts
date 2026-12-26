@@ -59,8 +59,9 @@ export function evalRectFrictionSlope(
   depth: number
 ): number {
   const h = Math.max(1e-4, depth);
-  const A = width * h;
-  const P = width + 2 * h;
+  const w = Math.max(1e-4, width);
+  const A = w * h;
+  const P = w + 2 * h;
   const R = A / P;
   const v = q / h;
   return (roughness * roughness * v * v) / Math.pow(R, 4 / 3);

@@ -565,7 +565,7 @@ export const Ch3DirectShear: React.FC<StandardChapterProps> = ({
                   <text x="245" y="162" textAnchor="end" className="text-[10px] fill-current">
                     {t('変位 δ (0〜8mm)', 'Disp. δ (0-8 mm)')}
                   </text>
-                  <text x="42" y="24" className="text-[10px] fill-current">τ (kPa)</text>
+                  <text x="42" y="15" className="text-[10px] fill-current">τ (kPa)</text>
 
                   {/* Comparison (opposite density) curve */}
                   <polyline
@@ -607,7 +607,7 @@ export const Ch3DirectShear: React.FC<StandardChapterProps> = ({
                     r="4.2"
                     fill="var(--diagram-blue)"
                   />
-                  <text x="242" y="28" textAnchor="end" className="text-[10px] font-mono-num fill-[var(--diagram-blue)] font-bold">
+                  <text x="255" y="29" textAnchor="end" className="text-[10px] font-mono-num fill-[var(--diagram-blue)] font-bold">
                     {t(
                       `ピーク ${res.tauPeakKpa} / 残留 ${res.tauResidualKpa} kPa`,
                       `Peak ${res.tauPeakKpa} / Resid. ${res.tauResidualKpa} kPa`

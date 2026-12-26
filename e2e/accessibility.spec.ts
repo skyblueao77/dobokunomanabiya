@@ -59,4 +59,52 @@ test.describe('WCAG 2.2 AA automated accessibility audit (axe-core)', () => {
       .analyze();
     expect(enResults.violations).toEqual([]);
   });
+
+  test('audited multi-chapter tabs have zero WCAG 2.2 AA violations (light & dark mode)', async ({
+    page,
+  }) => {
+    const routes = [
+      '/unit/finite-element-method?ch=2',
+      '/en/unit/finite-element-method?ch=2',
+      '/unit/gradually-varied-flow?ch=3',
+      '/en/unit/gradually-varied-flow?ch=3',
+      '/unit/lp-optimization?ch=4',
+      '/en/unit/lp-optimization?ch=4',
+    ];
+
+    for (const route of routes) {
+      await page.goto(route, { waitUntil: 'load' });
+      await waitForPageReady(page, route);
+
+      const lightResults = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+      expect(lightResults.violations, `${route} (light)`).toEqual([]);
+
+      if (route.includes('finite-element-method?ch=2')) {
+        const formulaToggleLabel = route.startsWith('/en/')
+          ? 'Show Formulas (=fx)'
+          : '数式表示 (=fx)';
+        await page.getByRole('button', { name: formulaToggleLabel, exact: true }).click();
+        await waitForLayout(page);
+        const formulaLightResults = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+        expect(formulaLightResults.violations, `${route} (formulas, light)`).toEqual([]);
+      }
+
+      await page.evaluate(() => {
+        window.localStorage.setItem('color-scheme', 'dark');
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.setAttribute('content', 'dark');
+      });
+      await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute('content', 'dark');
+      await waitForLayout(page);
+
+      const darkResults = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+      expect(darkResults.violations, `${route} (dark)`).toEqual([]);
+
+      await page.evaluate(() => {
+        window.localStorage.setItem('color-scheme', 'light');
+        const meta = document.querySelector('meta[name="color-scheme"]');
+        if (meta) meta.setAttribute('content', 'light');
+      });
+    }
+  });
 });
