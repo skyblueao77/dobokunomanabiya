@@ -478,17 +478,25 @@ function performSimplexPivot(
   rhs: number[],
   basis: number[],
   enteringCol: number,
-  leavingRow: number
+  leavingRow: number,
+  bInv?: number[][],
+  piRow?: number[]
 ): void {
   const pivot = rows[leavingRow][enteringCol];
   const numCols = zRow.length;
+  const numRows = rows.length;
 
   for (let j = 0; j < numCols; j++) {
     rows[leavingRow][j] /= pivot;
   }
   rhs[leavingRow] /= pivot;
+  if (bInv) {
+    for (let k = 0; k < numRows; k++) {
+      bInv[leavingRow][k] /= pivot;
+    }
+  }
 
-  for (let r = 0; r < rows.length; r++) {
+  for (let r = 0; r < numRows; r++) {
     if (r === leavingRow) continue;
     const factor = rows[r][enteringCol];
     if (Math.abs(factor) < 1e-12) continue;
@@ -496,6 +504,11 @@ function performSimplexPivot(
       rows[r][j] -= factor * rows[leavingRow][j];
     }
     rhs[r] -= factor * rhs[leavingRow];
+    if (bInv) {
+      for (let k = 0; k < numRows; k++) {
+        bInv[r][k] -= factor * bInv[leavingRow][k];
+      }
+    }
   }
 
   const zFactor = zRow[enteringCol];
@@ -504,6 +517,11 @@ function performSimplexPivot(
       zRow[j] -= zFactor * rows[leavingRow][j];
     }
     zValueRef.value -= zFactor * rhs[leavingRow];
+    if (piRow && bInv) {
+      for (let k = 0; k < numRows; k++) {
+        piRow[k] -= zFactor * bInv[leavingRow][k];
+      }
+    }
   }
 
   basis[leavingRow] = enteringCol;
@@ -596,6 +614,10 @@ export function runSimplexSteps(
   const steps: SimplexStep[] = [];
   let basis = [...initialBasis];
   let rows = rowMatrix.map((r) => [...r]);
+  const bInv: number[][] = Array.from({ length: m }, (_, i) =>
+    Array.from({ length: m }, (_, j) => (i === j ? 1 : 0))
+  );
+  let redundantRow: boolean[] = Array<boolean>(m).fill(false);
   let activeVarNames = [...varNames];
   let currentRhs = [...rhs];
 
@@ -695,7 +717,8 @@ export function runSimplexSteps(
         currentRhs,
         basis,
         sel.enteringCol,
-        sel.leavingRow
+        sel.leavingRow,
+        bInv
       );
       iter++;
     }
@@ -728,10 +751,13 @@ export function runSimplexSteps(
           }
         }
         if (replacementCol !== -1) {
-          performSimplexPivot(z1Row, z1Val, rows, currentRhs, basis, replacementCol, r);
+          performSimplexPivot(z1Row, z1Val, rows, currentRhs, basis, replacementCol, r, bInv);
         }
       }
     }
+
+    // 冗長な等式制約により人為変数が基底に残った行を Phase II 掃き出し対象から除外する
+    redundantRow = basis.map((bIdx) => artificialSet.has(bIdx));
 
     // 人為変数列を除去し Phase II 用タブローを構築
     const nonArtCols = activeVarNames
@@ -753,9 +779,11 @@ export function runSimplexSteps(
   }
   const z2Row = fullObj.map((c) => -c);
   const z2Val = { value: 0 };
+  const piRow = Array<number>(m).fill(0);
 
   // 基底変数列の z2Row 係数を 0 に掃き出す
   for (let r = 0; r < rows.length; r++) {
+    if (redundantRow[r]) continue;
     const bCol = basis[r];
     const zCoeff = z2Row[bCol];
     if (Math.abs(zCoeff) > 1e-12) {
@@ -763,6 +791,9 @@ export function runSimplexSteps(
         z2Row[j] -= zCoeff * rows[r][j];
       }
       z2Val.value -= zCoeff * currentRhs[r];
+      for (let k = 0; k < m; k++) {
+        piRow[k] -= zCoeff * bInv[r][k];
+      }
     }
   }
 
@@ -842,7 +873,9 @@ export function runSimplexSteps(
       currentRhs,
       basis,
       sel.enteringCol,
-      sel.leavingRow
+      sel.leavingRow,
+      bInv,
+      piRow
     );
     iter2++;
   }
@@ -850,19 +883,19 @@ export function runSimplexSteps(
   const primalSolution = Array<number>(n).fill(0);
   if (finalStatus === 'optimal') {
     for (let r = 0; r < basis.length; r++) {
+      if (redundantRow[r]) continue;
       if (basis[r] < n) {
         primalSolution[basis[r]] = currentRhs[r];
       }
     }
   }
 
-  const optStep = steps[steps.length - 1];
+  // 追跡した基底逆行列 B⁻¹ の影の価格行 piRow から等式・混合制約・符号反転を含む厳密な双対解を復元
+  const senseSign = problem.sense === 'max' ? 1 : -1;
   const dualSolution = normCons.map((con, i) => {
-    const col = constraintSlackOrSurplusCol[i];
-    if (col === -1 || !optStep || finalStatus !== 'optimal') return 0;
-    // max(<=) や min(>=) では zRow[col] >= 0 がそのまま双対変数の大きさ
-    const raw = optStep.zRow[col] ?? 0;
-    return con.flipped ? -raw : raw;
+    if (finalStatus !== 'optimal') return 0;
+    const val = senseSign * (con.flipped ? -1 : 1) * (piRow[i] ?? 0);
+    return Math.abs(val) < 1e-12 ? 0 : val;
   });
 
   const optimalObjective =
@@ -1168,7 +1201,7 @@ export function solveTransportation(
     feasible: true,
     shipments,
     totalCost: sim.optimalObjective,
-    supplyShadowPrices: sim.dualSolution.slice(0, m),
+    supplyShadowPrices: sim.dualSolution.slice(0, m).map((v) => (Math.abs(v) < 1e-12 ? 0 : -v)),
     demandShadowPrices: sim.dualSolution.slice(m, m + n),
   };
 }

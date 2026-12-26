@@ -491,10 +491,13 @@ export const FemCh2ExcelFem: React.FC<StandardChapterProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => setSelectedRef(ref)}
-                                  className="w-full h-full px-2 py-1.5 text-left font-sans focus:outline-none hover:bg-blue-500/10"
-                                  aria-label={`${ref}: ${cell.formula ?? cell.displayValue}`}
+                                  className="w-full h-full px-2 py-1.5 text-left font-sans focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600 hover:bg-blue-500/10"
                                 >
+                                  <span className="visually-hidden">{ref}: </span>
                                   {renderCellDisplay(cell)}
+                                  {!showFormulas && cell.formula && (
+                                    <code className="visually-hidden">{` (${cell.formula})`}</code>
+                                  )}
                                 </button>
                               ) : (
                                 <span className="block px-2 py-1.5" aria-hidden="true" />

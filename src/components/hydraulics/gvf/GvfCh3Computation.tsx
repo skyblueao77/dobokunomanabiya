@@ -155,7 +155,7 @@ export const GvfCh3Computation: React.FC<StandardChapterProps> = ({
                 compact
                 getTextToCopy={shareUrl}
                 label={t('共有', 'Share')}
-                ariaLabel={t('計算条件のリンクをコピー', 'Copy calculation parameters link')}
+                ariaLabel={t('共有（計算条件のリンクをコピー）', 'Share (copy calculation parameters link)')}
               />
               <button
                 type="button"
