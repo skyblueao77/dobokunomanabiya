@@ -487,7 +487,8 @@ export default defineConfig({
             },
           },
           {
-            urlPattern: /\/assets\/.*\.(?:js|css|woff2)$/i,
+            urlPattern: ({ url, sameOrigin }) =>
+              sameOrigin && /\/assets\/.*\.(?:js|css|woff2)$/i.test(url.pathname),
             handler: 'CacheFirst',
             options: {
               cacheName: 'hashed-assets-cache',
@@ -501,7 +502,8 @@ export default defineConfig({
             },
           },
           {
-            urlPattern: /\.(?:woff|ttf)$/i,
+            urlPattern: ({ url, sameOrigin }) =>
+              sameOrigin && /\.(?:woff|ttf)$/i.test(url.pathname),
             handler: 'CacheFirst',
             options: {
               cacheName: 'legacy-fonts-cache',
@@ -510,7 +512,7 @@ export default defineConfig({
                 maxAgeSeconds: 60 * 60 * 24 * 30,
               },
               cacheableResponse: {
-                statuses: [0, 200],
+                statuses: [200],
               },
             },
           },

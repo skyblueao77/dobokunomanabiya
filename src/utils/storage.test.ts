@@ -383,4 +383,24 @@ describe('study progress storage validation & serialization', () => {
     expect(syncCount).toBe(1);
     expect(loadStudyProgress()).toEqual(DEFAULT_PROGRESS);
   });
+
+  it('bounds scanning of oversized arrays in tampered progress payloads', () => {
+    const oversizedUnits = [
+      'mohr-circle',
+      ...Array.from({ length: 1200 }, (_, i) => `invalid-${i}`),
+      'beam-sfd-bmd',
+    ];
+    const oversizedLegacyIds = [
+      1,
+      ...Array.from({ length: 1200 }, (_, i) => 50_000 + i),
+      2,
+    ];
+    const normalized = validateAndNormalizeProgress({
+      completedUnits: oversizedUnits,
+      completedProblemIds: oversizedLegacyIds,
+    });
+    expect(normalized).not.toBeNull();
+    expect(normalized?.completedUnits).toEqual(['mohr-circle']);
+    expect(normalized?.completedExercisesByUnit['mohr-circle']).toEqual(['mohr-q1']);
+  });
 });
