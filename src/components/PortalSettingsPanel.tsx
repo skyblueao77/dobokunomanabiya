@@ -81,10 +81,22 @@ const PortalSettingsPanel: React.FC<PortalSettingsPanelProps> = ({
     }
   };
 
+  const MAX_IMPORT_FILE_BYTES = 1024 * 1024;
+
   const handleImportFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    if (file.size > MAX_IMPORT_FILE_BYTES) {
+      onProgressNoticeChange({
+        kind: 'err',
+        text: t(
+          'JSON ファイルが大きすぎます（上限 1 MB）。',
+          'JSON file is too large (max 1 MB).'
+        ),
+      });
+      return;
+    }
     try {
       const text = await file.text();
       const parsed: unknown = JSON.parse(text);
