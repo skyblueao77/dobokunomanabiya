@@ -38,7 +38,8 @@ export function buildStrictCsp(nonce) {
 export function normalizeTrailingSlashUrl(url) {
   if (url.pathname.length > 1 && url.pathname.endsWith('/')) {
     const normalized = new URL(url.toString());
-    normalized.pathname = url.pathname.replace(/\/+$/, '') || '/';
+    const collapsedLeading = url.pathname.replace(/^\/+/, '/');
+    normalized.pathname = collapsedLeading.replace(/\/+$/, '') || '/';
     return normalized;
   }
   return null;
@@ -150,7 +151,12 @@ const GITHUB_ERROR_BODY_MAX_LENGTH = 500;
 function resolveGitHubRepo(env) {
   const raw = env && typeof env.GITHUB_REPO === 'string' ? env.GITHUB_REPO.trim() : '';
   if (!raw) return DEFAULT_GITHUB_REPO;
-  return GITHUB_REPO_RE.test(raw) ? raw : null;
+  if (!GITHUB_REPO_RE.test(raw)) return null;
+  const [owner, repo] = raw.split('/');
+  if (owner === '.' || owner === '..' || repo === '.' || repo === '..') {
+    return null;
+  }
+  return `${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
 }
 
 function getMaxBacktickRun(text) {
@@ -343,7 +349,7 @@ export async function hashClientIp(request, env) {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(saltedInput));
   const bytes = new Uint8Array(digest);
   let hex = '';
-  for (let i = 0; i < 8; i += 1) {
+  for (let i = 0; i < 16; i += 1) {
     hex += bytes[i].toString(16).padStart(2, '0');
   }
   return hex;
@@ -357,8 +363,14 @@ async function checkIpRateLimit(request, env) {
       if (!result?.success) {
         return { allowed: false };
       }
-    } catch {
-      // Rate Limiting Binding 参照失敗時はユーザー送信を止めない（フェイルオープン）
+    } catch (err) {
+      // Rate Limiting Binding 参照失敗時はユーザー送信を止めない（フェイルオープン）が、障害検知できるよう記録する
+      console.error(
+        JSON.stringify({
+          event: 'feedback_rate_limiter_error',
+          error: err instanceof Error ? err.message : String(err),
+        })
+      );
     }
   }
   return { allowed: true };
@@ -631,10 +643,13 @@ export default {
     const redirectUrl = normalizeTrailingSlashUrl(url);
     if (redirectUrl) {
       const redirectStatus = request.method === 'GET' || request.method === 'HEAD' ? 301 : 308;
+      const rawLocation = redirectUrl.pathname + redirectUrl.search;
+      const safeLocation =
+        rawLocation.startsWith('/') && !rawLocation.startsWith('//') ? rawLocation : '/';
       return new Response(null, {
         status: redirectStatus,
         headers: buildWorkerHeaders({
-          Location: redirectUrl.pathname + redirectUrl.search,
+          Location: safeLocation,
           'Cache-Control': 'public, max-age=3600',
         }),
       });

@@ -102,6 +102,13 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     );
     expect(normalized?.pathname).toBe('/en/unit/mohr-circle');
     expect(normalized?.search).toBe('?s1=200');
+    const protoRel = normalizeTrailingSlashUrl(new URL('https://example.com//evil.com/'));
+    expect(protoRel?.pathname).toBe('/evil.com');
+    const tripleSlash = normalizeTrailingSlashUrl(
+      new URL('https://example.com///evil.com/?a=1')
+    );
+    expect(tripleSlash?.pathname).toBe('/evil.com');
+    expect(tripleSlash?.search).toBe('?a=1');
   });
 
   it('returns 301 Moved Permanently for GET/HEAD trailing slash paths (including /en/) and 308 for non-idempotent methods', async () => {
@@ -749,7 +756,7 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     expectBaseSecurityHeaders(blockedRes);
 
     // Raw IP must never be passed directly to rate limiter key
-    expect(rateLimiter.seenKeys[0]).toMatch(/^feedback:[0-9a-f]{16}$/);
+    expect(rateLimiter.seenKeys[0]).toMatch(/^feedback:[0-9a-f]{32}$/);
     expect(rateLimiter.seenKeys[0]).not.toContain('203.0.113.10');
 
     // Different IP is unaffected
@@ -771,32 +778,47 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     );
     expect(otherIpRes.status).toBe(201);
 
-    // Rate Limiting Binding failure fails open rather than blocking legitimate submissions
-    const failingLimiterEnv = {
-      ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
-      FEEDBACK_RATE_LIMITER: {
-        limit: async () => {
-          throw new Error('binding unavailable');
-        },
-      },
+    // Rate Limiting Binding failure fails open rather than blocking legitimate submissions,
+    // and emits a structured error log for observability.
+    const errors: string[] = [];
+    const origError = console.error;
+    console.error = (...args: unknown[]) => {
+      errors.push(args.map(String).join(' '));
     };
-    const failOpenRes = await worker.fetch(
-      new Request(PROD_FEEDBACK_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Origin: PROD_ORIGIN,
-          'CF-Connecting-IP': '203.0.113.55',
+    try {
+      const failingLimiterEnv = {
+        ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
+        FEEDBACK_RATE_LIMITER: {
+          limit: async () => {
+            throw new Error('binding unavailable');
+          },
         },
-        body: JSON.stringify({
-          category: 'request',
-          message: 'レート制限バインディング障害時のフェイルオープンテスト',
-          targetPath: '/',
+      };
+      const failOpenRes = await worker.fetch(
+        new Request(PROD_FEEDBACK_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Origin: PROD_ORIGIN,
+            'CF-Connecting-IP': '203.0.113.55',
+          },
+          body: JSON.stringify({
+            category: 'request',
+            message: 'レート制限バインディング障害時のフェイルオープンテスト',
+            targetPath: '/',
+          }),
         }),
-      }),
-      failingLimiterEnv
-    );
-    expect(failOpenRes.status).toBe(201);
+        failingLimiterEnv
+      );
+      expect(failOpenRes.status).toBe(201);
+      expect(errors).toHaveLength(1);
+      const parsedErr = JSON.parse(errors[0]) as { event: string; error: string };
+      expect(parsedErr.event).toBe('feedback_rate_limiter_error');
+      expect(parsedErr.error).toContain('binding unavailable');
+      expect(errors[0]).not.toContain('203.0.113.55');
+    } finally {
+      console.error = origError;
+    }
   });
 
   it('salts IP hashes deterministically and returns 202 without logging or calling fetch on honeypot spam', async () => {
@@ -1048,34 +1070,38 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
       expect(parsed401.status).toBe(401);
       expect(parsed401.body).toContain('[REDACTED]');
 
-      // 2. Invalid GITHUB_REPO is rejected before calling fetch
+      // 2. Invalid GITHUB_REPO values (including dot segments) are rejected before calling fetch
       let invalidRepoFetched = false;
       globalThis.fetch = (async () => {
         invalidRepoFetched = true;
         return new Response('{}', { status: 201 });
       }) as typeof fetch;
 
-      const resBadRepo = await worker.fetch(
-        new Request(PROD_FEEDBACK_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Origin: PROD_ORIGIN },
-          body: JSON.stringify({
-            category: 'request',
-            message: '不正な GITHUB_REPO 形式の拒否確認です',
-            targetPath: '/',
+      for (const badRepo of ['invalid/repo/extra', 'owner/..', '../repo', 'owner/.']) {
+        const resBadRepo = await worker.fetch(
+          new Request(PROD_FEEDBACK_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Origin: PROD_ORIGIN },
+            body: JSON.stringify({
+              category: 'request',
+              message: `不正な GITHUB_REPO 形式 (${badRepo}) の拒否確認です`,
+              targetPath: '/',
+            }),
           }),
-        }),
-        {
-          ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
-          FEEDBACK_RATE_LIMITER: createMockRateLimiter(10).binding,
-          GITHUB_TOKEN: secretToken,
-          GITHUB_REPO: 'invalid/repo/extra',
-        }
-      );
-      expect(resBadRepo.status).toBe(201);
+          {
+            ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
+            FEEDBACK_RATE_LIMITER: createMockRateLimiter(10).binding,
+            GITHUB_TOKEN: secretToken,
+            GITHUB_REPO: badRepo,
+          }
+        );
+        expect(resBadRepo.status).toBe(201);
+      }
       expect(invalidRepoFetched).toBe(false);
-      expect(errors).toHaveLength(2);
-      expect(JSON.parse(errors[1]).event).toBe('feedback_github_issue_error');
+      expect(errors).toHaveLength(5);
+      for (let i = 1; i <= 4; i += 1) {
+        expect(JSON.parse(errors[i]).event).toBe('feedback_github_issue_error');
+      }
 
       // 3. Network failure is caught and logged without throwing
       globalThis.fetch = (async () => {
@@ -1099,10 +1125,10 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
         }
       );
       expect(resNetErr.status).toBe(201);
-      expect(errors).toHaveLength(3);
-      expect(errors[2]).not.toContain(secretToken);
-      expect(JSON.parse(errors[2]).event).toBe('feedback_github_issue_error');
-      expect(JSON.parse(errors[2]).error).toContain('[REDACTED]');
+      expect(errors).toHaveLength(6);
+      expect(errors[5]).not.toContain(secretToken);
+      expect(JSON.parse(errors[5]).event).toBe('feedback_github_issue_error');
+      expect(JSON.parse(errors[5]).error).toContain('[REDACTED]');
     } finally {
       console.log = origLog;
       console.error = origError;
