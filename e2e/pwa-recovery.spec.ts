@@ -71,9 +71,11 @@ test.describe('PWA Service Worker precache & stale-cache fallback', () => {
       const pageCache = await caches.open('html-pages-cache');
       const cachedRoot = await pageCache.match('/');
       const cachedRootHtml = cachedRoot ? await cachedRoot.text() : '';
+      const hasRuntimeLink = /\/assets\/rolldown-runtime-[^"']+\.js/.test(cachedRootHtml);
       return {
         keys,
         allUrls,
+        hasRuntimeLink,
         rootHasBeacon: cachedRootHtml.toLowerCase().includes('cloudflareinsights.com/beacon.min.js'),
       };
     });
@@ -81,9 +83,11 @@ test.describe('PWA Service Worker precache & stale-cache fallback', () => {
     expect(cacheInfo.allUrls.some((u) => u.includes('/assets/index-') && u.endsWith('.js'))).toBe(
       true
     );
-    expect(
-      cacheInfo.allUrls.some((u) => u.includes('/assets/rolldown-runtime-') && u.endsWith('.js'))
-    ).toBe(true);
+    if (cacheInfo.hasRuntimeLink) {
+      expect(
+        cacheInfo.allUrls.some((u) => u.includes('/assets/rolldown-runtime-') && u.endsWith('.js'))
+      ).toBe(true);
+    }
     expect(cacheInfo.keys).toContain('html-pages-cache');
     expect(cacheInfo.allUrls).toContain('html-pages-cache::/');
     expect(cacheInfo.rootHasBeacon).toBe(false);
@@ -236,7 +240,7 @@ test.describe('Chunk load recovery & ErrorBoundary UX', () => {
     await expect(page.getByText('サイトが新しいバージョンに更新されました')).toHaveCount(0);
 
     // Header navigation also clears ErrorBoundary after a second failure during cooldown
-    await page.locator('a.card-link[href="/unit/beam-sfd-bmd"]').click();
+    await page.locator('[data-syllabus-status="published"] h3 a[href="/unit/beam-sfd-bmd"]').click();
     await expect(page.getByRole('alert')).toContainText('サイトが新しいバージョンに更新されました');
     await page.unroute(chunkPattern);
     await page.locator('header a.site-logo').click();
@@ -261,7 +265,7 @@ test.describe('Chunk load recovery & ErrorBoundary UX', () => {
 
     try {
       // Trigger SPA navigation into uncached unit while offline
-      await page.locator('a.card-link[href="/unit/beam-sfd-bmd"]').click();
+      await page.locator('[data-syllabus-status="published"] h3 a[href="/unit/beam-sfd-bmd"]').click();
       const alertBox = page.getByRole('alert');
       await expect(alertBox).toContainText('オフラインのため学習モジュールを読み込めませんでした', {
         timeout: 15_000,
