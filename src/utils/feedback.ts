@@ -33,6 +33,37 @@ export interface FeedbackContext {
   locationHint?: string;
 }
 
+const VALID_FEEDBACK_CATEGORIES: readonly FeedbackCategory[] = [
+  'formula',
+  'calculation',
+  'typo',
+  'request',
+];
+
+/**
+ * Parses `?feedback=<category>&topic=<label>` from URL search string so planned
+ * syllabus links can prefill the feedback dialog safely.
+ */
+export function parseFeedbackQueryPrefill(
+  search: string
+): { category: FeedbackCategory; topic: string } | null {
+  try {
+    const params = new URLSearchParams(search);
+    const rawCat = params.get('feedback');
+    if (!rawCat || !VALID_FEEDBACK_CATEGORIES.includes(rawCat as FeedbackCategory)) {
+      return null;
+    }
+    const rawTopic = params.get('topic') ?? '';
+    const cleaned = maskPii(rawTopic.trim()).slice(0, MAX_LOCATION_HINT_LENGTH);
+    return {
+      category: rawCat as FeedbackCategory,
+      topic: cleaned,
+    };
+  } catch {
+    return null;
+  }
+}
+
 export const FEEDBACK_CATEGORY_OPTIONS: ReadonlyArray<{
   id: FeedbackCategory;
   label: string;

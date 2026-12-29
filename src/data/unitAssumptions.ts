@@ -7,6 +7,8 @@ export interface LocalizedUnitAssumptions {
   readonly assumptions: readonly string[];
   /** 2–3 concise applicability boundaries / out-of-scope effects. */
   readonly limitations: readonly string[];
+  /** Optional 1–2 sentence hands-on pitfall note for key units. */
+  readonly pitfallTip?: string;
 }
 
 export interface UnitAssumptionSpec {
@@ -38,6 +40,8 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
         '中間主応力 σ2 の影響や3次元破壊曲面（Matsuoka–Nakai 等）は反映しない。',
         '引張領域（σ′ < 0）でのひび割れ発生や非線形の破壊包絡線、異方性・ひずみ軟化は対象外。',
       ],
+      pitfallTip:
+        '土質力学は圧縮が正（＋）なので、機械工学のテキストとは σ と τ の向きが逆になります。間隙水圧 u を上げていくと、円の半径は変わらないまま左へ平行移動して破壊線に近づく様子を試してみてください。',
     },
     en: {
       convention: 'Compression (+) / Tension (−)',
@@ -50,6 +54,8 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
         'Intermediate principal stress σ2 and 3D failure surfaces are not included.',
         'Tension cracking (σ′ < 0), curved failure envelopes, anisotropy, and strain softening are excluded.',
       ],
+      pitfallTip:
+        'Soil mechanics treats compression as positive (+), opposite to most mechanical engineering texts. Increase pore water pressure u and watch the circle slide left at constant radius until it touches the failure envelope.',
     },
   },
   'rankine-earth-pressure': {
@@ -168,6 +174,8 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
         '不静定梁、せん断変形（ティモシェンコ梁）、ねじり、幾何非線形は対象外。',
         '支点沈下・温度変化・材料降伏（塑性ヒンジ）および動的荷重効果は考慮しない。',
       ],
+      pitfallTip:
+        'BMD は下側が引張のときを正として下に描く規約です。集中荷重 P を左右の支点付近へ寄せると、SFD がゼロを横切る位置と曲げモーメントのピークがどう連動するか動かして確かめてみてください。',
     },
     en: {
       convention: 'BMD Tension-Side (+) / Downward (+)',
@@ -180,6 +188,8 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
         'Indeterminate beams, shear deformation (Timoshenko), torsion, and geometric nonlinearity are excluded.',
         'Support settlement, thermal loads, yielding (plastic hinges), and dynamic effects are omitted.',
       ],
+      pitfallTip:
+        'In Japanese textbooks, BMD is plotted downward when bottom fibers are in tension (+). Drag the point load P near either support to see how the SFD zero-crossing locks directly onto the bending-moment peak.',
     },
   },
   'cantilever-beam': {
@@ -220,6 +230,8 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
         '材料非線形・摩擦・支点の片側接触などエネルギー損失や非対称性がある系には適用不可。',
         '移動荷重の動的衝撃効果、大変形、せん断・ねじり変形（明示項目以外）は無視する。',
       ],
+      pitfallTip:
+        '単位荷重法の積分でいちばん多いミスは、実モーメント M と仮想モーメント M̄ の符号合わせです。求めたい変位と逆向きに単位荷重を置くと答えが負で出るので、まずは符号だけで向きを確認する癖をつけるのがコツです。',
     },
     en: {
       convention: 'BMD Tension-Side (+) / Linear Elastic',
@@ -232,6 +244,8 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
         'Inapplicable to material nonlinearity, friction, unilateral contacts, or non-conservative systems.',
         'Dynamic impact, large deflections, and unmodeled shear or torsional deformations are excluded.',
       ],
+      pitfallTip:
+        'The most frequent slip in the unit load method is mismatching signs between real and virtual moments. Try reversing your assumed unit load: the magnitude stays identical and only the sign flips, giving a quick directional sanity check.',
     },
   },
   'matrix-structural-analysis': {
@@ -350,6 +364,8 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
         '堰・合流部・断面急変部などの不等流・跳水・空気連行や河床変動（掃流砂）は対象外。',
         '非常に急勾配の水路（cosθ ≈ 1 が崩れる条件）や極端に浅い水深では静水圧・n 一定仮定が破綻する。',
       ],
+      pitfallTip:
+        '水深 h が増えると断面積 A だけでなく潤辺 P も増えるため、径深 R はそのまま比例しては増えません。勾配 I や粗度係数 n を極端に振って、同じ水深でも常流と射流が入れ替わる境目を確かめてみてください。',
     },
     en: {
       convention: 'g = 9.80665 m/s² / Downward Slope I > 0',
@@ -362,6 +378,8 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
         'Varied flow near weirs/junctions, hydraulic jumps, air entrainment, and sediment transport are excluded.',
         'Steep slopes (where cosθ ≈ 1 breaks down) and very shallow flow invalidate constant n assumptions.',
       ],
+      pitfallTip:
+        'Raising depth h increases both area A and wetted perimeter P, so hydraulic radius R does not grow linearly. Push slope I or roughness n to extremes to spot where the same depth crosses between subcritical and supercritical flow.',
     },
   },
   'compound-channel-roughness': {
@@ -454,6 +472,8 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
         '整数・0-1 制約（離散選択）、規模の経済・混雑効果などの非線形性は標準 LP では表せない。',
         '退化問題での巡回防止（Bland 規則等）や不確実性（確率計画・ロバスト最適化）は簡易範囲に留まる。',
       ],
+      pitfallTip:
+        '図解法で制約を動かすと、最適解はいつも実行可能領域の角（端点）をジャンプします。目的関数の傾きをギリギリまで変えて、最適点が別の頂点へ切り替わる瞬間やシャドー・プライスが 0 になる条件を見てみてください。',
     },
     en: {
       convention: 'Continuous LP / Deterministic',
@@ -466,6 +486,8 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
         'Integer or binary decisions and nonlinear effects (economies of scale, congestion) cannot be modeled directly.',
         'Anti-cycling rules for degeneracy and stochastic or robust uncertainty are beyond basic scope.',
       ],
+      pitfallTip:
+        'As you tighten or relax constraints graphically, the optimum always jumps between corner points of the feasible region. Tilt the objective slope slightly past a constraint edge to catch the exact vertex switch and when shadow prices drop to zero.',
     },
   },
   'nlp-optimization': {

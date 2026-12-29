@@ -131,19 +131,21 @@ test.describe('Responsive layout verification across mobile and desktop', () => 
     await expect(page.locator('aside.app-notice-banner').getByRole('button', { name: '誤り報告' })).toBeVisible();
     await page.locator('summary.wip-summary').click();
 
-    // 3. First unit card starts within the 812px first view
+    // 3. First syllabus row starts within the 812px first view
     const firstCardBox = await page.locator('.unit-card-wrapper').first().boundingBox();
     expect(firstCardBox).not.toBeNull();
     expect(firstCardBox!.y).toBeLessThan(812);
 
-    // 4. All 18 unit cards achieve >= 30% height reduction vs 377px baseline (avg <= 265px)
+    // 4. All 18 published rows + 15 planned rows render cleanly at compact height
     const cardStats = await page.evaluate(() => {
-      const cards = Array.from(document.querySelectorAll('.unit-card-wrapper'));
-      const heights = cards.map((c) => c.getBoundingClientRect().height);
+      const pubRows = Array.from(document.querySelectorAll('[data-syllabus-status="published"]'));
+      const plannedRows = Array.from(document.querySelectorAll('[data-syllabus-status="planned"]'));
+      const heights = pubRows.map((c) => c.getBoundingClientRect().height);
       const avg = heights.reduce((a, b) => a + b, 0) / heights.length;
-      return { count: cards.length, avg, max: Math.max(...heights) };
+      return { pubCount: pubRows.length, plannedCount: plannedRows.length, avg };
     });
-    expect(cardStats.count).toBe(18);
+    expect(cardStats.pubCount).toBe(18);
+    expect(cardStats.plannedCount).toBe(15);
     expect(cardStats.avg).toBeLessThanOrEqual(265);
 
     // 5. Mobile header controls & category tabs meet 44px touch height and single-row layout
