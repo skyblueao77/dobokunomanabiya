@@ -102,6 +102,58 @@
         "Compute subsurface stress increments (point, line, strip loads) and elastic strains/settlements via Hooke's law"
       ]
     },
+    "soil-consolidation": {
+      "path": "/en/unit/soil-consolidation",
+      "markdownPath": "/en/unit/soil-consolidation.md",
+      "subjectId": "soil",
+      "title": "1D Consolidation (Terzaghi) | Doboku no Manabiya",
+      "shortTitle": "1D Consolidation (Terzaghi Theory)",
+      "description": "Terzaghi 1D consolidation (compression +): isochrones, effective stress transfer, Tv, U(Tv), and mv/Cc–e0 settlement prediction (12 exercises).",
+      "h1": "Soil Mechanics | 1D Consolidation (Terzaghi Theory)",
+      "lead": "Explore excess pore water pressure dissipation and effective stress transfer via interactive isochrones, exact and approximate U(Tv) curves, and settlement-time forecasting with the mv and Cc–e0 methods (compression positive, tension negative).",
+      "keywords": [
+        "1D Consolidation",
+        "Terzaghi Theory",
+        "Excess Pore Water Pressure",
+        "Isochrone",
+        "Time Factor",
+        "Degree of Consolidation",
+        "Drainage Path",
+        "Coefficient of Volume Compressibility",
+        "Compression Index",
+        "Settlement Prediction"
+      ],
+      "educationalLevel": "Undergraduate Year 2–3 / Core Unit",
+      "timeRequired": "PT35M",
+      "keyFormulas": [
+        {
+          "name": "Terzaghi 1D Consolidation Equation & Effective Stress Transfer (Compression Positive)",
+          "formula": "∂u/∂t = cv · ∂²u/∂z², Δσ′(z, t) = u₀ − u(z, t)",
+          "tex": "\\frac{\\partial u}{\\partial t} = c_v \\frac{\\partial^2 u}{\\partial z^2},\\quad \\Delta\\sigma^{\\prime}(z, t) = u_0 - u(z, t)",
+          "meaning": "In saturated clay (compression positive), every kPa of dissipated excess pore pressure u transfers directly into effective stress increment Δσ′.",
+          "meaningMath": "In saturated clay (compression positive), every kPa of dissipated excess pore pressure $u$ transfers directly into effective stress increment $\\Delta\\sigma^{\\prime}$."
+        },
+        {
+          "name": "Time Factor Tv & Average Degree of Consolidation U(Tv)",
+          "formula": "Tv = cv · t / Hd², U = 1 − Σ (2/M²) exp(−M² Tv)",
+          "tex": "T_v = \\frac{c_v t}{H_d^2},\\quad U = 1 - \\sum_{m=0}^{\\infty} \\frac{2}{M^2}\\,e^{-M^2 T_v}\\quad \\left(M = \\frac{(2m+1)\\pi}{2}\\right)",
+          "meaning": "Normalizes elapsed time by the squared maximum drainage path Hd (H/2 for double, H for single) to obtain U from the Fourier series or Casagrande approximation.",
+          "meaningMath": "Normalizes elapsed time by the squared maximum drainage path $H_d$ ($H/2$ for double, $H$ for single) to obtain $U$ from the Fourier series or Casagrande approximation."
+        },
+        {
+          "name": "Ultimate Settlement (mv & Cc–e0) and Settlement at Time t",
+          "formula": "S∞ = mv H Δσ′, S∞ = H (Cc/(1+e₀)) log₁₀((σ′v0 + Δσ′)/σ′v0), S(t) = U(Tv) S∞",
+          "tex": "S_{\\infty} = m_v H \\Delta\\sigma^{\\prime},\\quad S_{\\infty} = H\\frac{C_c}{1+e_0}\\log_{10}\\!\\left(\\frac{\\sigma^{\\prime}_{v0}+\\Delta\\sigma^{\\prime}}{\\sigma^{\\prime}_{v0}}\\right),\\quad S(t) = U(T_v)\\,S_{\\infty}",
+          "meaning": "Estimates ultimate settlement S∞ from mv or Cc and e₀, then multiplies by U(Tv) to predict partial settlement S(t) at any elapsed time.",
+          "meaningMath": "Estimates ultimate settlement $S_{\\infty}$ from $m_v$ or $C_c$ and $e_0$, then multiplies by $U(T_v)$ to predict partial settlement $S(t)$ at any elapsed time."
+        }
+      ],
+      "learningObjectives": [
+        "Explain pore pressure dissipation, effective stress transfer Δσ′ (compression positive), and isochrone boundary conditions for double and single drainage",
+        "Calculate time factor Tv = cv t / Hd², degree of consolidation U(Tv), milestone times t₅₀ and t₉₀, and the 4× single-vs-double drainage time ratio",
+        "Determine ultimate settlement S∞ using both mv and Cc–e0 methods and forecast partial settlement S(t) and residual settlement over time"
+      ]
+    },
     "soil-strain-shear": {
       "path": "/en/unit/soil-strain-shear",
       "markdownPath": "/en/unit/soil-strain-shear.md",
@@ -850,6 +902,24 @@
         "answer": "Boussinesq assumes a homogeneous, isotropic, weightless, linearly elastic semi-infinite half-space. Layered or unsaturated soils can disperse stress differently, so practical design must follow geotechnical codes and field data."
       }
     ],
+    "soil-consolidation": [
+      {
+        "question": "Why does excess pore water pressure spike before settlement begins in saturated clay?",
+        "answer": "Under the compression-positive convention, immediately after loading (t = 0+) low permeability prevents drainage so volume change is zero and the entire stress increment Δσ is carried by pore water as u0. As water drains and u dissipates, load transfers to the soil skeleton as Δσ′ = u0 − u, producing consolidation settlement."
+      },
+      {
+        "question": "Why does single drainage take 4 times longer than double drainage?",
+        "answer": "Because the time factor is defined as Tv = cv t / Hd2, the time needed to reach any given degree of consolidation U scales with the square of Hd. Switching from double drainage (Hd = H/2) to single drainage (Hd = H) doubles the maximum drainage path length, multiplying consolidation time by 4."
+      },
+      {
+        "question": "When should you use the mv method versus the Cc–e0 method for ultimate settlement?",
+        "answer": "The mv method (S∞ = mv H Δσ′) is quick and accurate over narrow stress increments where compressibility is nearly linear. For larger stress increments in normally consolidated clay, the Cc–e0 logarithmic formula captures the nonlinear e–log σ′ curve much better."
+      },
+      {
+        "question": "How closely does the Casagrande approximation match the exact Fourier series?",
+        "answer": "The piecewise approximation — square-root form for Tv ≤ 0.283 (U ≤ 60%) and logarithmic form for larger Tv — agrees closely with the exact series throughout the engineering range (e.g., Tv = 0.197 gives U ≈ 50.0% and Tv = 0.848 gives U ≈ 90.0%)."
+      }
+    ],
     "soil-strain-shear": [
       {
         "question": "Why do Soil Mechanics and Structural Mechanics use opposite signs for normal strain ε?",
@@ -1020,6 +1090,21 @@
     ]
   },
   "unitFaqsMath": {
+    "soil-consolidation": [
+      {
+        "answerMath": "Under the compression-positive convention, immediately after loading ($t = 0^{+}$) low permeability prevents drainage so volume change is zero and the entire stress increment $\\Delta\\sigma$ is carried by pore water as $u_0$. As water drains and $u$ dissipates, load transfers to the soil skeleton as $\\Delta\\sigma^{\\prime} = u_0 - u$, producing consolidation settlement."
+      },
+      {
+        "answerMath": "Because the time factor is defined as $T_v = c_v t / H_d^2$, the time needed to reach any given degree of consolidation $U$ scales with the square of $H_d$. Switching from double drainage ($H_d = H/2$) to single drainage ($H_d = H$) doubles the maximum drainage path length, multiplying consolidation time by $2^2 = 4$."
+      },
+      {
+        "questionMath": "When should you use the $m_v$ method versus the $C_c$–$e_0$ method for ultimate settlement?",
+        "answerMath": "The $m_v$ method ($S_{\\infty} = m_v H \\Delta\\sigma^{\\prime}$) is quick and accurate over narrow stress increments where compressibility is nearly linear. For larger stress increments in normally consolidated clay, the $C_c$–$e_0$ logarithmic formula captures the nonlinear $e - \\log \\sigma^{\\prime}$ curve much better."
+      },
+      {
+        "answerMath": "The piecewise approximation — square-root form for $T_v \\le 0.283$ ($U \\le 60\\%$) and logarithmic form for larger $T_v$ — agrees closely with the exact series throughout the engineering range (e.g., $T_v = 0.197$ gives $U \\approx 50.0\\%$ and $T_v = 0.848$ gives $U \\approx 90.0\\%$)."
+      }
+    ],
     "soil-strain-shear": [
       {
         "questionMath": "Why do Soil Mechanics and Structural Mechanics use opposite signs for normal strain $\\varepsilon$?"

@@ -165,6 +165,19 @@ export const UnitPreviewGraphic: React.FC<UnitPreviewGraphicProps> = ({
             <path d="M 104,44 Q 124,14 148,22 T 178,24" fill="none" stroke="var(--subj-accent)" strokeWidth="2.6" />
           </>
         );
+      case 'soil-consolidation':
+        return (
+          <>
+            <rect x="20" y="10" width="66" height="36" fill="var(--diagram-blue-fill)" stroke="currentColor" strokeWidth="1.8" />
+            <line x1="20" y1="10" x2="86" y2="10" stroke="var(--diagram-amber)" strokeWidth="2.6" />
+            <line x1="20" y1="46" x2="86" y2="46" stroke="var(--diagram-amber)" strokeWidth="2.6" />
+            <path d="M 20,10 Q 74,28 20,46" fill="none" stroke="var(--diagram-muted)" strokeWidth="1.4" strokeDasharray="3 2" opacity="0.7" />
+            <path d="M 20,10 Q 54,28 20,46" fill="var(--subj-accent)" fillOpacity="0.22" stroke="var(--subj-accent)" strokeWidth="2.3" />
+            <polyline points="106,12 106,46 180,46" fill="none" stroke="currentColor" strokeWidth="1.8" opacity="0.82" />
+            <path d="M 106,12 Q 134,14 150,31 T 180,43" fill="none" stroke="var(--diagram-blue)" strokeWidth="2.4" />
+            <circle cx="144" cy="26" r="3.2" fill="var(--diagram-red)" />
+          </>
+        );
       case 'lp-optimization':
         return (
           <>

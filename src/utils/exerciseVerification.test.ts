@@ -25,6 +25,18 @@ import { buildSoilShearCh3Exercises } from '../components/soilshear/ch3DirectShe
 import { buildSoilShearCh4Exercises } from '../components/soilshear/ch4TriaxialShearExercises';
 import { buildSoilShearCh5Exercises } from '../components/soilshear/ch5FailureCriteriaExercises';
 import { buildSoilShearCh6Exercises } from '../components/soilshear/ch6StressPathExercises';
+import { buildConsolidationCh1Exercises } from '../components/soil/consolidation/consolidationCh1Exercises';
+import { buildConsolidationCh2Exercises } from '../components/soil/consolidation/consolidationCh2Exercises';
+import {
+  computeAverageDegreeOfConsolidation,
+  computeMilestoneTimes,
+  computePorePressureRatio,
+  computeSettlementAtTime,
+  computeTimeFactor,
+  computeUltimateSettlementCc,
+  computeUltimateSettlementMv,
+  getDrainagePathLength,
+} from './soilConsolidationPhysics';
 import { evaluateSoilFailureCriteria } from './soilFailurePhysics';
 import { calculateStressPathResponse } from './soilStressPathPhysics';
 import { buildEnergyCh1Exercises } from '../components/structural/energyCh1Exercises';
@@ -245,6 +257,7 @@ const LEGACY_73_IDS: Record<UnitId, readonly string[]> = {
     'nlp-ch3-q1',
     'nlp-ch3-q2',
   ],
+  'soil-consolidation': [],
 };
 
 const ALL_UNIT_BUILDERS: Record<UnitId, (t: TranslateFn) => Exercise[]> = {
@@ -255,6 +268,10 @@ const ALL_UNIT_BUILDERS: Record<UnitId, (t: TranslateFn) => Exercise[]> = {
     ...buildCh4MohrPoleExercises(noop, t),
     ...buildCh5ElasticGroundStressExercises(noop, t),
     ...buildCh6ElasticDeformationExercises(noop, t),
+  ],
+  'soil-consolidation': (t) => [
+    ...buildConsolidationCh1Exercises(t),
+    ...buildConsolidationCh2Exercises(t),
   ],
   'soil-strain-shear': (t) => [
     ...buildSoilShearCh1Exercises(noop, t),
@@ -325,12 +342,12 @@ function getById(exercises: Exercise[], id: string): Exercise {
   return found!;
 }
 
-describe('all 17 units exercise integrity, i18n hygiene & solver verification', () => {
-  it('covers all 17 units, keeps IDs synchronized with UNIT_EXERCISE_IDS, and preserves all 93 key IDs', () => {
+describe('all 18 units exercise integrity, i18n hygiene & solver verification', () => {
+  it('covers all 18 units, keeps IDs synchronized with UNIT_EXERCISE_IDS, and preserves all 93 key IDs', () => {
     const metadataUnitIds = UNIT_METADATA_LIST.map((u) => u.id).sort();
     const builderUnitIds = Object.keys(ALL_UNIT_BUILDERS).sort();
     expect(builderUnitIds).toEqual(metadataUnitIds);
-    expect(metadataUnitIds.length).toBe(17);
+    expect(metadataUnitIds.length).toBe(18);
 
     const legacyCount = Object.values(LEGACY_73_IDS).reduce((sum, list) => sum + list.length, 0);
     expect(legacyCount).toBe(93);
@@ -1899,14 +1916,58 @@ describe('all 17 units exercise integrity, i18n hygiene & solver verification', 
       (evalRectFrictionSlope(2, 3, 0.015, 1.8) + evalRectFrictionSlope(2, 3, 0.015, 1.6));
     verifyNumeric(gvfEx, 'gvf-ch3-q2', Math.abs((e2 - e1) / (0.001 - ieAvg)));
 
+    const consolEx = unitExercises['soil-consolidation'];
+    verifyNumeric(consolEx, 'consol-ch1-q1', 80 - 30);
+    verifyNumeric(consolEx, 'consol-ch1-q2', getDrainagePathLength(8.0, 'double'));
+    verifyNumeric(consolEx, 'consol-ch1-q3', computePorePressureRatio(0.5, 0.2, 'double'));
+    verifyNumeric(
+      consolEx,
+      'consol-ch1-q6',
+      100 * (1 - computePorePressureRatio(0.5, 0.5, 'double'))
+    );
+    verifyNumeric(consolEx, 'consol-ch2-q1', computeTimeFactor(0.05, 36, 6.0, 'double'));
+    verifyNumeric(
+      consolEx,
+      'consol-ch2-q2',
+      computeAverageDegreeOfConsolidation(0.1) * 100
+    );
+    verifyNumeric(
+      consolEx,
+      'consol-ch2-q3',
+      computeMilestoneTimes(0.05, 6.0, 'double').t50Days
+    );
+    verifyNumeric(
+      consolEx,
+      'consol-ch2-q5',
+      computeUltimateSettlementMv({
+        layerThicknessM: 6.0,
+        mvM2PerKn: 5.0e-4,
+        deltaSigmaKpa: 100,
+      }) * 100
+    );
+    verifyNumeric(
+      consolEx,
+      'consol-ch2-q6',
+      computeSettlementAtTime(
+        computeUltimateSettlementCc({
+          layerThicknessM: 5.0,
+          initialVoidRatio: 1.0,
+          compressionIndex: 0.4,
+          sigmaV0PrimeKpa: 100,
+          deltaSigmaKpa: 100,
+        }),
+        0.5
+      ) * 100
+    );
+
     const totalFixedExercises = UNIT_METADATA_LIST.reduce(
       (sum, unit) => sum + unit.exerciseIds.length,
       0
     );
-    expect(totalFixedExercises).toBe(234);
+    expect(totalFixedExercises).toBe(246);
     expect(totalFixedExercises).toBeGreaterThanOrEqual(180);
 
-    // Exhaustiveness guarantee: every numeric exercise across all 17 units was checked
+    // Exhaustiveness guarantee: every numeric exercise across all 18 units was checked
     expect([...verifiedNumericIds].sort()).toEqual([...allNumericIds].sort());
   });
 });
