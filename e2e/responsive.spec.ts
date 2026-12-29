@@ -75,7 +75,7 @@ test.describe('Responsive layout verification across mobile and desktop', () => 
     // Menu button hidden on wide desktop
     await expect(page.getByRole('button', { name: 'メニュー' })).toBeHidden();
 
-    // Swiss 1px-ruled index ledger on wide desktop (17 sequential rows)
+    // Swiss 1px-ruled index ledger on wide desktop (18 sequential rows)
     const ledgerMetrics = await page
       .locator('[role="tabpanel"] .unit-grid')
       .first()
