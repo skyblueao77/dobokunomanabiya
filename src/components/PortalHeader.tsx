@@ -369,7 +369,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                 isEn ? '2xl:inline-flex' : 'min-[480px]:inline-flex'
               } shrink-0 rounded px-1.5 py-0.5 text-xs font-bold leading-none`}
             >
-              {t('学習補助', 'Study Aid')}
+              {t('学習補助', 'Study aid')}
             </span>
           </span>
         </a>
@@ -638,7 +638,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                       className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400"
                       aria-hidden="true"
                     />
-                    <span>{t('誤り報告・ご意見', 'Report Error / Feedback')}</span>
+                    <span>{t('誤り報告・ご意見', 'Report error / feedback')}</span>
                   </button>
                 )}
               </li>
@@ -695,7 +695,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
               type="button"
               aria-haspopup="dialog"
               aria-label={t('誤り報告・ご意見を開く', 'Open feedback and error report')}
-              title={t('誤り報告・ご意見', 'Report Error / Feedback')}
+              title={t('誤り報告・ご意見', 'Report error / feedback')}
               onClick={() => {
                 closeAllNavigationPopovers();
                 onOpenFeedback();

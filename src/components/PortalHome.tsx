@@ -181,7 +181,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
               />
             </h1>
 
-            <p className="text-sm sm:text-base app-text-muted leading-relaxed prose-measure max-md:line-clamp-2">
+            <p className="text-sm sm:text-base app-text-muted leading-relaxed max-w-[48rem] [word-break:auto-phrase] max-md:line-clamp-2">
               {activeSubjectMeta?.lead ??
                 (selectedSubjectInfo
                   ? getSubjectDescription(selectedSubjectInfo, locale)
@@ -395,7 +395,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
             >
               {sortMode === 'recommended'
                 ? t('並び順: 推奨順', 'Sort: Recommended')
-                : t('並び順: 目録順', 'Sort: Catalog order')}
+                : t('並び順: 種別順', 'Sort: By type')}
             </button>
           </div>
 
@@ -449,6 +449,26 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
               />
             );
 
+            const formatMinutesRange = (items: readonly (typeof LEARNING_UNITS)[number][]) => {
+              if (items.length === 0) return '';
+              let min = items[0].estimatedMinutes;
+              let max = min;
+              for (const item of items) {
+                if (item.estimatedMinutes < min) min = item.estimatedMinutes;
+                if (item.estimatedMinutes > max) max = item.estimatedMinutes;
+              }
+              if (min === max) {
+                return isEn ? `${min} min` : `${min}分`;
+              }
+              return isEn ? `${min}–${max} min` : `${min}〜${max}分`;
+            };
+            const standaloneRangeLabel = formatMinutesRange(
+              LEARNING_UNITS.filter((u) => u.chapterCount <= 1)
+            );
+            const courseRangeLabel = formatMinutesRange(
+              LEARNING_UNITS.filter((u) => u.chapterCount > 1)
+            );
+
             const renderTieredGroups = (units: typeof filteredUnits, showSingleHeader: boolean) => {
               const standalone = units.filter((u) => u.chapterCount <= 1);
               const courses = units.filter((u) => u.chapterCount > 1);
@@ -466,8 +486,8 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                     <div>
                       <p className="text-xs font-semibold app-text-muted pb-1.5">
                         {t(
-                          '単発シミュレーター（15〜35分）',
-                          'Standalone simulators (15–35 min)'
+                          `単発シミュレーター（${standaloneRangeLabel}）`,
+                          `Standalone simulators (${standaloneRangeLabel})`
                         )}
                       </p>
                       <div className="unit-grid border-x border-[var(--border-subtle)]">
@@ -479,8 +499,8 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                     <div>
                       <p className="text-xs font-semibold text-[var(--subj-text,var(--text-primary))] pb-1.5">
                         {t(
-                          '体系コース（複数章・25〜60分）',
-                          'Multi-chapter courses (25–60 min)'
+                          `体系コース（複数章・${courseRangeLabel}）`,
+                          `Multi-chapter courses (${courseRangeLabel})`
                         )}
                       </p>
                       <div className="unit-grid border-x border-[var(--border-subtle)]">
@@ -577,7 +597,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
           aria-labelledby="portal-feedback-heading"
           className="border-t-2 border-[var(--border-subtle)] pt-4 sm:pt-5 flex flex-col md:flex-row md:items-center justify-between gap-4 deferred-section"
         >
-          <div className="space-y-1 prose-measure">
+          <div className="space-y-1 max-w-[50rem] [word-break:auto-phrase]">
             <h2 id="portal-feedback-heading" className="text-base sm:text-lg font-semibold">
               {t(
                 '誤りの報告・追加単元のリクエスト',

@@ -295,7 +295,7 @@ const PortalSettingsPanel: React.FC<PortalSettingsPanelProps> = ({
             className="interactive-btn app-surface w-full inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold cursor-pointer"
           >
             <MessageSquareWarning className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>{t('誤りの報告・改善リクエスト', 'Report Error / Feedback')}</span>
+            <span>{t('誤りの報告・改善リクエスト', 'Report error / feedback')}</span>
           </button>
         </div>
       )}

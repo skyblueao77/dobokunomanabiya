@@ -346,7 +346,7 @@
       "title": "Linear Programming & Simplex | Doboku no Manabiya",
       "shortTitle": "Linear Programming (Graphical, Simplex, Duality & Transportation)",
       "description": "Solve graphical LP, two-phase simplex tableaus, duality & complementary slackness, sensitivity analysis, and transportation problems (25 exercises).",
-      "h1": "Mathematical Programming | Linear Programming (Graphical to Simplex, Duality & Transportation)",
+      "h1": "Optimization | Linear Programming (Graphical to Simplex, Duality & Transportation)",
       "lead": "Explore feasible regions, step-by-step simplex pivoting, primal-dual transformations and shadow prices, basis sensitivity bounds, and transportation/assignment optimization in 5 chapters.",
       "keywords": [
         "Linear Programming",
@@ -390,7 +390,7 @@
       "title": "Nonlinear Programming & Newton | Doboku no Manabiya",
       "shortTitle": "Nonlinear Programming (Optimality, Strict Convexity & Newton's Method)",
       "description": "Study 1st/2nd-order optimality, Hessian definiteness, strict convexity, Envelope Theorem, and multivariate Newton vs steepest descent (15 exercises).",
-      "h1": "Mathematical Programming | Nonlinear Programming (Optimality, Strict Convexity & Newton's Method)",
+      "h1": "Optimization | Nonlinear Programming (Optimality, Strict Convexity & Newton's Method)",
       "lead": "Use interactive 2D contour plots and live gradient/Hessian diagnostics to classify local minima and saddle points, analyze parameter sensitivity via the Envelope Theorem, and compare Newton vs. gradient steps.",
       "keywords": [
         "Nonlinear Programming",

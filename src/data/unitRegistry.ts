@@ -242,7 +242,7 @@ export const UNIT_METADATA_LIST = [
     id: 'cantilever-beam',
     subjectId: 'structural',
     title: '片持ち梁の SFD・BMD とたわみ解析',
-    subtitle: '固定端反力・集中モーメント・断面二次モーメント EI・弾性曲線による自由端たわみ',
+    subtitle: '固定端反力・集中モーメント・曲げ剛性 EI・弾性曲線による自由端たわみ',
     level: '応用',
     stepLabel: 'Step 2・応用',
     recommendedOrder: 2,
@@ -252,9 +252,9 @@ export const UNIT_METADATA_LIST = [
     en: {
       title: 'Cantilever Beam: SFD, BMD & Deflection',
       subtitle:
-        'Fixed-end reactions, end moment, second moment of area EI, and tip deflection via elastic curve',
+        'Fixed-end reactions, end moment, flexural rigidity EI, and tip deflection via elastic curve',
       stepLabel: 'Step 2 · Applied',
-      tags: ['Cantilever', 'Deflection Curve', 'Moment of Inertia'],
+      tags: ['Cantilever', 'Deflection curve', 'Moment of inertia'],
     },
     exerciseIds: [
       'cantilever-q1',
@@ -284,9 +284,9 @@ export const UNIT_METADATA_LIST = [
     en: {
       title: "Virtual Work, Energy Methods & Influence Lines (Maxwell-Betti & Castigliano)",
       subtitle:
-        "Rigid-body & elastic virtual work (unit load method), Maxwell-Betti reciprocity, moving-load influence lines, and Castigliano's theorems & Least Work (4 chapters)",
-      stepLabel: 'Step 3 · Core Course',
-      tags: ['Virtual Work', 'Unit Load Method', 'Reciprocal Theorem', 'Influence Line', 'Castigliano', 'Least Work'],
+        "Rigid-body & elastic virtual work (unit load method), Maxwell-Betti reciprocity, moving-load influence lines, and Castigliano's theorems & least work (4 chapters)",
+      stepLabel: 'Step 3 · Core course',
+      tags: ['Virtual work', 'Unit load method', 'Reciprocal theorem', 'Influence line', 'Castigliano', 'Least work'],
     },
     exerciseIds: [
       'energy-ch1-q1',
@@ -649,9 +649,9 @@ export const UNIT_METADATA_LIST = [
     en: {
       title: "Nonlinear Programming (Optimality, Strict Convexity & Newton's Method)",
       subtitle:
-        "1st/2nd-order optimality & Hessian test, strict convexity & sensitivity, Envelope Theorem, and multivariate Newton's method (3 chapters)",
-      stepLabel: 'Step 2 · Advanced Course',
-      tags: ['Hessian', 'Strict Convexity', 'Envelope Theorem', "Newton's Method"],
+        "1st/2nd-order optimality & Hessian test, strict convexity & sensitivity, envelope theorem, and multivariate Newton's method (3 chapters)",
+      stepLabel: 'Step 2 · Advanced course',
+      tags: ['Hessian', 'Strict convexity', 'Envelope theorem', "Newton's method"],
     },
     exerciseIds: [
       'nlp-ch1-q1',

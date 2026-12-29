@@ -280,7 +280,7 @@
     "math-programming": {
       "path": "/subject/math-programming",
       "name": "数理計画",
-      "englishName": "Mathematical Programming",
+      "englishName": "Optimization",
       "title": "数理計画の学習単元一覧（線形・非線形計画法）｜土木の学び舎",
       "description": "土木計画で活用される線形計画法（図解法・シンプレックス法・双対理論・感度分析・輸送割当）と非線形計画法（ヘッセ行列・ニュートン法）の全{{SUBJECT_UNITS:math-programming}}単元を図解と演習で学べます。",
       "h1": "数理計画｜インタラクティブ学習単元",

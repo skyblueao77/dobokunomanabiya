@@ -67,7 +67,7 @@ export const NonlinearProgrammingCourseModule: React.FC<StandardUnitModuleProps>
       unitPath={unitPath}
       title={t(
         '数理計画｜非線形計画法（最適性条件・狭義凸性・包絡線定理・ニュートン法）',
-        "Mathematical Optimization | Nonlinear Programming (Optimality, Convexity, Envelope Theorem & Newton's Method)"
+        "Optimization | Nonlinear Programming (Optimality, Convexity, Envelope Theorem & Newton's Method)"
       )}
       description={t(
         '制約なし非線形最適化の理論と計算手法を、等高線マップと勾配・ヘッセ行列の数値評価で検証します。',

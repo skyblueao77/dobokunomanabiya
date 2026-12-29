@@ -51,7 +51,7 @@ test.describe('WCAG 2.2 AA automated accessibility audit (axe-core)', () => {
 
     await page.goto('/en', { waitUntil: 'load' });
     await waitForPageReady(page);
-    await page.getByRole('button', { name: 'Report Error', exact: true }).click();
+    await page.getByRole('button', { name: 'Report error', exact: true }).first().click();
     await expect(page.locator('dialog[open]')).toBeVisible();
 
     const enResults = await new AxeBuilder({ page })

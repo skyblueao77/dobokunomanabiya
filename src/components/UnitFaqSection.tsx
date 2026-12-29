@@ -193,7 +193,7 @@ export const UnitFaqSection: React.FC<UnitFaqSectionProps> = ({
           >
             <MessageSquareWarning className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" aria-hidden="true" />
             <span>
-              {t('現在の計算条件付きで誤りを報告する', 'Report Error with Current Parameters')}
+              {t('現在の計算条件付きで誤りを報告する', 'Report error with current parameters')}
             </span>
           </button>
         </div>

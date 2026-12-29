@@ -250,7 +250,7 @@ export const ReferencePage: React.FC<ReferencePageProps> = ({
               className="interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold cursor-pointer"
             >
               <MessageSquareWarning className="h-3.5 w-3.5" aria-hidden="true" />
-              {t('誤り・改善を報告', 'Report Error')}
+              {t('誤り・改善を報告', 'Report error')}
             </button>
           )}
           <button
