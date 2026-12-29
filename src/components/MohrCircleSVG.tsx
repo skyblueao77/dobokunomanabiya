@@ -136,33 +136,16 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
           />
         )}
 
-        {/* 目盛りラベル */}
-        <g className="text-xs fill-[var(--text-muted)] font-mono-num">
-          {sigmaTicks.map((s) => (
-            <text key={`tx-${s}`} x={toX(s)} y={originY + 16} textAnchor="middle">
-              {s}
-            </text>
-          ))}
-          {tauTicks
-            .filter((t) => t !== 0)
-            .map((t) => (
-              <text
-                key={`ty-${t}`}
-                x={Math.max(padLeft - 8, originX - 8)}
-                y={toY(t) + 4}
-                textAnchor="end"
-              >
-                {t}
-              </text>
-            ))}
-        </g>
-
         {/* 軸タイトル（量 / 単位 表記） */}
         <text
           x={width - padRight}
           y={originY + 34}
           textAnchor="end"
           className="text-xs font-semibold fill-current"
+          stroke="var(--diagram-halo)"
+          strokeWidth="3.5"
+          strokeLinejoin="round"
+          paintOrder="stroke"
         >
           {inputs.useEffectiveStress
             ? t('σ′ / kPa [圧縮正]', 'σ′ / kPa [+Comp.]')
@@ -173,6 +156,10 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
           y={padTop + 14}
           textAnchor="start"
           className="text-xs font-semibold fill-current"
+          stroke="var(--diagram-halo)"
+          strokeWidth="3.5"
+          strokeLinejoin="round"
+          paintOrder="stroke"
         >
           τ / kPa
         </text>
@@ -249,7 +236,43 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
             strokeWidth="1.6"
             strokeDasharray="3 3"
           />
+        </g>
 
+        {/* 目盛りラベル（円弧・縦線と重なっても明瞭に判読できるよう最前面＋背景同色フチ） */}
+        <g className="text-xs fill-[var(--text-muted)] font-mono-num">
+          {sigmaTicks.map((s) => (
+            <text
+              key={`tx-${s}`}
+              x={toX(s)}
+              y={originY + 16}
+              textAnchor="middle"
+              stroke="var(--diagram-halo)"
+              strokeWidth="4"
+              strokeLinejoin="round"
+              paintOrder="stroke"
+            >
+              {s}
+            </text>
+          ))}
+          {tauTicks
+            .filter((t) => t !== 0)
+            .map((t) => (
+              <text
+                key={`ty-${t}`}
+                x={Math.max(padLeft - 8, originX - 8)}
+                y={toY(t) + 4}
+                textAnchor="end"
+                stroke="var(--diagram-halo)"
+                strokeWidth="4"
+                strokeLinejoin="round"
+                paintOrder="stroke"
+              >
+                {t}
+              </text>
+            ))}
+        </g>
+
+        <g clipPath={`url(#${clipId})`}>
           <circle cx={activeCx} cy={originY} r="4" fill="currentColor" />
           <text
             x={activeCx}

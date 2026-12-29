@@ -111,8 +111,8 @@ export const EnergyCh1RigidVirtualWork: React.FC<StandardChapterProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
-              '1. 理解：剛体の仮想仕事の原理とミューラー・ブレスローの機構法',
-              '1. Understand: Rigid-Body Virtual Work & Mechanism Method'
+              '剛体の仮想仕事の原理とミューラー・ブレスローの機構法',
+              'Rigid-Body Virtual Work & Mechanism Method'
             )}
           </h2>
           <span className="rounded-md bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-300 border border-blue-500/30">
@@ -186,7 +186,7 @@ export const EnergyCh1RigidVirtualWork: React.FC<StandardChapterProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
           <div>
             <h2 className="text-base sm:text-lg font-bold">
-              {t('2. 想像：仮想機構シミュレーター', '2. Visualize: Virtual Mechanism Simulator')}
+              {t('仮想機構シミュレーター', 'Virtual Mechanism Simulator')}
             </h2>
             <p className="text-xs app-text-muted mt-0.5">
               {t(

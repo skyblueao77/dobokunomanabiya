@@ -167,8 +167,8 @@ export const LpCh3Duality: React.FC<StandardChapterProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
-              '1. 理解：双対問題・強双対定理・相補性条件とシャドー・プライス',
-              '1. Understand: Duality, Strong Duality, Complementary Slackness & Shadow Prices'
+              '双対問題・強双対定理・相補性条件とシャドー・プライス',
+              'Duality, Strong Duality, Complementary Slackness & Shadow Prices'
             )}
           </h2>
           <span className="rounded-md bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-300 border border-blue-500/30">
@@ -241,7 +241,7 @@ export const LpCh3Duality: React.FC<StandardChapterProps> = ({
       <section className="app-surface rounded-xl p-3.5 sm:p-5 space-y-5 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-sm sm:text-base font-bold">
-            {t('2. 想像：主問題・双対問題・相補性条件の連動検証', '2. Imagine: Primal, Dual & Complementary Slackness Verifier')}
+            {t('主問題・双対問題・相補性条件の連動検証', 'Primal, Dual & Complementary Slackness Verifier')}
           </h2>
           <span className="text-xs font-mono-num app-surface-subtle rounded px-2.5 py-1 font-semibold">
             {t('最適値一致', 'Strong Duality')}

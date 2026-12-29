@@ -210,8 +210,8 @@ export const FemCh1Formulation: React.FC<StandardChapterProps> = ({
         <div className="border-b border-[var(--border-subtle)] pb-3">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
-              '2. 想像：線形1D要素の変位補間と階段状応力・メッシュ細分化の比較',
-              '2. Visualize: Linear Interpolation, Stepped Element Stress & Mesh Refinement'
+              '線形1D要素の変位補間と階段状応力・メッシュ細分化の比較',
+              'Linear Interpolation, Stepped Element Stress & Mesh Refinement'
             )}
           </h2>
           <p className="text-xs app-text-muted mt-0.5">

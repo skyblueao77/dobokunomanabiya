@@ -417,7 +417,7 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
         <div>
           <h2 className="text-base font-bold">
             {heading ??
-              (isEn ? `3. Exercises (${chapterTitle})` : `3. 演習問題（${chapterTitle}）`)}
+              (isEn ? `Exercises (${chapterTitle})` : `演習問題（${chapterTitle}）`)}
           </h2>
           <p className="text-xs app-text-muted mt-0.5">
             {t(

@@ -125,8 +125,8 @@ export const LpCh5TransportAssign: React.FC<StandardChapterProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
-              '1. 理解：ネットワーク輸送計画と割当最適化（局所貪欲法の限界）',
-              '1. Understand: Network Transportation & Assignment Optimization (Limits of Greedy Selection)'
+              'ネットワーク輸送計画と割当最適化（局所貪欲法の限界）',
+              'Network Transportation & Assignment Optimization (Limits of Greedy Selection)'
             )}
           </h2>
           <span className="rounded-md bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-300 border border-blue-500/30">

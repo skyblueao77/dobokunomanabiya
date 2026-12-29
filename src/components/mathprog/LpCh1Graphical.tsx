@@ -231,8 +231,8 @@ export const LpCh1Graphical: React.FC<StandardChapterProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
-              '1. 理解：線形計画問題の定式化と図解法の幾何的意味',
-              '1. Understand: LP Formulation & Geometric Meaning of the Graphical Method'
+              '線形計画問題の定式化と図解法の幾何的意味',
+              'LP Formulation & Geometric Meaning of the Graphical Method'
             )}
           </h2>
           <span className="rounded-md bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-300 border border-blue-500/30">
@@ -309,7 +309,7 @@ export const LpCh1Graphical: React.FC<StandardChapterProps> = ({
       <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
-            {t('2. 想像：2変数 LP インタラクティブ図解', '2. Imagine: Interactive 2-Variable LP Grapher')}
+            {t('2変数 LP インタラクティブ図解', 'Interactive 2-Variable LP Grapher')}
           </h2>
 
           <div className="space-y-2">

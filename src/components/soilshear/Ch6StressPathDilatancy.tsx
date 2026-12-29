@@ -120,8 +120,8 @@ export const Ch6StressPathDilatancy: React.FC<StandardChapterProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
-              '1. 理解：応力経路とダイレイタンシー（TSP/ESP・限界状態・液状化）',
-              '1. Understand: Stress Paths & Dilatancy (TSP/ESP, CSL & Liquefaction)'
+              '応力経路とダイレイタンシー（TSP/ESP・限界状態・液状化）',
+              'Stress Paths & Dilatancy (TSP/ESP, CSL & Liquefaction)'
             )}
           </h2>
           <span className="rounded-md bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-300 border border-blue-500/30">
@@ -274,8 +274,8 @@ export const Ch6StressPathDilatancy: React.FC<StandardChapterProps> = ({
         <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
             {t(
-              '2. 想像：TSP / ESP 応力経路＆ダイレイタンシー連動シミュレーター',
-              '2. Imagine: TSP / ESP Stress Path & Dilatancy Simulator'
+              'TSP / ESP 応力経路＆ダイレイタンシー連動シミュレーター',
+              'TSP / ESP Stress Path & Dilatancy Simulator'
             )}
           </h2>
 

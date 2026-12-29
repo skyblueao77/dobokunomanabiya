@@ -248,8 +248,8 @@ export const FemCh4PlaneElasticity: React.FC<StandardChapterProps> = ({
           <div>
             <h2 className="text-base sm:text-lg font-bold">
               {t(
-                '2. 想像：2D CST 要素メッシュ・応力コンター可視化と要素インスペクタ',
-                '2. Visualize: Live 2D CST Mesh Stress Contour & Element Inspector'
+                '2D CST 要素メッシュ・応力コンター可視化と要素インスペクタ',
+                'Live 2D CST Mesh Stress Contour & Element Inspector'
               )}
             </h2>
             <p className="text-xs app-text-muted mt-0.5">

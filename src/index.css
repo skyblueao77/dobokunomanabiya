@@ -983,13 +983,23 @@
 
 @supports selector(:is(:popover-open, .\:popover-open)) {
   @media (prefers-reduced-motion: no-preference) {
-    .popover-panel,
+    .popover-panel:not(.settings-popover),
     .site-header .site-menu[popover],
     .site-header.is-wide .dropdown-list[popover] {
       opacity: 0;
       translate: 0 -6px;
       transition:
         opacity 150ms ease-out,
+        translate 150ms ease-out,
+        display 150ms ease-out,
+        overlay 150ms ease-out;
+      transition-behavior: allow-discrete;
+    }
+
+    .popover-panel.settings-popover {
+      opacity: 1;
+      translate: 0 -6px;
+      transition:
         translate 150ms ease-out,
         display 150ms ease-out,
         overlay 150ms ease-out;
@@ -1004,10 +1014,15 @@
     }
 
     @starting-style {
-      .popover-panel:is(:popover-open, .\:popover-open),
+      .popover-panel:not(.settings-popover):is(:popover-open, .\:popover-open),
       .site-header .site-menu[popover]:is(:popover-open, .\:popover-open),
       .site-header.is-wide .dropdown-list[popover]:is(:popover-open, .\:popover-open) {
         opacity: 0;
+        translate: 0 -6px;
+      }
+
+      .popover-panel.settings-popover:is(:popover-open, .\:popover-open) {
+        opacity: 1;
         translate: 0 -6px;
       }
     }
@@ -1047,6 +1062,9 @@
 
 .settings-popover-panel {
   max-width: calc(100vw - 2rem);
+  background-color: var(--surface-card);
+  border: 1px solid var(--border-subtle);
+  z-index: 40;
 }
 
 @supports (height: 100dvh) and (width: 100dvw) {

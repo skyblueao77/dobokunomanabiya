@@ -252,8 +252,8 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
           <h2 className="text-sm sm:text-lg font-bold flex-1 min-w-0">
             {t(
-              '1. 理解：直接剛性法の5ステップ（要素剛性 → 重ね合わせ → 境界条件 → 求解 → 断面力）',
-              '1. Understand: Direct Stiffness Method Workflow (Assemble → Restrain → Solve)'
+              '直接剛性法の5ステップ（要素剛性 → 重ね合わせ → 境界条件 → 求解 → 断面力）',
+              'Direct Stiffness Method Workflow (Assemble → Restrain → Solve)'
             )}
           </h2>
           <span className="hidden md:inline-flex rounded-md bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-300 border border-blue-500/30">
@@ -351,8 +351,8 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
           <div className="min-w-0">
             <h2 className="text-sm sm:text-lg font-bold">
               {t(
-                '2. 想像：剛性行列の組み立て・求解シミュレーター',
-                '2. Visualize: Interactive Stiffness Matrix Assembly & Solver'
+                '剛性行列の組み立て・求解シミュレーター',
+                'Interactive Stiffness Matrix Assembly & Solver'
               )}
             </h2>
             <p className="text-xs app-text-muted mt-0.5 max-md:line-clamp-2">

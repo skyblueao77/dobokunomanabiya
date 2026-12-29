@@ -114,8 +114,8 @@ export const Ch3DirectShear: React.FC<StandardChapterProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
-              '1. 理解：一面せん断（直接せん断）の試験機構・応答曲線・構造的課題',
-              '1. Understand: Direct Shear Box Apparatus, Curves & Structural Limitations'
+              '一面せん断（直接せん断）の試験機構・応答曲線・構造的課題',
+              'Direct Shear Box Apparatus, Curves & Structural Limitations'
             )}
           </h2>
           <span className="rounded-md bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-300 border border-blue-500/30">
@@ -247,7 +247,7 @@ export const Ch3DirectShear: React.FC<StandardChapterProps> = ({
       <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
-            {t('2. 想像：一面せん断インタラクティブ実験室', '2. Imagine: Interactive Direct Shear Lab')}
+            {t('一面せん断インタラクティブ実験室', 'Interactive Direct Shear Lab')}
           </h2>
 
           <div className="space-y-1.5">

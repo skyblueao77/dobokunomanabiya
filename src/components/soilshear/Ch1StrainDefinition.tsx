@@ -106,7 +106,7 @@ export const Ch1StrainDefinition: React.FC<StandardChapterProps> = ({
       <section data-unit-tab-section="notes" className="@container app-surface rounded-xl p-5 space-y-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
-            {t('1. 理解：ひずみの定義と分野間の符号規約', '1. Understand: Strain Definitions & Field Sign Conventions')}
+            {t('ひずみの定義と分野間の符号規約', 'Strain Definitions & Field Sign Conventions')}
           </h2>
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-md bg-amber-500/15 px-2.5 py-0.5 text-xs font-bold text-amber-800 dark:text-amber-300 border border-amber-500/35">
@@ -316,7 +316,7 @@ export const Ch1StrainDefinition: React.FC<StandardChapterProps> = ({
       <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
-            {t('2. 想像：符号規約反転＆ひずみ成分シミュレーター', '2. Imagine: Sign Convention & Strain Component Simulator')}
+            {t('符号規約反転＆ひずみ成分シミュレーター', 'Sign Convention & Strain Component Simulator')}
           </h2>
 
           <div className="space-y-1.5">

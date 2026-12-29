@@ -75,8 +75,8 @@ export const Ch3PrincipalInvariants: React.FC<StandardChapterProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
-              '1. 理解：主応力（固有値問題）と応力の不変量',
-              '1. Concept: Principal Stresses (Eigenproblem) & Stress Invariants'
+              '主応力（固有値問題）と応力の不変量',
+              'Principal Stresses (Eigenproblem) & Stress Invariants'
             )}
           </h2>
           <span className="rounded-md bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-300 border border-blue-500/30">
@@ -136,7 +136,7 @@ export const Ch3PrincipalInvariants: React.FC<StandardChapterProps> = ({
       <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
-            {t('2. 想像：応力成分と「座標回転不変性」実験', '2. Explore: Stress Components & Rotation Invariance')}
+            {t('応力成分と「座標回転不変性」実験', 'Stress Components & Rotation Invariance')}
           </h2>
 
           <div className="space-y-2.5">

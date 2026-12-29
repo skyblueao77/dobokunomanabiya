@@ -119,8 +119,8 @@ export const Ch4MohrPole: React.FC<Ch4Props> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
-              '1. 理解：一般応力状態からのモール円と「用極法 (Pole Method)」',
-              '1. Concept: General 2D Mohr Circle & Pole Method'
+              '一般応力状態からのモール円と「用極法 (Pole Method)」',
+              'General 2D Mohr Circle & Pole Method'
             )}
           </h2>
           <span className="rounded-md bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-300 border border-blue-500/30">
@@ -218,7 +218,7 @@ export const Ch4MohrPole: React.FC<Ch4Props> = ({
       <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         <aside className="simulator-controls lg:col-span-4 app-surface rounded-xl p-4 space-y-4 shadow-sm">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
-            {t('2. 想像：用極法インタラクティブ作図', '2. Explore: Interactive Pole Construction')}
+            {t('用極法インタラクティブ作図', 'Interactive Pole Construction')}
           </h2>
 
           <SliderInput label={t('水平面の垂直応力', 'Horizontal Plane Stress')} symbol="σz" symbolTex="\sigma_z" unit="kPa" value={sigmaZ} min={0} max={350} step={5} onChange={setSigmaZ} />
@@ -421,7 +421,15 @@ export const Ch4MohrPole: React.FC<Ch4Props> = ({
                       />
                       <line x1={pX} y1={pY} x2={qX} y2={qY} stroke="var(--diagram-teal)" strokeWidth="2.4" />
                       <circle cx={qX} cy={qY} r="5.5" fill="var(--diagram-teal)" stroke="var(--diagram-halo)" strokeWidth="1.5" />
-                      <text x={qX + 8} y={qY - 8} className="text-xs font-bold fill-[var(--diagram-teal)] font-mono-num">
+                      <text
+                        x={qX + 8}
+                        y={qY - 8}
+                        className="text-xs font-bold fill-[var(--diagram-teal)] font-mono-num"
+                        stroke="var(--diagram-halo)"
+                        strokeWidth="3.5"
+                        strokeLinejoin="round"
+                        paintOrder="stroke"
+                      >
                         Q({round2(res.sigmaTheta)}, {round2(res.tauTheta)})
                       </text>
                     </>
@@ -441,6 +449,10 @@ export const Ch4MohrPole: React.FC<Ch4Props> = ({
                     x={hX + 7}
                     y={hY - 6}
                     className="text-xs font-bold fill-[var(--diagram-blue)]"
+                    stroke="var(--diagram-halo)"
+                    strokeWidth="3.5"
+                    strokeLinejoin="round"
+                    paintOrder="stroke"
                     text="H(σ_z,τ_H)"
                   />
 
@@ -450,6 +462,10 @@ export const Ch4MohrPole: React.FC<Ch4Props> = ({
                     y={vY + 14}
                     textAnchor="end"
                     className="text-xs font-bold fill-[var(--diagram-indigo)]"
+                    stroke="var(--diagram-halo)"
+                    strokeWidth="3.5"
+                    strokeLinejoin="round"
+                    paintOrder="stroke"
                     text="V(σ_x,-τ_H)"
                   />
 
@@ -459,6 +475,10 @@ export const Ch4MohrPole: React.FC<Ch4Props> = ({
                     y={originY + 16}
                     textAnchor="middle"
                     className="text-xs font-bold fill-[var(--diagram-red)]"
+                    stroke="var(--diagram-halo)"
+                    strokeWidth="3.5"
+                    strokeLinejoin="round"
+                    paintOrder="stroke"
                     text={`σ_1=${round2(res.sigma1)}`}
                   />
 
@@ -468,13 +488,26 @@ export const Ch4MohrPole: React.FC<Ch4Props> = ({
                     y={originY + 16}
                     textAnchor="middle"
                     className="text-xs font-bold fill-[var(--diagram-blue)]"
+                    stroke="var(--diagram-halo)"
+                    strokeWidth="3.5"
+                    strokeLinejoin="round"
+                    paintOrder="stroke"
                     text={`σ_3=${round2(res.sigma3)}`}
                   />
 
                   {(poleStep !== 'hv') && (
                     <>
                       <circle cx={pX} cy={pY} r="6" fill="var(--diagram-amber)" stroke="var(--diagram-halo)" strokeWidth="1.8" />
-                      <text x={pX - 8} y={pY - 8} textAnchor="end" className="text-xs font-extrabold fill-[var(--diagram-amber)]">
+                      <text
+                        x={pX - 8}
+                        y={pY - 8}
+                        textAnchor="end"
+                        className="text-xs font-extrabold fill-[var(--diagram-amber)]"
+                        stroke="var(--diagram-halo)"
+                        strokeWidth="3.5"
+                        strokeLinejoin="round"
+                        paintOrder="stroke"
+                      >
                         {t('極 P', 'Pole P')}
                       </text>
                     </>

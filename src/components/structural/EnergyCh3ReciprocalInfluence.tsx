@@ -150,8 +150,8 @@ export const EnergyCh3ReciprocalInfluence: React.FC<StandardChapterProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
-              '1. 理解：マクスウェル・ベッティの相反定理と影響線の原理',
-              '1. Understand: Maxwell–Betti Reciprocal Theorem & Influence Lines'
+              'マクスウェル・ベッティの相反定理と影響線の原理',
+              'Maxwell–Betti Reciprocal Theorem & Influence Lines'
             )}
           </h2>
           <span className="rounded-md bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-300 border border-blue-500/30">
@@ -222,8 +222,8 @@ export const EnergyCh3ReciprocalInfluence: React.FC<StandardChapterProps> = ({
           <div>
             <h2 className="text-base sm:text-lg font-bold">
               {t(
-                '2. 想像：相反定理（A↔B）＆移動荷重・影響線シミュレーター',
-                '2. Visualize: Reciprocal Beam (A↔B) & Moving-Load Influence Simulator'
+                '相反定理（A↔B）＆移動荷重・影響線シミュレーター',
+                'Reciprocal Beam (A↔B) & Moving-Load Influence Simulator'
               )}
             </h2>
             <p className="text-xs app-text-muted mt-0.5">

@@ -108,8 +108,8 @@ export const EnergyCh4CastiglianoEnergy: React.FC<StandardChapterProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
-              '1. 理解：カステリアーノの第1・第2定理、最小仕事の原理とポテンシャルエネルギー',
-              "1. Understand: Castigliano's Theorems, Least Work & Potential Energy"
+              'カステリアーノの第1・第2定理、最小仕事の原理とポテンシャルエネルギー',
+              "Castigliano's Theorems, Least Work & Potential Energy"
             )}
           </h2>
           <span className="rounded-md bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-300 border border-blue-500/30">
@@ -245,8 +245,8 @@ export const EnergyCh4CastiglianoEnergy: React.FC<StandardChapterProps> = ({
           <div>
             <h2 className="text-base sm:text-lg font-bold">
               {t(
-                '2. 想像：不静定梁の最小仕事シミュレーター（一端固定・他端ローラー）',
-                '2. Visualize: Principle of Least Work on a Propped Cantilever'
+                '不静定梁の最小仕事シミュレーター（一端固定・他端ローラー）',
+                'Principle of Least Work on a Propped Cantilever'
               )}
             </h2>
             <p className="text-xs app-text-muted mt-0.5">
