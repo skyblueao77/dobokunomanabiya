@@ -353,7 +353,7 @@ export const FluidCh2ParallelPlates: React.FC<StandardChapterProps> = ({
             <details className="border-t border-[var(--border-subtle)] pt-2 text-xs group">
               <summary className="diagram-summary flex items-center justify-between cursor-pointer font-semibold app-text-muted py-1 list-none">
                 <span>
-                  {t('数値サマリー（支援技術・検算用）', 'Numerical Summary (Screen Reader & Verification)')}
+                  {t('数値一覧', 'Numerical summary')}
                 </span>
                 <ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
               </summary>

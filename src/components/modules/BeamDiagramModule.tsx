@@ -593,10 +593,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
           <details className="app-surface rounded-xl px-4 py-2 text-xs group">
             <summary className="diagram-summary flex items-center justify-between cursor-pointer font-semibold app-text-muted min-h-[40px] sm:min-h-0 py-1 list-none">
               <span>
-                {t(
-                  '図解の数値サマリー（スクリーンリーダー・検算用）',
-                  'Numerical Summary (Screen Reader & Verification)'
-                )}
+                {t('数値一覧', 'Numerical summary')}
               </span>
               <ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
             </summary>
@@ -612,7 +609,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
 
           <section className="@container app-surface rounded-xl p-3 sm:p-4 space-y-3">
             <h2 className="text-sm font-semibold">
-              {t('途中計算ステップ（リアルタイム検算）', 'Step-by-Step Calculation (Real-Time Verification)')}
+              {t('途中計算', 'Step-by-step calculation')}
             </h2>
             <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-3 text-sm">
               <div className="app-surface-subtle rounded-lg p-3 space-y-1 min-w-0">

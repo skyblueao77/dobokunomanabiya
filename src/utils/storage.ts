@@ -356,10 +356,10 @@ export type ThemePreference = 'system' | 'light' | 'dark';
 export function getThemePreference(): ThemePreference {
   try {
     const val = window.localStorage.getItem('color-scheme');
-    if (val === 'light' || val === 'dark') return val;
-    return 'system';
+    if (val === 'light' || val === 'dark' || val === 'system') return val;
+    return 'light';
   } catch {
-    return 'system';
+    return 'light';
   }
 }
 
@@ -370,11 +370,7 @@ export function applyThemePreference(pref: ThemePreference): void {
     meta.setAttribute('content', content);
   }
   try {
-    if (pref === 'system') {
-      window.localStorage.removeItem('color-scheme');
-    } else {
-      window.localStorage.setItem('color-scheme', pref);
-    }
+    window.localStorage.setItem('color-scheme', pref);
   } catch {
     // Ignore storage restriction
   }

@@ -121,9 +121,9 @@ export function initBubbles(geom: ProfileGeometry): BubbleParticle[] {
 
 export function readThemePalette(el: HTMLElement | null): ThemePalette {
   const fallbackLight: ThemePalette = {
-    blue: '#1d4ed8',
-    blueFill: 'rgb(37 99 235 / 0.14)',
-    teal: '#0f766e',
+    blue: '#1e4b75',
+    blueFill: 'rgb(30 75 117 / 0.12)',
+    teal: '#175c5b',
     isDark: false,
   };
   if (typeof window === 'undefined' || !el) return fallbackLight;
@@ -132,7 +132,7 @@ export function readThemePalette(el: HTMLElement | null): ThemePalette {
   const content = meta?.getAttribute('content') ?? '';
   const isDark =
     content === 'dark' ||
-    (content !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    (content === 'light dark' && window.matchMedia('(prefers-color-scheme: dark)').matches);
 
   const pickColor = (baseVar: string, fallback: string): string => {
     const suffix = isDark ? '-dark' : '-light';
@@ -144,12 +144,12 @@ export function readThemePalette(el: HTMLElement | null): ThemePalette {
   };
 
   return {
-    blue: pickColor('--diagram-blue', isDark ? '#60a5fa' : '#1d4ed8'),
+    blue: pickColor('--diagram-blue', isDark ? '#85add1' : '#1e4b75'),
     blueFill: pickColor(
       '--diagram-blue-fill',
-      isDark ? 'rgb(96 165 250 / 0.22)' : 'rgb(37 99 235 / 0.14)'
+      isDark ? 'rgb(133 173 209 / 0.18)' : 'rgb(30 75 117 / 0.12)'
     ),
-    teal: pickColor('--diagram-teal', isDark ? '#5eead4' : '#0f766e'),
+    teal: pickColor('--diagram-teal', isDark ? '#6fb8b0' : '#175c5b'),
     isDark,
   };
 }

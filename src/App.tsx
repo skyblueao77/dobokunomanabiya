@@ -117,7 +117,7 @@ export function App({ initialLocation }: AppProps = {}) {
     [isHydrated]
   );
   const storedTheme = useMemo(
-    () => (isHydrated ? getThemePreference() : 'system'),
+    () => (isHydrated ? getThemePreference() : 'light'),
     [isHydrated]
   );
   const [route, setRoute] = useState<AppRoute>(initialParsed.route);
@@ -620,8 +620,8 @@ export function App({ initialLocation }: AppProps = {}) {
           <div className="mx-auto max-w-7xl flex flex-wrap items-center justify-between gap-2">
             <span>
               {isEn
-                ? 'Doboku no Manabiya — Interactive civil engineering & optimization portal (educational study aid · ongoing verification)'
-                : '土木の学び舎 — 土木工学・数理計画インタラクティブ学習ポータル（学習補助専用・継続検証中）'}
+                ? 'Doboku no Manabiya — Civil engineering & optimization learning portal'
+                : '土木の学び舎 — 土木工学・数理計画学習ポータル'}
             </span>
             <div className="flex flex-wrap items-center gap-4">
               <span>

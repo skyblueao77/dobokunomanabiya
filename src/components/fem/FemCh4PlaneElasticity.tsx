@@ -409,7 +409,7 @@ export const FemCh4PlaneElasticity: React.FC<StandardChapterProps> = ({
                       <polygon
                         points={pts}
                         fill={fieldColor(val, minF, maxF, field !== 'vonMises')}
-                        stroke={isSel ? 'var(--diagram-amber)' : '#1e293b'}
+                        stroke={isSel ? 'var(--diagram-amber)' : 'var(--text-primary)'}
                         strokeWidth={isSel ? 2.6 : 0.9}
                         className="cursor-pointer"
                         onClick={() => setSelectedElId(el.id)}

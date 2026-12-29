@@ -442,8 +442,8 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
       <ChapterExercisePanel
         chapterTitle={t('モールの応力円・破壊規準', "Mohr's Circle & Failure Criterion")}
         heading={t(
-          `テスト対策・オリジナル演習問題（全${exercises.length}問・自動採点対応）`,
-          `Exam-Style Practice Problems (${exercises.length} Auto-Graded Questions)`
+          `演習問題（全${exercises.length}問）`,
+          `Practice problems (${exercises.length} questions)`
         )}
         progressLabel={t('演習達成', 'Exercises')}
         exercises={exercises}

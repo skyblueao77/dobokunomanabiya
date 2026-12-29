@@ -254,15 +254,13 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
           {/* 進捗台帳（1px 左罫線区切り・tabular-nums） */}
           <div className="border-t lg:border-t-0 lg:border-s border-[var(--border-subtle)] pt-3 lg:pt-0 lg:ps-5 space-y-2.5 sm:space-y-3">
             <p className="text-xs font-semibold text-[var(--text-primary)] hidden lg:block">
-              {t('学習進捗（ブラウザ保存）', 'Local progress')}
+              {t('学習進捗', 'Progress')}
             </p>
             <div className="grid grid-cols-2 lg:grid-cols-1 gap-3">
               <div className="space-y-1 min-w-0">
                 <div className="flex items-center justify-between text-xs gap-1.5">
                   <span className="truncate app-text-muted">
-                    {selectedSubjectInfo
-                      ? t('完了単元（全科目）', 'Units completed (all)')
-                      : t('完了単元', 'Units completed')}
+                    {t('完了単元', 'Units completed')}
                   </span>
                   <span className="font-mono-num font-semibold shrink-0 text-[var(--text-primary)]">
                     {progress.completedUnits.length}/{LEARNING_UNITS.length}
@@ -279,9 +277,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
               <div className="space-y-1 min-w-0">
                 <div className="flex items-center justify-between text-xs gap-1.5">
                   <span className="truncate app-text-muted">
-                    {selectedSubjectInfo
-                      ? t('解答済み演習（全科目）', 'Exercises solved (all)')
-                      : t('解答済み演習', 'Exercises solved')}
+                    {t('解答済み演習', 'Exercises solved')}
                   </span>
                   <span className="font-mono-num font-semibold shrink-0 text-[var(--text-primary)]">
                     {totalExercises.solved}/{totalExercises.total}

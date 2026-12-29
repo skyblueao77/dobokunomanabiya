@@ -403,4 +403,44 @@ describe('study progress storage validation & serialization', () => {
     expect(normalized?.completedUnits).toEqual(['mohr-circle']);
     expect(normalized?.completedExercisesByUnit['mohr-circle']).toEqual(['mohr-q1']);
   });
+
+  it('defaults theme preference to light when unset and preserves explicit light/dark/system choices', async () => {
+    const { applyThemePreference, getThemePreference } = await import('./storage');
+
+    let metaContent = 'light';
+    Object.defineProperty(globalThis, 'document', {
+      value: {
+        querySelector: (selector: string) =>
+          selector === 'meta[name="color-scheme"]'
+            ? {
+                setAttribute: (_name: string, val: string) => {
+                  metaContent = val;
+                },
+              }
+            : null,
+      },
+      configurable: true,
+      writable: true,
+    });
+
+    // Empty localStorage defaults to light without writing to storage
+    expect(getThemePreference()).toBe('light');
+    expect(window.localStorage.getItem('color-scheme')).toBeNull();
+
+    // Existing saved dark preference is respected verbatim
+    window.localStorage.setItem('color-scheme', 'dark');
+    expect(getThemePreference()).toBe('dark');
+
+    // Explicit system preference sets light dark and persists across reload
+    applyThemePreference('system');
+    expect(metaContent).toBe('light dark');
+    expect(window.localStorage.getItem('color-scheme')).toBe('system');
+    expect(getThemePreference()).toBe('system');
+
+    // Explicit dark preference sets dark and persists
+    applyThemePreference('dark');
+    expect(metaContent).toBe('dark');
+    expect(window.localStorage.getItem('color-scheme')).toBe('dark');
+    expect(getThemePreference()).toBe('dark');
+  });
 });

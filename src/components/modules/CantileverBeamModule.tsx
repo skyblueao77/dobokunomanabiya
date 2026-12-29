@@ -770,10 +770,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
             <details className="app-surface rounded-xl px-3 sm:px-4 py-2 text-xs">
               <summary className="diagram-summary flex items-center justify-between cursor-pointer font-semibold select-none">
                 <span>
-                  {t(
-                    '断面力・たわみ計算値一覧（支援技術・検算用）',
-                    'Section Forces & Deflection Summary (Screen Reader & Verification)'
-                  )}
+                  {t('断面力・たわみ数値一覧', 'Section forces & deflection table')}
                 </span>
                 <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
               </summary>
@@ -887,10 +884,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
 
       <ChapterExercisePanel
         chapterTitle={t('片持ち梁の SFD・BMD・たわみ', 'Cantilever Beam: SFD, BMD & Deflection')}
-        heading={t(
-          '片持ち梁のオリジナル演習（自動採点・シミュレーター検算対応）',
-          'Cantilever Beam Practice Problems (Auto-Graded)'
-        )}
+        heading={t('演習問題', 'Practice problems')}
         progressLabel={t('この単元の演習達成', 'Exercises')}
         exercises={exercises}
         parametricTemplates={parametricTemplates}

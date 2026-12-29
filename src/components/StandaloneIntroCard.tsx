@@ -36,7 +36,7 @@ export const StandaloneIntroCard: React.FC<StandaloneIntroCardProps> = ({
         <div className="flex items-center gap-2 min-w-0 flex-1">
           <span className="inline-flex items-center gap-1 rounded-md bg-blue-500/12 px-2 py-0.5 text-[11px] font-bold text-blue-800 dark:text-blue-200 border border-blue-500/30 shrink-0">
             <BookOpen className="h-3 w-3" aria-hidden="true" />
-            {t('1. 理解（30秒要点）', '1. Understand (30s)')}
+            {t('1. 要点', '1. Key points')}
           </span>
           <span className="text-xs sm:text-[13px] font-medium truncate min-w-0 flex-1">
             <MathText text={quickTakeaway} />

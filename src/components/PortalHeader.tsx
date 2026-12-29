@@ -360,17 +360,8 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
           <span className="flex h-7 w-7 min-[380px]:h-8 min-[380px]:w-8 shrink-0 items-center justify-center rounded-sm bg-[var(--accent-color)] text-white dark:text-[#14171a]">
             <Compass className="h-4 w-4" aria-hidden="true" />
           </span>
-          <span className="flex items-center gap-1.5 min-w-0">
-            <span className="text-xs min-[380px]:text-sm sm:text-base font-bold leading-tight tracking-tight min-[360px]:tracking-normal whitespace-nowrap truncate">
-              {t('土木の学び舎', 'Doboku no Manabiya')}
-            </span>
-            <span
-              className={`app-notice-badge hidden ${
-                isEn ? '2xl:inline-flex' : 'min-[480px]:inline-flex'
-              } shrink-0 rounded px-1.5 py-0.5 text-xs font-bold leading-none`}
-            >
-              {t('学習補助', 'Study aid')}
-            </span>
+          <span className="text-xs min-[380px]:text-sm sm:text-base font-bold leading-tight tracking-tight min-[360px]:tracking-normal whitespace-nowrap truncate">
+            {t('土木の学び舎', 'Doboku no Manabiya')}
           </span>
         </a>
 

@@ -433,7 +433,7 @@ export const FluidCh1Equations: React.FC<StandardChapterProps> = ({
             <details className="border-t border-[var(--border-subtle)] px-4 py-2 text-xs group">
               <summary className="diagram-summary flex items-center justify-between cursor-pointer font-semibold app-text-muted py-1 list-none">
                 <span>
-                  {t('無次元数の数値サマリー（支援技術・検算用）', 'Dimensionless Summary (Screen Reader & Verification)')}
+                  {t('無次元数の数値一覧', 'Dimensionless summary')}
                 </span>
                 <ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
               </summary>

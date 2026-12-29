@@ -545,10 +545,7 @@ export const LongitudinalProfileGraphic: React.FC<LongitudinalProfileGraphicProp
         <details className="mt-2 app-surface-subtle rounded-lg px-3 py-2 text-xs">
           <summary className="diagram-summary flex items-center justify-between cursor-pointer font-semibold select-none">
             <span>
-              {t(
-                '水理計算値一覧（支援技術・検算用）',
-                'Hydraulic Summary (Screen Reader & Verification)'
-              )}
+              {t('水理数値一覧', 'Hydraulic summary')}
             </span>
             <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
           </summary>
