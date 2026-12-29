@@ -130,8 +130,8 @@ export const FemCh3ComputationTips: React.FC<StandardChapterProps> = ({
         <div className="border-b border-[var(--border-subtle)] pb-3">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
-              '2. 想像：メッシュ収束曲線（h-refinement）と境界条件・対称性診断',
-              '2. Visualize: Mesh Convergence Curve (CST vs Beam Theory) & Boundary Conditions'
+              'メッシュ収束曲線（h-refinement）と境界条件・対称性診断',
+              'Mesh Convergence Curve (CST vs Beam Theory) & Boundary Conditions'
             )}
           </h2>
           <p className="text-xs app-text-muted mt-0.5">

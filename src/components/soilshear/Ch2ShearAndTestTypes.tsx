@@ -72,8 +72,8 @@ export const Ch2ShearAndTestTypes: React.FC<StandardChapterProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
-              '1. 理解：せん断とは？／ダイレイタンシー／直接せん断と間接せん断',
-              '1. Understand: What is Shear? / Dilatancy / Direct vs. Indirect Shear'
+              'せん断とは？／ダイレイタンシー／直接せん断と間接せん断',
+              'What is Shear? / Dilatancy / Direct vs. Indirect Shear'
             )}
           </h2>
           <span className="rounded-md bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-300 border border-blue-500/30">
@@ -294,8 +294,8 @@ export const Ch2ShearAndTestTypes: React.FC<StandardChapterProps> = ({
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
             <MathText
               text={t(
-                "2. 想像：圧密 vs せん断（$p'$−$q$ 経路＆モール円連動）",
-                "2. Imagine: Consolidation vs. Shear ($p'$–$q$ Path & Mohr's Circle)"
+                "圧密 vs せん断（$p'$−$q$ 経路＆モール円連動）",
+                "Consolidation vs. Shear ($p'$–$q$ Path & Mohr's Circle)"
               )}
             />
           </h2>

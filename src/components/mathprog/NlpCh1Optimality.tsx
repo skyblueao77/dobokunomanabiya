@@ -79,8 +79,8 @@ export const NlpCh1Optimality: React.FC<StandardChapterProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
-              '1. 理解：制約なし非線形計画の一階・二階最適性条件',
-              '1. Understand: First- & Second-Order Optimality Conditions'
+              '制約なし非線形計画の一階・二階最適性条件',
+              'First- & Second-Order Optimality Conditions'
             )}
           </h2>
           <span className="rounded-md bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-300 border border-blue-500/30">
@@ -147,8 +147,8 @@ export const NlpCh1Optimality: React.FC<StandardChapterProps> = ({
         <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-3.5 sm:p-4 space-y-4 shadow-sm">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
             {t(
-              '2. 想像：等高線とヘッセ行列の定値性探索',
-              '2. Imagine: Contours & Hessian Definiteness Explorer'
+              '等高線とヘッセ行列の定値性探索',
+              'Contours & Hessian Definiteness Explorer'
             )}
           </h2>
 

@@ -106,8 +106,8 @@ export const Ch1StressTensor: React.FC<StandardChapterProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
-              '1. 理解：なぜ「応力」はベクトルではなく 3×3 テンソルなのか？',
-              '1. Concept: Why Is Stress a 3×3 Tensor Instead of a Vector?'
+              'なぜ「応力」はベクトルではなく 3×3 テンソルなのか？',
+              'Why Is Stress a 3×3 Tensor Instead of a Vector?'
             )}
           </h2>
           <span className="rounded-md bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-300 border border-blue-500/30">
@@ -171,7 +171,7 @@ export const Ch1StressTensor: React.FC<StandardChapterProps> = ({
         <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
             <h2 className="text-sm font-bold">
-              {t('2. 想像：3次元応力テンソル操作', '2. Explore: 3D Stress Tensor Controls')}
+              {t('3次元応力テンソル操作', '3D Stress Tensor Controls')}
             </h2>
             <div className="inline-flex rounded-lg border border-[var(--border-control)] overflow-hidden text-xs">
               <button

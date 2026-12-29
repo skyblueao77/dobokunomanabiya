@@ -74,8 +74,8 @@ export const NlpCh3Newton: React.FC<StandardChapterProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
-              '1. 理解：多変数ニュートン法（2次近似による高速収束）',
-              "1. Understand: Multivariable Newton's Method (Quadratic Convergence)"
+              '多変数ニュートン法（2次近似による高速収束）',
+              "Multivariable Newton's Method (Quadratic Convergence)"
             )}
           </h2>
           <span className="rounded-md bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-300 border border-blue-500/30">
@@ -137,8 +137,8 @@ export const NlpCh3Newton: React.FC<StandardChapterProps> = ({
         <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-3.5 sm:p-4 space-y-4 shadow-sm">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
             {t(
-              '2. 想像：ニュートン反復と最急降下法の軌跡比較',
-              "2. Imagine: Newton's Method vs. Gradient Descent Trajectories"
+              'ニュートン反復と最急降下法の軌跡比較',
+              "Newton's Method vs. Gradient Descent Trajectories"
             )}
           </h2>
 

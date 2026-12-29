@@ -313,6 +313,92 @@ test.describe('Core routes & interactive simulators E2E', () => {
     }
   });
 
+  test('polish fixes: light-OS first visit stays light on home & unit pages, settings popover is opaque immediately, Mohr ticks have halo, FEM headings have no skipped numbering, and home descriptions avoid duplicate chapter counts', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      colorScheme: 'light',
+      viewport: { width: 1280, height: 800 },
+    });
+    const page = await context.newPage();
+    try {
+      // 1. Fresh light-OS visit on home page
+      await page.goto('/', { waitUntil: 'load' });
+      await waitForPageReady(page);
+      await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute('content', 'light');
+      expect(await page.evaluate(() => window.localStorage.getItem('color-scheme'))).toBeNull();
+      const homeTheme = await page.evaluate(() => ({
+        colorScheme: getComputedStyle(document.documentElement).colorScheme,
+        bodyBg: getComputedStyle(document.body).backgroundColor,
+      }));
+      expect(homeTheme).toEqual({
+        colorScheme: 'light',
+        bodyBg: 'rgb(245, 244, 240)',
+      });
+
+      // 4. Home course descriptions must not duplicate （全N章）
+      const dupJa = await page.evaluate(() =>
+        Array.from(document.querySelectorAll('.unit-card-course p')).filter((el) =>
+          /全\s*\d+\s*章/.test(el.textContent ?? '')
+        ).length
+      );
+      expect(dupJa).toBe(0);
+
+      // 5. Settings popover must be opaque immediately on open (no opacity fade bleed-through)
+      await page.getByRole('button', { name: '表示設定を開く' }).click();
+      const popImmediate = await page.evaluate(() => {
+        const el = document.querySelector('.settings-popover');
+        if (!el) return null;
+        const cs = getComputedStyle(el);
+        return { opacity: cs.opacity, bg: cs.backgroundColor };
+      });
+      expect(popImmediate).toEqual({ opacity: '1', bg: 'rgb(253, 253, 252)' });
+      await expect(page.locator('input[name="color-scheme-pref"][value="light"]')).toBeChecked();
+      await expect(page.locator('input[name="color-scheme-pref"][value="dark"]')).not.toBeChecked();
+
+      // 4b. Check English home descriptions too
+      await page.goto('/en', { waitUntil: 'load' });
+      await waitForPageReady(page);
+      const dupEn = await page.evaluate(() =>
+        Array.from(document.querySelectorAll('.unit-card-course p')).filter((el) =>
+          /\(\s*\d+\s*chapters?\s*\)/i.test(el.textContent ?? '')
+        ).length
+      );
+      expect(dupEn).toBe(0);
+
+      // 1b & 2. Unit page stays light and Mohr circle tick labels carry halo paint-order
+      await page.goto('/unit/mohr-circle', { waitUntil: 'load' });
+      await waitForPageReady(page);
+      await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute('content', 'light');
+      const tickHaloCheck = await page.evaluate(() => {
+        const svg = document.querySelector('svg[role="img"]');
+        if (!svg) return { total: 0, withHalo: 0 };
+        const texts = Array.from(svg.querySelectorAll('text')).filter((el) =>
+          /^-?\d+$/.test((el.textContent ?? '').trim())
+        );
+        const withHalo = texts.filter(
+          (el) =>
+            el.getAttribute('paint-order') === 'stroke' &&
+            el.getAttribute('stroke') === 'var(--diagram-halo)'
+        );
+        return { total: texts.length, withHalo: withHalo.length };
+      });
+      expect(tickHaloCheck.total).toBeGreaterThan(0);
+      expect(tickHaloCheck.withHalo).toBe(tickHaloCheck.total);
+
+      // 3. FEM simulator heading must not start with skipped "2. " numbering
+      await page.goto('/unit/finite-element-method', { waitUntil: 'load' });
+      await waitForPageReady(page);
+      await expect(page.locator('h2', { hasText: '線形1D要素の変位補間' })).not.toContainText(/^2\./);
+      await openUnitTab(page, 'notes');
+      await expect(page.locator('h2', { hasText: '有限要素法 定式化' })).toBeVisible();
+      await openUnitTab(page, 'exercise');
+      await expect(page.locator('h2', { hasText: '演習問題' })).not.toContainText(/^3\./);
+    } finally {
+      await context.close();
+    }
+  });
+
   test('SoilStrainShearCourseModule supports chapter navigation, interactive toggles, and auto-graded exercises', async ({
     page,
   }) => {

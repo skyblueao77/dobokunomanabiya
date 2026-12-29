@@ -732,7 +732,11 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
               >
                 <Suspense
                   fallback={
-                    <div className="py-4 text-center text-xs app-text-muted">
+                    <div
+                      role="status"
+                      aria-live="polite"
+                      className="rounded-lg bg-[var(--surface-card)] py-6 text-center text-xs app-text-muted"
+                    >
                       {t('読み込み中…', 'Loading…')}
                     </div>
                   }

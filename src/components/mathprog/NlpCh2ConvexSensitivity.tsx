@@ -108,8 +108,8 @@ export const NlpCh2ConvexSensitivity: React.FC<StandardChapterProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
-              '1. 理解：狭義凸関数の一意大域最適性・陰関数定理と包絡線定理',
-              '1. Understand: Strict Convexity, Implicit Function Theorem & Envelope Theorem'
+              '狭義凸関数の一意大域最適性・陰関数定理と包絡線定理',
+              'Strict Convexity, Implicit Function Theorem & Envelope Theorem'
             )}
           </h2>
           <span className="rounded-md bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-300 border border-blue-500/30">
@@ -201,8 +201,8 @@ export const NlpCh2ConvexSensitivity: React.FC<StandardChapterProps> = ({
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
             <MathText
               text={t(
-                '2. 想像：パラメータ $\\theta$ の変化と感度・包絡線定理',
-                '2. Imagine: Parameter $\\theta$ Sensitivity & Envelope Theorem'
+                'パラメータ $\\theta$ の変化と感度・包絡線定理',
+                'Parameter $\\theta$ Sensitivity & Envelope Theorem'
               )}
             />
           </h2>

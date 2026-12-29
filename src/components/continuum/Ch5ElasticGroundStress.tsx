@@ -133,8 +133,8 @@ export const Ch5ElasticGroundStress: React.FC<StandardChapterProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
-              '1. 理解：力のつり合い条件から Boussinesq・重ね合わせ積分へ',
-              '1. Understand: From Equilibrium Equations to Boussinesq & Superposition Integrals'
+              '力のつり合い条件から Boussinesq・重ね合わせ積分へ',
+              'From Equilibrium Equations to Boussinesq & Superposition Integrals'
             )}
           </h2>
           <span className="rounded-md bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-300 border border-blue-500/30">
@@ -209,7 +209,7 @@ export const Ch5ElasticGroundStress: React.FC<StandardChapterProps> = ({
       <section className="space-y-4">
         <div className="app-surface rounded-xl p-2 sm:p-2.5 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-sm font-bold px-2">
-            {t('2. 想像：弾性地盤内の応力シミュレーター', '2. Imagine: Elastic Ground Stress Simulator')}
+            {t('弾性地盤内の応力シミュレーター', 'Elastic Ground Stress Simulator')}
           </h2>
           {/* サブモード切替バー */}
           <div className="flex flex-wrap gap-2">

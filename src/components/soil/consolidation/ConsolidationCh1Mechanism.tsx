@@ -101,7 +101,7 @@ export const ConsolidationCh1Mechanism: React.FC<StandardChapterProps> = ({
       {/* Intro & sign convention callout */}
       <section data-unit-tab-section="notes" className="app-surface rounded-xl p-4 sm:p-5 space-y-3">
         <h2 className="text-base sm:text-lg font-bold">
-          {t('1. 過剰間隙水圧の消散と有効応力移行', '1. Pore Pressure Dissipation & Effective Stress Transfer')}
+          {t('過剰間隙水圧の消散と有効応力移行', 'Pore Pressure Dissipation & Effective Stress Transfer')}
         </h2>
         <p className="text-xs sm:text-sm app-text-muted leading-relaxed">
           <MathText

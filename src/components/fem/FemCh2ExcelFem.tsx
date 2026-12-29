@@ -197,8 +197,8 @@ export const FemCh2ExcelFem: React.FC<StandardChapterProps> = ({
           <div>
             <h2 className="text-base sm:text-lg font-bold">
               {t(
-                '2. 想像：対話型 Excel FEM ワークシート（セルクリックで数式と依存先をトレース）',
-                '2. Visualize: Interactive Excel FEM Sheet (Click Cells to Trace Formulas)'
+                '対話型 Excel FEM ワークシート（セルクリックで数式と依存先をトレース）',
+                'Interactive Excel FEM Sheet (Click Cells to Trace Formulas)'
               )}
             </h2>
             <p className="text-xs app-text-muted mt-0.5">

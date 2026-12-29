@@ -104,7 +104,7 @@ export const UNIT_METADATA_LIST = [
     subjectId: 'soil',
     title: 'ひずみの定義と土のせん断特性（一面・三軸・破壊条件・応力経路）',
     subtitle:
-      '圧縮正規約によるひずみ定義・圧密との対比・一面せん断・三軸試験・土の破壊条件（3次元破壊曲面）・応力経路とダイレイタンシー（CSL・液状化）（全6章）',
+      '圧縮正規約によるひずみ定義・圧密との対比・一面せん断・三軸試験・土の破壊条件（3次元破壊曲面）・応力経路とダイレイタンシー（CSL・液状化）',
     level: '重要単元',
     stepLabel: 'Step 3・体系コース',
     recommendedOrder: 7,
@@ -114,7 +114,7 @@ export const UNIT_METADATA_LIST = [
     en: {
       title: 'Strain, Soil Shear, Failure Criteria & Stress Paths',
       subtitle:
-        'Compression-positive strains, shear vs. consolidation, direct & triaxial tests, effective/total & 3D failure criteria, and TSP/ESP stress paths with dilatancy, CSL & liquefaction (6 chapters)',
+        'Compression-positive strains, shear vs. consolidation, direct & triaxial tests, effective/total & 3D failure criteria, and TSP/ESP stress paths with dilatancy, CSL & liquefaction',
       stepLabel: 'Step 3 · Core Course',
       tags: ['Strain Definitions', 'Compression (+)', 'Direct & Triaxial', 'Failure Surfaces', 'TSP/ESP & CSL', 'Dilatancy'],
     },
@@ -158,7 +158,7 @@ export const UNIT_METADATA_LIST = [
     subjectId: 'soil',
     title: '地盤の応力と変形（連続体力学〜弾性地盤）',
     subtitle:
-      '多次元応力・コーシーの公式・主応力と不変量・モールの応力円と用極法・弾性地盤内の応力（Boussinesq/重ね合わせ）と変形（全6章）',
+      '多次元応力・コーシーの公式・主応力と不変量・モールの応力円と用極法・弾性地盤内の応力（Boussinesq/重ね合わせ）と変形',
     level: '重要単元',
     stepLabel: 'Step 4・発展コース',
     recommendedOrder: 8,
@@ -168,7 +168,7 @@ export const UNIT_METADATA_LIST = [
     en: {
       title: 'Ground Stress & Deformation (Continuum Mechanics to Elastic Soil)',
       subtitle:
-        'Multi-dimensional stress tensors, Cauchy formula, principal stresses & invariants, Mohr pole method, Boussinesq ground stresses & elastic settlement (6 chapters)',
+        'Multi-dimensional stress tensors, Cauchy formula, principal stresses & invariants, Mohr pole method, Boussinesq ground stresses & elastic settlement',
       stepLabel: 'Step 4 · Advanced Course',
       tags: ['Stress Tensor', 'Cauchy Formula', 'Invariants', 'Pole Method', 'Boussinesq'],
     },
@@ -211,7 +211,7 @@ export const UNIT_METADATA_LIST = [
     id: 'soil-consolidation',
     subjectId: 'soil',
     title: '一次元圧密（Terzaghi の圧密理論）',
-    subtitle: '過剰間隙水圧の等時曲線、有効応力移行、時間係数 Tv と圧密度 U(Tv)、mv 法・Cc/e0 法による沈下時間予測（全2章）',
+    subtitle: '過剰間隙水圧の等時曲線、有効応力移行、時間係数 Tv と圧密度 U(Tv)、mv 法・Cc/e0 法による沈下時間予測',
     level: '重要単元',
     stepLabel: 'Step 5・圧密理論',
     recommendedOrder: 14,
@@ -220,7 +220,7 @@ export const UNIT_METADATA_LIST = [
     tags: ['圧密理論', '等時曲線', '時間係数 Tv', '圧密度 U', '沈下予測'],
     en: {
       title: '1D Consolidation (Terzaghi Theory)',
-      subtitle: 'Excess pore pressure isochrones, effective stress transfer, time factor Tv, degree of consolidation U(Tv), and mv / Cc–e0 settlement prediction (2 chapters)',
+      subtitle: 'Excess pore pressure isochrones, effective stress transfer, time factor Tv, degree of consolidation U(Tv), and mv / Cc–e0 settlement prediction',
       stepLabel: 'Step 5 · Consolidation',
       tags: ['Consolidation', 'Isochrones', 'Time Factor Tv', 'Degree U', 'Settlement'],
     },
@@ -308,7 +308,7 @@ export const UNIT_METADATA_LIST = [
     subjectId: 'structural',
     title: '仮想仕事・エネルギー法と影響線（剛体・弾性体・相反定理・カステリアーノ）',
     subtitle:
-      '剛体の仮想仕事（機構法）・弾性体の単位荷重法・マクスウェル/ベッティの相反定理と影響線・カステリアーノの第1/第2定理と最小仕事の原理（全4章）',
+      '剛体の仮想仕事（機構法）・弾性体の単位荷重法・マクスウェル/ベッティの相反定理と影響線・カステリアーノの第1/第2定理と最小仕事の原理',
     level: '重要単元',
     stepLabel: 'Step 3・体系コース',
     recommendedOrder: 11,
@@ -318,7 +318,7 @@ export const UNIT_METADATA_LIST = [
     en: {
       title: "Virtual Work, Energy Methods & Influence Lines (Maxwell-Betti & Castigliano)",
       subtitle:
-        "Rigid-body & elastic virtual work (unit load method), Maxwell-Betti reciprocity, moving-load influence lines, and Castigliano's theorems & least work (4 chapters)",
+        "Rigid-body & elastic virtual work (unit load method), Maxwell-Betti reciprocity, moving-load influence lines, and Castigliano's theorems & least work",
       stepLabel: 'Step 3 · Core course',
       tags: ['Virtual work', 'Unit load method', 'Reciprocal theorem', 'Influence line', 'Castigliano', 'Least work'],
     },
@@ -384,7 +384,7 @@ export const UNIT_METADATA_LIST = [
     subjectId: 'structural',
     title: '有限要素法 (FEM) コース（定式化・Excel実践・計算技巧・平面弾性）',
     subtitle:
-      '弱形式とガラーキン法、Excel（MINVERSE/MMULT + CSV出力）による実装、収束性・ロッキング対策・境界条件、定ひずみ三角形 CST 平面弾性解析（全4章）',
+      '弱形式とガラーキン法、Excel（MINVERSE/MMULT + CSV出力）による実装、収束性・ロッキング対策・境界条件、定ひずみ三角形 CST 平面弾性解析',
     level: '重要単元',
     stepLabel: 'Step 5・発展コース',
     recommendedOrder: 13,
@@ -394,7 +394,7 @@ export const UNIT_METADATA_LIST = [
     en: {
       title: 'Finite Element Method (Formulation, Excel FEM, Tips & 2D Plane Elasticity)',
       subtitle:
-        'Weak form & Galerkin method, interactive Excel MINVERSE/MMULT workbook with CSV/TSV export, convergence/BC tips, and 2D CST plane stress/strain (4 chapters)',
+        'Weak form & Galerkin method, interactive Excel MINVERSE/MMULT workbook with CSV/TSV export, convergence/BC tips, and 2D CST plane stress/strain',
       stepLabel: 'Step 5 · Advanced Course',
       tags: ['FEM', 'Galerkin Method', 'Excel FEM', 'Convergence', 'CST Element', 'Plane Elasticity'],
     },
@@ -428,7 +428,7 @@ export const UNIT_METADATA_LIST = [
     subjectId: 'hydraulics',
     title: '流体の運動方程式と層流（クエット・ハーゲン・ポアズイユ）',
     subtitle:
-      '連続の式・オイラー／ナビエ・ストークス方程式の無次元化、平行平板間流れ（クエット／平板間ポアズイユ）、円管層流（f = 64/Re）（全3章）',
+      '連続の式・オイラー／ナビエ・ストークス方程式の無次元化、平行平板間流れ（クエット／平板間ポアズイユ）、円管層流（f = 64/Re）',
     level: '基礎',
     stepLabel: 'Step 1・基礎方程式',
     recommendedOrder: 3,
@@ -438,7 +438,7 @@ export const UNIT_METADATA_LIST = [
     en: {
       title: 'Fluid Equations of Motion & Laminar Flow (Couette & Hagen–Poiseuille)',
       subtitle:
-        'Nondimensionalized continuity, Euler & Navier–Stokes equations, parallel-plate Couette/Poiseuille flow, and circular pipe laminar flow (f = 64/Re) (3 chapters)',
+        'Nondimensionalized continuity, Euler & Navier–Stokes equations, parallel-plate Couette/Poiseuille flow, and circular pipe laminar flow (f = 64/Re)',
       stepLabel: 'Step 1 · Equations & Laminar',
       tags: ['Navier–Stokes', 'Couette Flow', 'Hagen–Poiseuille', 'Laminar'],
     },
@@ -464,7 +464,7 @@ export const UNIT_METADATA_LIST = [
     subjectId: 'hydraulics',
     title: '乱流と管路の摩擦損失（レイノルズ方程式・ダルシー・ワイズバッハ）',
     subtitle:
-      'レイノルズ分解・レイノルズ応力、ダルシー・ワイズバッハ式、コールブルック・ホワイト式、ムーディ線図、EGL/HGL（全2章）',
+      'レイノルズ分解・レイノルズ応力、ダルシー・ワイズバッハ式、コールブルック・ホワイト式、ムーディ線図、EGL/HGL',
     level: '応用',
     stepLabel: 'Step 2・乱流と管路',
     recommendedOrder: 4,
@@ -474,7 +474,7 @@ export const UNIT_METADATA_LIST = [
     en: {
       title: 'Turbulence & Pipe Friction Loss (Reynolds, Darcy–Weisbach & Moody)',
       subtitle:
-        'Reynolds decomposition & turbulent shear stress, Darcy–Weisbach head loss, Colebrook–White solver, Moody diagram, and EGL/HGL (2 chapters)',
+        'Reynolds decomposition & turbulent shear stress, Darcy–Weisbach head loss, Colebrook–White solver, Moody diagram, and EGL/HGL',
       stepLabel: 'Step 2 · Turbulence & Pipes',
       tags: ['Reynolds Stress', 'Darcy–Weisbach', 'Colebrook–White', 'Moody Chart'],
     },
@@ -528,7 +528,7 @@ export const UNIT_METADATA_LIST = [
     subjectId: 'hydraulics',
     title: '複断面水路と等価粗度（複合開水路の等流）',
     subtitle:
-      '低水路・高水敷の領域分割（仮想境界面除外）、合成流量とエネルギー補正係数 α、Horton–Einstein の等価粗度式（全2章）',
+      '低水路・高水敷の領域分割（仮想境界面除外）、合成流量とエネルギー補正係数 α、Horton–Einstein の等価粗度式',
     level: '応用',
     stepLabel: 'Step 4・複断面と等価粗度',
     recommendedOrder: 6,
@@ -538,7 +538,7 @@ export const UNIT_METADATA_LIST = [
     en: {
       title: 'Compound Open Channels & Equivalent Roughness',
       subtitle:
-        'Sub-section division excluding vertical interfaces, Coriolis coefficient α, and Horton–Einstein composite roughness (2 chapters)',
+        'Sub-section division excluding vertical interfaces, Coriolis coefficient α, and Horton–Einstein composite roughness',
       stepLabel: 'Step 4 · Compound Channels',
       tags: ['Compound Channel', 'Equivalent Roughness', 'Horton–Einstein', 'Coriolis α'],
     },
@@ -591,7 +591,7 @@ export const UNIT_METADATA_LIST = [
     subjectId: 'hydraulics',
     title: '開水路の不等流（漸変流・水面形分類と直接ステップ法）',
     subtitle:
-      '漸変流基礎方程式の符号解析、M1〜S3・C・H・A 水面形分類、直接ステップ法による縦断水面追跡（全3章）',
+      '漸変流基礎方程式の符号解析、M1〜S3・C・H・A 水面形分類、直接ステップ法による縦断水面追跡',
     level: '応用',
     stepLabel: 'Step 6・不等流と水面形',
     recommendedOrder: 7,
@@ -601,7 +601,7 @@ export const UNIT_METADATA_LIST = [
     en: {
       title: 'Gradually Varied Flow (Profile Classification & Direct Step)',
       subtitle:
-        'GVF governing equation sign analysis, M1–S3/C/H/A water-surface profiles, and direct-step longitudinal tracking (3 chapters)',
+        'GVF governing equation sign analysis, M1–S3/C/H/A water-surface profiles, and direct-step longitudinal tracking',
       stepLabel: 'Step 6 · Gradually Varied Flow',
       tags: ['Gradually Varied Flow', 'Water Surface Profile', 'Direct Step Method', 'Backwater'],
     },
@@ -624,7 +624,7 @@ export const UNIT_METADATA_LIST = [
     subjectId: 'math-programming',
     title: '線形計画法（図解法〜シンプレックス・双対・輸送計画）',
     subtitle:
-      '定式化・図解法・ピボット掃き出し法・シンプレックスタブロー・双対理論と相補性・感度分析・輸送/割当問題（全5章）',
+      '定式化・図解法・ピボット掃き出し法・シンプレックスタブロー・双対理論と相補性・感度分析・輸送/割当問題',
     level: '重要単元',
     stepLabel: 'Step 1・体系コース',
     recommendedOrder: 9,
@@ -634,7 +634,7 @@ export const UNIT_METADATA_LIST = [
     en: {
       title: 'Linear Programming (Graphical, Simplex, Duality & Transportation)',
       subtitle:
-        'LP formulation & graphical solver, pivoting, simplex tableau, duality & complementarity, sensitivity analysis, and transportation/assignment (5 chapters)',
+        'LP formulation & graphical solver, pivoting, simplex tableau, duality & complementarity, sensitivity analysis, and transportation/assignment',
       stepLabel: 'Step 1 · Core Course',
       tags: ['Graphical LP', 'Simplex Method', 'Duality', 'Sensitivity', 'Transportation'],
     },
@@ -673,7 +673,7 @@ export const UNIT_METADATA_LIST = [
     subjectId: 'math-programming',
     title: '非線形計画法（最適性条件・狭義凸性・ニュートン法）',
     subtitle:
-      '一階/二階最適性条件とヘッセ行列・狭義凸性とパラメータ感度分析・包絡線定理・多変数ニュートン法（全3章）',
+      '一階/二階最適性条件とヘッセ行列・狭義凸性とパラメータ感度分析・包絡線定理・多変数ニュートン法',
     level: '応用',
     stepLabel: 'Step 2・発展コース',
     recommendedOrder: 10,
@@ -683,7 +683,7 @@ export const UNIT_METADATA_LIST = [
     en: {
       title: "Nonlinear Programming (Optimality, Strict Convexity & Newton's Method)",
       subtitle:
-        "1st/2nd-order optimality & Hessian test, strict convexity & sensitivity, envelope theorem, and multivariate Newton's method (3 chapters)",
+        "1st/2nd-order optimality & Hessian test, strict convexity & sensitivity, envelope theorem, and multivariate Newton's method",
       stepLabel: 'Step 2 · Advanced course',
       tags: ['Hessian', 'Strict convexity', 'Envelope theorem', "Newton's method"],
     },

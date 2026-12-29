@@ -82,7 +82,7 @@ export const PipeCh1Reynolds: React.FC<StandardChapterProps> = ({
     <div className="space-y-6">
       <section data-unit-tab-section="notes" className="app-surface rounded-xl p-4 sm:p-5 space-y-3">
         <h2 className="text-base sm:text-lg font-bold">
-          {t('1. レイノルズ分解とレイノルズ方程式', '1. Reynolds Decomposition & Reynolds Equations')}
+          {t('レイノルズ分解とレイノルズ方程式', 'Reynolds Decomposition & Reynolds Equations')}
         </h2>
         <p className="text-xs sm:text-sm app-text-muted leading-relaxed">
           <MathText

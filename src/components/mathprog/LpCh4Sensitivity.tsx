@@ -158,7 +158,7 @@ export const LpCh4Sensitivity: React.FC<StandardChapterProps> = ({
       <section data-unit-tab-section="notes" className="app-surface rounded-xl p-3.5 sm:p-5 space-y-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
-            {t('1. 理解：条件変化に対する最適解の追跡（感度分析）', '1. Understand: Tracking Optimal Solutions under Perturbations (Sensitivity Analysis)')}
+            {t('条件変化に対する最適解の追跡（感度分析）', 'Tracking Optimal Solutions under Perturbations (Sensitivity Analysis)')}
           </h2>
           <span className="rounded-md bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-300 border border-blue-500/30">
             {t('第4章：感度分析', 'Ch. 4: Sensitivity Analysis')}
@@ -229,7 +229,7 @@ export const LpCh4Sensitivity: React.FC<StandardChapterProps> = ({
       <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-3.5 sm:p-4 space-y-4 shadow-sm">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
-            {t('2. 想像：パラメータ摂動シミュレーター', '2. Imagine: Parameter Perturbation Simulator')}
+            {t('パラメータ摂動シミュレーター', 'Parameter Perturbation Simulator')}
           </h2>
 
           <div className="app-surface-subtle rounded-lg p-3 min-w-0 text-xs">

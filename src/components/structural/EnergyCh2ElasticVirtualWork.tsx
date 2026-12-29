@@ -102,8 +102,8 @@ export const EnergyCh2ElasticVirtualWork: React.FC<StandardChapterProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
-              '1. 理解：弾性体の仮想仕事と単位荷重法（モーメント積分・トラス）',
-              '1. Understand: Elastic Virtual Work & Unit Load Method'
+              '弾性体の仮想仕事と単位荷重法（モーメント積分・トラス）',
+              'Elastic Virtual Work & Unit Load Method'
             )}
           </h2>
           <span className="rounded-md bg-blue-500/15 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-300 border border-blue-500/30">
@@ -172,7 +172,7 @@ export const EnergyCh2ElasticVirtualWork: React.FC<StandardChapterProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
           <div>
             <h2 className="text-base sm:text-lg font-bold">
-              {t('2. 想像：実モーメント × 仮想モーメント積分シミュレーター', '2. Visualize: Unit Load Integral & Truss Simulator')}
+              {t('実モーメント × 仮想モーメント積分シミュレーター', 'Unit Load Integral & Truss Simulator')}
             </h2>
             <p className="text-xs app-text-muted mt-0.5">
               {t(
