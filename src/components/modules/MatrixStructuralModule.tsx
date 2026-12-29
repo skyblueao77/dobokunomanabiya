@@ -211,7 +211,7 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
           <MathText
             text={t(
               '要素剛性行列の組み立て（重ね合わせ）、座標変換、境界条件による特異性解消（$\\mathbf{K}_{ff}\\mathbf{u}_f = \\mathbf{f}_f$）から反力・断面力回収までを3つのモデルで対話的に学びます。',
-              'Master element stiffness matrix assembly, coordinate transformation, boundary-condition reduction ($\\mathbf{K}_{ff}\\mathbf{u}_f = \\mathbf{f}_f$), and force recovery across springs, 2D trusses, and Euler–Bernoulli beams.'
+              'Trace element stiffness matrix assembly, coordinate transformation, boundary-condition reduction ($\\mathbf{K}_{ff}\\mathbf{u}_f = \\mathbf{f}_f$), and force recovery across springs, 2D trusses, and Euler–Bernoulli beams.'
             )}
           />
         }

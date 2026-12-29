@@ -57,7 +57,7 @@
       "subjectId": "soil",
       "title": "Continuum Stress & Deformation | Doboku no Manabiya",
       "shortTitle": "Ground Stress & Deformation (Continuum Mechanics to Elastic Soil)",
-      "description": "Master 2D/3D stress tensors, Cauchy formula, invariants, Mohr pole method, Boussinesq ground stresses, and elastic deformation (6 chapters, 30 exercises).",
+      "description": "Analyze 2D/3D stress tensors, Cauchy formula, invariants, Mohr pole method, Boussinesq ground stresses, and elastic deformation (6 chapters, 30 exercises).",
       "h1": "Soil Mechanics & Continuum | Ground Stress Tensors to Elastic Deformation",
       "lead": "Learn multi-dimensional stress tensors, Cauchy's formula, principal invariants, Mohr's pole method, Boussinesq ground stresses & superposition, and elastic deformation through Understand, Imagine, and Exercise sections.",
       "keywords": [
@@ -345,7 +345,7 @@
       "subjectId": "math-programming",
       "title": "Linear Programming & Simplex | Doboku no Manabiya",
       "shortTitle": "Linear Programming (Graphical, Simplex, Duality & Transportation)",
-      "description": "Master graphical LP, two-phase simplex tableaus, duality & complementary slackness, sensitivity analysis, and transportation (25 exercises).",
+      "description": "Solve graphical LP, two-phase simplex tableaus, duality & complementary slackness, sensitivity analysis, and transportation problems (25 exercises).",
       "h1": "Mathematical Programming | Linear Programming (Graphical to Simplex, Duality & Transportation)",
       "lead": "Explore feasible regions, step-by-step simplex pivoting, primal-dual transformations and shadow prices, basis sensitivity bounds, and transportation/assignment optimization in 5 chapters.",
       "keywords": [
@@ -483,7 +483,7 @@
       "subjectId": "structural",
       "title": "Virtual Work & Influence Lines | Doboku no Manabiya",
       "shortTitle": "Virtual Work, Energy Methods & Influence Lines",
-      "description": "Master rigid and elastic virtual work (unit load method), reciprocity, influence lines, Castigliano's theorems, and least work (20 exercises).",
+      "description": "Apply rigid and elastic virtual work (unit load method), reciprocity, influence lines, Castigliano's theorems, and least work (20 exercises).",
       "h1": "Structural Mechanics | Energy Methods & Influence Lines",
       "lead": "Explore rigid/elastic virtual work, Maxwell-Betti reciprocity, influence lines, Castigliano's theorems, and Principle of Least Work across 4 Concept → Visualization → Practice chapters.",
       "keywords": [

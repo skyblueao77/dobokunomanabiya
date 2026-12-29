@@ -81,7 +81,7 @@ export const StructuralEnergyCourseModule: React.FC<StandardUnitModuleProps> = (
       )}
       description={t(
         '剛体と弾性体の仮想仕事の原理（単位荷重法）、マクスウェル・ベッティの相反定理、影響線による移動荷重解析、カステリアーノの定理・最小仕事の原理を4章で体系的に学びます。',
-        'Master rigid-body & elastic virtual work (unit load method), Maxwell-Betti reciprocity, moving-load influence lines, and Castigliano / Least Work theorems across 4 interactive chapters.'
+        'Apply rigid-body & elastic virtual work (unit load method), Maxwell-Betti reciprocity, moving-load influence lines, and Castigliano / Least Work theorems across 4 interactive chapters.'
       )}
       tablistAriaLabel={t(
         'エネルギー法と影響線コースの学習ステップ（第1章〜第4章）',

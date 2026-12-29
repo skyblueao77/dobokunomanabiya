@@ -517,6 +517,7 @@ export function App({ initialLocation }: AppProps = {}) {
                   selectedSubject={selectedSubject}
                   onSelectSubject={handleSelectSubjectOnHome}
                   onOpenUnit={(id) => navigate(id)}
+                  onOpenReference={() => navigate('reference')}
                   onOpenFeedback={(override) => openFeedback(override)}
                 />
               )}
