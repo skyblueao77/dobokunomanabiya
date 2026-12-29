@@ -551,14 +551,14 @@ export const Ch5FailureCriteria: React.FC<StandardChapterProps> = ({
                         d={polygonPath(res.vonMisesPolygon, piCx, piCy, piScale)}
                         fill="none"
                         stroke="var(--diagram-amber)"
-                        strokeWidth="1.7"
-                        strokeDasharray="5 3"
+                        strokeWidth="2.1"
+                        strokeDasharray="6 3"
                       />
                       <path
                         d={polygonPath(res.trescaPolygon, piCx, piCy, piScale)}
                         fill="none"
                         stroke="var(--diagram-emerald)"
-                        strokeWidth="1.8"
+                        strokeWidth="2.1"
                         strokeDasharray="3 2"
                       />
                     </>
@@ -569,8 +569,8 @@ export const Ch5FailureCriteria: React.FC<StandardChapterProps> = ({
                     d={polygonPath(res.dpPolygon, piCx, piCy, piScale)}
                     fill="none"
                     stroke="var(--diagram-violet)"
-                    strokeWidth="1.9"
-                    strokeDasharray="6 3"
+                    strokeWidth="2.2"
+                    strokeDasharray="8 4"
                   />
 
                   {/* Mohr-Coulomb irregular hexagon */}
@@ -578,7 +578,7 @@ export const Ch5FailureCriteria: React.FC<StandardChapterProps> = ({
                     d={polygonPath(res.mcPolygon, piCx, piCy, piScale)}
                     fill="var(--diagram-blue-fill)"
                     stroke="var(--diagram-blue)"
-                    strokeWidth="2.4"
+                    strokeWidth="2.6"
                   />
 
                   {/* Active b ray and intersection markers */}
