@@ -10,6 +10,8 @@ import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { SvgMathText } from '../svg/SvgMathText';
 import { UnitHeaderShell } from '../UnitHeaderShell';
+import { UnitAssumptionsCard } from '../UnitAssumptionsCard';
+import { ResultSummaryStrip, UnitTabsProvider } from '../UnitTabs';
 import { StandaloneIntroCard } from '../StandaloneIntroCard';
 import { SimulatorStageCard } from '../SimulatorStageCard';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
@@ -164,38 +166,54 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
         onOpenFeedback={onOpenFeedback}
       />
 
-      <StandaloneIntroCard
-        quickTakeaway={t(
-          'せん断力 $V=0$ の位置で曲げモーメント $M$ が最大になり、引張側（下側）に正の BMD を描く。',
-          'Bending moment $M$ peaks where shear $V=0$; positive BMD is plotted on the tension (bottom) side.'
-        )}
-        conventionLabel={t('BMD：下側引張正', 'BMD: Tension-Side +')}
-        points={[
-          t(
-            '支点反力 $R_A, R_B$ は鉛直つり合い $\\sum V=0$ とモーメントつり合い $\\sum M=0$ の2式だけで決まる（静定梁）。',
-            'Support reactions $R_A, R_B$ follow solely from equilibrium: $\\sum V=0$ and $\\sum M=0$ (statically determinate).'
-          ),
-          t(
-            '梁を任意の位置で仮想切断（切断）して断面力のつり合いを考えることで、その断面のせん断力 $V$ と曲げモーメント $M$ が求まる。',
-            'Taking an imaginary cut (method of sections) at any position and balancing the free-body forces yields the internal shear $V$ and bending moment $M$.'
-          ),
-          t(
-            '微分関係 $dM/dx = V$ より、SFD が正から負へ横切る点で BMD は極大値をとる。',
-            'Since $dM/dx = V$, the bending moment attains a local maximum wherever the SFD crosses zero.'
-          ),
-          t(
-            '集中荷重 $P$ の位置では SFD が段差状にジャンプし、BMD に鋭い折れ点（角）が現れる。',
-            'Under a point load $P$, the SFD jumps discontinuously and the BMD shows a sharp kink.'
-          ),
-        ]}
-        fieldTitle={t('橋桁・建築スラブの主鉄筋配置', 'Bridge Girders & Main Rebar Placement')}
-        fieldConnection={t(
-          '日本の土木設計では「引張側に図を描く」ため、下側に膨らむ BMD はそのまま「桁の下側が引っ張られる」ことを意味する。鉄筋コンクリート (RC) 橋桁では、この下側引張域に主鉄筋（PC 鋼材）を集中配置し、ひび割れと曲げ破壊に抵抗させる。',
-          'Because Japanese convention plots BMD on the tension side, a downward positive curve directly shows where the girder bottom experiences tension. In RC bridge girders, primary reinforcing steel (or prestressing tendons) is concentrated in this bottom tension zone to resist cracking and flexural failure.'
-        )}
-      />
+      <UnitTabsProvider
+        exerciseCount={exercises.length}
+        solvedCount={completedExerciseIds.length}
+      >
+        {({ activeTab, panelId, activeTabId }) => (
+          <div
+            id={panelId}
+            role="tabpanel"
+            aria-labelledby={activeTabId}
+            data-active-tab={activeTab}
+            className="unit-tab-content"
+          >
+            <div data-unit-tab-section="notes" className="space-y-3">
+              <StandaloneIntroCard
+                defaultOpen
+                quickTakeaway={t(
+                  'せん断力 $V=0$ の位置で曲げモーメント $M$ が最大になり、引張側（下側）に正の BMD を描く。',
+                  'Bending moment $M$ peaks where shear $V=0$; positive BMD is plotted on the tension (bottom) side.'
+                )}
+                conventionLabel={t('BMD：下側引張正', 'BMD: Tension-Side +')}
+                points={[
+                  t(
+                    '支点反力 $R_A, R_B$ は鉛直つり合い $\\sum V=0$ とモーメントつり合い $\\sum M=0$ の2式だけで決まる（静定梁）。',
+                    'Support reactions $R_A, R_B$ follow solely from equilibrium: $\\sum V=0$ and $\\sum M=0$ (statically determinate).'
+                  ),
+                  t(
+                    '梁を任意の位置で仮想切断（切断）して断面力のつり合いを考えることで、その断面のせん断力 $V$ と曲げモーメント $M$ が求まる。',
+                    'Taking an imaginary cut (method of sections) at any position and balancing the free-body forces yields the internal shear $V$ and bending moment $M$.'
+                  ),
+                  t(
+                    '微分関係 $dM/dx = V$ より、SFD が正から負へ横切る点で BMD は極大値をとる。',
+                    'Since $dM/dx = V$, the bending moment attains a local maximum wherever the SFD crosses zero.'
+                  ),
+                  t(
+                    '集中荷重 $P$ の位置では SFD が段差状にジャンプし、BMD に鋭い折れ点（角）が現れる。',
+                    'Under a point load $P$, the SFD jumps discontinuously and the BMD shows a sharp kink.'
+                  ),
+                ]}
+                fieldTitle={t('橋桁・建築スラブの主鉄筋配置', 'Bridge Girders & Main Rebar Placement')}
+                fieldConnection={t(
+                  '日本の土木設計では「引張側に図を描く」ため、下側に膨らむ BMD はそのまま「桁の下側が引っ張られる」ことを意味する。鉄筋コンクリート (RC) 橋桁では、この下側引張域に主鉄筋（PC 鋼材）を集中配置し、ひび割れと曲げ破壊に抵抗させる。',
+                  'Because Japanese convention plots BMD on the tension side, a downward positive curve directly shows where the girder bottom experiences tension. In RC bridge girders, primary reinforcing steel (or prestressing tendons) is concentrated in this bottom tension zone to resist cracking and flexural failure.'
+                )}
+              />
+              <UnitAssumptionsCard unitId={unitId} subjectTheme="structural" defaultOpen />
+            </div>
 
-      <div className="simulator-grid simulator-workspace">
+            <div data-unit-tab-section="sim" className="simulator-grid simulator-workspace">
         <SimulatorStageCard
           title={
             <h2 className="text-xs sm:text-sm font-semibold">
@@ -607,12 +625,22 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
             </dl>
           </details>
 
-          <section className="@container app-surface rounded-xl p-3 sm:p-4 space-y-3">
-            <h2 className="text-sm font-semibold">
-              {t('途中計算', 'Step-by-step calculation')}
-            </h2>
-            <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-3 text-sm">
-              <div className="app-surface-subtle rounded-lg p-3 space-y-1 min-w-0">
+          <section className="@container app-surface rounded-sm overflow-hidden">
+            <div className="app-surface-subtle px-3 sm:px-4 py-2">
+              <h2 className="text-sm font-semibold">
+                {t('途中計算', 'Step-by-step calculation')}
+              </h2>
+            </div>
+            <ResultSummaryStrip
+              items={[
+                { label: '$R_A$', value: `${res.ra} kN` },
+                { label: '$R_B$', value: `${res.rb} kN` },
+                { label: '$|V|_{\\max}$', value: `${res.maxShear} kN` },
+                { label: '$M_{\\max}$', value: `${res.maxMoment} kN·m ($x = ${res.maxMomentPos}$ m)`, tone: 'accent' },
+              ]}
+            />
+            <div className="p-3 sm:p-4 grid grid-cols-1 @2xl:grid-cols-2 gap-3 text-sm">
+              <div className="app-surface-subtle rounded-sm p-3 space-y-1 min-w-0">
                 <h3 className="text-xs font-semibold app-text-muted">
                   {t('1. モーメントのつり合いと支点反力', '1. Moment Equilibrium & Support Reactions')}
                 </h3>
@@ -625,7 +653,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
                   math={`\\begin{aligned} R_B &= \\frac{Pa}{L} + \\frac{wL}{2} \\\\ &= \\frac{${inputs.pointLoad}\\times${inputs.loadPos}}{${inputs.span}} + \\frac{${inputs.udl}\\times${inputs.span}}{2} = ${res.rb}\\text{ kN} \\end{aligned}`}
                 />
               </div>
-              <div className="app-surface-subtle rounded-lg p-3 space-y-1 min-w-0">
+              <div className="app-surface-subtle rounded-sm p-3 space-y-1 min-w-0">
                 <h3 className="text-xs font-semibold app-text-muted">
                   {t('2. せん断力段差と最大曲げモーメント', '2. Shear Jump & Maximum Bending Moment')}
                 </h3>
@@ -639,19 +667,22 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
         </div>
       </div>
 
-      <ChapterExercisePanel
-        chapterTitle={t('単純梁の SFD・BMD 解析', 'Simply Supported Beam SFD & BMD')}
-        heading={t(
-          `テスト対策・オリジナル演習問題（全${exercises.length}問）`,
-          `Practice Problems (${exercises.length} Questions)`
+            <ChapterExercisePanel
+              chapterTitle={t('単純梁の SFD・BMD 解析', 'Simply Supported Beam SFD & BMD')}
+              heading={t(
+                `演習問題（全${exercises.length}問）`,
+                `Practice problems (${exercises.length} questions)`
+              )}
+              progressLabel={t('演習達成', 'Exercises')}
+              exercises={exercises}
+              parametricTemplates={parametricTemplates}
+              completedIds={completedExerciseIds}
+              onToggleDone={onToggleExerciseDone}
+              onMarkDone={onMarkExerciseDone}
+            />
+          </div>
         )}
-        progressLabel={t('演習達成', 'Exercises')}
-        exercises={exercises}
-        parametricTemplates={parametricTemplates}
-        completedIds={completedExerciseIds}
-        onToggleDone={onToggleExerciseDone}
-        onMarkDone={onMarkExerciseDone}
-      />
+      </UnitTabsProvider>
     </div>
   );
 };

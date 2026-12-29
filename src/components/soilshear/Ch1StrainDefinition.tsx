@@ -103,7 +103,7 @@ export const Ch1StrainDefinition: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解 */}
-      <section className="@container app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section data-unit-tab-section="notes" className="@container app-surface rounded-xl p-5 space-y-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t('1. 理解：ひずみの定義と分野間の符号規約', '1. Understand: Strain Definitions & Field Sign Conventions')}

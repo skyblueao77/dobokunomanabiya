@@ -14,6 +14,8 @@ import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { UnitHeaderShell } from '../UnitHeaderShell';
+import { UnitAssumptionsCard } from '../UnitAssumptionsCard';
+import { ResultSummaryStrip, UnitTabsProvider } from '../UnitTabs';
 import { StandaloneIntroCard } from '../StandaloneIntroCard';
 import { SimulatorStageCard } from '../SimulatorStageCard';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
@@ -164,34 +166,50 @@ export const OpenChannelModule: React.FC<StandardUnitModuleProps> = ({
         onOpenFeedback={onOpenFeedback}
       />
 
-      <StandaloneIntroCard
-        quickTakeaway={t(
-          '開水路の等流流速は、勾配 $I$ の平方根・径深 $R$ の2/3乗に比例し、粗度係数 $n$ が大きいほど遅くなる。',
-          'Uniform open-channel velocity scales with $I^{1/2}$ and $R^{2/3}$, decreasing as Manning roughness $n$ increases.'
-        )}
-        conventionLabel={t('水理学：g=9.80665 · 下り勾配 I>0', 'Hydraulics: g=9.80665 · Slope I>0')}
-        points={[
-          t(
-            'マニングの公式 $v = \\frac{1}{n} R^{2/3} I^{1/2}$ は、重力による下り駆動力と壁面摩擦抵抗がつり合う「等流」の流速を表す。',
-            "Manning's formula $v = \\frac{1}{n} R^{2/3} I^{1/2}$ gives steady uniform velocity where downslope gravity balances wall friction."
-          ),
-          t(
-            '径深 $R = A / P$ は「断面積 ÷ 潤辺」。同じ面積なら水に接する壁面が短い（円や幅・水深比が最適な台形）ほど流れやすい。',
-            'Hydraulic radius $R = A/P$ measures flow efficiency: less wetted perimeter for the same area means higher velocity.'
-          ),
-          t(
-            'フルード数 $Fr = v/\\sqrt{g D_h}$ が $1$ 未満なら常流（穏やか）、$1$ を超えると射流（速く浅い）。',
-            'Froude number $Fr < 1$ indicates subcritical (tranquil) flow; $Fr > 1$ indicates supercritical (rapid) flow.'
-          ),
-        ]}
-        fieldTitle={t('河川護岸・排水側溝・農業用水路の断面設計', 'Drainage Ditches, Canals & River Channels')}
-        fieldConnection={t(
-          '道路の U 字側溝・雨水管渠・農業用水路の通水能力（設計流量 $Q$ を安全に流せる水深か）はマニング式で決まる。コンクリート護岸（$n \\approx 0.013$）と植生河道（$n \\approx 0.035$）で流速・必要断面が大きく変わる。',
-          'Design capacity of roadside ditches, storm culverts, and irrigation canals is checked with Manning’s formula. Roughness $n$ shifts markedly between concrete linings ($n \\approx 0.013$) and vegetated channels ($n \\approx 0.035$), governing required channel size.'
-        )}
-      />
+      <UnitTabsProvider
+        exerciseCount={exercises.length}
+        solvedCount={completedExerciseIds.length}
+      >
+        {({ activeTab, panelId, activeTabId }) => (
+          <div
+            id={panelId}
+            role="tabpanel"
+            aria-labelledby={activeTabId}
+            data-active-tab={activeTab}
+            className="unit-tab-content"
+          >
+            <div data-unit-tab-section="notes" className="space-y-3">
+              <StandaloneIntroCard
+                defaultOpen
+                quickTakeaway={t(
+                  '開水路の等流流速は、勾配 $I$ の平方根・径深 $R$ の2/3乗に比例し、粗度係数 $n$ が大きいほど遅くなる。',
+                  'Uniform open-channel velocity scales with $I^{1/2}$ and $R^{2/3}$, decreasing as Manning roughness $n$ increases.'
+                )}
+                conventionLabel={t('水理学：g=9.80665 · 下り勾配 I>0', 'Hydraulics: g=9.80665 · Slope I>0')}
+                points={[
+                  t(
+                    'マニングの公式 $v = \\frac{1}{n} R^{2/3} I^{1/2}$ は、重力による下り駆動力と壁面摩擦抵抗がつり合う「等流」の流速を表す。',
+                    "Manning's formula $v = \\frac{1}{n} R^{2/3} I^{1/2}$ gives steady uniform velocity where downslope gravity balances wall friction."
+                  ),
+                  t(
+                    '径深 $R = A / P$ は「断面積 ÷ 潤辺」。同じ面積なら水に接する壁面が短い（円や幅・水深比が最適な台形）ほど流れやすい。',
+                    'Hydraulic radius $R = A/P$ measures flow efficiency: less wetted perimeter for the same area means higher velocity.'
+                  ),
+                  t(
+                    'フルード数 $Fr = v/\\sqrt{g D_h}$ が $1$ 未満なら常流（穏やか）、$1$ を超えると射流（速く浅い）。',
+                    'Froude number $Fr < 1$ indicates subcritical (tranquil) flow; $Fr > 1$ indicates supercritical (rapid) flow.'
+                  ),
+                ]}
+                fieldTitle={t('河川護岸・排水側溝・農業用水路の断面設計', 'Drainage Ditches, Canals & River Channels')}
+                fieldConnection={t(
+                  '道路の U 字側溝・雨水管渠・農業用水路の通水能力（設計流量 $Q$ を安全に流せる水深か）はマニング式で決まる。コンクリート護岸（$n \\approx 0.013$）と植生河道（$n \\approx 0.035$）で流速・必要断面が大きく変わる。',
+                  'Design capacity of roadside ditches, storm culverts, and irrigation canals is checked with Manning’s formula. Roughness $n$ shifts markedly between concrete linings ($n \\approx 0.013$) and vegetated channels ($n \\approx 0.035$), governing required channel size.'
+                )}
+              />
+              <UnitAssumptionsCard unitId={unitId} subjectTheme="hydraulics" defaultOpen />
+            </div>
 
-      <div className="simulator-grid simulator-workspace">
+            <div data-unit-tab-section="sim" className="simulator-grid simulator-workspace">
         <SimulatorStageCard
           title={
             <h2 className="text-xs sm:text-sm font-semibold">
@@ -403,13 +421,24 @@ export const OpenChannelModule: React.FC<StandardUnitModuleProps> = ({
               </dl>
             </details>
 
-          <section className="app-surface rounded-xl p-3 sm:p-4 space-y-3">
-            <h2 className="text-sm font-semibold">
-              {t('途中計算ステップ（マニングの公式と流況）', "Step-by-Step Calculation (Manning's Formula & Regime)")}
-            </h2>
-            <div className="@container">
+          <section className="app-surface rounded-sm overflow-hidden">
+            <div className="app-surface-subtle px-3 sm:px-4 py-2">
+              <h2 className="text-sm font-semibold">
+                {t('途中計算', "Step-by-step calculation")}
+              </h2>
+            </div>
+            <ResultSummaryStrip
+              items={[
+                { label: '$Q$', value: `${res.discharge} m³/s`, tone: 'accent' },
+                { label: '$v$', value: `${res.velocity} m/s` },
+                { label: '$R$', value: `${res.hydraulicRadius} m` },
+                { label: '$Fr$', value: `${res.froudeNumber}` },
+                { label: t('流況', 'Regime'), value: regimeLabel },
+              ]}
+            />
+            <div className="@container p-3 sm:p-4">
               <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-3 text-sm">
-                <div className="app-surface-subtle rounded-lg p-3 space-y-1 min-w-0">
+                <div className="app-surface-subtle rounded-sm p-3 space-y-1 min-w-0">
                   <h3 className="text-xs font-semibold app-text-muted">
                     <MathText text={t('1. 断面諸量（$A, P, R$）', '1. Section Properties ($A, P, R$)')} />
                   </h3>
@@ -426,7 +455,7 @@ export const OpenChannelModule: React.FC<StandardUnitModuleProps> = ({
                     math={`R = \\frac{A}{P} = ${res.hydraulicRadius}\\text{ m}`}
                   />
                 </div>
-                <div className="app-surface-subtle rounded-lg p-3 space-y-1 min-w-0">
+                <div className="app-surface-subtle rounded-sm p-3 space-y-1 min-w-0">
                   <h3 className="text-xs font-semibold app-text-muted">
                     {t('2. 平均流速・流量・フルード数', '2. Mean Velocity, Discharge & Froude Number')}
                   </h3>
@@ -449,19 +478,22 @@ export const OpenChannelModule: React.FC<StandardUnitModuleProps> = ({
         </div>
       </div>
 
-      <ChapterExercisePanel
-        chapterTitle={t('開水路等流・マニングの公式', "Uniform Open-Channel Flow & Manning's Formula")}
-        heading={t(
-          `テスト対策・オリジナル演習問題（全${exercises.length}問）`,
-          `Practice Problems (${exercises.length} Questions)`
+            <ChapterExercisePanel
+              chapterTitle={t('開水路等流・マニングの公式', "Uniform Open-Channel Flow & Manning's Formula")}
+              heading={t(
+                `演習問題（全${exercises.length}問）`,
+                `Practice problems (${exercises.length} questions)`
+              )}
+              progressLabel={t('演習達成', 'Exercises')}
+              exercises={exercises}
+              parametricTemplates={parametricTemplates}
+              completedIds={completedExerciseIds}
+              onToggleDone={onToggleExerciseDone}
+              onMarkDone={onMarkExerciseDone}
+            />
+          </div>
         )}
-        progressLabel={t('演習達成', 'Exercises')}
-        exercises={exercises}
-        parametricTemplates={parametricTemplates}
-        completedIds={completedExerciseIds}
-        onToggleDone={onToggleExerciseDone}
-        onMarkDone={onMarkExerciseDone}
-      />
+      </UnitTabsProvider>
       <HydraulicsNavStrip currentUnitId={unitId} onNavigateUnit={onNavigateUnit} />
     </div>
   );

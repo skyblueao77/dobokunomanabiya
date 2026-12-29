@@ -629,6 +629,32 @@
   display: none;
 }
 
+/* Unified 3-tab unit section visibility (keeps simulator & exercise state mounted) */
+.unit-tab-content[data-active-tab="sim"] > [data-unit-tab-section="notes"],
+.unit-tab-content[data-active-tab="sim"] > [data-unit-tab-section="exercise"],
+.unit-tab-content[data-active-tab="notes"] > [data-unit-tab-section="sim"],
+.unit-tab-content[data-active-tab="notes"] > [data-unit-tab-section="exercise"],
+.unit-tab-content[data-active-tab="exercise"] > [data-unit-tab-section="sim"],
+.unit-tab-content[data-active-tab="exercise"] > [data-unit-tab-section="notes"] {
+  display: none;
+}
+
+/* Course chapters: show notes inside Notes tab, exercises inside Exercises tab, rest inside Simulator tab */
+.course-chapter-body[data-active-tab="sim"] > :is([data-unit-tab-section="notes"], [data-unit-tab-section="exercise"]),
+.course-chapter-body[data-active-tab="sim"] > div > :is([data-unit-tab-section="notes"], [data-unit-tab-section="exercise"]),
+.course-chapter-body[data-active-tab="notes"] > div > :not([data-unit-tab-section="notes"]),
+.course-chapter-body[data-active-tab="exercise"] > div > :not([data-unit-tab-section="exercise"]) {
+  display: none;
+}
+
+.unit-actions-trigger {
+  anchor-name: --unit-actions-btn;
+}
+
+.unit-actions-popover[popover] {
+  position-anchor: --unit-actions-btn;
+}
+
 /* ==========================================================================
    Site Header & Responsive Single-Nav Navigation (modern-web-guidance)
    ========================================================================== */
@@ -854,7 +880,8 @@
     margin-block-start: 0.5rem;
   }
 
-  .settings-popover[popover] {
+  .settings-popover[popover],
+  .unit-actions-popover[popover] {
     position-area: block-end span-inline-start;
     position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
     inset: auto;
@@ -866,7 +893,8 @@
 
 @supports not (position-area: block-end) {
   .site-header.is-wide .dropdown-list[popover],
-  .settings-popover[popover] {
+  .settings-popover[popover],
+  .unit-actions-popover[popover] {
     position: fixed;
     margin: 0;
     inset-block-end: auto;

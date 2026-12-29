@@ -11,6 +11,8 @@ import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { SvgMathText } from '../svg/SvgMathText';
 import { UnitHeaderShell } from '../UnitHeaderShell';
+import { UnitAssumptionsCard } from '../UnitAssumptionsCard';
+import { ResultSummaryStrip, UnitTabsProvider } from '../UnitTabs';
 import { StandaloneIntroCard } from '../StandaloneIntroCard';
 import { SimulatorStageCard } from '../SimulatorStageCard';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
@@ -189,35 +191,52 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
         onOpenFeedback={onOpenFeedback}
       />
 
-      <StandaloneIntroCard
-        quickTakeaway={t(
-          '片持ち梁は付け根（固定端）で曲げモーメントが負（上側引張）に最大となり、自由端たわみは $L^3$ に比例して急増する。',
-          'Hogging moment peaks at the fixed root (top tension), and tip deflection grows rapidly with $L^3$.'
-        )}
-        conventionLabel={t('BMD：下側引張正・たわみ下向き正', 'BMD: Tension + · Defl.: Down +')}
-        points={[
-          t(
-            '下向き荷重を受けると上側が引き伸ばされる（負曲げ）ため、日本の規約では BMD は梁の上側に描く。',
-            'Downward loads stretch the top fiber (hogging), so Japanese tension-side BMD is plotted above the beam.'
-          ),
-          t(
-            '先端集中荷重のたわみは $\\delta_{\\max} = PL^3/(3EI)$。スパンが2倍になるとたわみは8倍に跳ね上がる。',
-            'Tip deflection is $\\delta_{\\max} = PL^3/(3EI)$; doubling the span multiplies deflection by 8.'
-          ),
-          t(
-            '断面高さ $h$ は $I = bh^3/12$ で効くため、幅を増やすより桁高を確保する方が圧倒的に剛性に有利。',
-            'Because $I = bh^3/12$, increasing section depth $h$ boosts stiffness far more efficiently than widening $b$.'
-          ),
-        ]}
-        fieldTitle={t('張出し床版・逆T式擁壁・歩道橋庇', 'Bridge Overhangs & Cantilever Retaining Walls')}
-        fieldConnection={t(
-          '道路橋の張出し床版や逆T式擁壁のたて壁は代表的な片持ち構造である。BMD が上側（背面側）に最大となるため、RC 張出し床版では上端筋、擁壁では土圧を受ける背面側の主鉄筋が曲げ抵抗の主役になる。',
-          'Bridge deck overhangs and cantilever retaining-wall stems act as fixed cantilevers. Because tension peaks at the root face (deck top / wall backfill side), primary rebar is placed along that tension face to carry the peak hogging moment.'
-        )}
-      />
+      <UnitTabsProvider
+        exerciseCount={exercises.length}
+        solvedCount={solvedCount}
+      >
+        {({ activeTab, panelId, activeTabId }) => (
+          <div
+            id={panelId}
+            role="tabpanel"
+            aria-labelledby={activeTabId}
+            data-active-tab={activeTab}
+            className="unit-tab-content"
+          >
+            <div data-unit-tab-section="notes" className="space-y-3">
+              <StandaloneIntroCard
+                defaultOpen
+                quickTakeaway={t(
+                  '片持ち梁は付け根（固定端）で曲げモーメントが負（上側引張）に最大となり、自由端たわみは $L^3$ に比例して急増する。',
+                  'Hogging moment peaks at the fixed root (top tension), and tip deflection grows rapidly with $L^3$.'
+                )}
+                conventionLabel={t('BMD：下側引張正・たわみ下向き正', 'BMD: Tension + · Defl.: Down +')}
+                points={[
+                  t(
+                    '下向き荷重を受けると上側が引き伸ばされる（負曲げ）ため、日本の規約では BMD は梁の上側に描く。',
+                    'Downward loads stretch the top fiber (hogging), so Japanese tension-side BMD is plotted above the beam.'
+                  ),
+                  t(
+                    '先端集中荷重のたわみは $\\delta_{\\max} = PL^3/(3EI)$。スパンが2倍になるとたわみは8倍に跳ね上がる。',
+                    'Tip deflection is $\\delta_{\\max} = PL^3/(3EI)$; doubling the span multiplies deflection by 8.'
+                  ),
+                  t(
+                    '断面高さ $h$ は $I = bh^3/12$ で効くため、幅を増やすより桁高を確保する方が圧倒的に剛性に有利。',
+                    'Because $I = bh^3/12$, increasing section depth $h$ boosts stiffness far more efficiently than widening $b$.'
+                  ),
+                ]}
+                fieldTitle={t('張出し床版・逆T式擁壁・歩道橋庇', 'Bridge Overhangs & Cantilever Retaining Walls')}
+                fieldConnection={t(
+                  '道路橋の張出し床版や逆T式擁壁のたて壁は代表的な片持ち構造である。BMD が上側（背面側）に最大となるため、RC 張出し床版では上端筋、擁壁では土圧を受ける背面側の主鉄筋が曲げ抵抗の主役になる。',
+                  'Bridge deck overhangs and cantilever retaining-wall stems act as fixed cantilevers. Because tension peaks at the root face (deck top / wall backfill side), primary rebar is placed along that tension face to carry the peak hogging moment.'
+                )}
+              />
+              <UnitAssumptionsCard unitId={unitId} subjectTheme="structural" defaultOpen />
+            </div>
 
+            <div data-unit-tab-section="sim" className="space-y-3 sm:space-y-4">
       {/* プリセット */}
-      <div className="app-surface rounded-xl p-3.5 shadow-sm flex flex-wrap items-center gap-2 no-print">
+      <div className="app-surface rounded-sm p-2.5 sm:p-3 flex flex-wrap items-center gap-1.5 no-print">
         <span className="text-xs font-semibold app-text-muted mr-1">
           {t('典型プリセット:', 'Presets:')}
         </span>
@@ -830,17 +849,26 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
       </div>
 
       {/* 途中式・検算パネル */}
-      <section className="@container app-surface rounded-xl shadow-sm overflow-hidden">
-        <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex items-center justify-between">
+      <section className="@container app-surface rounded-sm overflow-hidden">
+        <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2 flex items-center justify-between">
           <h2 className="text-sm font-semibold">
-            {t('途中式・検算パネル（重ね合わせの原理）', 'Step-by-Step Verification (Principle of Superposition)')}
+            {t('途中計算', 'Step-by-step calculation')}
           </h2>
           <span className="text-xs app-text-muted">
             {t('下側引張正 / たわみ下向き正', 'Tension-side + BMD / Downward + Deflection')}
           </span>
         </div>
+        <ResultSummaryStrip
+          items={[
+            { label: '$R_A$', value: `${res.reactionForce} kN` },
+            { label: '$M_A$', value: `${res.reactionMoment} kN·m` },
+            { label: '$EI$', value: `${res.flexuralRigidity.toLocaleString()} kN·m²` },
+            { label: '$\\delta_{\\max}$', value: `${res.tipDeflectionMm} mm`, tone: 'accent' },
+            { label: '$\\theta_{\\max}$', value: `${res.tipSlopeMrad} mrad` },
+          ]}
+        />
         <div className="p-4 grid grid-cols-1 @2xl:grid-cols-2 @5xl:grid-cols-3 gap-4 text-sm">
-          <div className="app-surface-subtle rounded-lg p-3.5 min-w-0">
+          <div className="app-surface-subtle rounded-sm p-3.5 min-w-0">
             <h3 className="text-xs font-semibold app-text-muted mb-1.5">
               {t('1. 固定端反力（つり合い式）', '1. Fixed-End Reactions (Equilibrium)')}
             </h3>
@@ -853,7 +881,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
               math={`\\begin{aligned} M_A &= -\\left(Pa + \\frac{wL^2}{2} + M_0\\right) \\\\ &= ${res.reactionMoment}\\text{ kN}\\cdot\\text{m} \\end{aligned}`}
             />
           </div>
-          <div className="app-surface-subtle rounded-lg p-3.5 min-w-0">
+          <div className="app-surface-subtle rounded-sm p-3.5 min-w-0">
             <h3 className="text-xs font-semibold app-text-muted mb-1.5">
               {t('2. 断面二次モーメントと曲げ剛性', '2. Second Moment of Area & Rigidity')}
             </h3>
@@ -866,7 +894,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
               math={`\\begin{aligned} EI &= ${inputs.elasticModulusGPa}\\times 10^6 \\times I \\\\ &= ${res.flexuralRigidity.toLocaleString()}\\text{ kN}\\cdot\\text{m}^2 \\end{aligned}`}
             />
           </div>
-          <div className="app-surface-subtle rounded-lg p-3.5 min-w-0">
+          <div className="app-surface-subtle rounded-sm p-3.5 min-w-0">
             <h3 className="text-xs font-semibold app-text-muted mb-1.5">
               {t('3. 自由端たわみの重ね合わせ', '3. Superposition for Free-End Deflection')}
             </h3>
@@ -881,17 +909,21 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
           </div>
         </div>
       </section>
+            </div>
 
-      <ChapterExercisePanel
-        chapterTitle={t('片持ち梁の SFD・BMD・たわみ', 'Cantilever Beam: SFD, BMD & Deflection')}
-        heading={t('演習問題', 'Practice problems')}
-        progressLabel={t('この単元の演習達成', 'Exercises')}
-        exercises={exercises}
-        parametricTemplates={parametricTemplates}
-        completedIds={completedExerciseIds}
-        onToggleDone={onToggleExerciseDone}
-        onMarkDone={onMarkExerciseDone}
-      />
+            <ChapterExercisePanel
+              chapterTitle={t('片持ち梁の SFD・BMD・たわみ', 'Cantilever Beam: SFD, BMD & Deflection')}
+              heading={t('演習問題', 'Practice problems')}
+              progressLabel={t('演習達成', 'Exercises')}
+              exercises={exercises}
+              parametricTemplates={parametricTemplates}
+              completedIds={completedExerciseIds}
+              onToggleDone={onToggleExerciseDone}
+              onMarkDone={onMarkExerciseDone}
+            />
+          </div>
+        )}
+      </UnitTabsProvider>
     </div>
   );
 };

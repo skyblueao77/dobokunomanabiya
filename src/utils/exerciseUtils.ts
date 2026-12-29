@@ -140,6 +140,17 @@ function readExistingSearchParams(currentSearch?: string): URLSearchParams {
   return new URLSearchParams();
 }
 
+export type SafeUnitTabParam = 'sim' | 'notes' | 'exercise';
+
+export function parseSafeTabParam(raw: string | null): SafeUnitTabParam | null {
+  if (!raw) return null;
+  const trimmed = raw.trim().toLowerCase();
+  if (trimmed === 'sim' || trimmed === 'notes' || trimmed === 'exercise') {
+    return trimmed;
+  }
+  return null;
+}
+
 export function buildUrlWithPreservedParams(
   unitPath: string,
   ownParams: URLSearchParams | null,
@@ -159,6 +170,10 @@ export function buildUrlWithPreservedParams(
   if (!merged.has('seed')) {
     const seed = parseSafeSeedParam(existing.get('seed'));
     if (seed !== null) merged.set('seed', String(seed));
+  }
+  if (!merged.has('tab')) {
+    const tab = parseSafeTabParam(existing.get('tab'));
+    if (tab && tab !== 'sim') merged.set('tab', tab);
   }
 
   const qs = merged.toString();

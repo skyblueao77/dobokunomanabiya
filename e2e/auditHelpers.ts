@@ -15,6 +15,22 @@ export async function waitForPageReady(page: Page, route?: string) {
   await waitForLayout(page);
 }
 
+export async function openUnitTab(page: Page, kind: 'sim' | 'notes' | 'exercise') {
+  const re =
+    kind === 'sim'
+      ? /^(シミュレーター|Simulator)$/
+      : kind === 'notes'
+        ? /^(要点・仮定|Notes)/
+        : /^(演習|Exercises)\s*\(/;
+  const tab = page.getByRole('tab', { name: re }).first();
+  await expect(tab).toBeVisible();
+  if ((await tab.getAttribute('aria-selected')) !== 'true') {
+    await tab.click();
+    await expect(tab).toHaveAttribute('aria-selected', 'true');
+  }
+  await waitForLayout(page);
+}
+
 export async function waitForLayout(page: Page) {
   await page.evaluate(
     () =>

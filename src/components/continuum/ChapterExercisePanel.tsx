@@ -23,6 +23,7 @@ import { mathMarkupToPlain } from '../../utils/mathMarkup';
 import { getSearchParamFromLocation } from '../../utils/router';
 import { type ParametricExerciseTemplate } from '../../utils/parametricEngine';
 import { useI18n } from '../../utils/i18n';
+import { useUnitTabs } from '../../utils/unitTabs';
 import {
   ExerciseFeedbackAlert,
   ExerciseHintAndSteps,
@@ -73,6 +74,7 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
   onMarkDone,
 }) => {
   const { isEn, locale, t } = useI18n();
+  const unitTabs = useUnitTabs();
   const resolvedProgressLabel = progressLabel ?? t('この章の達成', 'Chapter Progress');
 
   const [numericInputs, setNumericInputs] = useState<Record<string, string>>({});
@@ -136,6 +138,7 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
 
   const toolbarRef = useRef<HTMLDivElement | null>(null);
   const lastScrolledExRef = useRef<string | null>(null);
+  const lastHighlightSeqRef = useRef<number>(0);
 
   const supportsNativeFocusgroup =
     typeof HTMLElement !== 'undefined' && 'focusGroup' in HTMLElement.prototype;
@@ -193,6 +196,28 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
     },
     [exercises, scrollToExerciseCard]
   );
+
+  const [seenHighlightSeq, setSeenHighlightSeq] = useState<number>(0);
+
+  const incomingHighlight = unitTabs?.highlightRequest;
+  if (
+    incomingHighlight &&
+    incomingHighlight.seq !== seenHighlightSeq &&
+    exercises.some((item) => item.id === incomingHighlight.exId)
+  ) {
+    setSeenHighlightSeq(incomingHighlight.seq);
+    setDifficultyFilter('all');
+    setStatusFilter('all');
+    setSessionRetryState(null);
+    setHighlightedExId(incomingHighlight.exId);
+  }
+
+  useEffect(() => {
+    if (!incomingHighlight || !exercises.some((item) => item.id === incomingHighlight.exId)) return;
+    if (lastHighlightSeqRef.current === incomingHighlight.seq) return;
+    lastHighlightSeqRef.current = incomingHighlight.seq;
+    scrollToExerciseCard(incomingHighlight.exId, true);
+  }, [incomingHighlight, exercises, scrollToExerciseCard]);
 
   useEffect(() => {
     if (resolvedHighlightedExId) {
@@ -384,7 +409,10 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
     activeSessionRetryIds.length > missedCount;
 
   return (
-    <section className="app-surface rounded-xl shadow-sm overflow-hidden">
+    <section
+      data-unit-tab-section="exercise"
+      className="app-surface rounded-sm overflow-hidden"
+    >
       <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-base font-bold">
@@ -658,9 +686,9 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                       </span>
                     )}
                   </div>
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex items-center gap-0.5 shrink-0">
                     <CopyShareButton
-                      compact
+                      iconOnly
                       getTextToCopy={() => buildExerciseDeepLink(ex.id)}
                       label={t('問題リンク', 'Copy link')}
                       ariaLabel={t(`問題リンク（問${exNumber}）`, `Copy link (Q${exNumber})`)}
@@ -668,31 +696,29 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                     <button
                       type="button"
                       aria-pressed={isDone}
-                      onClick={() => onToggleDone(ex.id)}
-                      className={`interactive-btn inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold border cursor-pointer min-h-7 ${
+                      aria-label={
                         isDone
-                          ? 'bg-emerald-500/15 text-emerald-900 dark:text-emerald-200 border-emerald-500/35'
-                          : 'app-surface'
+                          ? t(`問${exNumber} 完了済み（解除）`, `Q${exNumber} completed (toggle off)`)
+                          : t(`問${exNumber} を完了にする`, `Mark Q${exNumber} complete`)
+                      }
+                      title={
+                        isDone
+                          ? t('完了済み（クリックで解除）', 'Completed')
+                          : t('完了にする', 'Mark done')
+                      }
+                      onClick={() => onToggleDone(ex.id)}
+                      className={`interactive-btn inline-flex items-center justify-center rounded-md p-1.5 min-h-[32px] min-w-[32px] border cursor-pointer ${
+                        isDone
+                          ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/35'
+                          : 'border-transparent app-text-muted hover:text-[var(--text-primary)] hover:bg-[var(--surface-subtle)] hover:border-[var(--border-subtle)]'
                       }`}
                     >
                       {isDone ? (
-                        <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                        <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
                       ) : (
-                        <Circle className="w-3.5 h-3.5" aria-hidden="true" />
+                        <Circle className="w-4 h-4 shrink-0" aria-hidden="true" />
                       )}
-                      {isDone ? t('演習完了', 'Completed') : t('完了にする', 'Mark Done')}
                     </button>
-
-                    {ex.onApplyPreset && (
-                      <button
-                        type="button"
-                        onClick={ex.onApplyPreset}
-                        className="interactive-btn app-surface-subtle inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer min-h-7"
-                      >
-                        <Play className="w-3.5 h-3.5" aria-hidden="true" />
-                        {t('シミュレーターに読み込む', 'Load into Simulator')}
-                      </button>
-                    )}
                   </div>
                 </div>
 
@@ -703,12 +729,12 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                   <MathText text={ex.statement} />
                 </p>
                 {ex.mathContext && (
-                  <div className="app-surface-subtle rounded-lg px-3 py-2 overflow-x-auto">
+                  <div className="app-surface-subtle rounded-sm px-3 py-2 overflow-x-auto">
                     <MathFormula wrap math={ex.mathContext} />
                   </div>
                 )}
 
-                {/* 解答入力UI */}
+                {/* 解答入力UI（主アクション：解答する・シミュレーターで試す） */}
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -716,80 +742,110 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                   }}
                   className="space-y-3 pt-1"
                 >
-                  {ex.kind === 'numeric' ? (
-                    <ExerciseNumericInput
-                      inputId={inputId}
-                      errId={errId}
-                      value={numericInputs[ex.id] ?? ''}
-                      unit={ex.unit}
-                      inputHint={ex.inputHint}
-                      hasSubmission={sub.status !== 'idle'}
-                      isInvalid={isInvalid}
-                      onChange={(value) => {
-                        setNumericInputs((prev) => ({ ...prev, [ex.id]: value }));
-                        if (sub.status !== 'idle') {
-                          setSubmissions((prev) => ({
-                            ...prev,
-                            [ex.id]: { status: 'idle' },
-                          }));
-                        }
-                      }}
-                    />
-                  ) : (
-                    <fieldset
-                      aria-invalid={isInvalid ? 'true' : 'false'}
-                      aria-describedby={sub.status !== 'idle' ? errId : undefined}
-                      className="space-y-2"
-                    >
-                      <legend className="text-xs font-semibold mb-1">
-                        {t('最も適切な選択肢を選んでください', 'Select the best option')}
-                      </legend>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        {(ex.choices ?? []).map((ch) => {
-                          const checked = choiceInputs[ex.id] === ch.id;
-                          return (
-                            <label
-                              key={ch.id}
-                              className={`flex items-start gap-2 rounded-lg border px-3 py-2 text-xs sm:text-sm cursor-pointer transition-colors ${
-                                checked
-                                  ? 'border-blue-600 dark:border-blue-400 bg-blue-600/10 font-semibold'
-                                  : 'border-[var(--border-control)] hover:bg-[var(--surface-subtle)]'
-                              }`}
-                            >
-                              <input
-                                type="radio"
-                                name={`choice-${ex.id}`}
-                                value={ch.id}
-                                checked={checked}
-                                aria-label={
-                                  ch.label.includes('$') ? mathMarkupToPlain(ch.label) : undefined
-                                }
-                                onChange={() => {
-                                  setChoiceInputs((prev) => ({ ...prev, [ex.id]: ch.id }));
-                                  if (sub.status !== 'idle') {
-                                    setSubmissions((prev) => ({
-                                      ...prev,
-                                      [ex.id]: { status: 'idle' },
-                                    }));
-                                  }
-                                }}
-                                className="mt-0.5 shrink-0"
-                              />
-                              <span>
-                                <MathText text={ch.label} />
-                              </span>
-                            </label>
-                          );
-                        })}
-                      </div>
+                  {(() => {
+                    const trySimButton = ex.onApplyPreset ? (
                       <button
-                        type="submit"
-                        className="interactive-btn rounded-lg bg-blue-700 text-white px-4 py-1.5 text-xs font-semibold cursor-pointer min-h-9"
+                        type="button"
+                        onClick={() => {
+                          if (unitTabs) {
+                            unitTabs.openSimulatorFromExercise(
+                              {
+                                exId: ex.id,
+                                exNumber,
+                                exTitle: mathMarkupToPlain(ex.title),
+                              },
+                              ex.onApplyPreset!
+                            );
+                          } else {
+                            ex.onApplyPreset!();
+                          }
+                        }}
+                        className="interactive-btn app-surface inline-flex items-center gap-1.5 rounded-sm px-3 py-1.5 text-xs font-semibold cursor-pointer min-h-9"
                       >
-                        {t('解答を判定する', 'Check Answer')}
+                        <Play className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span>{t('シミュレーターで試す', 'Try in simulator')}</span>
                       </button>
-                    </fieldset>
-                  )}
+                    ) : undefined;
+
+                    return ex.kind === 'numeric' ? (
+                      <ExerciseNumericInput
+                        inputId={inputId}
+                        errId={errId}
+                        value={numericInputs[ex.id] ?? ''}
+                        unit={ex.unit}
+                        inputHint={ex.inputHint}
+                        hasSubmission={sub.status !== 'idle'}
+                        isInvalid={isInvalid}
+                        secondaryAction={trySimButton}
+                        onChange={(value) => {
+                          setNumericInputs((prev) => ({ ...prev, [ex.id]: value }));
+                          if (sub.status !== 'idle') {
+                            setSubmissions((prev) => ({
+                              ...prev,
+                              [ex.id]: { status: 'idle' },
+                            }));
+                          }
+                        }}
+                      />
+                    ) : (
+                      <fieldset
+                        aria-invalid={isInvalid ? 'true' : 'false'}
+                        aria-describedby={sub.status !== 'idle' ? errId : undefined}
+                        className="space-y-2"
+                      >
+                        <legend className="text-xs font-semibold mb-1">
+                          {t('最も適切な選択肢を選んでください', 'Select the best option')}
+                        </legend>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {(ex.choices ?? []).map((ch) => {
+                            const checked = choiceInputs[ex.id] === ch.id;
+                            return (
+                              <label
+                                key={ch.id}
+                                className={`flex items-start gap-2 rounded-sm border px-3 py-2 text-xs sm:text-sm cursor-pointer transition-colors ${
+                                  checked
+                                    ? 'border-blue-600 dark:border-blue-400 bg-blue-600/10 font-semibold'
+                                    : 'border-[var(--border-control)] hover:bg-[var(--surface-subtle)]'
+                                }`}
+                              >
+                                <input
+                                  type="radio"
+                                  name={`choice-${ex.id}`}
+                                  value={ch.id}
+                                  checked={checked}
+                                  aria-label={
+                                    ch.label.includes('$') ? mathMarkupToPlain(ch.label) : undefined
+                                  }
+                                  onChange={() => {
+                                    setChoiceInputs((prev) => ({ ...prev, [ex.id]: ch.id }));
+                                    if (sub.status !== 'idle') {
+                                      setSubmissions((prev) => ({
+                                        ...prev,
+                                        [ex.id]: { status: 'idle' },
+                                      }));
+                                    }
+                                  }}
+                                  className="mt-0.5 shrink-0"
+                                />
+                                <span>
+                                  <MathText text={ch.label} />
+                                </span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                          <button
+                            type="submit"
+                            className="interactive-btn rounded-sm bg-blue-700 text-white px-4 py-1.5 text-xs font-semibold cursor-pointer min-h-9"
+                          >
+                            {t('解答する', 'Check')}
+                          </button>
+                          {trySimButton}
+                        </div>
+                      </fieldset>
+                    );
+                  })()}
 
                   {sub.status !== 'idle' && (
                     <ExerciseFeedbackAlert

@@ -13,6 +13,8 @@ import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { SvgMathText } from '../svg/SvgMathText';
 import { UnitHeaderShell } from '../UnitHeaderShell';
+import { UnitAssumptionsCard } from '../UnitAssumptionsCard';
+import { ResultSummaryStrip, UnitTabsProvider } from '../UnitTabs';
 import { StandaloneIntroCard } from '../StandaloneIntroCard';
 import { SimulatorStageCard } from '../SimulatorStageCard';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
@@ -184,35 +186,52 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
         onOpenFeedback={onOpenFeedback}
       />
 
-      <StandaloneIntroCard
-        quickTakeaway={t(
-          '同じ流量でも「常流（深く遅い）」と「射流（浅く速い）」の2状態があり、跳水で大きなエネルギー損失 $\\Delta E$ が生じる。',
-          'For the same discharge, subcritical (deep/slow) and supercritical (shallow/fast) depths share energy; jumps dissipate $\\Delta E$.'
-        )}
-        conventionLabel={t('水理学：g=9.80665 · 比エネルギー E', 'Hydraulics: g=9.80665 · Energy E')}
-        points={[
-          t(
-            '比エネルギー $E = h + q^2/(2gh^2)$ が最小になる水深が限界水深 $h_c$（$Fr = 1$）で、単位幅流量 $q$ だけで決まる。',
-            'Minimum specific energy occurs at critical depth $h_c$ ($Fr = 1$), determined solely by unit discharge $q$.'
-          ),
-          t(
-            '射流が常流へ急遷移するとき「跳水」が起き、運動量（比力 $M$）は保存されるが激しい渦でエネルギー $\\Delta E$ が熱・音に散逸する。',
-            'When supercritical flow transitions to subcritical, a hydraulic jump conserves momentum $M$ while dissipating energy $\\Delta E$.'
-          ),
-          t(
-            '河床の段上がりや水路幅の縮窄が限界を超えると、流れが通過できず上流がせき上げられる（チョーキング）。',
-            'Excessive bed steps or channel contractions choke the flow, forcing upstream energy and depth to rise.'
-          ),
-        ]}
-        fieldTitle={t('ダム放流設備・減勢工（スティリングベースン）', 'Dam Spillways & Stilling Basins')}
-        fieldConnection={t(
-          'ダムの余水吐から高速の射流（$Fr \\gg 1$）のまま下流河川に流すと、河床洗掘で堤防や護岸が破壊される。そこで減勢工内に意図的に跳水を発生させてエネルギー $\\Delta E$ を奪い、安全な常流に戻してから放流する。',
-          'Releasing high-speed supercritical flow directly from a dam spillway would severely scour the downstream riverbed. Engineers design stilling basins to force a controlled hydraulic jump, safely dissipating $\\Delta E$ before returning water to tranquil flow.'
-        )}
-      />
+      <UnitTabsProvider
+        exerciseCount={exercises.length}
+        solvedCount={solvedCount}
+      >
+        {({ activeTab, panelId, activeTabId }) => (
+          <div
+            id={panelId}
+            role="tabpanel"
+            aria-labelledby={activeTabId}
+            data-active-tab={activeTab}
+            className="unit-tab-content"
+          >
+            <div data-unit-tab-section="notes" className="space-y-3">
+              <StandaloneIntroCard
+                defaultOpen
+                quickTakeaway={t(
+                  '同じ流量でも「常流（深く遅い）」と「射流（浅く速い）」の2状態があり、跳水で大きなエネルギー損失 $\\Delta E$ が生じる。',
+                  'For the same discharge, subcritical (deep/slow) and supercritical (shallow/fast) depths share energy; jumps dissipate $\\Delta E$.'
+                )}
+                conventionLabel={t('水理学：g=9.80665 · 比エネルギー E', 'Hydraulics: g=9.80665 · Energy E')}
+                points={[
+                  t(
+                    '比エネルギー $E = h + q^2/(2gh^2)$ が最小になる水深が限界水深 $h_c$（$Fr = 1$）で、単位幅流量 $q$ だけで決まる。',
+                    'Minimum specific energy occurs at critical depth $h_c$ ($Fr = 1$), determined solely by unit discharge $q$.'
+                  ),
+                  t(
+                    '射流が常流へ急遷移するとき「跳水」が起き、運動量（比力 $M$）は保存されるが激しい渦でエネルギー $\\Delta E$ が熱・音に散逸する。',
+                    'When supercritical flow transitions to subcritical, a hydraulic jump conserves momentum $M$ while dissipating energy $\\Delta E$.'
+                  ),
+                  t(
+                    '河床の段上がりや水路幅の縮窄が限界を超えると、流れが通過できず上流がせき上げられる（チョーキング）。',
+                    'Excessive bed steps or channel contractions choke the flow, forcing upstream energy and depth to rise.'
+                  ),
+                ]}
+                fieldTitle={t('ダム放流設備・減勢工（スティリングベースン）', 'Dam Spillways & Stilling Basins')}
+                fieldConnection={t(
+                  'ダムの余水吐から高速の射流（$Fr \\gg 1$）のまま下流河川に流すと、河床洗掘で堤防や護岸が破壊される。そこで減勢工内に意図的に跳水を発生させてエネルギー $\\Delta E$ を奪い、安全な常流に戻してから放流する。',
+                  'Releasing high-speed supercritical flow directly from a dam spillway would severely scour the downstream riverbed. Engineers design stilling basins to force a controlled hydraulic jump, safely dissipating $\\Delta E$ before returning water to tranquil flow.'
+                )}
+              />
+              <UnitAssumptionsCard unitId={unitId} subjectTheme="hydraulics" defaultOpen />
+            </div>
 
+            <div data-unit-tab-section="sim" className="space-y-3 sm:space-y-4">
       {/* プリセット */}
-      <div className="app-surface rounded-xl p-3.5 shadow-sm flex flex-wrap items-center gap-2 no-print">
+      <div className="app-surface rounded-sm p-2.5 sm:p-3 flex flex-wrap items-center gap-1.5 no-print">
         <span className="text-xs font-semibold app-text-muted mr-1">
           {t('典型プリセット:', 'Presets:')}
         </span>
@@ -608,8 +627,8 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
       />
 
       {/* 途中式・検算パネル */}
-      <section className="app-surface rounded-xl shadow-sm overflow-hidden">
-        <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex items-center justify-between gap-2">
+      <section className="app-surface rounded-sm overflow-hidden">
+        <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2 flex items-center justify-between gap-2">
           <h2 className="text-sm font-semibold">
             {t('途中計算', 'Step-by-step calculation')}
           </h2>
@@ -617,6 +636,20 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
             <MathText text="$g = 9.80665$ m/s²" />
           </span>
         </div>
+        <ResultSummaryStrip
+          items={[
+            { label: '$q$', value: `${res.unitDischarge} m²/s` },
+            { label: '$h_c$', value: `${res.criticalDepth} m` },
+            { label: '$E_{\\min}$', value: `${res.minSpecificEnergy} m` },
+            { label: '$Fr_1$', value: `${res.froude1}`, tone: 'accent' },
+            ...(res.canJump && res.sequentDepth !== null
+              ? [
+                  { label: '$h_2$', value: `${res.sequentDepth} m` },
+                  { label: '$\\Delta E$', value: `${res.energyLoss} m` },
+                ]
+              : []),
+          ]}
+        />
         <div className="@container p-4">
           <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4 text-sm">
           <div className="app-surface-subtle rounded-lg p-3.5 min-w-0">
@@ -689,17 +722,21 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
           </div>
         </div>
       </section>
+            </div>
 
-      <ChapterExercisePanel
-        chapterTitle={t('比エネルギー曲線・限界水深・跳水', 'Specific Energy Curve & Hydraulic Jump')}
-        heading={t('演習問題', 'Practice problems')}
-        progressLabel={t('この単元の演習達成', 'Exercises')}
-        exercises={exercises}
-        parametricTemplates={parametricTemplates}
-        completedIds={completedExerciseIds}
-        onToggleDone={onToggleExerciseDone}
-        onMarkDone={onMarkExerciseDone}
-      />
+            <ChapterExercisePanel
+              chapterTitle={t('比エネルギー曲線・限界水深・跳水', 'Specific Energy Curve & Hydraulic Jump')}
+              heading={t('演習問題', 'Practice problems')}
+              progressLabel={t('演習達成', 'Exercises')}
+              exercises={exercises}
+              parametricTemplates={parametricTemplates}
+              completedIds={completedExerciseIds}
+              onToggleDone={onToggleExerciseDone}
+              onMarkDone={onMarkExerciseDone}
+            />
+          </div>
+        )}
+      </UnitTabsProvider>
       <HydraulicsNavStrip currentUnitId={unitId} onNavigateUnit={onNavigateUnit} />
     </div>
   );

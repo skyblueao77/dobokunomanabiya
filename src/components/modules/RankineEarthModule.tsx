@@ -13,6 +13,8 @@ import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { SvgMathText } from '../svg/SvgMathText';
 import { UnitHeaderShell } from '../UnitHeaderShell';
+import { UnitAssumptionsCard } from '../UnitAssumptionsCard';
+import { ResultSummaryStrip, UnitTabsProvider } from '../UnitTabs';
 import { StandaloneIntroCard } from '../StandaloneIntroCard';
 import { SimulatorStageCard } from '../SimulatorStageCard';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
@@ -177,34 +179,50 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
         onOpenFeedback={onOpenFeedback}
       />
 
-      <StandaloneIntroCard
-        quickTakeaway={t(
-          '壁が背面土から少し離れると「主働土圧（最小）」、逆に土へ押し込むと「受働土圧（最大）」が働く。',
-          'Yielding away from backfill mobilizes minimum active pressure; pushing into soil mobilizes maximum passive resistance.'
-        )}
-        conventionLabel={t('土質力学：圧縮正（＋）', 'Soil Mech.: Comp. (+)')}
-        points={[
-          t(
-            '土は引張に抵抗できないため、主働係数 $K_a = \\tan^2(45^\\circ - \\phi/2) < 1$、受働係数 $K_p = \\tan^2(45^\\circ + \\phi/2) = 1/K_a > 1$ の関係がある。',
-            'Active coefficient $K_a = \\tan^2(45^\\circ - \\phi/2) < 1$ is always smaller than passive $K_p = \\tan^2(45^\\circ + \\phi/2) = 1/K_a > 1$.'
-          ),
-          t(
-            '砂質土では土圧分布が深さに比例した三角形となり、合力は下から $H/3$ の高さに作用する。',
-            'In cohesionless sand, lateral pressure rises linearly with depth, so the resultant acts at $H/3$ from the base.'
-          ),
-          t(
-            '粘着力 $c > 0$ があると地表面付近の主働土圧計算値が負になるが、引張応力を負担できず亀裂が生じるため引張亀裂深さ $z_0$ 以深のみを積分する。',
-            'Cohesion $c > 0$ produces negative computed active pressure near the surface; soil cracks rather than sustaining tension, so only depth below $z_0$ contributes.'
-          ),
-        ]}
-        fieldTitle={t('擁壁の転倒・滑動照査と根入れ抵抗', 'Retaining-Wall Stability & Embedment')}
-        fieldConnection={t(
-          '重力式擁壁やもたれ式擁壁では、背面の主働土圧 $P_a$ が壁を「倒そう・滑らせよう」とする外力になり、前面の根入れ土の受働土圧 $P_p$ がそれを受け止める抵抗力になる。裏込め砂の摩擦角 $\\phi$ や上載荷重 $q$ の影響が設計断面を左右する。',
-          'In retaining-wall design, backfill active thrust $P_a$ drives sliding and overturning, while front embedment passive resistance $P_p$ helps resist movement. Backfill friction angle $\\phi$ and surface surcharge $q$ directly dictate required wall weight and footing width.'
-        )}
-      />
+      <UnitTabsProvider
+        exerciseCount={exercises.length}
+        solvedCount={completedExerciseIds.length}
+      >
+        {({ activeTab, panelId, activeTabId }) => (
+          <div
+            id={panelId}
+            role="tabpanel"
+            aria-labelledby={activeTabId}
+            data-active-tab={activeTab}
+            className="unit-tab-content"
+          >
+            <div data-unit-tab-section="notes" className="space-y-3">
+              <StandaloneIntroCard
+                defaultOpen
+                quickTakeaway={t(
+                  '壁が背面土から少し離れると「主働土圧（最小）」、逆に土へ押し込むと「受働土圧（最大）」が働く。',
+                  'Yielding away from backfill mobilizes minimum active pressure; pushing into soil mobilizes maximum passive resistance.'
+                )}
+                conventionLabel={t('土質力学：圧縮正（＋）', 'Soil Mech.: Comp. (+)')}
+                points={[
+                  t(
+                    '土は引張に抵抗できないため、主働係数 $K_a = \\tan^2(45^\\circ - \\phi/2) < 1$、受働係数 $K_p = \\tan^2(45^\\circ + \\phi/2) = 1/K_a > 1$ の関係がある。',
+                    'Active coefficient $K_a = \\tan^2(45^\\circ - \\phi/2) < 1$ is always smaller than passive $K_p = \\tan^2(45^\\circ + \\phi/2) = 1/K_a > 1$.'
+                  ),
+                  t(
+                    '砂質土では土圧分布が深さに比例した三角形となり、合力は下から $H/3$ の高さに作用する。',
+                    'In cohesionless sand, lateral pressure rises linearly with depth, so the resultant acts at $H/3$ from the base.'
+                  ),
+                  t(
+                    '粘着力 $c > 0$ があると地表面付近の主働土圧計算値が負になるが、引張応力を負担できず亀裂が生じるため引張亀裂深さ $z_0$ 以深のみを積分する。',
+                    'Cohesion $c > 0$ produces negative computed active pressure near the surface; soil cracks rather than sustaining tension, so only depth below $z_0$ contributes.'
+                  ),
+                ]}
+                fieldTitle={t('擁壁の転倒・滑動照査と根入れ抵抗', 'Retaining-Wall Stability & Embedment')}
+                fieldConnection={t(
+                  '重力式擁壁やもたれ式擁壁では、背面の主働土圧 $P_a$ が壁を「倒そう・滑らせよう」とする外力になり、前面の根入れ土の受働土圧 $P_p$ がそれを受け止める抵抗力になる。裏込め砂の摩擦角 $\\phi$ や上載荷重 $q$ の影響が設計断面を左右する。',
+                  'In retaining-wall design, backfill active thrust $P_a$ drives sliding and overturning, while front embedment passive resistance $P_p$ helps resist movement. Backfill friction angle $\\phi$ and surface surcharge $q$ directly dictate required wall weight and footing width.'
+                )}
+              />
+              <UnitAssumptionsCard unitId={unitId} subjectTheme="soil" defaultOpen />
+            </div>
 
-      <div className="simulator-grid simulator-workspace">
+            <div data-unit-tab-section="sim" className="simulator-grid simulator-workspace">
         <SimulatorStageCard
           title={
             <h2 className="text-xs sm:text-sm font-semibold">
@@ -592,12 +610,29 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
               </dl>
             </details>
 
-          <section className="@container app-surface rounded-xl p-3 sm:p-4 space-y-3">
-            <h2 className="text-sm font-semibold">
-              {t('途中計算ステップ（ランキン土圧の算定）', 'Step-by-Step Calculation (Rankine Earth Pressure)')}
-            </h2>
-            <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-3 text-sm">
-              <div className="app-surface-subtle rounded-lg p-3 space-y-1 min-w-0">
+          <section className="@container app-surface rounded-sm overflow-hidden">
+            <div className="app-surface-subtle px-3 sm:px-4 py-2">
+              <h2 className="text-sm font-semibold">
+                {t('途中計算', 'Step-by-step calculation')}
+              </h2>
+            </div>
+            <ResultSummaryStrip
+              items={[
+                { label: '$K_a$', value: `${res.ka}` },
+                { label: '$K_p$', value: `${res.kp}` },
+                {
+                  label: '$P_a$',
+                  value:
+                    res.activeForceHeight !== null
+                      ? `${res.totalActiveForce} kN/m ($y_a=${res.activeForceHeight}$ m)`
+                      : '0 kN/m',
+                  tone: 'accent',
+                },
+                { label: '$P_p$', value: `${res.totalPassiveForce} kN/m ($y_p=${res.passiveForceHeight}$ m)` },
+              ]}
+            />
+            <div className="p-3 sm:p-4 grid grid-cols-1 @2xl:grid-cols-2 gap-3 text-sm">
+              <div className="app-surface-subtle rounded-sm p-3 space-y-1 min-w-0">
                 <h3 className="text-xs font-semibold app-text-muted">
                   {t('1. 主働・受働土圧係数', '1. Active & Passive Coefficients')}
                 </h3>
@@ -610,7 +645,7 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
                   math={`K_p = \\tan^2\\left(45^\\circ + \\frac{${inputs.phi}^\\circ}{2}\\right) = ${res.kp}`}
                 />
               </div>
-              <div className="app-surface-subtle rounded-lg p-3 space-y-1 min-w-0">
+              <div className="app-surface-subtle rounded-sm p-3 space-y-1 min-w-0">
                 <h3 className="text-xs font-semibold app-text-muted">
                   {t('2. 土圧強度・合力・作用高さ', '2. Pressures, Resultants & Line of Action')}
                 </h3>
@@ -636,19 +671,22 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
         </div>
       </div>
 
-      <ChapterExercisePanel
-        chapterTitle={t('ランキン土圧（主働・受働土圧）', 'Rankine Earth Pressure (Active & Passive)')}
-        heading={t(
-          `テスト対策・オリジナル演習問題（全${exercises.length}問）`,
-          `Practice Problems (${exercises.length} Questions)`
+            <ChapterExercisePanel
+              chapterTitle={t('ランキン土圧（主働・受働土圧）', 'Rankine Earth Pressure (Active & Passive)')}
+              heading={t(
+                `演習問題（全${exercises.length}問）`,
+                `Practice problems (${exercises.length} questions)`
+              )}
+              progressLabel={t('演習達成', 'Exercises')}
+              exercises={exercises}
+              parametricTemplates={parametricTemplates}
+              completedIds={completedExerciseIds}
+              onToggleDone={onToggleExerciseDone}
+              onMarkDone={onMarkExerciseDone}
+            />
+          </div>
         )}
-        progressLabel={t('演習達成', 'Exercises')}
-        exercises={exercises}
-        parametricTemplates={parametricTemplates}
-        completedIds={completedExerciseIds}
-        onToggleDone={onToggleExerciseDone}
-        onMarkDone={onMarkExerciseDone}
-      />
+      </UnitTabsProvider>
     </div>
   );
 };

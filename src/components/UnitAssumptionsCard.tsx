@@ -8,6 +8,7 @@ import { useI18n } from '../utils/i18n';
 interface UnitAssumptionsCardProps {
   unitId: UnitId;
   subjectTheme: SubjectThemeKey;
+  defaultOpen?: boolean;
 }
 
 type AssumptionsMap = Record<UnitId, UnitAssumptionSpec>;
@@ -28,18 +29,16 @@ function loadUnitAssumptions(): Promise<AssumptionsMap> {
 }
 
 /**
- * Compact collapsible "Basic Assumptions & Limitations" disclosure rendered
- * right below every unit's header via UnitHeaderShell (17/17 units).
+ * Collapsible "Basic Assumptions & Limitations" disclosure shown inside the
+ * Notes & assumptions tab (defaultOpen inside the tab panel).
  *
- * Performance & layout discipline:
- * - Native <details>/<summary> keeps hidden text findable (Ctrl+F) without JS state.
- * - Dynamically imports `src/data/unitAssumptions.ts` after mount so the 17-unit
- *   bilingual catalog stays out of Entry JS, SW precache, and CourseModuleShell chunks.
- * - Fixed >=44px summary height guarantees zero vertical CLS when the chunk resolves.
+ * Dynamically imports `src/data/unitAssumptions.ts` after mount so the bilingual
+ * catalog stays out of Entry JS, SW precache, and CourseModuleShell chunks.
  */
 export const UnitAssumptionsCard: React.FC<UnitAssumptionsCardProps> = ({
   unitId,
   subjectTheme,
+  defaultOpen = false,
 }) => {
   const { locale, t } = useI18n();
   const [assumptionsMap, setAssumptionsMap] = useState<AssumptionsMap | null>(null);
@@ -67,8 +66,10 @@ export const UnitAssumptionsCard: React.FC<UnitAssumptionsCardProps> = ({
 
   return (
     <details
+      open={defaultOpen || undefined}
       data-subject-theme={subjectTheme}
-      className="app-surface rounded-xl shadow-sm overflow-hidden group border-l-4 border-l-[var(--subj-accent,var(--accent-color))]"
+      data-unit-tab-section="notes"
+      className="app-surface rounded-sm overflow-hidden group border-l-4 border-l-[var(--subj-accent,var(--accent-color))]"
     >
       <summary className="diagram-summary flex items-center justify-between gap-2 px-3 sm:px-3.5 py-2 min-h-[44px] cursor-pointer list-none hover:bg-[var(--surface-subtle)] transition-colors select-none">
         <span className="flex items-center gap-2 min-w-0">

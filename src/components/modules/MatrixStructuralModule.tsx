@@ -16,6 +16,8 @@ import { buildRoutePath, getSearchParamFromLocation } from '../../utils/router';
 import { readLocationClampedParam, useUnitQuerySync } from '../../utils/unitQueryParams';
 import { useI18n } from '../../utils/i18n';
 import { UnitHeaderShell } from '../UnitHeaderShell';
+import { UnitAssumptionsCard } from '../UnitAssumptionsCard';
+import { UnitTabsProvider } from '../UnitTabs';
 import { SimulatorStageCard } from '../SimulatorStageCard';
 import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
@@ -231,8 +233,22 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
         onOpenFeedback={onOpenFeedback}
       />
 
+      <UnitTabsProvider
+        exerciseCount={exercises.length}
+        solvedCount={completedExerciseIds.length}
+      >
+        {({ activeTab, panelId, activeTabId }) => (
+          <div
+            id={panelId}
+            role="tabpanel"
+            aria-labelledby={activeTabId}
+            data-active-tab={activeTab}
+            className="unit-tab-content"
+          >
+            <div data-unit-tab-section="notes" className="space-y-3">
+              <UnitAssumptionsCard unitId={unitId} subjectTheme="structural" defaultOpen />
       {/* 1. 理解パート */}
-      <section className="@container app-surface rounded-xl p-3 sm:p-5 space-y-3 sm:space-y-4 shadow-sm">
+      <section className="@container app-surface rounded-sm p-3 sm:p-5 space-y-3 sm:space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
           <h2 className="text-sm sm:text-lg font-bold flex-1 min-w-0">
             {t(
@@ -326,9 +342,11 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
           />
         </p>
       </section>
+            </div>
 
+            <div data-unit-tab-section="sim" className="space-y-3 sm:space-y-4">
       {/* 2. 想像パート */}
-      <section className="app-surface rounded-xl p-2.5 sm:p-5 space-y-3 sm:space-y-4 shadow-sm">
+      <section className="app-surface rounded-sm p-2.5 sm:p-5 space-y-3 sm:space-y-4">
         <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2 sm:gap-3 border-b border-[var(--border-subtle)] pb-2.5 sm:pb-3">
           <div className="min-w-0">
             <h2 className="text-sm sm:text-lg font-bold">
@@ -773,16 +791,25 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
           </div>
         </div>
       </section>
+            </div>
 
       {/* 3. 演習パート */}
       <ChapterExercisePanel
-        chapterTitle={t('自動採点・ステップ解説', 'Auto-Graded')}
+        chapterTitle={t('マトリックス構造力学', 'Matrix Structural Analysis')}
+        heading={t(
+          `演習問題（全${exercises.length}問）`,
+          `Practice problems (${exercises.length} questions)`
+        )}
+        progressLabel={t('演習達成', 'Exercises')}
         exercises={exercises}
         parametricTemplates={parametricTemplates}
         completedIds={completedExerciseIds}
         onToggleDone={onToggleExerciseDone}
         onMarkDone={onMarkExerciseDone}
       />
+          </div>
+        )}
+      </UnitTabsProvider>
     </div>
   );
 };

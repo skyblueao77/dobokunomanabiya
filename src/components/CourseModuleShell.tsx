@@ -15,6 +15,8 @@ import {
 import { useUnitQuerySync } from '../utils/unitQueryParams';
 import { useI18n } from '../utils/i18n';
 import { UnitHeaderShell } from './UnitHeaderShell';
+import { UnitAssumptionsCard } from './UnitAssumptionsCard';
+import { UnitTabsProvider } from './UnitTabs';
 
 export interface StandardChapterProps {
   completedIds: string[];
@@ -112,8 +114,8 @@ export function CourseModuleShell<TChapter extends number>({
       const currentSeed = getSearchParamFromLocation('seed');
       const targetChapter = chapters.find((c) => c.id === ch);
       const exBelongsToTarget = currentEx ? !!targetChapter?.exerciseIds.includes(currentEx) : false;
-      if ((currentEx && !exBelongsToTarget) || currentGen || currentSeed) {
-        const ownParams = ch === firstChapterId ? null : new URLSearchParams({ ch: String(ch) });
+      const ownParams = ch === firstChapterId ? null : new URLSearchParams({ ch: String(ch) });
+      if ((currentEx && !exBelongsToTarget) || currentGen || currentSeed || getSearchParamFromLocation('tab')) {
         const cleanedUrl = ownParams?.toString() ? `${unitPath}?${ownParams.toString()}` : unitPath;
         replaceHistoryUrl(cleanedUrl);
       }
@@ -143,9 +145,12 @@ export function CourseModuleShell<TChapter extends number>({
     0
   );
   const currentChapterDesc = chapters.find((c) => c.id === activeChapter);
+  const activeChapterSolvedCount = currentChapterDesc
+    ? currentChapterDesc.exerciseIds.filter((id) => completedExerciseIds.includes(id)).length
+    : 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3 sm:space-y-4">
       <UnitHeaderShell
         unitId={unitId}
         subjectTheme={subjectTheme}
@@ -157,8 +162,8 @@ export function CourseModuleShell<TChapter extends number>({
         onBackToPortal={onBackToPortal}
         exerciseSummary={
           isEn
-            ? `Exercises: ${solvedTotal} / ${totalExerciseCount}`
-            : `コース演習: ${solvedTotal} / ${totalExerciseCount} 問`
+            ? `Course: ${solvedTotal}/${totalExerciseCount}`
+            : `演習: ${solvedTotal}/${totalExerciseCount}`
         }
         onOpenFeedback={(override) =>
           onOpenFeedback({
@@ -171,7 +176,7 @@ export function CourseModuleShell<TChapter extends number>({
       />
 
       {/* 単一行スクロール対応 章タブナビゲーション */}
-      <div className="app-surface rounded-xl px-2 pt-2 shadow-sm">
+      <div className="app-surface rounded-sm px-2 pt-1">
         <div
           role="tablist"
           aria-label={tablistAriaLabel}
@@ -195,7 +200,7 @@ export function CourseModuleShell<TChapter extends number>({
                 tabIndex={selected ? 0 : -1}
                 onClick={() => selectChapter(ch.id)}
                 onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                className="tab-item px-3.5 py-2.5 text-xs sm:text-sm whitespace-nowrap cursor-pointer hover:bg-[var(--surface-subtle)] rounded-t-lg transition-colors inline-flex items-center gap-1.5"
+                className="tab-item px-3 py-2 text-xs sm:text-sm whitespace-nowrap cursor-pointer hover:bg-[var(--surface-subtle)] transition-colors inline-flex items-center gap-1.5"
               >
                 <span>{ch.shortTitle}</span>
                 {ch.exerciseIds.length > 0 && chSolved === ch.exerciseIds.length && (
@@ -210,7 +215,7 @@ export function CourseModuleShell<TChapter extends number>({
         </div>
       </div>
 
-      {/* 章コンテンツパネル */}
+      {/* 章コンテンツパネル（章内3タブ：シミュレーター / 要点・仮定 / 演習） */}
       <div>
         {chapters.map((ch, idx) => {
           const isCurrent = activeChapter === ch.id;
@@ -224,27 +229,50 @@ export function CourseModuleShell<TChapter extends number>({
               hidden={!isCurrent}
             >
               {isCurrent && (
-                <div className="space-y-6">
-                  <Suspense
-                    fallback={
+                <div className="space-y-4">
+                  <UnitTabsProvider
+                    exerciseCount={currentChapterDesc?.exerciseIds.length ?? 0}
+                    solvedCount={activeChapterSolvedCount}
+                    resetKey={ch.id}
+                  >
+                    {({ activeTab, panelId, activeTabId }) => (
                       <div
-                        aria-busy="true"
-                        className="app-surface loading-panel-md rounded-xl p-6 flex flex-col justify-center items-center text-center text-sm app-text-muted space-y-3"
+                        id={panelId}
+                        role="tabpanel"
+                        aria-labelledby={activeTabId}
+                        className="space-y-4"
                       >
-                        <progress
-                          aria-label={t('章コンテンツを読み込み中', 'Loading chapter content')}
-                          className="w-40"
-                        />
-                        <p>{t('章コンテンツを読み込んでいます…', 'Loading chapter content…')}</p>
-                        <div className="w-full max-w-2xl space-y-2.5 pt-2 opacity-50" aria-hidden="true">
-                          <div className="h-5 w-1/2 mx-auto rounded bg-[var(--surface-subtle)]" />
-                          <div className="h-44 w-full rounded-xl bg-[var(--surface-subtle)]" />
+                        {activeTab === 'notes' && (
+                          <UnitAssumptionsCard
+                            unitId={unitId}
+                            subjectTheme={subjectTheme}
+                            defaultOpen
+                          />
+                        )}
+                        <div
+                          className="course-chapter-body"
+                          data-active-tab={activeTab}
+                        >
+                          <Suspense
+                            fallback={
+                              <div
+                                aria-busy="true"
+                                className="app-surface loading-panel-md rounded-sm p-6 flex flex-col justify-center items-center text-center text-sm app-text-muted space-y-3"
+                              >
+                                <progress
+                                  aria-label={t('章コンテンツを読み込み中', 'Loading chapter content')}
+                                  className="w-40"
+                                />
+                                <p>{t('章コンテンツを読み込んでいます…', 'Loading chapter content…')}</p>
+                              </div>
+                            }
+                          >
+                            {renderChapter(ch.id)}
+                          </Suspense>
                         </div>
                       </div>
-                    }
-                  >
-                    {renderChapter(ch.id)}
-                  </Suspense>
+                    )}
+                  </UnitTabsProvider>
 
                   {/* 前後章ナビゲーション */}
                   <div className="app-surface rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 no-print">

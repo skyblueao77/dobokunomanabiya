@@ -12,6 +12,8 @@ import { CalculationSteps } from '../CalculationSteps';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
 import { buildMohrExercises, buildMohrParametricTemplates } from './mohrCircleExercises';
 import { UnitHeaderShell } from '../UnitHeaderShell';
+import { UnitAssumptionsCard } from '../UnitAssumptionsCard';
+import { UnitTabsProvider } from '../UnitTabs';
 import { StandaloneIntroCard } from '../StandaloneIntroCard';
 import { SimulatorStageCard } from '../SimulatorStageCard';
 import { MathFormula } from '../MathFormula';
@@ -141,35 +143,51 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
         }}
       />
 
-      <StandaloneIntroCard
-        quickTakeaway={t(
-          '実空間の角 $\\theta$ が円上では $2\\theta$ となり、間隙水圧 $u$ が増えると円が左へ移動して破壊線に近づく。',
-          'Physical angle $\\theta$ maps to $2\\theta$ on the circle; higher pore pressure $u$ shifts it left toward failure.'
-        )}
-        conventionLabel={t('土質力学：圧縮正（＋）', 'Soil Mech.: Comp. (+)')}
-        points={[
-          t(
-            '土要素を切る角度 $\\theta$ を変えると、直応力 $\\sigma$ とせん断応力 $\\tau$ の組み合わせが円周上を $2\\theta$ 回転する。',
-            'Rotating the cut plane by $\\theta$ moves the $(\\sigma, \\tau)$ stress point by $2\\theta$ around the circle.'
-          ),
-          t(
-            '円がモール・クーロン破壊包絡線に接する（$R \\ge R_f$）と、その接点に対応する角度 $\\theta_f = 45^\\circ + \\phi/2$（有効応力は $\\phi\'$）ですべり破壊が生じる。',
-            'When the circle touches the Mohr–Coulomb envelope ($R \\ge R_f$), shear failure develops along planes at $\\theta_f = 45^\\circ + \\phi/2$ ($\\phi\'$ for effective stress).'
-          ),
-          t(
-            '有効応力解析では間隙水圧 $u$ だけ円が左へ平行移動し（半径 $R$ は不変）、破壊余裕度が急速に失われる。',
-            'In effective stress, pore pressure $u$ shifts the circle left with unchanged radius $R$, shrinking the margin to failure.'
-          ),
-        ]}
-        fieldTitle={t('擁壁背面・盛土すべり面・地震時の液状化', 'Retaining Walls, Slopes & Liquefaction')}
-        fieldConnection={t(
-          '豪雨時の斜面崩壊や地震時の地盤液状化は、「間隙水圧 $u$ が上がって有効応力円が左へ滑り、破壊包絡線にぶつかる」現象そのものである。三軸圧縮試験で得た $c\', \\phi\'$ と合わせて、盛土や擁壁背面のすべり安全性を評価する。',
-          'Rainfall-triggered slope failures and earthquake liquefaction happen when rising pore pressure $u$ shifts the effective Mohr circle leftward until it touches the failure envelope. Combined with triaxial parameters $c\'$ and $\\phi\'$, this governs stability checks for slopes and retaining-wall backfills.'
-        )}
-      />
+      <UnitTabsProvider
+        exerciseCount={exercises.length}
+        solvedCount={completedExerciseIds.length}
+      >
+        {({ activeTab, panelId, activeTabId }) => (
+          <div
+            id={panelId}
+            role="tabpanel"
+            aria-labelledby={activeTabId}
+            data-active-tab={activeTab}
+            className="unit-tab-content"
+          >
+            <div data-unit-tab-section="notes" className="space-y-3">
+              <StandaloneIntroCard
+                defaultOpen
+                quickTakeaway={t(
+                  '実空間の角 $\\theta$ が円上では $2\\theta$ となり、間隙水圧 $u$ が増えると円が左へ移動して破壊線に近づく。',
+                  'Physical angle $\\theta$ maps to $2\\theta$ on the circle; higher pore pressure $u$ shifts it left toward failure.'
+                )}
+                conventionLabel={t('土質力学：圧縮正（＋）', 'Soil Mech.: Comp. (+)')}
+                points={[
+                  t(
+                    '土要素を切る角度 $\\theta$ を変えると、直応力 $\\sigma$ とせん断応力 $\\tau$ の組み合わせが円周上を $2\\theta$ 回転する。',
+                    'Rotating the cut plane by $\\theta$ moves the $(\\sigma, \\tau)$ stress point by $2\\theta$ around the circle.'
+                  ),
+                  t(
+                    '円がモール・クーロン破壊包絡線に接する（$R \\ge R_f$）と、その接点に対応する角度 $\\theta_f = 45^\\circ + \\phi/2$（有効応力は $\\phi\'$）ですべり破壊が生じる。',
+                    'When the circle touches the Mohr–Coulomb envelope ($R \\ge R_f$), shear failure develops along planes at $\\theta_f = 45^\\circ + \\phi/2$ ($\\phi\'$ for effective stress).'
+                  ),
+                  t(
+                    '有効応力解析では間隙水圧 $u$ だけ円が左へ平行移動し（半径 $R$ は不変）、破壊余裕度が急速に失われる。',
+                    'In effective stress, pore pressure $u$ shifts the circle left with unchanged radius $R$, shrinking the margin to failure.'
+                  ),
+                ]}
+                fieldTitle={t('擁壁背面・盛土すべり面・地震時の液状化', 'Retaining Walls, Slopes & Liquefaction')}
+                fieldConnection={t(
+                  '豪雨時の斜面崩壊や地震時の地盤液状化は、「間隙水圧 $u$ が上がって有効応力円が左へ滑り、破壊包絡線にぶつかる」現象そのものである。三軸圧縮試験で得た $c\', \\phi\'$ と合わせて、盛土や擁壁背面のすべり安全性を評価する。',
+                  'Rainfall-triggered slope failures and earthquake liquefaction happen when rising pore pressure $u$ shifts the effective Mohr circle leftward until it touches the failure envelope. Combined with triaxial parameters $c\'$ and $\\phi\'$, this governs stability checks for slopes and retaining-wall backfills.'
+                )}
+              />
+              <UnitAssumptionsCard unitId={unitId} subjectTheme="soil" defaultOpen />
+            </div>
 
-      {/* シミュレーター本体 */}
-      <div className="simulator-grid simulator-workspace">
+            {/* シミュレーター本体 */}
+            <div data-unit-tab-section="sim" className="simulator-grid simulator-workspace">
         <SimulatorStageCard
           title={
             <span className="text-xs sm:text-sm font-semibold">
@@ -439,19 +457,22 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
         </div>
       </div>
 
-      <ChapterExercisePanel
-        chapterTitle={t('モールの応力円・破壊規準', "Mohr's Circle & Failure Criterion")}
-        heading={t(
-          `演習問題（全${exercises.length}問）`,
-          `Practice problems (${exercises.length} questions)`
+            <ChapterExercisePanel
+              chapterTitle={t('モールの応力円・破壊規準', "Mohr's Circle & Failure Criterion")}
+              heading={t(
+                `演習問題（全${exercises.length}問）`,
+                `Practice problems (${exercises.length} questions)`
+              )}
+              progressLabel={t('演習達成', 'Exercises')}
+              exercises={exercises}
+              parametricTemplates={parametricTemplates}
+              completedIds={completedExerciseIds}
+              onToggleDone={onToggleExerciseDone}
+              onMarkDone={onMarkExerciseDone}
+            />
+          </div>
         )}
-        progressLabel={t('演習達成', 'Exercises')}
-        exercises={exercises}
-        parametricTemplates={parametricTemplates}
-        completedIds={completedExerciseIds}
-        onToggleDone={onToggleExerciseDone}
-        onMarkDone={onMarkExerciseDone}
-      />
+      </UnitTabsProvider>
     </div>
   );
 };
