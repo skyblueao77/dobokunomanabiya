@@ -70,8 +70,8 @@ export const NonlinearProgrammingCourseModule: React.FC<StandardUnitModuleProps>
         "Mathematical Optimization | Nonlinear Programming (Optimality, Convexity, Envelope Theorem & Newton's Method)"
       )}
       description={t(
-        '制約なし非線形最適化の理論と計算手法を、等高線マップと勾配・ヘッセ行列のリアルタイム可視化で直感的に習得します。',
-        'Master unconstrained nonlinear optimization theory and algorithms through interactive contour maps, gradients, and real-time Hessian inspection.'
+        '制約なし非線形最適化の理論と計算手法を、等高線マップと勾配・ヘッセ行列の数値評価で検証します。',
+        'Examine unconstrained nonlinear optimization theory and algorithms through contour plots, gradients, and real-time Hessian evaluation.'
       )}
       tablistAriaLabel={t(
         '非線形計画法コースの学習ステップ（第1章〜第3章）',

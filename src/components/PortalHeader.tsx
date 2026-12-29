@@ -357,7 +357,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
           })}
           className="site-logo flex items-center gap-1.5 sm:gap-2 rounded-lg px-1 py-1 min-h-[44px] sm:min-h-0 min-w-0 flex-1 sm:flex-initial"
         >
-          <span className="flex h-7 w-7 min-[380px]:h-8 min-[380px]:w-8 shrink-0 items-center justify-center rounded-lg bg-blue-700 text-white shadow-sm">
+          <span className="flex h-7 w-7 min-[380px]:h-8 min-[380px]:w-8 shrink-0 items-center justify-center rounded-sm bg-[var(--accent-color)] text-white dark:text-[#14171a]">
             <Compass className="h-4 w-4" aria-hidden="true" />
           </span>
           <span className="flex items-center gap-1.5 min-w-0">

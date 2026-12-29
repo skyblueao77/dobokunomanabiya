@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Play, RefreshCw, Sparkles } from 'lucide-react';
+import { Play, RefreshCw, SlidersHorizontal } from 'lucide-react';
 import {
   buildParametricDeepLink,
   formatExerciseDifficulty,
@@ -202,10 +202,10 @@ export const ParametricExerciseSection: React.FC<ParametricExerciseSectionProps>
       <div className="px-4 py-3 border-b border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="text-sm font-bold flex items-center gap-1.5">
-            <Sparkles className="w-4 h-4 text-blue-700 dark:text-blue-400" aria-hidden="true" />
+            <SlidersHorizontal className="w-4 h-4 text-blue-700 dark:text-blue-400" aria-hidden="true" />
             {t(
-              '無限類題ドリル（ソルバー自動生成）',
-              'Unlimited Parametric Variants (Solver-Backed)'
+              '類題生成ドリル（ソルバー計算）',
+              'Parametric practice variants (solver-backed)'
             )}
           </h3>
           <p className="text-xs app-text-muted mt-0.5">

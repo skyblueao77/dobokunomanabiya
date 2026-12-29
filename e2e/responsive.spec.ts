@@ -75,12 +75,16 @@ test.describe('Responsive layout verification across mobile and desktop', () => 
     // Menu button hidden on wide desktop
     await expect(page.getByRole('button', { name: 'メニュー' })).toBeHidden();
 
-    // 3-column unit grid at xl (1280px)
-    const gridCols = await page
+    // Swiss 1px-ruled index ledger on wide desktop (17 sequential rows)
+    const ledgerMetrics = await page
       .locator('[role="tabpanel"] .unit-grid')
       .first()
-      .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
-    expect(gridCols).toBe(3);
+      .evaluate((el) => {
+        const style = getComputedStyle(el);
+        return { display: style.display, flexDirection: style.flexDirection };
+      });
+    expect(ledgerMetrics.display).toBe('flex');
+    expect(ledgerMetrics.flexDirection).toBe('column');
 
     // Table headers visible on desktop (/reference)
     await page.goto('/reference', { waitUntil: 'load' });

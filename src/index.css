@@ -1030,16 +1030,23 @@
   }
 }
 
-/* Container query & hairline drafting styling for portal unit items */
+/* Swiss engineering handbook index ledger (1px hairline rows, zero card gaps/shadows) */
+.unit-grid {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border-subtle);
+  background-color: var(--surface-card);
+}
+
 .unit-card-wrapper {
-  container-type: inline-size;
   position: relative;
-  border-top: 2px solid var(--subj-accent, var(--accent-color));
+  border-bottom: 1px solid var(--border-subtle);
+  border-inline-start: 3px solid transparent;
   transition: background-color 140ms ease-out, border-color 140ms ease-out;
 }
 
 .unit-card-course {
-  border-top-width: 3px;
+  border-inline-start-color: var(--subj-accent, var(--accent-color));
 }
 
 .unit-card-wrapper a.card-link {
@@ -1051,7 +1058,6 @@
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: inherit;
 }
 
 .unit-card-wrapper a.card-link:focus-visible {
@@ -1060,63 +1066,17 @@
 
 .unit-card-wrapper:has(a.card-link:focus-visible) {
   outline: 3px solid CanvasText;
-  outline-offset: 2px;
+  outline-offset: -3px;
 }
 
 .unit-card-wrapper:has(a.card-link:hover) {
   background-color: var(--surface-subtle);
-  border-color: var(--border-control);
 }
 
 .unit-card-wrapper a:not(.card-link),
 .unit-card-wrapper button {
   position: relative;
   z-index: 1;
-}
-
-@supports (grid-template-rows: subgrid) {
-  @media (min-width: 48rem) {
-    .unit-grid {
-      row-gap: 0.75rem;
-    }
-
-    .unit-card-wrapper {
-      display: grid;
-      grid-template-rows: subgrid;
-      grid-row: span 4;
-      row-gap: 0.75rem;
-    }
-  }
-}
-
-.unit-card-meta-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-}
-
-@supports (container-type: inline-size) {
-  @container (min-width: 340px) {
-    .unit-card-meta-row {
-      flex-wrap: nowrap;
-    }
-  }
-}
-
-@media (min-width: 48rem) and (max-width: 79.999rem) {
-  .unit-grid > :last-child:nth-child(2n + 1) {
-    grid-column: 1 / -1;
-    justify-self: center;
-    inline-size: calc(50% - 0.625rem);
-  }
-}
-
-@media (min-width: 80rem) {
-  .unit-grid > :last-child:nth-child(3n + 1) {
-    grid-column: 2;
-  }
 }
 
 /* ==========================================================================
