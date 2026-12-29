@@ -65,7 +65,7 @@ test.describe('Responsive layout verification across mobile and desktop', () => 
     expect(enRefTheadDisplay).toBe('none');
   });
 
-  test('desktop (1280px): 3-column unit grid, inline nav, and sticky simulator controls (JA & EN)', async ({
+  test('desktop (1280px): Swiss index ledger, inline nav, and sticky simulator controls (JA & EN)', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });

@@ -477,8 +477,8 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
               <text x="12" y={sfdZeroY - 26} className="text-xs font-bold fill-[var(--diagram-blue)]">
                 SFD
               </text>
-              <text x="12" y={sfdZeroY - 12} className="text-[11px] fill-[var(--text-muted)]">
-                (kN)
+              <text x="12" y={sfdZeroY - 12} className="text-[11px] fill-[var(--text-muted)] font-mono-num">
+                V / kN
               </text>
               <line
                 x1={leftX}
@@ -486,7 +486,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
                 x2={rightX}
                 y2={sfdZeroY}
                 stroke="currentColor"
-                strokeOpacity="0.45"
+                strokeOpacity="0.6"
                 strokeDasharray="4 3"
               />
               <polygon points={sfdArea} fill="var(--diagram-blue-fill)" />
@@ -494,7 +494,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
                 points={sfdPoints}
                 fill="none"
                 stroke="var(--diagram-blue)"
-                strokeWidth="2.5"
+                strokeWidth="2.6"
               />
               <text
                 x={leftX + 6}
@@ -508,8 +508,8 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
               <text x="12" y={bmdZeroY - 26} className="text-xs font-bold fill-[var(--diagram-teal)]">
                 BMD
               </text>
-              <text x="12" y={bmdZeroY - 12} className="text-[11px] fill-[var(--text-muted)]">
-                (kN·m)
+              <text x="12" y={bmdZeroY - 12} className="text-[11px] fill-[var(--text-muted)] font-mono-num">
+                M / kN·m
               </text>
               <line
                 x1={leftX}
