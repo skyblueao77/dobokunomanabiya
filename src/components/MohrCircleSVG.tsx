@@ -157,7 +157,7 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
             ))}
         </g>
 
-        {/* 軸タイトル */}
+        {/* 軸タイトル（量 / 単位 表記） */}
         <text
           x={width - padRight}
           y={originY + 34}
@@ -165,8 +165,8 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
           className="text-xs font-semibold fill-current"
         >
           {inputs.useEffectiveStress
-            ? t('σ′ (kPa) [圧縮正]', 'σ′ (kPa) [+Comp.]')
-            : t('σ (kPa) [圧縮正]', 'σ (kPa) [+Comp.]')}
+            ? t('σ′ / kPa [圧縮正]', 'σ′ / kPa [+Comp.]')
+            : t('σ / kPa [圧縮正]', 'σ / kPa [+Comp.]')}
         </text>
         <text
           x={Math.max(padLeft + 6, originX + 8)}
@@ -174,7 +174,7 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
           textAnchor="start"
           className="text-xs font-semibold fill-current"
         >
-          τ (kPa)
+          τ / kPa
         </text>
 
         <g clipPath={`url(#${clipId})`}>
@@ -185,7 +185,7 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
             x2={toX(envEndSigma)}
             y2={envY2}
             stroke="var(--diagram-amber)"
-            strokeWidth="2"
+            strokeWidth="2.4"
           />
           <line
             x1={toX(envStartSigma)}
@@ -193,9 +193,9 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
             x2={toX(envEndSigma)}
             y2={envNegY2}
             stroke="var(--diagram-amber)"
-            strokeWidth="1.5"
-            strokeDasharray="4 4"
-            opacity="0.75"
+            strokeWidth="2"
+            strokeDasharray="6 4"
+            opacity="0.82"
           />
 
           {/* 全応力円（有効応力モード時は破線比較） */}
@@ -206,7 +206,7 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
               r={rPx}
               fill="none"
               stroke="var(--diagram-muted)"
-              strokeWidth="2"
+              strokeWidth="2.2"
               strokeDasharray="6 4"
             />
           )}
@@ -218,7 +218,7 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
             r={rPx}
             fill={circleFill}
             stroke={circleColor}
-            strokeWidth="2.5"
+            strokeWidth="2.8"
           />
 
           {/* 2θ 角度弧 */}
@@ -227,7 +227,7 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
               d={`M ${activeCx + arcRadius} ${originY} A ${arcRadius} ${arcRadius} 0 ${largeArcFlag} 0 ${arcEndX} ${arcEndY}`}
               fill="none"
               stroke="var(--diagram-teal)"
-              strokeWidth="2"
+              strokeWidth="2.2"
             />
           )}
 
@@ -237,7 +237,7 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
             x2={ptX}
             y2={ptY}
             stroke="var(--diagram-teal)"
-            strokeWidth="2"
+            strokeWidth="2.2"
           />
 
           <line
@@ -246,7 +246,7 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
             x2={ptX}
             y2={originY}
             stroke="var(--diagram-teal)"
-            strokeWidth="1.2"
+            strokeWidth="1.6"
             strokeDasharray="3 3"
           />
 

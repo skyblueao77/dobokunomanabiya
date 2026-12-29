@@ -326,26 +326,28 @@ export const FluidCh2ParallelPlates: React.FC<StandardChapterProps> = ({
             <h2 className="text-sm font-semibold">
               {t('途中式（速度分布・せん断応力・単位幅流量）', 'Step-by-Step Closed-Form Solution')}
             </h2>
-            <div className="@container grid grid-cols-1 @2xl:grid-cols-2 gap-3 text-sm">
-              <div className="app-surface-subtle rounded-lg p-3 min-w-0">
-                <MathFormula
-                  wrap
-                  math="u(y) = U\frac{y}{h} + \frac{h^2}{2\mu}\left(-\frac{dp}{dx}\right)\frac{y}{h}\left(1 - \frac{y}{h}\right)"
-                />
-                <MathFormula
-                  wrap
-                  math={`\\mu = \\rho\\nu = ${res.dynamicViscosity.toExponential(2)}\\text{ Pa}\\cdot\\text{s}`}
-                />
-              </div>
-              <div className="app-surface-subtle rounded-lg p-3 min-w-0">
-                <MathFormula
-                  wrap
-                  math={`q = \\frac{Uh}{2} - \\frac{h^3}{12\\mu}\\frac{dp}{dx} = ${(res.flowRatePerWidth * 1000).toFixed(3)}\\text{ L/(s}\\cdot\\text{m)}`}
-                />
-                <MathFormula
-                  wrap
-                  math={`\\tau(0) = ${roundTo(res.tauBottom, 3)}\\text{ Pa},\\quad \\tau(h) = ${roundTo(res.tauTop, 3)}\\text{ Pa}`}
-                />
+            <div className="@container">
+              <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-3 text-sm">
+                <div className="app-surface-subtle rounded-lg p-3 min-w-0">
+                  <MathFormula
+                    wrap
+                    math="u(y) = U\frac{y}{h} + \frac{h^2}{2\mu}\left(-\frac{dp}{dx}\right)\frac{y}{h}\left(1 - \frac{y}{h}\right)"
+                  />
+                  <MathFormula
+                    wrap
+                    math={`\\mu = \\rho\\nu = ${res.dynamicViscosity.toExponential(2)}\\text{ Pa}\\cdot\\text{s}`}
+                  />
+                </div>
+                <div className="app-surface-subtle rounded-lg p-3 min-w-0">
+                  <MathFormula
+                    wrap
+                    math={`q = \\frac{Uh}{2} - \\frac{h^3}{12\\mu}\\frac{dp}{dx} = ${(res.flowRatePerWidth * 1000).toFixed(3)}\\text{ L/(s}\\cdot\\text{m)}`}
+                  />
+                  <MathFormula
+                    wrap
+                    math={`\\tau(0) = ${roundTo(res.tauBottom, 3)}\\text{ Pa},\\quad \\tau(h) = ${roundTo(res.tauTop, 3)}\\text{ Pa}`}
+                  />
+                </div>
               </div>
             </div>
             <details className="border-t border-[var(--border-subtle)] pt-2 text-xs group">

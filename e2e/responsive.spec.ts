@@ -65,7 +65,7 @@ test.describe('Responsive layout verification across mobile and desktop', () => 
     expect(enRefTheadDisplay).toBe('none');
   });
 
-  test('desktop (1280px): 3-column unit grid, inline nav, and sticky simulator controls (JA & EN)', async ({
+  test('desktop (1280px): Swiss index ledger, inline nav, and sticky simulator controls (JA & EN)', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -75,12 +75,16 @@ test.describe('Responsive layout verification across mobile and desktop', () => 
     // Menu button hidden on wide desktop
     await expect(page.getByRole('button', { name: 'メニュー' })).toBeHidden();
 
-    // 3-column unit grid at xl (1280px)
-    const gridCols = await page
+    // Swiss 1px-ruled index ledger on wide desktop (17 sequential rows)
+    const ledgerMetrics = await page
       .locator('[role="tabpanel"] .unit-grid')
       .first()
-      .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
-    expect(gridCols).toBe(3);
+      .evaluate((el) => {
+        const style = getComputedStyle(el);
+        return { display: style.display, flexDirection: style.flexDirection };
+      });
+    expect(ledgerMetrics.display).toBe('flex');
+    expect(ledgerMetrics.flexDirection).toBe('column');
 
     // Table headers visible on desktop (/reference)
     await page.goto('/reference', { waitUntil: 'load' });
@@ -177,7 +181,13 @@ test.describe('Responsive layout verification across mobile and desktop', () => 
     await expect(menu).toBeVisible();
     const structuralBtn = menu.getByRole('button', { name: '構造力学' });
     const soilBtn = menu.getByRole('button', { name: '土質力学' });
-    expect((await structuralBtn.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await menu.evaluate((el) =>
+      Promise.allSettled(el.getAnimations({ subtree: true }).map((anim) => anim.finished))
+    );
+    const structuralBtnBox = await structuralBtn.boundingBox();
+    expect(structuralBtnBox).not.toBeNull();
+    // Allow 0.1px for subpixel layout rounding on 2.75rem (44px) minimum touch targets
+    expect(structuralBtnBox!.height).toBeGreaterThanOrEqual(43.9);
     await structuralBtn.click();
     await expect(structuralBtn).toHaveAttribute('aria-expanded', 'true');
     await soilBtn.click();

@@ -620,7 +620,8 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
             <MathText text="$g = 9.80665$ m/s²" />
           </span>
         </div>
-        <div className="@container p-4 grid grid-cols-1 @2xl:grid-cols-2 gap-4 text-sm">
+        <div className="@container p-4">
+          <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4 text-sm">
           <div className="app-surface-subtle rounded-lg p-3.5 min-w-0">
             <h3 className="text-xs font-semibold app-text-muted mb-1.5">
               {t('1. 限界水深と最小比エネルギー', '1. Critical Depth & Minimum Specific Energy')}
@@ -687,6 +688,7 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
                 )}
               </p>
             )}
+          </div>
           </div>
         </div>
       </section>

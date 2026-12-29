@@ -38,4 +38,6 @@ export type FeedbackValidationResult =
     };
 
 export function maskPii(text: string): string;
+export function formatInlineCode(value: unknown, emptyFallback?: string): string;
+export function formatFencedCodeBlock(value: unknown): string;
 export function validateFeedbackPayload(raw: unknown): FeedbackValidationResult;

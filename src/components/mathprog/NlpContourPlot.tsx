@@ -239,8 +239,8 @@ export const NlpContourPlot: React.FC<NlpContourPlotProps> = ({
               d={d}
               fill="none"
               stroke="var(--diagram-sky)"
-              strokeOpacity="0.55"
-              strokeWidth="1.2"
+              strokeOpacity="0.62"
+              strokeWidth="1.4"
             />
           ))}
 
@@ -252,8 +252,8 @@ export const NlpContourPlot: React.FC<NlpContourPlotProps> = ({
                 .join(' ')}
               fill="none"
               stroke="var(--diagram-teal)"
-              strokeWidth="2"
-              strokeDasharray={secondaryIsDashed ? '5 4' : undefined}
+              strokeWidth="2.2"
+              strokeDasharray={secondaryIsDashed ? '6 4' : undefined}
             />
           )}
 
@@ -265,7 +265,7 @@ export const NlpContourPlot: React.FC<NlpContourPlotProps> = ({
                 .join(' ')}
               fill="none"
               stroke="var(--diagram-amber)"
-              strokeWidth="2.4"
+              strokeWidth="2.6"
             />
           )}
 

@@ -70,7 +70,7 @@ export const NlpCh3Newton: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解パート */}
-      <section className="@container app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section className="@container app-surface rounded-xl p-3.5 sm:p-5 space-y-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
@@ -83,8 +83,8 @@ export const NlpCh3Newton: React.FC<StandardChapterProps> = ({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4 text-sm leading-relaxed">
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2 min-w-0">
+        <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-3 sm:gap-4 text-sm leading-relaxed">
+          <div className="app-surface-subtle rounded-lg p-3 sm:p-4 space-y-2 min-w-0">
             <h3 className="font-bold text-sm">
               {t(
                 '更新式と最急降下法との違い',
@@ -110,7 +110,7 @@ export const NlpCh3Newton: React.FC<StandardChapterProps> = ({
             <MathFormula wrap math={`\\mathbf{x}^{(k+1)} = \\mathbf{x}^{(k)} - H(\\mathbf{x}^{(k)})^{-1}\\nabla f(\\mathbf{x}^{(k)})`} />
           </div>
 
-          <div className="app-surface-subtle rounded-lg p-4 space-y-2 min-w-0">
+          <div className="app-surface-subtle rounded-lg p-3 sm:p-4 space-y-2 min-w-0">
             <h3 className="font-bold text-sm">
               {t(
                 '2次収束と非凸・定義域外への注意',
@@ -134,7 +134,7 @@ export const NlpCh3Newton: React.FC<StandardChapterProps> = ({
 
       {/* 2. 想像パート */}
       <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
+        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-3.5 sm:p-4 space-y-4 shadow-sm">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
             {t(
               '2. 想像：ニュートン反復と最急降下法の軌跡比較',
@@ -159,7 +159,7 @@ export const NlpCh3Newton: React.FC<StandardChapterProps> = ({
             ))}
           </div>
 
-          <div className="app-surface-subtle rounded-lg p-3 overflow-x-auto">
+          <div className="app-surface-subtle rounded-lg p-3 min-w-0">
             <MathFormula wrap math={model.formulaLatex} />
           </div>
 
@@ -282,7 +282,7 @@ export const NlpCh3Newton: React.FC<StandardChapterProps> = ({
 
           {/* ステップkの詳細数式 */}
           {curRec && (
-            <div className="app-surface rounded-xl p-4 shadow-sm space-y-3">
+            <div className="app-surface rounded-xl p-3.5 sm:p-4 shadow-sm space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-xs font-bold app-text-muted">
                   {t('反復ステップ', 'Iteration')} <MathFormula math={`k = ${curRec.k}`} />{' '}
@@ -300,7 +300,7 @@ export const NlpCh3Newton: React.FC<StandardChapterProps> = ({
                 )}
               </div>
 
-              <div className="app-surface-subtle rounded-lg p-3 overflow-x-auto text-xs">
+              <div className="app-surface-subtle rounded-lg p-3 min-w-0 text-xs">
                 <MathFormula
                   wrap
                   math={`\\mathbf{x}^{(${curRec.k})} = \\begin{pmatrix} ${round4(curRec.x[0])} \\\\ ${round4(curRec.x[1])} \\end{pmatrix},\\quad \\nabla f = \\begin{pmatrix} ${round4(curRec.grad[0])} \\\\ ${round4(curRec.grad[1])} \\end{pmatrix},\\quad H = \\begin{pmatrix} ${round3(curRec.hessian[0][0])} & ${round3(curRec.hessian[0][1])} \\\\ ${round3(curRec.hessian[1][0])} & ${round3(curRec.hessian[1][1])} \\end{pmatrix}`}
@@ -318,35 +318,35 @@ export const NlpCh3Newton: React.FC<StandardChapterProps> = ({
                 tabIndex={0}
                 role="region"
                 aria-label={t('反復履歴テーブル', 'Iteration history table')}
-                className="overflow-x-auto overscroll-x-contain rounded-lg border border-[var(--border-subtle)]"
+                className="matrix-table-scroll rounded-lg border border-[var(--border-subtle)]"
               >
-                <table className="w-full border-collapse text-xs font-mono-num">
+                <table className="w-full border-separate border-spacing-0 text-xs font-mono-num">
                   <thead>
-                    <tr className="app-surface-subtle border-b border-[var(--border-subtle)]">
-                      <th scope="col" className="px-2.5 py-1.5 text-left">
+                    <tr className="app-surface-subtle [&_th]:border-b [&_th]:border-[var(--border-subtle)]">
+                      <th scope="col" className="px-2 py-1.5 sm:px-2.5 text-left whitespace-nowrap">
                         <MathFormula math="k" />
                       </th>
-                      <th scope="col" className="px-2.5 py-1.5 text-right">
+                      <th scope="col" className="px-2 py-1.5 sm:px-2.5 text-right whitespace-nowrap">
                         <MathFormula math="x_1^{(k)}" />
                       </th>
-                      <th scope="col" className="px-2.5 py-1.5 text-right">
+                      <th scope="col" className="px-2 py-1.5 sm:px-2.5 text-right whitespace-nowrap">
                         <MathFormula math="x_2^{(k)}" />
                       </th>
-                      <th scope="col" className="px-2.5 py-1.5 text-right">
+                      <th scope="col" className="px-2 py-1.5 sm:px-2.5 text-right whitespace-nowrap">
                         <MathFormula math="f(\mathbf{x}^{(k)})" />
                       </th>
-                      <th scope="col" className="px-2.5 py-1.5 text-right">
+                      <th scope="col" className="px-2 py-1.5 sm:px-2.5 text-right whitespace-nowrap">
                         <MathFormula math="\|\nabla f(\mathbf{x}^{(k)})\|" />
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[var(--border-subtle)]">
+                  <tbody className="[&_tr:not(:last-child)>*]:border-b [&_tr:not(:last-child)>*]:border-[var(--border-subtle)]">
                     {newtonRecords.map((r) => (
                       <tr
                         key={`nr-${r.k}`}
-                        className={r.k === safeIdx ? 'bg-blue-500/15 font-bold' : ''}
+                        className={r.k === safeIdx ? 'is-sticky-active bg-blue-500/15 font-bold' : ''}
                       >
-                        <td className="px-2 py-1">
+                        <th scope="row" className="px-2 py-1 text-left font-normal whitespace-nowrap">
                           <button
                             type="button"
                             aria-pressed={r.k === safeIdx}
@@ -363,11 +363,11 @@ export const NlpCh3Newton: React.FC<StandardChapterProps> = ({
                           >
                             {r.k}
                           </button>
-                        </td>
-                        <td className="px-2.5 py-1.5 text-right">{round4(r.x[0])}</td>
-                        <td className="px-2.5 py-1.5 text-right">{round4(r.x[1])}</td>
-                        <td className="px-2.5 py-1.5 text-right">{round4(r.f)}</td>
-                        <td className="px-2.5 py-1.5 text-right">
+                        </th>
+                        <td className="px-2 py-1.5 sm:px-2.5 text-right whitespace-nowrap">{round4(r.x[0])}</td>
+                        <td className="px-2 py-1.5 sm:px-2.5 text-right whitespace-nowrap">{round4(r.x[1])}</td>
+                        <td className="px-2 py-1.5 sm:px-2.5 text-right whitespace-nowrap">{round4(r.f)}</td>
+                        <td className="px-2 py-1.5 sm:px-2.5 text-right whitespace-nowrap">
                           {r.gradNorm < 1e-4 ? r.gradNorm.toExponential(2) : round4(r.gradNorm)}
                         </td>
                       </tr>

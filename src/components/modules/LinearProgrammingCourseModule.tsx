@@ -59,7 +59,7 @@ export const LinearProgrammingCourseModule: React.FC<StandardUnitModuleProps> = 
       unitPath={buildRoutePath('lp-optimization', 'all', '', locale)}
       title={t(
         '数理計画｜線形計画法（図解法〜シンプレックス・双対・感度分析・輸送計画）',
-        'Mathematical Programming | Linear Programming (Graphical, Simplex, Duality & Transport)'
+        'Optimization | Linear Programming (Graphical, Simplex, Duality & Transport)'
       )}
       description={t(
         '土木計画・資源配分で中核となる線形計画の原理を「図解 → タブロー掃き出し → 双対性・感度分析 → 輸送・割当」の5章で体感しながら学びます。',

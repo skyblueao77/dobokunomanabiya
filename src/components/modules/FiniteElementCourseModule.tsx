@@ -81,7 +81,7 @@ export const FiniteElementCourseModule: React.FC<StandardUnitModuleProps> = ({
       )}
       description={t(
         '弱形式とガラーキン法によるFEM定式化、Excel（MINVERSE/MMULT + CSV出力）での実装、収束性・境界条件・ロッキング対策の計算ポイント、定ひずみ三角形（CST）による2次元平面応力・平面ひずみ解析を4章で習得します。',
-        'Master weak-form Galerkin FEM formulation, spreadsheet MINVERSE/MMULT implementation with CSV export, numerical convergence & boundary checks, and 2D CST plane stress/strain elasticity across 4 interactive chapters.'
+        'Formulate weak-form Galerkin FEM, implement spreadsheet MINVERSE/MMULT models with CSV export, verify numerical convergence & boundary checks, and solve 2D CST plane stress/strain elasticity across 4 chapters.'
       )}
       tablistAriaLabel={t(
         '有限要素法コースの学習ステップ（第1章〜第4章）',

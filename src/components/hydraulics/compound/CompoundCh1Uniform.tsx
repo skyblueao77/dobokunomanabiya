@@ -241,12 +241,14 @@ export const CompoundCh1Uniform: React.FC<StandardChapterProps> = ({
 
           <section className="app-surface rounded-xl p-4 space-y-2">
             <h2 className="text-sm font-semibold">{t('途中式（合成流量とエネルギー補正係数）', 'Step-by-Step Divided Channel Formulas')}</h2>
-            <div className="@container grid grid-cols-1 @2xl:grid-cols-2 gap-3 text-sm">
-              <div className="app-surface-subtle rounded-lg p-3 min-w-0">
-                <MathFormula wrap math={`Q = \\sum Q_i = ${roundTo(res.totalDischarge, 2)}\\text{ m}^3/\\text{s},\\quad \\bar{v} = \\frac{Q}{A} = ${roundTo(res.meanVelocity, 2)}\\text{ m/s}`} />
-              </div>
-              <div className="app-surface-subtle rounded-lg p-3 min-w-0">
-                <MathFormula wrap math={`\\alpha = \\frac{\\sum Q_i v_i^2}{Q\\bar{v}^2} = ${roundTo(res.alpha, 3)}`} />
+            <div className="@container">
+              <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-3 text-sm">
+                <div className="app-surface-subtle rounded-lg p-3 min-w-0">
+                  <MathFormula wrap math={`Q = \\sum Q_i = ${roundTo(res.totalDischarge, 2)}\\text{ m}^3/\\text{s},\\quad \\bar{v} = \\frac{Q}{A} = ${roundTo(res.meanVelocity, 2)}\\text{ m/s}`} />
+                </div>
+                <div className="app-surface-subtle rounded-lg p-3 min-w-0">
+                  <MathFormula wrap math={`\\alpha = \\frac{\\sum Q_i v_i^2}{Q\\bar{v}^2} = ${roundTo(res.alpha, 3)}`} />
+                </div>
               </div>
             </div>
             <p className="text-xs app-text-muted">

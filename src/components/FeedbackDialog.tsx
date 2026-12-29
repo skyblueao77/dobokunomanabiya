@@ -224,7 +224,7 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                 className="h-5 w-5 text-amber-700 dark:text-amber-400 shrink-0"
                 aria-hidden="true"
               />
-              <span>{t('誤りの報告・改善リクエスト', 'Report Error / Feedback')}</span>
+              <span>{t('誤りの報告・改善リクエスト', 'Report error / feedback')}</span>
             </h1>
             <p className="text-xs app-text-muted">
               {t(

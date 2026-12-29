@@ -199,35 +199,37 @@ export const FluidCh1Equations: React.FC<StandardChapterProps> = ({
           </p>
         </div>
 
-        <div className="@container grid grid-cols-1 @2xl:grid-cols-2 gap-3 text-sm">
-          <div className="app-surface-subtle rounded-lg p-3.5 space-y-1.5 min-w-0">
-            <h3 className="text-xs font-bold app-text-muted">
-              {t('連続の式（質量保存・非圧縮）', 'Continuity (Mass Conservation)')}
-            </h3>
-            <MathFormula wrap math="\nabla \cdot \mathbf{u} = 0 \quad \Longleftrightarrow \quad A_1 v_1 = A_2 v_2\ \text{(1D steady)}" />
-          </div>
-          <div className="app-surface-subtle rounded-lg p-3.5 space-y-1.5 min-w-0">
-            <h3 className="text-xs font-bold app-text-muted">
-              {t('オイラー方程式（完全流体・非粘性）', 'Euler Equation (Inviscid)')}
-            </h3>
-            <MathFormula wrap math="\frac{\partial \mathbf{u}}{\partial t} + (\mathbf{u}\cdot\nabla)\mathbf{u} = -\frac{1}{\rho}\nabla p + \mathbf{g}" />
-          </div>
-          <div className="app-surface-subtle rounded-lg p-3.5 space-y-1.5 min-w-0 @2xl:col-span-2">
-            <h3 className="text-xs font-bold app-text-muted">
-              {t('ナビエ・ストークス方程式と無次元化', 'Navier–Stokes Equation & Nondimensionalization')}
-            </h3>
-            <MathFormula
-              wrap
-              math="\underbrace{\frac{\partial \mathbf{u}^*}{\partial t^*}}_{\text{Unsteady}} + \underbrace{(\mathbf{u}^*\cdot\nabla^*)\mathbf{u}^*}_{\text{Inertia}} = -\underbrace{Eu\,\nabla^* p^*}_{\text{Pressure}} + \underbrace{\frac{1}{Fr^2}\,\hat{\mathbf{g}}}_{\text{Gravity}} + \underbrace{\frac{1}{Re}\,\nabla^{*2}\mathbf{u}^*}_{\text{Viscous}}"
-            />
-            <p className="text-xs app-text-muted pt-1">
-              <MathText
-                text={t(
-                  '無次元数: $Re = UL/\\nu$（慣性/粘性）、$Fr = U/\\sqrt{gL}$（慣性/重力）、$Eu = \\Delta p / (\\rho U^2)$（圧力/慣性）、$g = 9.80665$ m/s²。',
-                  'Dimensionless groups: $Re = UL/\\nu$ (inertia/viscous), $Fr = U/\\sqrt{gL}$ (inertia/gravity), $Eu = \\Delta p / (\\rho U^2)$ (pressure/inertia), $g = 9.80665$ m/s².'
-                )}
+        <div className="@container">
+          <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-3 text-sm">
+            <div className="app-surface-subtle rounded-lg p-3.5 space-y-1.5 min-w-0">
+              <h3 className="text-xs font-bold app-text-muted">
+                {t('連続の式（質量保存・非圧縮）', 'Continuity (Mass Conservation)')}
+              </h3>
+              <MathFormula wrap math="\nabla \cdot \mathbf{u} = 0 \quad \Longleftrightarrow \quad A_1 v_1 = A_2 v_2\ \text{(1D steady)}" />
+            </div>
+            <div className="app-surface-subtle rounded-lg p-3.5 space-y-1.5 min-w-0">
+              <h3 className="text-xs font-bold app-text-muted">
+                {t('オイラー方程式（完全流体・非粘性）', 'Euler Equation (Inviscid)')}
+              </h3>
+              <MathFormula wrap math="\frac{\partial \mathbf{u}}{\partial t} + (\mathbf{u}\cdot\nabla)\mathbf{u} = -\frac{1}{\rho}\nabla p + \mathbf{g}" />
+            </div>
+            <div className="app-surface-subtle rounded-lg p-3.5 space-y-1.5 min-w-0 @2xl:col-span-2">
+              <h3 className="text-xs font-bold app-text-muted">
+                {t('ナビエ・ストークス方程式と無次元化', 'Navier–Stokes Equation & Nondimensionalization')}
+              </h3>
+              <MathFormula
+                wrap
+                math="\underbrace{\frac{\partial \mathbf{u}^*}{\partial t^*}}_{\text{Unsteady}} + \underbrace{(\mathbf{u}^*\cdot\nabla^*)\mathbf{u}^*}_{\text{Inertia}} = -\underbrace{Eu\,\nabla^* p^*}_{\text{Pressure}} + \underbrace{\frac{1}{Fr^2}\,\hat{\mathbf{g}}}_{\text{Gravity}} + \underbrace{\frac{1}{Re}\,\nabla^{*2}\mathbf{u}^*}_{\text{Viscous}}"
               />
-            </p>
+              <p className="text-xs app-text-muted pt-1">
+                <MathText
+                  text={t(
+                    '無次元数: $Re = UL/\\nu$（慣性/粘性）、$Fr = U/\\sqrt{gL}$（慣性/重力）、$Eu = \\Delta p / (\\rho U^2)$（圧力/慣性）、$g = 9.80665$ m/s²。',
+                    'Dimensionless groups: $Re = UL/\\nu$ (inertia/viscous), $Fr = U/\\sqrt{gL}$ (inertia/gravity), $Eu = \\Delta p / (\\rho U^2)$ (pressure/inertia), $g = 9.80665$ m/s².'
+                  )}
+                />
+              </p>
+            </div>
           </div>
         </div>
       </section>

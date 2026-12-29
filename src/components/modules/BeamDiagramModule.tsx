@@ -432,17 +432,20 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
                 x2={xEnd}
                 y2={sfdZeroY}
                 stroke="currentColor"
-                strokeOpacity="0.6"
-                strokeWidth="1"
+                strokeOpacity="0.72"
+                strokeWidth="1.2"
               />
               <polygon
                 points={sfdPoints}
                 fill="var(--diagram-teal-fill)"
                 stroke="var(--diagram-teal)"
-                strokeWidth="2"
+                strokeWidth="2.4"
               />
-              <text x="12" y={sfdZeroY + 4} className="text-xs font-bold fill-[var(--diagram-teal)]">
+              <text x="12" y={sfdZeroY - 2} className="text-xs font-bold fill-[var(--diagram-teal)]">
                 SFD
+              </text>
+              <text x="12" y={sfdZeroY + 12} className="text-[11px] fill-[var(--text-muted)] font-mono-num">
+                V / kN
               </text>
               {res.ra > 0 && (
                 <text
@@ -471,17 +474,20 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
                 x2={xEnd}
                 y2={bmdZeroY}
                 stroke="currentColor"
-                strokeOpacity="0.6"
-                strokeWidth="1"
+                strokeOpacity="0.72"
+                strokeWidth="1.2"
               />
               <polygon
                 points={bmdPoints}
                 fill="var(--diagram-blue-fill)"
                 stroke="var(--diagram-blue)"
-                strokeWidth="2"
+                strokeWidth="2.4"
               />
-              <text x="12" y={bmdZeroY + 4} className="text-xs font-bold fill-[var(--diagram-blue)]">
+              <text x="12" y={bmdZeroY - 2} className="text-xs font-bold fill-[var(--diagram-blue)]">
                 BMD
+              </text>
+              <text x="12" y={bmdZeroY + 12} className="text-[11px] fill-[var(--text-muted)] font-mono-num">
+                M / kN·m
               </text>
               {res.maxMoment > 0 && (
                 <g>
@@ -628,11 +634,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
                 </h3>
                 <MathFormula
                   wrap
-                  math={`\\begin{aligned} V(a^-) &= ${res.shearAtLoadLeft}\\text{ kN} \\\\ V(a^+) &= ${res.shearAtLoadRight}\\text{ kN} \\end{aligned}`}
-                />
-                <MathFormula
-                  wrap
-                  math={`\\begin{aligned} M_{\\max} &= ${res.maxMoment}\\text{ kN}\\cdot\\text{m}\\quad (x = ${res.maxMomentPos}\\text{ m}) \\\\ |V|_{\\max} &= ${res.maxShear}\\text{ kN} \\end{aligned}`}
+                  math={`\\begin{aligned} V(a^-) &= ${res.shearAtLoadLeft}\\text{ kN} \\\\ V(a^+) &= ${res.shearAtLoadRight}\\text{ kN} \\\\ M_{\\max} &= ${res.maxMoment}\\text{ kN}\\cdot\\text{m}\\quad (x = ${res.maxMomentPos}\\text{ m}) \\\\ |V|_{\\max} &= ${res.maxShear}\\text{ kN} \\end{aligned}`}
                 />
               </div>
             </div>

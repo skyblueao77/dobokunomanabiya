@@ -30,7 +30,7 @@ describe('curriculum', () => {
       'Structural Mechanics',
       'Hydraulics',
       'Soil Mechanics',
-      'Mathematical Programming',
+      'Optimization',
     ]);
   });
 

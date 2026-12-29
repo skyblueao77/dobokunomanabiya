@@ -61,13 +61,18 @@ test.describe('Cross-browser & WebKit/iPad module compatibility', () => {
     await expect(page.locator('h1#main-content')).toBeVisible();
 
     // Verify exercise panel accepts full-width / comma input without crashing
-    const openExerciseBtn = page.getByRole('button', { name: /演習|問題|Practice/i }).first();
-    if (await openExerciseBtn.isVisible().catch(() => false)) {
+    const openExerciseBtn = page
+      .getByRole('button', { name: /演習|問題|Practice/i, disabled: false })
+      .first();
+    if (
+      (await openExerciseBtn.isVisible().catch(() => false)) &&
+      (await openExerciseBtn.isEnabled().catch(() => false))
+    ) {
       await openExerciseBtn.click().catch(() => {});
     }
 
     // 2. Open FeedbackDialog (uses lookbehind-free feedbackCore.js)
-    const reportBtn = page.getByRole('button', { name: /誤り・改善を報告|Report Error/ }).first();
+    const reportBtn = page.getByRole('button', { name: /誤り・改善を報告|Report [Ee]rror/ }).first();
     await expect(reportBtn).toBeVisible();
     await reportBtn.click();
     const dialog = page.locator('dialog[open]');

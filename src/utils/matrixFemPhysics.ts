@@ -951,6 +951,21 @@ export function computeCstElement(
 ): { area: number; B: number[][]; Ke: number[][]; aspectRatio: number } {
   const [[x1, y1], [x2, y2], [x3, y3]] = coords;
   const twoA = (x2 - x1) * (y3 - y1) - (x3 - x1) * (y2 - y1);
+  const l12 = Math.hypot(x2 - x1, y2 - y1);
+  const l23 = Math.hypot(x3 - x2, y3 - y2);
+  const l31 = Math.hypot(x1 - x3, y1 - y3);
+  const maxEdge = Math.max(l12, l23, l31);
+  const minEdge = Math.max(1e-9, Math.min(l12, l23, l31));
+
+  if (Math.abs(twoA) < 1e-12) {
+    return {
+      area: 0,
+      B: Array.from({ length: 3 }, () => Array<number>(6).fill(0)),
+      Ke: Array.from({ length: 6 }, () => Array<number>(6).fill(0)),
+      aspectRatio: maxEdge / minEdge,
+    };
+  }
+
   const area = Math.abs(twoA) / 2;
   const inv2A = 1 / twoA;
 
@@ -972,12 +987,6 @@ export function computeCstElement(
   const BtDB = matMul(Bt, DB);
   const factor = thickness * area;
   const Ke = BtDB.map((row) => row.map((val) => val * factor));
-
-  const l12 = Math.hypot(x2 - x1, y2 - y1);
-  const l23 = Math.hypot(x3 - x2, y3 - y2);
-  const l31 = Math.hypot(x1 - x3, y1 - y3);
-  const maxEdge = Math.max(l12, l23, l31);
-  const minEdge = Math.max(1e-9, Math.min(l12, l23, l31));
 
   return { area, B, Ke, aspectRatio: maxEdge / minEdge };
 }
