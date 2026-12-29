@@ -208,6 +208,40 @@ export const UNIT_METADATA_LIST = [
     budgetKind: 'course-shell',
   },
   {
+    id: 'soil-consolidation',
+    subjectId: 'soil',
+    title: '一次元圧密（Terzaghi の圧密理論）',
+    subtitle: '過剰間隙水圧の等時曲線、有効応力移行、時間係数 Tv と圧密度 U(Tv)、mv 法・Cc/e0 法による沈下時間予測（全2章）',
+    level: '重要単元',
+    stepLabel: 'Step 5・圧密理論',
+    recommendedOrder: 14,
+    chapterCount: 2,
+    estimatedMinutes: 35,
+    tags: ['圧密理論', '等時曲線', '時間係数 Tv', '圧密度 U', '沈下予測'],
+    en: {
+      title: '1D Consolidation (Terzaghi Theory)',
+      subtitle: 'Excess pore pressure isochrones, effective stress transfer, time factor Tv, degree of consolidation U(Tv), and mv / Cc–e0 settlement prediction (2 chapters)',
+      stepLabel: 'Step 5 · Consolidation',
+      tags: ['Consolidation', 'Isochrones', 'Time Factor Tv', 'Degree U', 'Settlement'],
+    },
+    exerciseIds: [
+      'consol-ch1-q1',
+      'consol-ch1-q2',
+      'consol-ch1-q3',
+      'consol-ch1-q4',
+      'consol-ch1-q5',
+      'consol-ch1-q6',
+      'consol-ch2-q1',
+      'consol-ch2-q2',
+      'consol-ch2-q3',
+      'consol-ch2-q4',
+      'consol-ch2-q5',
+      'consol-ch2-q6',
+    ],
+    previewKind: 'soil-consolidation',
+    budgetKind: 'course-shell',
+  },
+  {
     id: 'beam-sfd-bmd',
     subjectId: 'structural',
     title: '単純梁の SFD・BMD 解析',
@@ -242,7 +276,7 @@ export const UNIT_METADATA_LIST = [
     id: 'cantilever-beam',
     subjectId: 'structural',
     title: '片持ち梁の SFD・BMD とたわみ解析',
-    subtitle: '固定端反力・集中モーメント・断面二次モーメント EI・弾性曲線による自由端たわみ',
+    subtitle: '固定端反力・集中モーメント・曲げ剛性 EI・弾性曲線による自由端たわみ',
     level: '応用',
     stepLabel: 'Step 2・応用',
     recommendedOrder: 2,
@@ -252,9 +286,9 @@ export const UNIT_METADATA_LIST = [
     en: {
       title: 'Cantilever Beam: SFD, BMD & Deflection',
       subtitle:
-        'Fixed-end reactions, end moment, second moment of area EI, and tip deflection via elastic curve',
+        'Fixed-end reactions, end moment, flexural rigidity EI, and tip deflection via elastic curve',
       stepLabel: 'Step 2 · Applied',
-      tags: ['Cantilever', 'Deflection Curve', 'Moment of Inertia'],
+      tags: ['Cantilever', 'Deflection curve', 'Moment of inertia'],
     },
     exerciseIds: [
       'cantilever-q1',
@@ -284,9 +318,9 @@ export const UNIT_METADATA_LIST = [
     en: {
       title: "Virtual Work, Energy Methods & Influence Lines (Maxwell-Betti & Castigliano)",
       subtitle:
-        "Rigid-body & elastic virtual work (unit load method), Maxwell-Betti reciprocity, moving-load influence lines, and Castigliano's theorems & Least Work (4 chapters)",
-      stepLabel: 'Step 3 · Core Course',
-      tags: ['Virtual Work', 'Unit Load Method', 'Reciprocal Theorem', 'Influence Line', 'Castigliano', 'Least Work'],
+        "Rigid-body & elastic virtual work (unit load method), Maxwell-Betti reciprocity, moving-load influence lines, and Castigliano's theorems & least work (4 chapters)",
+      stepLabel: 'Step 3 · Core course',
+      tags: ['Virtual work', 'Unit load method', 'Reciprocal theorem', 'Influence line', 'Castigliano', 'Least work'],
     },
     exerciseIds: [
       'energy-ch1-q1',
@@ -649,9 +683,9 @@ export const UNIT_METADATA_LIST = [
     en: {
       title: "Nonlinear Programming (Optimality, Strict Convexity & Newton's Method)",
       subtitle:
-        "1st/2nd-order optimality & Hessian test, strict convexity & sensitivity, Envelope Theorem, and multivariate Newton's method (3 chapters)",
-      stepLabel: 'Step 2 · Advanced Course',
-      tags: ['Hessian', 'Strict Convexity', 'Envelope Theorem', "Newton's Method"],
+        "1st/2nd-order optimality & Hessian test, strict convexity & sensitivity, envelope theorem, and multivariate Newton's method (3 chapters)",
+      stepLabel: 'Step 2 · Advanced course',
+      tags: ['Hessian', 'Strict convexity', 'Envelope theorem', "Newton's method"],
     },
     exerciseIds: [
       'nlp-ch1-q1',
@@ -696,6 +730,10 @@ export type UnitModuleLoader = () => Promise<{
 export const UNIT_LOADERS: Record<UnitId, UnitModuleLoader> = {
   'geomechanics-continuum': () =>
     import('../components/modules/GeomechanicsCourseModule') as Promise<{
+      default: React.ComponentType<StandardUnitModuleProps>;
+    }>,
+  'soil-consolidation': () =>
+    import('../components/modules/SoilConsolidationCourseModule') as Promise<{
       default: React.ComponentType<StandardUnitModuleProps>;
     }>,
   'soil-strain-shear': () =>

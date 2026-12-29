@@ -101,7 +101,7 @@ export const SoilStrainShearCourseModule: React.FC<StandardUnitModuleProps> = ({
       )}
       description={t(
         '圧縮正規約によるひずみの定義、圧密とせん断の本質的違い、一面せん断・三軸試験の応答に加え、排水／非排水の破壊条件（3次元破壊曲面）と応力経路・ダイレイタンシー（TSP/ESP・CSL・液状化）まで全6章で体系的に学びます。',
-        'Master compression-positive strains, consolidation vs. shearing, direct shear & triaxial tests, effective/total & 3D failure criteria, and stress paths with dilatancy, CSL, and liquefaction across 6 chapters.'
+        'Analyze compression-positive strains, consolidation vs. shearing, direct shear & triaxial tests, effective/total & 3D failure criteria, and stress paths with dilatancy, CSL, and liquefaction across 6 chapters.'
       )}
       tablistAriaLabel={t(
         'ひずみと土のせん断特性コースの学習ステップ（第1章〜第6章）',

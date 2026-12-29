@@ -14,6 +14,11 @@ dist-ssr
 test-results
 playwright-report
 *.local
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
 
 # Generated SEO/AEO artifacts (emitted to dist/ only)
 /public/sitemap.xml

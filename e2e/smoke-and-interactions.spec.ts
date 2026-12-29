@@ -57,8 +57,8 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await page.getByRole('tab', { name: /すべて/ }).click();
     const search = page.getByLabel('単元・キーワード検索');
     await search.fill('ランキン');
-    await expect(page.getByText('表示中の単元：1 件')).toBeVisible();
-    await expect(page.getByText(/演習問題達成/)).toBeVisible();
+    await expect(page.getByText('表示中: 1 件')).toBeVisible();
+    await expect(page.getByText(/解答済み演習/)).toBeVisible();
   });
 
   test('language switcher preserves route and query params while sharing study progress', async ({
@@ -480,7 +480,7 @@ test.describe('Core routes & interactive simulators E2E', () => {
     page,
   }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
-    await page.getByRole('button', { name: '新しい単元をリクエスト' }).click();
+    await page.getByRole('button', { name: '単元をリクエスト' }).click();
 
     const dialog = page.locator('dialog[open]');
     await expect(dialog).toBeVisible();
@@ -506,12 +506,12 @@ test.describe('Core routes & interactive simulators E2E', () => {
 
   test('English PortalHome search, tabs, and FeedbackDialog submission work', async ({ page }) => {
     await page.goto('/en', { waitUntil: 'networkidle' });
-    await page.getByRole('tab', { name: /All \(17\)/ }).click();
+    await page.getByRole('tab', { name: /All \(18\)/ }).click();
     const search = page.getByLabel('Search units and keywords');
     await search.fill('Rankine');
     await expect(page.getByText(/Showing\s+1\s+unit/)).toBeVisible();
 
-    await page.getByRole('button', { name: 'Request a New Unit' }).click();
+    await page.getByRole('button', { name: 'Request unit' }).click();
     const dialog = page.locator('dialog[open]');
     await expect(dialog).toBeVisible();
     await dialog
@@ -535,7 +535,7 @@ test.describe('Core routes & interactive simulators E2E', () => {
     leaks.push(...(await scanPageForJapaneseLeaks(page, '/en [settings popover]')));
     await page.getByRole('button', { name: 'Open display settings' }).click();
 
-    await page.getByRole('button', { name: 'Report Error', exact: true }).click();
+    await page.getByRole('button', { name: 'Report error', exact: true }).first().click();
     await expect(page.locator('dialog[open]')).toBeVisible();
     leaks.push(...(await scanPageForJapaneseLeaks(page, '/en [feedback dialog]')));
 

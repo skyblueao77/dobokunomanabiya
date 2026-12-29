@@ -56,7 +56,7 @@ export const UnitHeaderShell: React.FC<UnitHeaderShellProps> = ({
     <div className="space-y-2">
       <header
         data-subject-theme={subjectTheme}
-        className="app-surface rounded-xl p-3 sm:px-4 sm:py-3 border-t-4 border-t-[var(--subj-accent)] flex flex-col lg:flex-row lg:items-center justify-between gap-2 sm:gap-3 shadow-sm"
+        className="app-surface rounded-sm p-3 sm:px-4 sm:py-3 border-t-2 border-t-[var(--subj-accent)] flex flex-col lg:flex-row lg:items-center justify-between gap-2 sm:gap-3"
       >
       <div className="space-y-0.5 sm:space-y-1 flex-1 min-w-0">
         <div className="flex flex-wrap items-center gap-2 no-print">
@@ -66,9 +66,9 @@ export const UnitHeaderShell: React.FC<UnitHeaderShellProps> = ({
             className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            {t('ポータル一覧に戻る', 'Back to Portal')}
+            {t('ポータル一覧に戻る', 'Back to portal')}
           </a>
-          <span className="subject-pill inline-flex items-center rounded-md px-2 py-0.5 text-xs font-semibold">
+          <span className="subject-pill inline-flex items-center rounded-sm px-2 py-0.5 text-xs font-semibold">
             {subjectName}
           </span>
           {secondaryLink && (
@@ -82,15 +82,15 @@ export const UnitHeaderShell: React.FC<UnitHeaderShellProps> = ({
           )}
         </div>
 
-        <h1 id="main-content" tabIndex={-1} className="portal-h1 font-bold outline-none">
+        <h1 id="main-content" tabIndex={-1} className="portal-h1 outline-none">
           <PhraseText text={title} />
         </h1>
-        <p className="text-xs sm:text-[13px] app-text-muted leading-snug max-md:line-clamp-2">{description}</p>
+        <p className="text-xs sm:text-[13px] app-text-muted leading-snug prose-measure max-md:line-clamp-2">{description}</p>
       </div>
 
-      <div className="flex flex-wrap lg:justify-end items-center gap-1.5 shrink-0 lg:max-w-[380px] no-print">
+      <div className="flex flex-wrap lg:justify-end items-center gap-1.5 shrink-0 lg:max-w-[400px] no-print">
         {exerciseSummary && (
-          <span className="app-surface-subtle rounded-lg px-2.5 py-1 text-xs font-semibold font-mono-num">
+          <span className="app-surface-subtle rounded-sm px-2.5 py-1 text-xs font-semibold font-mono-num">
             {exerciseSummary}
           </span>
         )}
@@ -99,10 +99,10 @@ export const UnitHeaderShell: React.FC<UnitHeaderShellProps> = ({
           <button
             type="button"
             onClick={onResetDefaults}
-            className="interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
+            className="interactive-btn app-surface inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
           >
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-            {t('初期値', 'Reset')}
+            {t('初期値に戻す', 'Reset parameters')}
           </button>
         )}
         {showPrintButton && (
@@ -127,7 +127,7 @@ export const UnitHeaderShell: React.FC<UnitHeaderShellProps> = ({
           className="interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
         >
           <MessageSquareWarning className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" aria-hidden="true" />
-          {t('誤り・改善を報告', 'Report Error')}
+          {t('誤り・改善を報告', 'Report error')}
         </button>
         <button
           type="button"

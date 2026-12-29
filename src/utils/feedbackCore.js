@@ -27,6 +27,45 @@ export function maskPii(text) {
 }
 
 /**
+ * @param {string} text
+ * @returns {number}
+ */
+function getMaxBacktickRun(text) {
+  const matches = text.match(/`+/g);
+  if (!matches) return 0;
+  let max = 0;
+  for (const run of matches) {
+    if (run.length > max) max = run.length;
+  }
+  return max;
+}
+
+/**
+ * 任意の文字列を Markdown のインラインコードとして安全に整形する（バッククォート脱出を防止）。
+ * @param {unknown} value
+ * @param {string} [emptyFallback]
+ * @returns {string}
+ */
+export function formatInlineCode(value, emptyFallback = '（未入力）') {
+  const singleLine = String(value ?? '').replace(/[\r\n]+/g, ' ').trim();
+  const content = singleLine || emptyFallback;
+  const fence = '`'.repeat(Math.max(1, getMaxBacktickRun(content) + 1));
+  const padded = content.startsWith('`') || content.endsWith('`') ? ` ${content} ` : content;
+  return `${fence}${padded}${fence}`;
+}
+
+/**
+ * 任意の文字列を Markdown のフェンスドコードブロック（text）として安全に整形する。
+ * @param {unknown} value
+ * @returns {string}
+ */
+export function formatFencedCodeBlock(value) {
+  const text = String(value ?? '');
+  const fence = '`'.repeat(Math.max(3, getMaxBacktickRun(text) + 1));
+  return `${fence}text\n${text}\n${fence}`;
+}
+
+/**
  * @param {unknown} raw
  * @returns {string}
  */

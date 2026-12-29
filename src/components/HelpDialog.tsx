@@ -214,7 +214,7 @@ export const HelpDialog: React.FC<HelpDialogProps> = ({
                 className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400 shrink-0"
                 aria-hidden="true"
               />
-              <span>{t('誤り報告・ご意見', 'Report Error / Feedback')}</span>
+              <span>{t('誤り報告・ご意見', 'Report error / feedback')}</span>
             </button>
             <a
               href={legalHref}
