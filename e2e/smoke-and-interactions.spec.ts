@@ -535,7 +535,7 @@ test.describe('Core routes & interactive simulators E2E', () => {
     leaks.push(...(await scanPageForJapaneseLeaks(page, '/en [settings popover]')));
     await page.getByRole('button', { name: 'Open display settings' }).click();
 
-    await page.getByRole('button', { name: 'Report Error', exact: true }).click();
+    await page.getByRole('button', { name: 'Report error', exact: true }).first().click();
     await expect(page.locator('dialog[open]')).toBeVisible();
     leaks.push(...(await scanPageForJapaneseLeaks(page, '/en [feedback dialog]')));
 

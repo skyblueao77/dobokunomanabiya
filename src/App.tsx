@@ -620,7 +620,7 @@ export function App({ initialLocation }: AppProps = {}) {
           <div className="mx-auto max-w-7xl flex flex-wrap items-center justify-between gap-2">
             <span>
               {isEn
-                ? 'Doboku no Manabiya — Interactive Civil Engineering & Optimization Portal (Educational Study Aid · Ongoing Verification)'
+                ? 'Doboku no Manabiya — Interactive civil engineering & optimization portal (educational study aid · ongoing verification)'
                 : '土木の学び舎 — 土木工学・数理計画インタラクティブ学習ポータル（学習補助専用・継続検証中）'}
             </span>
             <div className="flex flex-wrap items-center gap-4">
@@ -634,7 +634,7 @@ export function App({ initialLocation }: AppProps = {}) {
                 onClick={() => openFeedback()}
                 className="inline-flex items-center min-h-6 py-0.5 underline hover:text-[var(--text-primary)] cursor-pointer no-print"
               >
-                {isEn ? 'Report Error / Feedback' : '誤り報告・ご意見'}
+                {isEn ? 'Report error / feedback' : '誤り報告・ご意見'}
               </button>
               <a
                 href="https://github.com/skyblueao77/dobokunomanabiya/releases"
@@ -650,7 +650,7 @@ export function App({ initialLocation }: AppProps = {}) {
                 onClick={(e) => handleSpaLinkClick(e, () => navigate('reference'))}
                 className="inline-flex items-center min-h-6 py-0.5 underline hover:text-[var(--text-primary)] cursor-pointer"
               >
-                {isEn ? 'Formula Cheat Sheet & Unit Converter' : '公式チートシート・単位換算'}
+                {isEn ? 'Formula cheat sheet & unit converter' : '公式チートシート・単位換算'}
               </a>
               <a
                 href={buildRoutePath('legal', 'all', '', locale)}
@@ -658,7 +658,7 @@ export function App({ initialLocation }: AppProps = {}) {
                 className="inline-flex items-center min-h-6 py-0.5 underline hover:text-[var(--text-primary)] cursor-pointer"
               >
                 {isEn
-                  ? 'Terms, Disclaimer, Privacy, Ethics & Accessibility'
+                  ? 'Terms, disclaimer, privacy, ethics & accessibility'
                   : '利用規約・免責事項・プライバシーポリシー・技術者倫理・アクセシビリティ方針'}
               </a>
             </div>

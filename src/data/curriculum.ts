@@ -173,6 +173,6 @@ export function getUnitLevelLabel(level: UnitLevel, locale: Locale): string {
     case '応用':
       return 'Applied';
     case '重要単元':
-      return 'Core Unit';
+      return 'Core unit';
   }
 }

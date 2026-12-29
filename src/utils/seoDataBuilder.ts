@@ -130,7 +130,7 @@ export function buildRouteSeoData(
   const ogSiteName = seoHomeCatalog.siteName;
   const ogImageAlt =
     locale === 'en'
-      ? 'Doboku no Manabiya — Interactive Civil Engineering & Mathematical Programming Learning Portal'
+      ? 'Doboku no Manabiya — Interactive Civil Engineering & Optimization Learning Portal'
       : '土木の学び舎 — 土木工学（土質力学・構造力学・水理学）と数理計画のインタラクティブ学習ポータル';
   const homePath = buildRoutePath('home', 'all', '', locale);
   const homeUrl = `${cleanSiteUrl}${homePath}`;

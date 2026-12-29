@@ -71,7 +71,7 @@ export const SUBJECT_CATALOG = [
   {
     id: 'math-programming',
     name: '数理計画',
-    englishName: 'Mathematical Programming',
+    englishName: 'Optimization',
     enShortName: 'Optimization',
     description: '線形計画・シンプレックス法・双対理論・感度分析・非線形最適化の基盤単元',
     descriptionEn:

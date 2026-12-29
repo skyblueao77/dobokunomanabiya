@@ -634,11 +634,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
                 </h3>
                 <MathFormula
                   wrap
-                  math={`\\begin{aligned} V(a^-) &= ${res.shearAtLoadLeft}\\text{ kN} \\\\ V(a^+) &= ${res.shearAtLoadRight}\\text{ kN} \\end{aligned}`}
-                />
-                <MathFormula
-                  wrap
-                  math={`\\begin{aligned} M_{\\max} &= ${res.maxMoment}\\text{ kN}\\cdot\\text{m}\\quad (x = ${res.maxMomentPos}\\text{ m}) \\\\ |V|_{\\max} &= ${res.maxShear}\\text{ kN} \\end{aligned}`}
+                  math={`\\begin{aligned} V(a^-) &= ${res.shearAtLoadLeft}\\text{ kN} \\\\ V(a^+) &= ${res.shearAtLoadRight}\\text{ kN} \\\\ M_{\\max} &= ${res.maxMoment}\\text{ kN}\\cdot\\text{m}\\quad (x = ${res.maxMomentPos}\\text{ m}) \\\\ |V|_{\\max} &= ${res.maxShear}\\text{ kN} \\end{aligned}`}
                 />
               </div>
             </div>

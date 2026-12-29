@@ -127,7 +127,7 @@ export const UnitHeaderShell: React.FC<UnitHeaderShellProps> = ({
           className="interactive-btn app-surface inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold cursor-pointer"
         >
           <MessageSquareWarning className="h-3.5 w-3.5 text-amber-700 dark:text-amber-400" aria-hidden="true" />
-          {t('誤り・改善を報告', 'Report Error')}
+          {t('誤り・改善を報告', 'Report error')}
         </button>
         <button
           type="button"
