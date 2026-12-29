@@ -3,6 +3,7 @@ import { type MohrInputs, type MohrResult } from '../utils/mohrPhysics';
 import { useI18n } from '../utils/i18n';
 import { MathFormula } from './MathFormula';
 import { MathText } from './MathText';
+import { ResultSummaryStrip } from './UnitTabs';
 
 interface CalculationStepsProps {
   inputs: MohrInputs;
@@ -24,8 +25,8 @@ export const CalculationSteps: React.FC<CalculationStepsProps> = ({ inputs, resu
   const center = result.activeCenter;
 
   return (
-    <section className="@container app-surface rounded-xl shadow-sm overflow-hidden">
-      <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex items-center justify-between">
+    <section className="@container app-surface rounded-sm overflow-hidden">
+      <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2 flex items-center justify-between">
         <h2 className="text-sm font-semibold">
           {t('途中計算', 'Step-by-step calculation')}
         </h2>
@@ -33,6 +34,25 @@ export const CalculationSteps: React.FC<CalculationStepsProps> = ({ inputs, resu
           {isEff ? t('有効応力基準', 'Effective Stress') : t('全応力基準', 'Total Stress')}
         </span>
       </div>
+
+      <ResultSummaryStrip
+        items={[
+          { label: `$${cSym}$`, value: `${center} kPa` },
+          { label: '$R$', value: `${result.radius} kPa` },
+          { label: `$${sThetaSym}$`, value: `${result.activeSigmaTheta} kPa` },
+          { label: '$\\tau_\\theta$', value: `${result.tauTheta} kPa` },
+          { label: '$R_f$', value: `${result.isTensionLoss ? 0 : result.maxAllowableRadius} kPa` },
+          {
+            label: t('判定', 'Check'),
+            value: result.isTensionLoss
+              ? t('引張破壊域', 'Tension loss')
+              : result.isFailure
+                ? t('破壊条件到達', 'Failure')
+                : t('安定', 'Safe'),
+            tone: result.isFailure ? 'danger' : 'ok',
+          },
+        ]}
+      />
 
       <div className="p-4 grid grid-cols-1 @2xl:grid-cols-2 gap-4 text-sm">
         <div className="app-surface-subtle rounded-lg p-3.5 min-w-0">

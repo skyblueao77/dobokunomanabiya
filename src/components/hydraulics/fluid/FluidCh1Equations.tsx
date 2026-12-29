@@ -183,7 +183,7 @@ export const FluidCh1Equations: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 概念・支配方程式まとめ */}
-      <section className="app-surface rounded-xl p-4 sm:p-5 space-y-4">
+      <section data-unit-tab-section="notes" className="app-surface rounded-xl p-4 sm:p-5 space-y-4">
         <div className="border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(

@@ -13,12 +13,12 @@ interface ExerciseNumericInputProps {
   hasSubmission: boolean;
   isInvalid: boolean;
   onChange: (value: string) => void;
+  secondaryAction?: React.ReactNode;
 }
 
 /**
  * Shared numeric exercise input and submit button.
- * CRITICAL: <input> and submit <button> must remain siblings inside the same direct
- * parent <div> for E2E XPath selectors (ancestor::div[1]//button[contains(., "解答を判定")]).
+ * CRITICAL: <input> and submit <button> remain siblings inside the same direct parent <div>.
  */
 export const ExerciseNumericInput: React.FC<ExerciseNumericInputProps> = ({
   inputId,
@@ -29,6 +29,7 @@ export const ExerciseNumericInput: React.FC<ExerciseNumericInputProps> = ({
   hasSubmission,
   isInvalid,
   onChange,
+  secondaryAction,
 }) => {
   const { t } = useI18n();
 
@@ -61,15 +62,16 @@ export const ExerciseNumericInput: React.FC<ExerciseNumericInputProps> = ({
               .filter(Boolean)
               .join(' ') || undefined
           }
-          className="app-surface rounded-lg px-3 py-1.5 text-base sm:text-sm font-mono-num w-36 sm:w-44 max-w-full min-h-9"
+          className="app-surface rounded-sm px-3 py-1.5 text-base sm:text-sm font-mono-num w-36 sm:w-44 max-w-full min-h-9"
         />
         {unit && <span className="text-xs font-semibold app-text-muted">{unit}</span>}
         <button
           type="submit"
-          className="interactive-btn rounded-lg bg-blue-700 text-white px-4 py-1.5 text-xs font-semibold cursor-pointer min-h-9"
+          className="interactive-btn rounded-sm bg-blue-700 text-white px-4 py-1.5 text-xs font-semibold cursor-pointer min-h-9"
         >
-          {t('解答を判定する', 'Check Answer')}
+          {t('解答する', 'Check')}
         </button>
+        {secondaryAction}
       </div>
     </div>
   );

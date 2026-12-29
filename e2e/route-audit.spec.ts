@@ -96,12 +96,35 @@ test.describe('Consolidated route audit (single pass per route across all checks
           }
         }
 
-        // 2. Unit chapter tabs, SVG bounds/collisions, math notation & EN Japanese-leak checks
+        // 2. Unit chapter tabs, 3-tab views, SVG bounds/collisions, math notation & EN Japanese-leak checks
         if (isUnit) {
-          const chapterTabs = page.locator('[role="tablist"] [role="tab"]');
-          const tabCount = await chapterTabs.count();
-          if (tabCount > 0) {
-            for (let i = 0; i < tabCount; i++) {
+          const viewTabs = page.locator(
+            '[role="tablist"]:is([aria-label="単元セクション切替"], [aria-label="Unit view tabs"]) [role="tab"]'
+          );
+          const chapterTabs = page.locator('.tab-scroller[role="tablist"] [role="tab"]');
+          const auditViewTabs = async (baseCtx: string) => {
+            const vCount = await viewTabs.count();
+            for (let v = 0; v < vCount; v++) {
+              const vTab = viewTabs.nth(v);
+              const vName = (await vTab.innerText()).trim();
+              await vTab.click();
+              await expect(vTab).toHaveAttribute('aria-selected', 'true');
+              await waitForLayout(page);
+              const ctx = `${baseCtx} [${vName}]`;
+              if (v === 0) {
+                await auditSvgStates(ctx);
+              }
+              await expandAllHintsAndSteps(page);
+              notationViolations.push(...(await scanNotationViolations(page, ctx)));
+              if (isEn) {
+                jpLeaks.push(...(await scanPageForJapaneseLeaks(page, ctx)));
+              }
+            }
+          };
+
+          const chCount = await chapterTabs.count();
+          if (chCount > 0) {
+            for (let i = 0; i < chCount; i++) {
               const tab = chapterTabs.nth(i);
               const tabName = (await tab.innerText()).trim();
               await tab.click();
@@ -110,19 +133,13 @@ test.describe('Consolidated route audit (single pass per route across all checks
                 page.locator('[role="tabpanel"]:not([hidden]) [aria-busy="true"]')
               ).toHaveCount(0);
               await waitForLayout(page);
-
-              const ctx = `${route} [${tabName}]`;
-              await auditSvgStates(ctx);
-              await expandAllHintsAndSteps(page);
-              notationViolations.push(...(await scanNotationViolations(page, ctx)));
-              if (isEn) {
-                jpLeaks.push(...(await scanPageForJapaneseLeaks(page, ctx)));
-              }
+              await auditViewTabs(`${route} [${tabName}]`);
             }
             continue;
           }
 
-          await auditSvgStates(route);
+          await auditViewTabs(route);
+          continue;
         }
 
         await expandAllHintsAndSteps(page);

@@ -119,7 +119,7 @@ export const ConsolidationCh2Settlement: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* Intro */}
-      <section className="app-surface rounded-xl p-4 sm:p-5 space-y-2.5">
+      <section data-unit-tab-section="notes" className="app-surface rounded-xl p-4 sm:p-5 space-y-2.5">
         <h2 className="text-base sm:text-lg font-bold">
           {t('2. 時間係数・圧密度と沈下予測', '2. Time Factor, Degree of Consolidation & Settlement Prediction')}
         </h2>

@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures';
-import { scanPageForJapaneseLeaks, waitForPageReady } from './auditHelpers';
+import { openUnitTab, scanPageForJapaneseLeaks, waitForPageReady } from './auditHelpers';
 
 test.describe('Core routes & interactive simulators E2E', () => {
   test('JA and EN roots reload cleanly with zero console/page/CSP errors and valid Cloudflare beacon', async ({
@@ -74,9 +74,10 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await expect(page.locator('h1#main-content')).toContainText('Mohr');
 
     // Complete Q1 in English and confirm progress persists when switching back to Japanese
+    await openUnitTab(page, 'exercise');
     const q1Input = page.locator('#ans-mohr-q1');
     await q1Input.fill('190');
-    await q1Input.locator('xpath=ancestor::div[1]//button[contains(., "Check Answer")]').click();
+    await q1Input.locator('xpath=ancestor::div[1]//button[contains(., "Check")]').click();
     await expect(page.locator('#err-mohr-q1')).toContainText('Correct!');
 
     await page.getByRole('link', { name: '日本語版へ切り替える' }).click();
@@ -100,9 +101,10 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await expect(page).toHaveURL(/L=10/);
 
     // Solve Exercise 1 (M_max = 60 kN·m)
+    await openUnitTab(page, 'exercise');
     const q1Input = page.locator('#ans-beam-q1');
     await q1Input.fill('60');
-    await q1Input.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await q1Input.locator('xpath=ancestor::div[1]//button[contains(., "解答する")]').click();
     await expect(page.locator('#err-beam-q1')).toContainText('正解です！');
     await expect(page.locator('#err-beam-q1')).toContainText('60');
   });
@@ -112,9 +114,10 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await expect(page.locator('h1#main-content')).toContainText('片持ち梁');
     await expect(page.getByText('5.46 mm').first()).toBeVisible();
 
+    await openUnitTab(page, 'exercise');
     const q1Input = page.locator('#ans-cantilever-q1');
     await q1Input.fill('80');
-    await q1Input.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await q1Input.locator('xpath=ancestor::div[1]//button[contains(., "解答する")]').click();
     await expect(page.locator('#err-cantilever-q1')).toContainText('正解です！');
     await expect(page.locator('#err-cantilever-q1')).toContainText('20');
   });
@@ -156,13 +159,15 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await expect(page.locator('h1#main-content')).toContainText('比エネルギー');
     await expect(page.getByText('振動跳水 (Oscillating Jump)')).toBeVisible();
 
+    await openUnitTab(page, 'exercise');
     const q2Input = page.locator('#ans-energy-q2');
     await q2Input.fill('1.24');
-    await q2Input.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await q2Input.locator('xpath=ancestor::div[1]//button[contains(., "解答する")]').click();
     await expect(page.locator('#err-energy-q2')).toContainText('正解です！');
     await expect(page.locator('#err-energy-q2')).toContainText('0.20');
 
     // Verify flow animation canvas and play/pause toggle (label switches, no aria-pressed)
+    await openUnitTab(page, 'sim');
     const profileCanvas = page.locator('canvas.profile-flow-canvas');
     await expect(profileCanvas).toBeVisible();
     const toggleBtn = page.getByRole('button', { name: /水流アニメーションを(一時停止|再生)/ });
@@ -192,9 +197,10 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await page.goto('/unit/fluid-equations-laminar');
     await expect(page.locator('h1#main-content')).toContainText('流体の運動方程式と層流');
 
+    await openUnitTab(page, 'exercise');
     const ch1Input = page.locator('#ans-fluid-ch1-q1');
     await ch1Input.fill('4');
-    await ch1Input.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await ch1Input.locator('xpath=ancestor::div[1]//button[contains(., "解答する")]').click();
     await expect(page.locator('#err-fluid-ch1-q1')).toContainText('正解です！');
 
     await page.getByRole('tab', { name: /3\. 円管内の層流/ }).click();
@@ -228,9 +234,10 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await expect(page.getByRole('heading', { name: /受働土圧分布図/ })).toBeVisible();
     await expect(page).toHaveURL(/mode=passive/);
 
+    await openUnitTab(page, 'exercise');
     const q1Input = page.locator('#ans-rankine-q1');
     await q1Input.fill('48');
-    await q1Input.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await q1Input.locator('xpath=ancestor::div[1]//button[contains(., "解答する")]').click();
     await expect(page.locator('#err-rankine-q1')).toContainText('正解です！');
     await expect(page.locator('#err-rankine-q1')).toContainText('48');
   });
@@ -240,9 +247,10 @@ test.describe('Core routes & interactive simulators E2E', () => {
   }) => {
     await page.goto('/unit/mohr-circle');
     // Solve Q1 so progress is non-empty
+    await openUnitTab(page, 'exercise');
     const q1Input = page.locator('#ans-mohr-q1');
     await q1Input.fill('190');
-    await q1Input.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await q1Input.locator('xpath=ancestor::div[1]//button[contains(., "解答する")]').click();
     await expect(page.locator('span.font-medium', { hasText: /正解です！/ })).toBeVisible();
 
     // Open display settings popover
@@ -319,9 +327,10 @@ test.describe('Core routes & interactive simulators E2E', () => {
     // Ch1: toggle sign convention and auto-grade Q1 (ε_a = 2.5 %)
     await page.getByRole('button', { name: '構造力学（引張正）' }).click();
     await expect(page.getByText('現在：構造力学規約')).toBeVisible();
+    await openUnitTab(page, 'exercise');
     const ch1Q1 = page.locator('#ans-shear-ch1-q1');
     await ch1Q1.fill('2.5');
-    await ch1Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await ch1Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答する")]').click();
     await expect(page.locator('#err-shear-ch1-q1')).toContainText('正解です！');
     await expect(page.locator('#err-shear-ch1-q1')).toContainText('2.5');
 
@@ -333,9 +342,10 @@ test.describe('Core routes & interactive simulators E2E', () => {
 
     await page.getByRole('tab', { name: /4\. 三軸せん断/ }).click();
     await expect(page).toHaveURL(/ch=4/);
+    await openUnitTab(page, 'exercise');
     const ch4Q1 = page.locator('#ans-shear-ch4-q1');
     await ch4Q1.fill('0.75');
-    await ch4Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await ch4Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答する")]').click();
     await expect(page.locator('#err-shear-ch4-q1')).toContainText('正解です！');
     await expect(page.locator('#err-shear-ch4-q1')).toContainText('0.75');
 
@@ -343,18 +353,20 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await page.getByRole('tab', { name: /5\. 土の破壊条件/ }).click();
     await expect(page).toHaveURL(/ch=5/);
     await page.getByRole('button', { name: '伸張頂点一致' }).click();
+    await openUnitTab(page, 'exercise');
     const ch5Q1 = page.locator('#ans-shear-ch5-q1');
     await ch5Q1.fill('0.857');
-    await ch5Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await ch5Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答する")]').click();
     await expect(page.locator('#err-shear-ch5-q1')).toContainText('正解です！');
 
     // Navigate to Ch6 (応力経路とダイレイタンシー) and auto-grade Q1 (q_cv = 200)
     await page.getByRole('tab', { name: /6\. 応力経路とダイレイタンシー/ }).click();
     await expect(page).toHaveURL(/ch=6/);
     await page.getByRole('button', { name: '過圧密・密砂' }).click();
+    await openUnitTab(page, 'exercise');
     const ch6Q1 = page.locator('#ans-shear-ch6-q1');
     await ch6Q1.fill('200');
-    await ch6Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await ch6Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答する")]').click();
     await expect(page.locator('#err-shear-ch6-q1')).toContainText('正解です！');
   });
 
@@ -389,9 +401,10 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await page.goto('/unit/geomechanics-continuum');
     await expect(page.locator('h1#main-content')).toContainText('地盤の応力と変形');
 
+    await openUnitTab(page, 'exercise');
     const ch1Q2 = page.locator('#ans-ch1-q2');
     await ch1Q2.fill('180');
-    await ch1Q2.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await ch1Q2.locator('xpath=ancestor::div[1]//button[contains(., "解答する")]').click();
     await expect(page.locator('#err-ch1-q2')).toContainText('正解です！');
 
     await page.getByRole('tab', { name: /2\. コーシーの公式・変換/ }).click();
@@ -404,9 +417,10 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await page.goto('/unit/lp-optimization');
     await expect(page.locator('h1#main-content')).toContainText('線形計画法');
 
+    await openUnitTab(page, 'exercise');
     const ch1Q1 = page.locator('#ans-lp-ch1-q1');
     await ch1Q1.fill('54');
-    await ch1Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await ch1Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答する")]').click();
     await expect(page.locator('#err-lp-ch1-q1')).toContainText('正解です！');
 
     await page.getByRole('tab', { name: /2\. シンプレックス法/ }).click();
@@ -419,9 +433,10 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await page.goto('/unit/nlp-optimization');
     await expect(page.locator('h1#main-content')).toContainText('非線形計画法');
 
+    await openUnitTab(page, 'exercise');
     const ch1Q1 = page.locator('#ans-nlp-ch1-q1');
     await ch1Q1.fill('5');
-    await ch1Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await ch1Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答する")]').click();
     await expect(page.locator('#err-nlp-ch1-q1')).toContainText('正解です！');
 
     await page.getByRole('tab', { name: /2\. 狭義凸性と感度分析/ }).click();
@@ -435,33 +450,37 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await expect(page.locator('h1#main-content')).toContainText('エネルギー法と影響線');
 
     // Ch1 Q1: RA = 30 kN
+    await openUnitTab(page, 'exercise');
     const ch1Q1 = page.locator('#ans-energy-ch1-q1');
     await ch1Q1.fill('30');
-    await ch1Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await ch1Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答する")]').click();
     await expect(page.locator('#err-energy-ch1-q1')).toContainText('正解です！');
 
     // Ch2 tab + Q1: 80 mm
     await page.getByRole('tab', { name: /2\. 弾性体の仮想仕事/ }).click();
     await expect(page).toHaveURL(/ch=2/);
+    await openUnitTab(page, 'exercise');
     const ch2Q1 = page.locator('#ans-energy-ch2-q1');
     await ch2Q1.fill('80');
-    await ch2Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await ch2Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答する")]').click();
     await expect(page.locator('#err-energy-ch2-q1')).toContainText('正解です！');
 
     // Ch3 tab + Q2: 120 kN·m
     await page.getByRole('tab', { name: /3\. 相反定理と影響線/ }).click();
     await expect(page).toHaveURL(/ch=3/);
+    await openUnitTab(page, 'exercise');
     const ch3Q2 = page.locator('#ans-energy-ch3-q2');
     await ch3Q2.fill('120');
-    await ch3Q2.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await ch3Q2.locator('xpath=ancestor::div[1]//button[contains(., "解答する")]').click();
     await expect(page.locator('#err-energy-ch3-q2')).toContainText('正解です！');
 
     // Ch4 tab + Q1: 36 kN
     await page.getByRole('tab', { name: /4\. カステリアーノの定理・最小仕事/ }).click();
     await expect(page).toHaveURL(/ch=4/);
+    await openUnitTab(page, 'exercise');
     const ch4Q1 = page.locator('#ans-energy-ch4-q1');
     await ch4Q1.fill('36');
-    await ch4Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await ch4Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答する")]').click();
     await expect(page.locator('#err-energy-ch4-q1')).toContainText('正解です！');
   });
 
@@ -471,11 +490,13 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await page.goto('/unit/matrix-structural-analysis', { waitUntil: 'networkidle' });
     await expect(page.locator('h1#main-content')).toContainText('マトリックス構造力学');
 
+    await openUnitTab(page, 'exercise');
     const mq1 = page.locator('#ans-matrix-q1');
     await mq1.fill('0.6');
-    await mq1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await mq1.locator('xpath=ancestor::div[1]//button[contains(., "解答する")]').click();
     await expect(page.locator('#err-matrix-q1')).toContainText('正解です！');
 
+    await openUnitTab(page, 'sim');
     await page.getByRole('button', { name: '2次元2部材トラス (6×6)' }).click();
     await expect(page.locator('svg[role="img"]')).toBeVisible();
     await page.getByRole('button', { name: '2要素 梁 (Hermite 6×6)' }).click();
@@ -488,18 +509,20 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await page.goto('/unit/finite-element-method', { waitUntil: 'networkidle' });
     await expect(page.locator('h1#main-content')).toContainText('有限要素法');
 
+    await openUnitTab(page, 'exercise');
     const ch1Q1 = page.locator('#ans-fem-ch1-q1');
     await ch1Q1.fill('0.75');
-    await ch1Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await ch1Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答する")]').click();
     await expect(page.locator('#err-fem-ch1-q1')).toContainText('正解です！');
 
     await page.getByRole('tab', { name: /2\. Excel 有限要素法/ }).click();
     await expect(page).toHaveURL(/ch=2/);
     await page.getByRole('button', { name: '数式表示 (=fx)' }).click();
     await expect(page.locator('table code').first()).toContainText('=');
+    await openUnitTab(page, 'exercise');
     const ch2Q1 = page.locator('#ans-fem-ch2-q1');
     await ch2Q1.fill('0.35');
-    await ch2Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await ch2Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答する")]').click();
     await expect(page.locator('#err-fem-ch2-q1')).toContainText('正解です！');
 
     await page.getByRole('tab', { name: /3\. FEM計算のポイント/ }).click();
@@ -508,9 +531,10 @@ test.describe('Core routes & interactive simulators E2E', () => {
 
     await page.getByRole('tab', { name: /4\. 平面弾性問題/ }).click();
     await expect(page).toHaveURL(/ch=4/);
+    await openUnitTab(page, 'exercise');
     const ch4Q1 = page.locator('#ans-fem-ch4-q1');
     await ch4Q1.fill('25');
-    await ch4Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await ch4Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答する")]').click();
     await expect(page.locator('#err-fem-ch4-q1')).toContainText('正解です！');
   });
 
@@ -531,6 +555,7 @@ test.describe('Core routes & interactive simulators E2E', () => {
 
     // Verify simulator page captures URL parameters into feedback context
     await page.goto('/unit/rankine-earth-pressure?H=7&mode=passive', { waitUntil: 'networkidle' });
+    await page.getByRole('button', { name: 'その他の操作' }).click();
     await page.getByRole('button', { name: '誤り・改善を報告' }).first().click();
     await expect(dialog).toBeVisible();
     await expect(dialog.locator('code')).toContainText('/unit/rankine-earth-pressure?');
@@ -621,10 +646,12 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await page.goto('/unit/beam-sfd-bmd');
     await expect(page.locator('h1#main-content')).toContainText('単純梁');
 
+    await openUnitTab(page, 'exercise');
     const beamQ1 = page.locator('#ans-beam-q1');
     await beamQ1.fill('６０');
-    await beamQ1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await beamQ1.locator('xpath=ancestor::div[1]//button[contains(., "解答する")]').click();
     await expect(page.locator('#err-beam-q1')).toContainText('正解です！');
+    await expect(page).toHaveURL(/tab=exercise/);
 
     const toolbar = page.getByRole('toolbar', { name: '演習問題の絞り込み' });
     await expect(toolbar).toBeVisible();
@@ -641,9 +668,10 @@ test.describe('Core routes & interactive simulators E2E', () => {
 
     // 2. Full-width minus + period normalization on signed stress transform exercise
     await page.goto('/unit/geomechanics-continuum?ch=2');
+    await openUnitTab(page, 'exercise');
     const ch2Q2 = page.locator('#ans-ch2-q2');
     await ch2Q2.fill('−１９．６４');
-    await ch2Q2.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await ch2Q2.locator('xpath=ancestor::div[1]//button[contains(., "解答する")]').click();
     await expect(page.locator('#err-ch2-q2')).toContainText('正解です！');
 
     // 3. Seeded parametric drill flow & non-pollution of dobokunomanabiya-progress-v2
@@ -677,7 +705,7 @@ test.describe('Core routes & interactive simulators E2E', () => {
 
     const drillInput = card.getByRole('textbox');
     await drillInput.fill(mMax.toFixed(2));
-    await card.getByRole('button', { name: '解答を判定する' }).click();
+    await card.getByRole('button', { name: '解答する' }).click();
     await expect(card).toContainText('正解です！');
     await expect(page.getByTestId('parametric-session-score')).toContainText('1 / 1');
 
@@ -756,5 +784,82 @@ test.describe('Core routes & interactive simulators E2E', () => {
     const ldJson = await page.locator('script[type="application/ld+json"]').first().textContent();
     expect(ldJson).not.toContain('"@type":"FAQPage"');
     expect(ldJson).not.toContain('"@type": "FAQPage"');
+  });
+
+  test('Phase 2: 3-tab unit layout, keyboard navigation, URL deep links, overflow menu, mobile 375px, and Simulator <-> Exercise roundtrip', async ({
+    page,
+  }) => {
+    // 1. Default opens Simulator tab with visible diagram & inputs
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/unit/beam-sfd-bmd', { waitUntil: 'load' });
+    await waitForPageReady(page, '/unit/beam-sfd-bmd');
+    const simTab = page.getByRole('tab', { name: 'シミュレーター' });
+    const notesTab = page.getByRole('tab', { name: '要点・仮定' });
+    const exTab = page.getByRole('tab', { name: /^演習 \(/ });
+    await expect(simTab).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('.simulator-stage svg[role="img"]').first()).toBeVisible();
+
+    // 2. WAI-ARIA keyboard tab switching (ArrowRight, ArrowRight, Home, End)
+    await simTab.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(notesTab).toHaveAttribute('aria-selected', 'true');
+    await expect(notesTab).toBeFocused();
+    await expect(page.getByText('基本仮定と適用限界')).toBeVisible();
+    await expect(page).toHaveURL(/tab=notes/);
+
+    await page.keyboard.press('End');
+    await expect(exTab).toHaveAttribute('aria-selected', 'true');
+    await expect(page).toHaveURL(/tab=exercise/);
+
+    await page.keyboard.press('Home');
+    await expect(simTab).toHaveAttribute('aria-selected', 'true');
+
+    // 3. Consolidated header overflow menu (⋯) contains copy link, reset, and report error
+    await page.getByRole('button', { name: 'その他の操作' }).click();
+    await expect(page.getByRole('button', { name: '条件リンクをコピー' })).toBeVisible();
+    await expect(page.getByRole('button', { name: '初期値に戻す' })).toBeVisible();
+    await expect(page.getByRole('button', { name: '誤り・改善を報告' })).toBeVisible();
+    await page.keyboard.press('Escape');
+
+    // 4. Exercise -> "シミュレーターで試す" -> preset applied -> "← 演習の問Xに戻る"
+    await exTab.click();
+    const q1Card = page.locator('#exercise-beam-q1');
+    await expect(q1Card).toBeVisible();
+    await q1Card.getByRole('button', { name: 'シミュレーターで試す' }).click();
+    await expect(simTab).toHaveAttribute('aria-selected', 'true');
+    const returnBtn = page.getByRole('button', { name: /演習の問1に戻る/ });
+    await expect(returnBtn).toBeVisible();
+    await returnBtn.click();
+    await expect(exTab).toHaveAttribute('aria-selected', 'true');
+    await expect(q1Card).toBeVisible();
+    await expect(returnBtn).toBeHidden();
+
+    // 5. Direct URL parameters: ?ex= opens exercise tab, ?tab=notes opens notes, ?L=8&P=30 opens sim
+    await page.goto('/unit/beam-sfd-bmd?ex=beam-q3', { waitUntil: 'load' });
+    await waitForPageReady(page, '/unit/beam-sfd-bmd');
+    await expect(page.getByRole('tab', { name: /^演習 \(/ })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#exercise-beam-q3')).toBeVisible();
+
+    await page.goto('/unit/beam-sfd-bmd?tab=notes', { waitUntil: 'load' });
+    await waitForPageReady(page, '/unit/beam-sfd-bmd');
+    await expect(page.getByRole('tab', { name: '要点・仮定' })).toHaveAttribute('aria-selected', 'true');
+
+    await page.goto('/unit/beam-sfd-bmd?L=8&P=30&a=2&w=5', { waitUntil: 'load' });
+    await waitForPageReady(page, '/unit/beam-sfd-bmd');
+    await expect(page.getByRole('tab', { name: 'シミュレーター' })).toHaveAttribute('aria-selected', 'true');
+
+    // 6. 375px mobile width: zero horizontal overflow on standalone and course units
+    await page.setViewportSize({ width: 375, height: 812 });
+    for (const route of ['/unit/beam-sfd-bmd', '/unit/soil-consolidation', '/en/unit/mohr-circle']) {
+      await page.goto(route, { waitUntil: 'load' });
+      await waitForPageReady(page, route);
+      const overflow = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+      }));
+      expect(overflow.scrollWidth, `overflow on ${route} at 375px`).toBeLessThanOrEqual(
+        overflow.innerWidth
+      );
+    }
   });
 });

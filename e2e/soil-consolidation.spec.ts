@@ -2,6 +2,7 @@ import { expect, test } from './fixtures';
 import {
   expandAllHintsAndSteps,
   inspectSvgs,
+  openUnitTab,
   scanNotationViolations,
   scanPageForJapaneseLeaks,
   waitForLayout,
@@ -51,10 +52,11 @@ test.describe('Soil 1D Consolidation (Terzaghi) unit E2E', () => {
     await hInput.press('Enter');
     await expect(page.getByText('4.00 m')).toBeVisible();
 
-    // Auto-grade Ch 1 Q1 (50 kPa) and Q4 (choice a)
+    // Auto-grade Ch 1 Q1 (50 kPa)
+    await openUnitTab(page, 'exercise');
     const ch1Q1 = page.locator('#ans-consol-ch1-q1');
     await ch1Q1.fill('50');
-    await ch1Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await ch1Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答する")]').click();
     await expect(page.locator('#err-consol-ch1-q1')).toContainText('正解です！');
 
     // 2. Switch to JA Ch 2: settlement method toggle, U-curve mode toggle, exercise grading
@@ -81,9 +83,10 @@ test.describe('Soil 1D Consolidation (Terzaghi) unit E2E', () => {
     }
 
     // Auto-grade Ch 2 Q1 (Tv = 0.20)
+    await openUnitTab(page, 'exercise');
     const ch2Q1 = page.locator('#ans-consol-ch2-q1');
     await ch2Q1.fill('0.20');
-    await ch2Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答を判定")]').click();
+    await ch2Q1.locator('xpath=ancestor::div[1]//button[contains(., "解答する")]').click();
     await expect(page.locator('#err-consol-ch2-q1')).toContainText('正解です！');
 
     // 3. EN route: zero Japanese leaks and working controls

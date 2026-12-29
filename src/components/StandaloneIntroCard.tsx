@@ -14,12 +14,13 @@ interface StandaloneIntroCardProps {
   fieldTitle: string;
   /** 2–3 lines connecting theory directly to real civil infrastructure. */
   fieldConnection: string;
+  /** Render expanded by default (used inside the Notes & assumptions tab). */
+  defaultOpen?: boolean;
 }
 
 /**
- * Compact collapsible "1. Understand" header card for standalone units,
- * aligning them with the multi-chapter "1. Understand → 2. Imagine → 3. Practice" flow
- * without pushing the interactive simulator below the 1280×800 fold.
+ * Collapsible "Key points & real-world connection" card for standalone units,
+ * displayed expanded inside the "Notes & assumptions" tab.
  */
 export const StandaloneIntroCard: React.FC<StandaloneIntroCardProps> = ({
   quickTakeaway,
@@ -27,11 +28,16 @@ export const StandaloneIntroCard: React.FC<StandaloneIntroCardProps> = ({
   points,
   fieldTitle,
   fieldConnection,
+  defaultOpen = false,
 }) => {
   const { t } = useI18n();
 
   return (
-    <details className="app-surface rounded-xl shadow-sm overflow-hidden group no-print">
+    <details
+      open={defaultOpen || undefined}
+      data-unit-tab-section="notes"
+      className="app-surface rounded-sm overflow-hidden group no-print"
+    >
       <summary className="diagram-summary flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 px-3 sm:px-4 py-2 sm:py-2.5 min-h-[44px] cursor-pointer list-none hover:bg-[var(--surface-subtle)] transition-colors">
         <div className="flex items-center gap-2 min-w-0 flex-1">
           <span className="inline-flex items-center gap-1 rounded-md bg-blue-500/12 px-2 py-0.5 text-[11px] font-bold text-blue-800 dark:text-blue-200 border border-blue-500/30 shrink-0">
