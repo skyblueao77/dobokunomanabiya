@@ -638,43 +638,49 @@
   anchor-name: --menu-button;
 }
 
-.site-header .site-menu[popover] {
-  position: fixed;
-  inset: auto;
-  inset-block-start: 4rem;
-  inset-block-start: anchor(--menu-button bottom);
-  inset-inline-end: 0.75rem;
-  inline-size: min(90vw, 22rem);
-  max-inline-size: calc(100vw - 1.5rem);
-  block-size: fit-content;
-  max-block-size: calc(100vh - 5.5rem);
-  margin-block-start: 0.5rem;
-  overflow: auto;
-  white-space: normal;
-}
-
-@supports (block-size: 100dvh) and (inline-size: 100dvw) {
-  .site-header .site-menu[popover] {
-    inline-size: min(90dvw, 22rem);
-    max-inline-size: calc(100dvw - 1.5rem);
-    max-block-size: calc(100dvh - 5.5rem);
+@media (max-width: 61.999rem) {
+  .site-header .nav-desktop-only {
+    display: none;
   }
-}
 
-.site-header .site-menu[popover] > li + li {
-  margin-block-start: 0.25rem;
-}
+  .site-header .site-menu[popover] {
+    position: fixed;
+    inset: auto;
+    inset-block-start: 4rem;
+    inset-block-start: anchor(--menu-button bottom);
+    inset-inline-end: 0.75rem;
+    inline-size: min(90vw, 22rem);
+    max-inline-size: calc(100vw - 1.5rem);
+    block-size: fit-content;
+    max-block-size: calc(100vh - 5.5rem);
+    margin-block-start: 0.5rem;
+    overflow: auto;
+    white-space: normal;
+  }
 
-.site-header .site-menu[popover] .nav-link-item {
-  display: flex;
-  inline-size: 100%;
-  justify-content: space-between;
-  min-block-size: 2.75rem;
-}
+  @supports (block-size: 100dvh) and (inline-size: 100dvw) {
+    .site-header .site-menu[popover] {
+      inline-size: min(90dvw, 22rem);
+      max-inline-size: calc(100dvw - 1.5rem);
+      max-block-size: calc(100dvh - 5.5rem);
+    }
+  }
 
-.site-header:not(.is-wide) .dropdown-link {
-  min-block-size: 2.75rem;
-  justify-content: center;
+  .site-header .site-menu[popover] > li + li {
+    margin-block-start: 0.25rem;
+  }
+
+  .site-header .site-menu[popover] .nav-link-item {
+    display: flex;
+    inline-size: 100%;
+    justify-content: space-between;
+    min-block-size: 2.75rem;
+  }
+
+  .site-header:not(.is-wide) .dropdown-link {
+    min-block-size: 2.75rem;
+    justify-content: center;
+  }
 }
 
 .site-header .dropdown-trigger {
@@ -685,36 +691,38 @@
   transform: rotate(180deg);
 }
 
-.site-header:not(.is-wide) .dropdown-list {
-  margin-block-start: 0.25rem;
-  padding-inline-start: 0.75rem;
-  border: 0;
-  border-inline-start: 2px solid var(--border-subtle);
-  border-radius: 0;
-  box-shadow: none;
-  background: transparent;
-}
+@media (max-width: 61.999rem) {
+  .site-header:not(.is-wide) .dropdown-list {
+    margin-block-start: 0.25rem;
+    padding-inline-start: 0.75rem;
+    border: 0;
+    border-inline-start: 2px solid var(--border-subtle);
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+  }
 
-@supports (interpolate-size: allow-keywords) {
-  @media (prefers-reduced-motion: no-preference) {
-    .site-header:not(.is-wide) .dropdown-list {
-      display: grid;
-      gap: 0.125rem;
-      interpolate-size: allow-keywords;
-      block-size: auto;
-      content-visibility: visible;
-      clip-path: inset(-6px);
-      transition:
-        block-size 200ms ease-out,
-        content-visibility 200ms ease-out;
-      transition-behavior: allow-discrete;
-    }
+  @supports (interpolate-size: allow-keywords) {
+    @media (prefers-reduced-motion: no-preference) {
+      .site-header:not(.is-wide) .dropdown-list {
+        display: grid;
+        gap: 0.125rem;
+        interpolate-size: allow-keywords;
+        block-size: auto;
+        content-visibility: visible;
+        clip-path: inset(-6px);
+        transition:
+          block-size 200ms ease-out,
+          content-visibility 200ms ease-out;
+        transition-behavior: allow-discrete;
+      }
 
-    .site-header:not(.is-wide) .dropdown-list[hidden] {
-      block-size: 0;
-      content-visibility: hidden;
-      margin-block-start: 0;
-      padding-block: 0;
+      .site-header:not(.is-wide) .dropdown-list[hidden] {
+        block-size: 0;
+        content-visibility: hidden;
+        margin-block-start: 0;
+        padding-block: 0;
+      }
     }
   }
 }
@@ -726,6 +734,10 @@
 }
 
 @media (min-width: 62rem) {
+  .site-header .nav-mobile-only {
+    display: none;
+  }
+
   .site-header .menu-button {
     display: none;
   }

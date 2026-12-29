@@ -414,9 +414,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
               ).length;
               const subId = `${baseId}-sub-${subject.id}`;
               const isSubjectActive = activeSubject === subject.id;
-              const subjectLabel = isWide
-                ? getSubjectNavLabel(subject, locale)
-                : getSubjectName(subject, locale);
+              const shortSubjectLabel = getSubjectNavLabel(subject, locale);
               const fullSubjectName = getSubjectName(subject, locale);
 
               return (
@@ -441,23 +439,26 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                     className="dropdown-trigger nav-link-item inline-flex items-center justify-between gap-1.5 rounded-md px-2.5 py-2 min-h-[44px] sm:min-h-0 text-xs sm:text-sm font-semibold hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
                   >
                     <span className="inline-flex items-center gap-2 min-w-0">
-                      {!isWide && (
-                        <SubjectBadgeIcon
-                          iconKey={subject.iconKey}
-                          className="h-4 w-4 shrink-0 text-[var(--subj-text,var(--accent-color))]"
-                        />
+                      <SubjectBadgeIcon
+                        iconKey={subject.iconKey}
+                        className="nav-mobile-only h-4 w-4 shrink-0 text-[var(--subj-text,var(--accent-color))]"
+                      />
+                      {shortSubjectLabel !== fullSubjectName ? (
+                        <>
+                          <span className="nav-mobile-only">{fullSubjectName}</span>
+                          <span className="nav-desktop-only">{shortSubjectLabel}</span>
+                        </>
+                      ) : (
+                        <span>{fullSubjectName}</span>
                       )}
-                      <span>{subjectLabel}</span>
                     </span>
                     <span className="inline-flex items-center gap-1.5 shrink-0">
-                      {!isWide && (
-                        <span
-                          aria-hidden="true"
-                          className="app-surface-subtle rounded-full px-2 py-0.5 text-[11px] font-mono-num app-text-muted"
-                        >
-                          {completedInSubject}/{units.length}
-                        </span>
-                      )}
+                      <span
+                        aria-hidden="true"
+                        className="nav-mobile-only app-surface-subtle rounded-full px-2 py-0.5 text-[11px] font-mono-num app-text-muted"
+                      >
+                        {completedInSubject}/{units.length}
+                      </span>
                       <ChevronDown
                         className="chevron-icon h-3.5 w-3.5 shrink-0 transition-transform duration-150"
                         aria-hidden="true"
