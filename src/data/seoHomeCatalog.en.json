@@ -10,7 +10,7 @@
       "title": "Doboku no Manabiya | Civil Engineering Learning Portal",
       "description": "Free interactive civil engineering portal: Structural, Hydraulics ({{SUBJECT_UNITS:hydraulics}} units), Soil Mechanics (compression+), and Optimization ({{UNIT_COUNT}} units).",
       "h1": "Doboku no Manabiya",
-      "lead": "Free, zero-login, browser-based interactive simulators across {{SUBJECT_COUNT}} subjects and {{UNIT_COUNT}} units aligned with Japanese civil engineering textbooks (compression-positive soil mechanics, tension-side BMD, hydraulics, and optimization).",
+      "lead": "From double-checking hand calculations to building intuition before exams—an interactive civil engineering calculation notebook.",
       "keywords": [
         "Civil Engineering",
         "Soil Mechanics",

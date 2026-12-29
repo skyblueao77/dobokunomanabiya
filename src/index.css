@@ -1085,12 +1085,15 @@
   }
 }
 
-/* Swiss engineering handbook index ledger (1px hairline rows, zero card gaps/shadows) */
+/* Swiss engineering handbook textbook syllabus TOC (1px hairline rows, zero card gaps/shadows) */
 .unit-grid {
   display: flex;
   flex-direction: column;
   border-top: 1px solid var(--border-subtle);
   background-color: var(--surface-card);
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
 .unit-card-wrapper {
@@ -1104,34 +1107,23 @@
   border-inline-start-color: var(--subj-accent, var(--accent-color));
 }
 
-.unit-card-wrapper a.card-link {
-  text-decoration: none;
-  color: inherit;
-}
-
-.unit-card-wrapper a.card-link::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-
-.unit-card-wrapper a.card-link:focus-visible {
-  outline: none;
-}
-
-.unit-card-wrapper:has(a.card-link:focus-visible) {
-  outline: 3px solid CanvasText;
-  outline-offset: -3px;
-}
-
-.unit-card-wrapper:has(a.card-link:hover) {
+.unit-card-wrapper:hover {
   background-color: var(--surface-subtle);
 }
 
-.unit-card-wrapper a:not(.card-link),
-.unit-card-wrapper button {
+.syllabus-row-planned {
   position: relative;
-  z-index: 1;
+  background-color: var(--surface-page);
+  border-bottom: 1px dashed var(--border-subtle);
+  border-inline-start: 3px dashed var(--border-subtle);
+}
+
+.syllabus-subtoc {
+  border-inline-start: 2px solid var(--subj-accent, var(--border-subtle));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  padding-inline-start: 0.75rem;
 }
 
 /* ==========================================================================

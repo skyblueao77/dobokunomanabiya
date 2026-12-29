@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  MAX_LOCATION_HINT_LENGTH,
   buildPrefilledGitHubIssueUrl,
   maskPii,
+  parseFeedbackQueryPrefill,
   validateFeedbackPayload,
 } from './feedback';
 
@@ -95,5 +97,20 @@ describe('feedback validation, PII masking & GitHub fallback URL', () => {
     expect(enBody).toContain('`/en/unit/mohr-circle`');
     expect(enBody).toContain('`` `sec` ``');
     expect(enBody).toContain('````text\nCheck ```block``` content\n````');
+  });
+
+  it('parses feedback query prefill safely with PII masking and length cap', () => {
+    expect(parseFeedbackQueryPrefill('?feedback=request&topic=%E9%9D%99%E6%B0%B4%E5%8A%9B%E5%AD%A6')).toEqual({
+      category: 'request',
+      topic: '静水力学',
+    });
+    expect(parseFeedbackQueryPrefill('?feedback=unknown&topic=foo')).toBeNull();
+    expect(parseFeedbackQueryPrefill('')).toBeNull();
+    const masked = parseFeedbackQueryPrefill('?feedback=request&topic=user@example.com');
+    expect(masked?.topic).not.toContain('user@example.com');
+    const longTopic = 'a'.repeat(MAX_LOCATION_HINT_LENGTH + 40);
+    expect(parseFeedbackQueryPrefill(`?feedback=request&topic=${longTopic}`)?.topic.length).toBe(
+      MAX_LOCATION_HINT_LENGTH
+    );
   });
 });

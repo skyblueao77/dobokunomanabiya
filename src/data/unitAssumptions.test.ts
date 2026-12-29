@@ -46,7 +46,13 @@ describe('UNIT_ASSUMPTIONS catalog', () => {
           `${meta.id}.${locale}.limitations count`
         ).toBeLessThanOrEqual(5);
 
-        for (const text of [entry.convention, ...entry.assumptions, ...entry.limitations]) {
+        const textsToCheck = [
+          entry.convention,
+          ...entry.assumptions,
+          ...entry.limitations,
+          ...(entry.pitfallTip ? [entry.pitfallTip] : []),
+        ];
+        for (const text of textsToCheck) {
           expect(text.trim().length, `${meta.id}.${locale} non-empty`).toBeGreaterThan(0);
           expect(
             ASCII_PRIME_SYMBOL_RE.test(text),
@@ -71,6 +77,20 @@ describe('UNIT_ASSUMPTIONS catalog', () => {
           }
         }
       }
+    }
+  });
+
+  it('includes bilingual pitfallTip for the 5 key units', () => {
+    const keyIds = [
+      'beam-sfd-bmd',
+      'mohr-circle',
+      'open-channel-flow',
+      'lp-optimization',
+      'structural-energy-influence',
+    ] as const;
+    for (const id of keyIds) {
+      expect(UNIT_ASSUMPTIONS[id].ja.pitfallTip?.trim().length, `${id}.ja.pitfallTip`).toBeGreaterThan(0);
+      expect(UNIT_ASSUMPTIONS[id].en.pitfallTip?.trim().length, `${id}.en.pitfallTip`).toBeGreaterThan(0);
     }
   });
 

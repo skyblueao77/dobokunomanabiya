@@ -1,5 +1,11 @@
-import React, { useId, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Search } from 'lucide-react';
+import React, { useCallback, useId, useMemo, useRef, useState } from 'react';
+import {
+  ArrowRight,
+  BookOpen,
+  ListChecks,
+  Search,
+  SlidersHorizontal,
+} from 'lucide-react';
 import { getPortalHomeUiCatalog } from '../data/seoHomeUiData';
 import {
   LEARNING_UNITS,
@@ -11,15 +17,22 @@ import {
   getUnitSubtitle,
   getUnitTags,
   getUnitTitle,
+  type ConcreteSubjectId,
+  type LearningUnit,
   type SubjectId,
   type UnitId,
 } from '../data/curriculum';
+import {
+  SYLLABUS_ENTRIES,
+  numberSyllabusForSubject,
+  type NumberedSyllabusItem,
+} from '../data/syllabusCatalog';
 import { buildRoutePath, getNextTabIndex, handleSpaLinkClick } from '../utils/router';
 import { useI18n } from '../utils/i18n';
 import { type StudyProgress } from '../utils/storage';
 import { type FeedbackContext } from '../utils/feedback';
 import { PhraseText } from './PhraseText';
-import { PortalUnitCard } from './PortalUnitCard';
+import { PlannedSyllabusRow, PortalUnitCard } from './PortalUnitCard';
 
 type QuickFilterMode = 'all' | 'beginner' | 'incomplete';
 type SortMode = 'catalog' | 'recommended';
@@ -28,7 +41,7 @@ interface PortalHomeProps {
   progress: StudyProgress;
   selectedSubject: SubjectId;
   onSelectSubject: (subject: SubjectId) => void;
-  onOpenUnit: (unitId: UnitId) => void;
+  onOpenUnit: (unitId: UnitId, search?: string) => void;
   onOpenReference?: () => void;
   onOpenFeedback?: (contextOverride?: Partial<FeedbackContext>) => void;
 }
@@ -47,63 +60,128 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
   const [query, setQuery] = useState('');
   const [quickFilter, setQuickFilter] = useState<QuickFilterMode>('all');
   const [sortMode, setSortMode] = useState<SortMode>('catalog');
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
   const tabBaseId = useId();
+  const filterPanelId = useId();
   const tabRefs = useRef<Partial<Record<SubjectId, HTMLButtonElement | null>>>({});
 
-  // Fixed catalog index numbers (01..17) so every unit keeps a stable handbook anchor across filters
-  const unitIndexMap = useMemo(() => {
-    const map = new Map<UnitId, number>();
-    let n = 1;
-    for (const subject of SUBJECTS) {
-      for (const unit of LEARNING_UNITS) {
-        if (unit.subjectId === subject.id) {
-          map.set(unit.id, n++);
-        }
-      }
+  const unitMap = useMemo(() => {
+    const map = new Map<UnitId, LearningUnit>();
+    for (const unit of LEARNING_UNITS) {
+      map.set(unit.id, unit);
     }
     return map;
   }, []);
 
-  const filteredUnits = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    const matched = LEARNING_UNITS.filter((unit) => {
-      const subjectMatch = selectedSubject === 'all' || unit.subjectId === selectedSubject;
-      if (!subjectMatch) return false;
-      if (quickFilter === 'beginner' && unit.level !== '基礎') {
-        return false;
-      }
-      if (quickFilter === 'incomplete' && progress.completedUnits.includes(unit.id)) {
-        return false;
-      }
-      if (!q) return true;
-      const unitTitle = getUnitTitle(unit, locale).toLowerCase();
-      const unitSubtitle = getUnitSubtitle(unit, locale).toLowerCase();
-      const unitTags = getUnitTags(unit, locale);
-      return (
-        unitTitle.includes(q) ||
-        unitSubtitle.includes(q) ||
-        unitTags.some((tag) => tag.toLowerCase().includes(q))
+  const resolvePublishedMeta = useCallback(
+    (unitId: UnitId) => {
+      const unit = unitMap.get(unitId);
+      if (!unit) return undefined;
+      return {
+        title: getUnitTitle(unit, locale),
+        description: getUnitSubtitle(unit, locale),
+      };
+    },
+    [unitMap, locale]
+  );
+
+  // Build dynamically numbered syllabus per subject BEFORE filtering so chapter numbers stay stable
+  const syllabusBySubject = useMemo(() => {
+    const map = new Map<ConcreteSubjectId, NumberedSyllabusItem[]>();
+    for (const subject of SUBJECTS) {
+      map.set(
+        subject.id,
+        numberSyllabusForSubject(SYLLABUS_ENTRIES, subject.id, resolvePublishedMeta, locale)
       );
-    });
-
-    if (sortMode === 'recommended') {
-      return [...matched].sort((a, b) => a.recommendedOrder - b.recommendedOrder);
     }
-    return matched;
-  }, [selectedSubject, query, quickFilter, sortMode, progress.completedUnits, locale]);
+    return map;
+  }, [resolvePublishedMeta, locale]);
 
-  const completionRatio = Math.round(
-    (progress.completedUnits.length / LEARNING_UNITS.length) * 100
+  const normalizedQuery = query.trim().toLowerCase();
+  const isFilteringPublishedOnly =
+    quickFilter !== 'all' || sortMode === 'recommended';
+  const activeAdvancedFilterCount =
+    (quickFilter !== 'all' ? 1 : 0) + (sortMode !== 'catalog' ? 1 : 0);
+
+  const matchesItem = useCallback(
+    (item: NumberedSyllabusItem): boolean => {
+      if (item.isPublished && item.entry.unitId) {
+        const unit = unitMap.get(item.entry.unitId);
+        if (!unit) return false;
+        if (quickFilter === 'beginner' && unit.level !== '基礎') {
+          return false;
+        }
+        if (quickFilter === 'incomplete' && progress.completedUnits.includes(unit.id)) {
+          return false;
+        }
+        if (!normalizedQuery) return true;
+        const unitTags = getUnitTags(unit, locale);
+        return (
+          item.title.toLowerCase().includes(normalizedQuery) ||
+          item.description.toLowerCase().includes(normalizedQuery) ||
+          unitTags.some((tag) => tag.toLowerCase().includes(normalizedQuery)) ||
+          Boolean(
+            item.entry.chapters?.some((ch) =>
+              (isEn ? ch.titleEn : ch.titleJa).toLowerCase().includes(normalizedQuery)
+            )
+          )
+        );
+      }
+
+      // Planned entry: hidden under beginner / incomplete / recommended modes
+      if (isFilteringPublishedOnly) return false;
+      if (!normalizedQuery) return true;
+      return (
+        item.title.toLowerCase().includes(normalizedQuery) ||
+        item.description.toLowerCase().includes(normalizedQuery)
+      );
+    },
+    [
+      unitMap,
+      quickFilter,
+      progress.completedUnits,
+      normalizedQuery,
+      locale,
+      isEn,
+      isFilteringPublishedOnly,
+    ]
   );
-  const totalChapters = useMemo(
-    () => LEARNING_UNITS.reduce((acc, unit) => acc + unit.chapterCount, 0),
-    []
+
+  const visibleSubjects = useMemo(
+    () =>
+      selectedSubject === 'all'
+        ? SUBJECTS
+        : SUBJECTS.filter((s) => s.id === selectedSubject),
+    [selectedSubject]
   );
+
+  // Flattened filtered items (published prioritized before planned when searching)
+  const { filteredPublished, filteredPlanned } = useMemo(() => {
+    const pub: NumberedSyllabusItem[] = [];
+    const plan: NumberedSyllabusItem[] = [];
+    for (const subject of visibleSubjects) {
+      const items = syllabusBySubject.get(subject.id) ?? [];
+      for (const item of items) {
+        if (!matchesItem(item)) continue;
+        if (item.isPublished) {
+          pub.push(item);
+        } else {
+          plan.push(item);
+        }
+      }
+    }
+    if (sortMode === 'recommended') {
+      pub.sort((a, b) => {
+        const ua = a.entry.unitId ? unitMap.get(a.entry.unitId) : undefined;
+        const ub = b.entry.unitId ? unitMap.get(b.entry.unitId) : undefined;
+        return (ua?.recommendedOrder ?? 999) - (ub?.recommendedOrder ?? 999);
+      });
+    }
+    return { filteredPublished: pub, filteredPlanned: plan };
+  }, [visibleSubjects, syllabusBySubject, matchesItem, sortMode, unitMap]);
+
   const totalExercises = useMemo(() => getTotalExerciseProgress(progress), [progress]);
-  const exerciseRatio =
-    totalExercises.total > 0
-      ? Math.round((totalExercises.solved / totalExercises.total) * 100)
-      : 0;
 
   const tabs: { id: SubjectId; label: string }[] = [
     { id: 'all', label: `${t('すべて', 'All')} (${LEARNING_UNITS.length})` },
@@ -134,6 +212,21 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
     tabRefs.current[tabId]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   };
 
+  const handleRequestPriority = useCallback(
+    (title: string) => {
+      if (!onOpenFeedback) return;
+      const requestSearch = `?feedback=request&topic=${encodeURIComponent(title)}`;
+      onOpenFeedback({
+        category: 'request',
+        unitId: null,
+        unitTitle: title,
+        locationHint: title,
+        targetPath: buildRoutePath('home', selectedSubject, requestSearch, locale),
+      });
+    },
+    [onOpenFeedback, selectedSubject, locale]
+  );
+
   const selectedSubjectInfo = selectedSubject === 'all' ? null : getSubjectMeta(selectedSubject);
   const activeSubjectMeta =
     selectedSubject === 'all'
@@ -146,7 +239,6 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
         )[selectedSubject];
 
   const starterUnit = LEARNING_UNITS.find((u) => u.id === 'beam-sfd-bmd') ?? LEARNING_UNITS[0];
-  const mohrUnit = LEARNING_UNITS.find((u) => u.id === 'mohr-circle');
   const hasStudyHistory = Boolean(
     progress.lastVisitedUnit &&
       (progress.completedUnits.length > 0 || totalExercises.solved > 0)
@@ -155,148 +247,110 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
     ? progress.lastVisitedUnit!
     : starterUnit.id;
 
+  const renderSyllabusItem = (item: NumberedSyllabusItem) => {
+    if (item.isPublished && item.entry.unitId) {
+      const unit = unitMap.get(item.entry.unitId);
+      if (!unit) return null;
+      return (
+        <PortalUnitCard
+          key={item.entry.id}
+          unit={unit}
+          title={item.title}
+          description={item.description}
+          chapterNumber={item.chapterNumber}
+          chapters={item.entry.chapters}
+          progress={progress}
+          onOpenUnit={onOpenUnit}
+        />
+      );
+    }
+    return (
+      <PlannedSyllabusRow
+        key={item.entry.id}
+        title={item.title}
+        description={item.description}
+        chapterNumber={item.chapterNumber}
+        subjectId={item.entry.subjectId}
+        onRequestPriority={onOpenFeedback ? handleRequestPriority : undefined}
+      />
+    );
+  };
+
+  const hasSearchOrFilter =
+    normalizedQuery.length > 0 || quickFilter !== 'all' || sortMode !== 'catalog';
+
   return (
-    <div className="space-y-4 sm:space-y-6">
-      {/* Swiss Handbook Masthead + 直結導線 + 進捗台帳 */}
+    <div className="space-y-4 sm:space-y-5">
+      {/* Compact Drafting-Note Hero + 3 Purpose-Driven Entry Links */}
       <section
         data-subject-theme={selectedSubjectInfo?.themeKey}
-        className="app-hero-blueprint border-b border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-3 sm:px-5 sm:py-5 lg:px-6 lg:py-6"
+        className="app-hero-blueprint border-b border-[var(--border-subtle)] bg-[var(--surface-card)] px-3 py-3 sm:px-5 sm:py-4 lg:px-6 lg:py-5"
       >
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_272px] gap-4 lg:gap-6 items-start">
-          <div className="space-y-2 sm:space-y-2.5 min-w-0">
-            <h1
-              id="main-content"
-              tabIndex={-1}
-              className="portal-hero-h1 text-[var(--text-primary)] outline-none"
-            >
-              <PhraseText
-                text={
-                  activeSubjectMeta?.h1 ??
-                  (selectedSubjectInfo
-                    ? isEn
-                      ? `${selectedSubjectInfo.englishName}`
-                      : `${selectedSubjectInfo.name}`
-                    : seoHomeCatalog.home.h1)
-                }
-              />
-            </h1>
-
-            <p className="text-sm sm:text-base app-text-muted leading-relaxed max-w-[48rem] [word-break:auto-phrase] max-md:line-clamp-2">
-              {activeSubjectMeta?.lead ??
+        <div className="space-y-2 sm:space-y-2.5 max-w-[54rem]">
+          <h1
+            id="main-content"
+            tabIndex={-1}
+            className="portal-hero-h1 text-[var(--text-primary)] outline-none"
+          >
+            <PhraseText
+              text={
+                activeSubjectMeta?.h1 ??
                 (selectedSubjectInfo
-                  ? getSubjectDescription(selectedSubjectInfo, locale)
-                  : seoHomeCatalog.home.lead)}
-            </p>
-
-            {/* 符号規約・収録規模（装飾ピルを使わないプレーンテキスト行） */}
-            <p className="text-xs app-text-muted flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono-num">
-              {(!selectedSubjectInfo || selectedSubjectInfo.id === 'soil') && (
-                <span className="whitespace-nowrap">{t('土質力学: 圧縮正 (+)', 'Soil: compression (+)')}</span>
-              )}
-              {(!selectedSubjectInfo || selectedSubjectInfo.id === 'structural') && (
-                <span className="whitespace-nowrap">{t('BMD: 下側引張正', 'BMD: tension-side (+)')}</span>
-              )}
-              {selectedSubjectInfo?.id === 'hydraulics' && (
-                <span className="max-w-full">{t('水理学: g = 9.80665 m/s²・下り勾配正', 'Hydraulics: g = 9.80665 m/s² · downward (+)')}</span>
-              )}
-              {selectedSubjectInfo?.id === 'math-programming' && (
-                <span className="max-w-full">{t('数理計画: 双対性・凸最適化・感度分析', 'Optimization: duality · convexity · sensitivity')}</span>
-              )}
-              <span className="max-w-full">
-                {selectedSubjectInfo
                   ? isEn
-                    ? `${LEARNING_UNITS.filter((u) => u.subjectId === selectedSubjectInfo.id).length} units`
-                    : `${LEARNING_UNITS.filter((u) => u.subjectId === selectedSubjectInfo.id).length} 単元`
-                  : isEn
-                    ? `${LEARNING_UNITS.length} units · ${totalChapters} chapters · ${totalExercises.total} exercises`
-                    : `全 ${LEARNING_UNITS.length} 単元・${totalChapters} 章・演習 ${totalExercises.total} 問`}
-              </span>
-            </p>
+                    ? selectedSubjectInfo.englishName
+                    : selectedSubjectInfo.name
+                  : seoHomeCatalog.home.h1)
+              }
+            />
+          </h1>
 
-            {/* ファーストビュー直結アクション（代表シミュレーターへ直接遷移） */}
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <a
-                href={buildRoutePath(primaryUnitId, 'all', '', locale)}
-                onClick={(e) => handleSpaLinkClick(e, () => onOpenUnit(primaryUnitId))}
-                className="interactive-btn inline-flex items-center gap-1.5 rounded-md bg-[var(--accent-color)] text-white dark:text-[#14171a] border border-[var(--accent-color)] px-3.5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap"
-              >
-                <span>
-                  {hasStudyHistory
-                    ? t('前回の単元を開く', 'Open last unit')
-                    : t('単純梁の SFD・BMD を開く', 'Open beam SFD/BMD')}
-                </span>
-                <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              </a>
-              {mohrUnit && (
-                <a
-                  href={buildRoutePath(mohrUnit.id, 'all', '', locale)}
-                  onClick={(e) => handleSpaLinkClick(e, () => onOpenUnit(mohrUnit.id))}
-                  className="interactive-btn app-surface inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap"
-                >
-                  <span>{t('モールの応力円', "Mohr's circle")}</span>
-                </a>
-              )}
-              <a
-                href={buildRoutePath('reference', 'all', '', locale)}
-                onClick={
-                  onOpenReference
-                    ? (e) => handleSpaLinkClick(e, onOpenReference)
-                    : undefined
-                }
-                className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-color)] hover:underline px-1.5 py-2 whitespace-nowrap"
-              >
-                <span>{t('公式・単位換算', 'Formulas & units')}</span>
-                <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              </a>
-            </div>
-          </div>
+          <p className="text-sm sm:text-base text-[var(--text-muted)] leading-relaxed max-w-[44rem] [word-break:auto-phrase]">
+            {activeSubjectMeta?.lead ??
+              (selectedSubjectInfo
+                ? getSubjectDescription(selectedSubjectInfo, locale)
+                : seoHomeCatalog.home.lead)}
+          </p>
 
-          {/* 進捗台帳（1px 左罫線区切り・tabular-nums） */}
-          <div className="border-t lg:border-t-0 lg:border-s border-[var(--border-subtle)] pt-3 lg:pt-0 lg:ps-5 space-y-2.5 sm:space-y-3">
-            <p className="text-xs font-semibold text-[var(--text-primary)] hidden lg:block">
-              {t('学習進捗', 'Progress')}
-            </p>
-            <div className="grid grid-cols-2 lg:grid-cols-1 gap-3">
-              <div className="space-y-1 min-w-0">
-                <div className="flex items-center justify-between text-xs gap-1.5">
-                  <span className="truncate app-text-muted">
-                    {t('完了単元', 'Units completed')}
-                  </span>
-                  <span className="font-mono-num font-semibold shrink-0 text-[var(--text-primary)]">
-                    {progress.completedUnits.length}/{LEARNING_UNITS.length}
-                    <span className="hidden sm:inline app-text-muted font-normal"> ({completionRatio}%)</span>
-                  </span>
-                </div>
-                <progress
-                  value={progress.completedUnits.length}
-                  max={LEARNING_UNITS.length}
-                  aria-label={t('完了単元の進捗', 'Units completed progress')}
-                  className="w-full h-1.5"
-                />
-              </div>
-              <div className="space-y-1 min-w-0">
-                <div className="flex items-center justify-between text-xs gap-1.5">
-                  <span className="truncate app-text-muted">
-                    {t('解答済み演習', 'Exercises solved')}
-                  </span>
-                  <span className="font-mono-num font-semibold shrink-0 text-[var(--text-primary)]">
-                    {totalExercises.solved}/{totalExercises.total}
-                    <span className="hidden sm:inline app-text-muted font-normal"> ({exerciseRatio}%)</span>
-                  </span>
-                </div>
-                <progress
-                  value={totalExercises.solved}
-                  max={totalExercises.total}
-                  aria-label={t('全演習問題の達成進捗', 'Total exercises solved progress')}
-                  className="w-full h-1.5"
-                />
-              </div>
-            </div>
-          </div>
+          {/* 3 Purpose-Based Entries */}
+          <nav
+            aria-label={t('用途別ショートカット', 'Quick start actions')}
+            className="flex flex-wrap items-center gap-2 pt-1"
+          >
+            <a
+              href={buildRoutePath(primaryUnitId, 'all', '', locale)}
+              onClick={(e) => handleSpaLinkClick(e, () => onOpenUnit(primaryUnitId))}
+              className="interactive-btn inline-flex items-center gap-1.5 rounded-md bg-[var(--accent-color)] text-white dark:text-[#14171a] border border-[var(--accent-color)] px-3.5 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{t('図を動かして検算する', 'Simulate & verify')}</span>
+            </a>
+
+            <a
+              href={buildRoutePath(primaryUnitId, 'all', '?tab=exercise', locale)}
+              onClick={(e) => handleSpaLinkClick(e, () => onOpenUnit(primaryUnitId, '?tab=exercise'))}
+              className="interactive-btn app-surface inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap"
+            >
+              <ListChecks className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{t('演習・間違えた問題を解く', 'Practice exercises')}</span>
+            </a>
+
+            <a
+              href={buildRoutePath('reference', 'all', '', locale)}
+              onClick={
+                onOpenReference
+                  ? (e) => handleSpaLinkClick(e, onOpenReference)
+                  : undefined
+              }
+              className="interactive-btn inline-flex items-center gap-1.5 rounded-md border border-[var(--border-subtle)] bg-[var(--surface-page)] text-[var(--text-primary)] px-3 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap"
+            >
+              <BookOpen className="h-3.5 w-3.5 shrink-0 text-[var(--accent-color)]" aria-hidden="true" />
+              <span>{t('公式・単位をすぐ引く', 'Formulas & units')}</span>
+            </a>
+          </nav>
         </div>
       </section>
 
-      {/* 科目フィルタータブ & 検索・絞り込み */}
+      {/* Subject Tabs + Search + Collapsed Filter Disclosure + Slim Progress */}
       <section className="space-y-2.5 sm:space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 border-b border-[var(--border-subtle)] pb-1.5 sm:pb-2">
           <div role="tablist" aria-label={t('土木科目フィルター', 'Subject filter')} className="tab-scroller">
@@ -323,7 +377,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
             })}
           </div>
 
-          <search aria-label={t('単元検索', 'Search units')} className="relative w-full sm:w-64">
+          <search aria-label={t('単元検索', 'Search units')} className="relative w-full sm:w-64 shrink-0">
             <label htmlFor="unit-search" className="visually-hidden">
               {t('単元・キーワード検索', 'Search units and keywords')}
             </label>
@@ -345,10 +399,78 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
           </search>
         </div>
 
-        {/* 状態トグル・並び順・表示件数 */}
-        <div className="flex flex-col md:flex-row md:flex-wrap md:items-center justify-between gap-1.5 md:gap-2.5">
+        {/* Compact TOC header strip: 1-click advanced filter toggle + slim numeric progress */}
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              aria-expanded={filtersOpen}
+              aria-controls={filterPanelId}
+              onClick={() => setFiltersOpen((prev) => !prev)}
+              className="interactive-btn inline-flex items-center gap-1.5 rounded-md border border-[var(--border-control)] bg-[var(--surface-card)] px-2.5 py-1.5 min-h-[32px] font-semibold cursor-pointer whitespace-nowrap"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 app-text-muted" aria-hidden="true" />
+              <span>
+                {activeAdvancedFilterCount > 0
+                  ? t(`絞り込み (${activeAdvancedFilterCount})`, `Filters (${activeAdvancedFilterCount})`)
+                  : t('絞り込み・並び順', 'Filters & sort')}
+              </span>
+            </button>
+
+            {hasSearchOrFilter && (
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery('');
+                  setQuickFilter('all');
+                  setSortMode('catalog');
+                }}
+                className="text-xs font-semibold text-[var(--accent-color)] hover:underline cursor-pointer py-1 px-1"
+              >
+                {t('リセット', 'Reset')}
+              </button>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono-num app-text-muted">
+            {hasSearchOrFilter && (
+              <span role="status" aria-live="polite">
+                {isEn ? (
+                  <>
+                    Showing <strong className="text-[var(--text-primary)]">{filteredPublished.length}</strong>{' '}
+                    {filteredPublished.length === 1 ? 'unit' : 'units'}
+                  </>
+                ) : (
+                  <>
+                    表示中: <strong className="text-[var(--text-primary)]">{filteredPublished.length}</strong> 件
+                  </>
+                )}
+              </span>
+            )}
+            <span className="whitespace-nowrap">
+              {isEn ? (
+                <>
+                  Done <strong className="text-[var(--text-primary)]">{progress.completedUnits.length}/{LEARNING_UNITS.length}</strong>
+                  {' · '}Ex. <strong className="text-[var(--text-primary)]">{totalExercises.solved}/{totalExercises.total}</strong>
+                </>
+              ) : (
+                <>
+                  完了 <strong className="text-[var(--text-primary)]">{progress.completedUnits.length}/{LEARNING_UNITS.length}</strong>
+                  ・演習 <strong className="text-[var(--text-primary)]">{totalExercises.solved}/{totalExercises.total}</strong>
+                </>
+              )}
+            </span>
+          </div>
+        </div>
+
+        {/* Collapsible secondary filter controls (hidden by default to reduce noise) */}
+        <div
+          id={filterPanelId}
+          hidden={!filtersOpen}
+          className="app-surface-subtle rounded-md px-3 py-2 flex flex-wrap items-center gap-2"
+        >
           <div
-            className="chip-scroller no-scrollbar items-center"
+            className="flex flex-wrap items-center gap-1.5"
             role="group"
             aria-label={t('学習レベル絞り込み', 'Filter by difficulty level')}
           >
@@ -356,7 +478,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
               [
                 { id: 'all', label: t('すべて', 'All') },
                 { id: 'beginner', label: t('基礎単元', 'Fundamentals') },
-                { id: 'incomplete', label: t('未完了', 'Incomplete') },
+                { id: 'incomplete', label: t('未完了のみ', 'Incomplete only') },
               ] as const
             ).map((chip) => {
               const active = quickFilter === chip.id;
@@ -366,54 +488,41 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                   type="button"
                   aria-pressed={active}
                   onClick={() => setQuickFilter(chip.id)}
-                  className={`interactive-btn shrink-0 snap-start rounded-full px-3.5 py-2 md:px-3 md:py-1 min-h-[44px] md:min-h-0 text-xs font-semibold border cursor-pointer whitespace-nowrap ${
+                  className={`interactive-btn rounded-md px-2.5 py-1.5 min-h-[32px] text-xs font-semibold border cursor-pointer whitespace-nowrap ${
                     active
                       ? 'bg-blue-700 text-white border-blue-800 dark:bg-blue-600 dark:border-blue-500'
-                      : 'app-surface-subtle'
+                      : 'app-surface'
                   }`}
                 >
                   {chip.label}
                 </button>
               );
             })}
-
-            <button
-              type="button"
-              aria-pressed={sortMode === 'recommended'}
-              onClick={() =>
-                setSortMode((prev) => (prev === 'catalog' ? 'recommended' : 'catalog'))
-              }
-              className={`interactive-btn shrink-0 snap-start rounded-full px-3.5 py-2 md:px-3 md:py-1 min-h-[44px] md:min-h-0 text-xs font-semibold border cursor-pointer whitespace-nowrap ${
-                sortMode === 'recommended'
-                  ? 'bg-blue-700 text-white border-blue-800 dark:bg-blue-600 dark:border-blue-500'
-                  : 'app-surface'
-              }`}
-            >
-              {sortMode === 'recommended'
-                ? t('並び順: 推奨順', 'Sort: Recommended')
-                : t('並び順: 種別順', 'Sort: By type')}
-            </button>
           </div>
 
-          <p role="status" aria-live="polite" className="text-xs app-text-muted font-mono-num">
-            {isEn ? (
-              <>
-                Showing <span className="font-semibold text-[var(--text-primary)]">{filteredUnits.length}</span>{' '}
-                {filteredUnits.length === 1 ? 'unit' : 'units'}
-                {query.trim() ? ` (query: "${query.trim()}")` : ''}
-              </>
-            ) : (
-              <>
-                表示中: <span className="font-semibold text-[var(--text-primary)]">{filteredUnits.length}</span> 件
-                {query.trim() ? `（「${query.trim()}」）` : ''}
-              </>
-            )}
-          </p>
+          <span aria-hidden="true" className="hidden sm:inline text-[var(--border-control)]">|</span>
+
+          <button
+            type="button"
+            aria-pressed={sortMode === 'recommended'}
+            onClick={() =>
+              setSortMode((prev) => (prev === 'catalog' ? 'recommended' : 'catalog'))
+            }
+            className={`interactive-btn rounded-md px-2.5 py-1.5 min-h-[32px] text-xs font-semibold border cursor-pointer whitespace-nowrap ${
+              sortMode === 'recommended'
+                ? 'bg-blue-700 text-white border-blue-800 dark:bg-blue-600 dark:border-blue-500'
+                : 'app-surface'
+            }`}
+          >
+            {sortMode === 'recommended'
+              ? t('並び順: 推奨順', 'Sort: Recommended')
+              : t('並び順: 目次順', 'Sort: Syllabus order')}
+          </button>
         </div>
 
-        {/* 単元目録（番号アンカー 01〜17 + 1px 罫線インデックス） */}
+        {/* Textbook Syllabus Table of Contents */}
         <div role="tabpanel" aria-labelledby={`${tabBaseId}-tab-${selectedSubject}`}>
-          {filteredUnits.length === 0 ? (
+          {filteredPublished.length === 0 && filteredPlanned.length === 0 ? (
             <div className="app-surface p-8 text-center text-sm app-text-muted space-y-3">
               <p>
                 {t(
@@ -426,168 +535,130 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                 onClick={() => {
                   setQuery('');
                   setQuickFilter('all');
+                  setSortMode('catalog');
                 }}
                 className="interactive-btn app-surface rounded-md px-4 py-2 text-xs font-semibold cursor-pointer"
               >
                 {t('絞り込みを解除', 'Clear filters')}
               </button>
             </div>
-          ) : (() => {
-            const renderRow = (unit: (typeof filteredUnits)[number], fallbackIdx: number) => (
-              <PortalUnitCard
-                key={unit.id}
-                unit={unit}
-                indexNumber={unitIndexMap.get(unit.id) ?? fallbackIdx + 1}
-                progress={progress}
-                isPrimaryAction={unit.id === primaryUnitId}
-                onSelectSubject={onSelectSubject}
-                onOpenUnit={onOpenUnit}
-              />
-            );
+          ) : normalizedQuery.length > 0 ? (
+            /* When searching: always prioritize published units first, then show matching planned items below */
+            <div className="space-y-5">
+              {filteredPublished.length > 0 && (
+                <section aria-labelledby={`${tabBaseId}-search-pub-heading`} className="space-y-2">
+                  <h2
+                    id={`${tabBaseId}-search-pub-heading`}
+                    className="text-base sm:text-lg font-semibold text-[var(--text-primary)] border-t-2 border-[var(--text-primary)] pt-2"
+                  >
+                    {isEn
+                      ? `Published units (${filteredPublished.length})`
+                      : `公開中の単元（${filteredPublished.length} 件）`}
+                  </h2>
+                  <ol role="list" className="unit-grid border-x border-[var(--border-subtle)]">
+                    {filteredPublished.map(renderSyllabusItem)}
+                  </ol>
+                </section>
+              )}
 
-            const formatMinutesRange = (items: readonly (typeof LEARNING_UNITS)[number][]) => {
-              if (items.length === 0) return '';
-              let min = items[0].estimatedMinutes;
-              let max = min;
-              for (const item of items) {
-                if (item.estimatedMinutes < min) min = item.estimatedMinutes;
-                if (item.estimatedMinutes > max) max = item.estimatedMinutes;
-              }
-              if (min === max) {
-                return isEn ? `${min} min` : `${min}分`;
-              }
-              return isEn ? `${min}–${max} min` : `${min}〜${max}分`;
-            };
-            const standaloneRangeLabel = formatMinutesRange(
-              LEARNING_UNITS.filter((u) => u.chapterCount <= 1)
-            );
-            const courseRangeLabel = formatMinutesRange(
-              LEARNING_UNITS.filter((u) => u.chapterCount > 1)
-            );
-
-            const renderTieredGroups = (units: typeof filteredUnits, showSingleHeader: boolean) => {
-              const standalone = units.filter((u) => u.chapterCount <= 1);
-              const courses = units.filter((u) => u.chapterCount > 1);
-              const hasBoth = standalone.length > 0 && courses.length > 0;
-              if (!hasBoth && !showSingleHeader) {
+              {filteredPlanned.length > 0 && (
+                <section aria-labelledby={`${tabBaseId}-search-plan-heading`} className="space-y-2">
+                  <h2
+                    id={`${tabBaseId}-search-plan-heading`}
+                    className="text-sm sm:text-base font-semibold app-text-muted border-t border-dashed border-[var(--border-subtle)] pt-2"
+                  >
+                    {isEn
+                      ? `Planned chapters (${filteredPlanned.length})`
+                      : `準備中の章（${filteredPlanned.length} 件）`}
+                  </h2>
+                  <ol role="list" className="unit-grid border-x border-[var(--border-subtle)]">
+                    {filteredPlanned.map(renderSyllabusItem)}
+                  </ol>
+                </section>
+              )}
+            </div>
+          ) : sortMode === 'recommended' || quickFilter !== 'all' ? (
+            /* Recommended sort or quick filter: show matching published units cleanly */
+            <section aria-labelledby={`${tabBaseId}-filtered-heading`} className="space-y-2">
+              <h2
+                id={`${tabBaseId}-filtered-heading`}
+                className="text-base sm:text-lg font-semibold text-[var(--text-primary)] border-t-2 border-[var(--text-primary)] pt-2"
+              >
+                {sortMode === 'recommended'
+                  ? isEn
+                    ? `Recommended sequence (${filteredPublished.length} units)`
+                    : `推奨順の単元一覧（${filteredPublished.length} 単元）`
+                  : selectedSubjectInfo
+                    ? isEn
+                      ? `${selectedSubjectInfo.englishName} (${filteredPublished.length} units)`
+                      : `${selectedSubjectInfo.name}（${filteredPublished.length} 単元）`
+                    : isEn
+                      ? `Filtered published units (${filteredPublished.length})`
+                      : `絞り込み結果（公開単元 ${filteredPublished.length} 件）`}
+              </h2>
+              <ol role="list" className="unit-grid border-x border-[var(--border-subtle)]">
+                {filteredPublished.map(renderSyllabusItem)}
+              </ol>
+            </section>
+          ) : (
+            /* Default Textbook Syllabus TOC grouped by subject with dynamic numbering */
+            <div className="space-y-6 sm:space-y-8">
+              {visibleSubjects.map((subject, subjectIdx) => {
+                const subjectItems = syllabusBySubject.get(subject.id) ?? [];
+                if (subjectItems.length === 0) return null;
+                const pubCount = subjectItems.filter((i) => i.isPublished).length;
+                const headingId = `${tabBaseId}-subject-heading-${subject.id}`;
+                const subjectHref = buildRoutePath('home', subject.id, '', locale);
                 return (
-                  <div className="unit-grid border-x border-[var(--border-subtle)]">
-                    {units.map(renderRow)}
-                  </div>
-                );
-              }
-              return (
-                <div className="space-y-3">
-                  {standalone.length > 0 && (
-                    <div>
-                      <p className="text-xs font-semibold app-text-muted pb-1.5">
-                        {t(
-                          `単発シミュレーター（${standaloneRangeLabel}）`,
-                          `Standalone simulators (${standaloneRangeLabel})`
-                        )}
-                      </p>
-                      <div className="unit-grid border-x border-[var(--border-subtle)]">
-                        {standalone.map(renderRow)}
-                      </div>
-                    </div>
-                  )}
-                  {courses.length > 0 && (
-                    <div>
-                      <p className="text-xs font-semibold text-[var(--subj-text,var(--text-primary))] pb-1.5">
-                        {t(
-                          `体系コース（複数章・${courseRangeLabel}）`,
-                          `Multi-chapter courses (${courseRangeLabel})`
-                        )}
-                      </p>
-                      <div className="unit-grid border-x border-[var(--border-subtle)]">
-                        {courses.map(renderRow)}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            };
-
-            if (selectedSubject === 'all' && sortMode === 'catalog') {
-              return (
-                <div className="space-y-6 sm:space-y-8">
-                  {SUBJECTS.map((subject, subjectIdx) => {
-                    const groupUnits = filteredUnits.filter((u) => u.subjectId === subject.id);
-                    if (groupUnits.length === 0) return null;
-                    const headingId = `${tabBaseId}-subject-heading-${subject.id}`;
-                    const subjectHref = buildRoutePath('home', subject.id, '', locale);
-                    return (
-                      <section
-                        key={subject.id}
-                        aria-labelledby={headingId}
-                        data-subject-theme={subject.themeKey}
-                        className="space-y-2"
+                  <section
+                    key={subject.id}
+                    aria-labelledby={headingId}
+                    data-subject-theme={subject.themeKey}
+                    className="space-y-2"
+                  >
+                    <div className="flex flex-wrap items-baseline justify-between gap-2 border-t-2 border-[var(--text-primary)] pt-2 pb-1">
+                      <h2
+                        id={headingId}
+                        className="text-base sm:text-xl font-bold inline-flex items-baseline gap-2 text-[var(--text-primary)]"
                       >
-                        <div className="flex flex-wrap items-baseline justify-between gap-2 border-t-2 border-[var(--text-primary)] pt-2 pb-1">
-                          <h2
-                            id={headingId}
-                            className="text-base sm:text-xl font-semibold inline-flex items-baseline gap-2.5 text-[var(--text-primary)]"
-                          >
-                            <span className="font-mono-num text-xs sm:text-sm app-text-muted">
-                              {String(subjectIdx + 1).padStart(2, '0')}
-                            </span>
-                            <span>{getSubjectName(subject, locale)}</span>
-                            <span className="text-xs font-mono-num font-normal app-text-muted">
-                              {isEn ? `${groupUnits.length} units` : `${groupUnits.length} 単元`}
-                            </span>
-                          </h2>
-                          <a
-                            href={subjectHref}
-                            onClick={(e) => handleSpaLinkClick(e, () => onSelectSubject(subject.id))}
-                            className="text-xs font-semibold text-[var(--subj-text,var(--accent-color))] hover:underline inline-flex items-center gap-1 min-h-[44px] sm:min-h-0 -my-2 sm:my-0"
-                          >
-                            <span>
-                              {isEn
-                                ? `${subject.enShortName} overview`
-                                : `${subject.name}の一覧`}
-                            </span>
-                            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                          </a>
-                        </div>
-                        {renderTieredGroups(groupUnits, groupUnits.some((u) => u.chapterCount > 1))}
-                      </section>
-                    );
-                  })}
-                </div>
-              );
-            }
+                        <span aria-hidden="true" className="font-mono-num text-xs sm:text-sm app-text-muted font-semibold">
+                          {String(subjectIdx + 1).padStart(2, '0')}
+                        </span>
+                        <span>{getSubjectName(subject, locale)}</span>
+                        <span className="text-xs font-mono-num font-normal app-text-muted">
+                          {isEn
+                            ? `${pubCount} live / ${subjectItems.length} ch`
+                            : `公開 ${pubCount} / 全 ${subjectItems.length} 章`}
+                        </span>
+                      </h2>
+                      {selectedSubject === 'all' && (
+                        <a
+                          href={subjectHref}
+                          onClick={(e) => handleSpaLinkClick(e, () => onSelectSubject(subject.id))}
+                          className="text-xs font-semibold text-[var(--subj-text,var(--accent-color))] hover:underline inline-flex items-center gap-1 min-h-[32px]"
+                        >
+                          <span>
+                            {isEn
+                              ? `${subject.enShortName} syllabus`
+                              : `${subject.name}の一覧`}
+                          </span>
+                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </a>
+                      )}
+                    </div>
 
-            const sectionHeading =
-              selectedSubjectInfo
-                ? isEn
-                  ? `${selectedSubjectInfo.englishName} (${filteredUnits.length} units)`
-                  : `${selectedSubjectInfo.name}（${filteredUnits.length} 単元）`
-                : isEn
-                  ? `Recommended sequence (${filteredUnits.length} units)`
-                  : `推奨順の単元一覧（${filteredUnits.length} 単元）`;
-
-            return (
-              <section aria-labelledby={`${tabBaseId}-active-grid-heading`} className="space-y-3">
-                <h2
-                  id={`${tabBaseId}-active-grid-heading`}
-                  className="text-lg sm:text-xl font-semibold text-[var(--text-primary)] border-t-2 border-[var(--text-primary)] pt-2"
-                >
-                  {sectionHeading}
-                </h2>
-                {sortMode === 'recommended' ? (
-                  <div className="unit-grid border-x border-[var(--border-subtle)]">
-                    {filteredUnits.map(renderRow)}
-                  </div>
-                ) : (
-                  renderTieredGroups(filteredUnits, true)
-                )}
-              </section>
-            );
-          })()}
+                    <ol role="list" className="unit-grid border-x border-[var(--border-subtle)]">
+                      {subjectItems.map(renderSyllabusItem)}
+                    </ol>
+                  </section>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 
-      {/* 誤り報告・単元リクエスト欄（フラットな罫線構成） */}
+      {/* Report Error / Request Unit Section */}
       {onOpenFeedback && (
         <section
           aria-labelledby="portal-feedback-heading"
@@ -602,8 +673,8 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
             </h2>
             <p className="text-xs sm:text-sm app-text-muted leading-relaxed">
               {t(
-                '数式・符号規約・解説・図表の誤りや、コンクリート工学・測量学・交通工学などの追加希望をログイン不要で送信できます。',
-                'Report formula typos, sign-convention discrepancies, or diagram issues, or request topics such as concrete, surveying, or transportation without logging in.'
+                '数式・符号規約・解説・図表の誤りや、今後追加してほしい単元の希望をログイン不要で送信できます。',
+                'Report formula typos, sign-convention discrepancies, or diagram issues, or request upcoming chapters without logging in.'
               )}
             </p>
           </div>

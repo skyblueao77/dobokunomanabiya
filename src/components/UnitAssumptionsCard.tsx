@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronRight, ShieldAlert, Scale } from 'lucide-react';
+import { ChevronRight, Lightbulb, Scale, ShieldAlert } from 'lucide-react';
 import type { UnitId } from '../data/unitRegistry';
 import type { SubjectThemeKey } from '../data/subjectCatalog';
 import type { UnitAssumptionSpec } from '../data/unitAssumptions';
@@ -103,6 +103,22 @@ export const UnitAssumptionsCard: React.FC<UnitAssumptionsCardProps> = ({
                 {localized.convention}
               </span>
             </div>
+
+            {localized.pitfallTip && (
+              <div
+                data-pitfall-tip={unitId}
+                className="rounded-md border border-[var(--border-subtle)] border-l-4 border-l-[var(--diagram-amber)] bg-[var(--surface-page)] px-3 py-2 text-xs sm:text-[13px] leading-relaxed"
+              >
+                <p className="font-bold text-[var(--text-primary)] inline-flex items-center gap-1.5 mr-2">
+                  <Lightbulb
+                    className="h-3.5 w-3.5 shrink-0 text-[var(--diagram-amber)]"
+                    aria-hidden="true"
+                  />
+                  <span>{t('つまずきポイント', 'Watch out for')}</span>
+                </p>
+                <span className="app-text-muted">{localized.pitfallTip}</span>
+              </div>
+            )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
               <div className="app-surface-subtle rounded-lg p-2.5 sm:p-3 space-y-1.5 min-w-0">

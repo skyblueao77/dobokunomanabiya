@@ -53,12 +53,12 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await expect(structuralTab).toHaveAttribute('aria-selected', 'true');
     await expect(page).toHaveURL(/\/subject\/structural$/);
 
-    // Search filters visible cards
+    // Search filters visible published units and slim progress readout stays visible
     await page.getByRole('tab', { name: /すべて/ }).click();
+    await expect(page.getByText(/完了.*0\/18.*演習.*0\/246/)).toBeVisible();
     const search = page.getByLabel('単元・キーワード検索');
     await search.fill('ランキン');
     await expect(page.getByText('表示中: 1 件')).toBeVisible();
-    await expect(page.getByText(/解答済み演習/)).toBeVisible();
   });
 
   test('language switcher preserves route and query params while sharing study progress', async ({
@@ -861,5 +861,77 @@ test.describe('Core routes & interactive simulators E2E', () => {
         overflow.innerWidth
       );
     }
+  });
+
+  test('Phase 3: textbook syllabus TOC, 3 hero shortcuts, collapsed filters, priority request prefill, sub-TOC links, and pitfall tips', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/', { waitUntil: 'load' });
+    await waitForPageReady(page);
+
+    // 1. 3 purpose-based hero shortcuts + slim progress readout
+    await expect(page.getByRole('link', { name: '図を動かして検算する' })).toBeVisible();
+    await expect(page.getByRole('link', { name: '演習・間違えた問題を解く' })).toBeVisible();
+    await expect(page.getByRole('link', { name: '公式・単位をすぐ引く' })).toBeVisible();
+    await expect(page.getByText(/完了.*0\/18.*演習.*0\/246/)).toBeVisible();
+
+    // 2. Advanced filters collapsed by default, open in 1 click
+    const filterToggle = page.getByRole('button', { name: '絞り込み・並び順' });
+    await expect(filterToggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.getByRole('button', { name: '未完了のみ' })).toBeHidden();
+    await filterToggle.click();
+    await expect(filterToggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.getByRole('button', { name: '未完了のみ' })).toBeVisible();
+    await page.getByRole('button', { name: '未完了のみ' }).click();
+    await expect(page.locator('[data-syllabus-status="planned"]')).toHaveCount(0);
+    await expect(page.locator('[data-syllabus-status="published"]')).toHaveCount(18);
+    await page.getByRole('button', { name: 'リセット' }).click();
+
+    // 3. Published vs planned counts match 4-subject syllabus (18 + 15 = 33)
+    await expect(page.locator('[data-syllabus-status="published"]')).toHaveCount(18);
+    await expect(page.locator('[data-syllabus-status="planned"]')).toHaveCount(15);
+
+    // 4. Direct search prioritizes published over planned
+    const search = page.getByLabel('単元・キーワード検索');
+    await search.fill('座屈');
+    await expect(page.getByText('表示中: 0 件')).toBeVisible();
+    await expect(page.locator('[data-syllabus-status="planned"]').first()).toContainText('柱の座屈と安定解析');
+    await search.fill('');
+
+    // 5. Planned row "優先リクエスト" opens FeedbackDialog prefilled with topic
+    await page.getByRole('link', { name: /優先リクエスト：断面諸量と梁の応力/ }).click();
+    const dialog = page.locator('dialog[open]');
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('radio', { name: /使いやすさ改善・単元リクエスト/ })).toBeChecked();
+    await expect(dialog.getByLabel(/該当箇所/)).toHaveValue('断面諸量と梁の応力');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+
+    // 6. Direct URL query prefill opens FeedbackDialog prefilled
+    await page.goto('/?feedback=request&topic=%E9%9D%99%E6%B0%B4%E5%8A%9B%E5%AD%A6', { waitUntil: 'load' });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByLabel(/該当箇所/)).toHaveValue('静水力学');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+
+    // 7. Published row "演習" goes straight to Exercise tab; "図で試す" goes to Simulator tab
+    await page.getByRole('link', { name: /演習 0\/8（単純梁の SFD・BMD 解析）/ }).click();
+    await expect(page).toHaveURL(/\/unit\/beam-sfd-bmd\?tab=exercise$/);
+    await expect(page.getByRole('tab', { name: /^演習 \(/ })).toHaveAttribute('aria-selected', 'true');
+
+    // 8. Pitfall tip visible in Notes & assumptions tab (JA & EN)
+    await openUnitTab(page, 'notes');
+    await expect(page.locator('[data-pitfall-tip="beam-sfd-bmd"]')).toBeVisible();
+    await page.goto('/en/unit/mohr-circle?tab=notes', { waitUntil: 'load' });
+    await waitForPageReady(page, '/en/unit/mohr-circle');
+    await expect(page.locator('[data-pitfall-tip="mohr-circle"]')).toContainText('compression as positive');
+
+    // 9. Sub-TOC chapter link jumps straight to ?ch=N
+    await page.goto('/', { waitUntil: 'load' });
+    await waitForPageReady(page);
+    await page.getByRole('link', { name: /Excel 有限要素法/ }).click();
+    await expect(page).toHaveURL(/\/unit\/finite-element-method\?ch=2$/);
+    await expect(page.getByRole('tab', { name: /2\. Excel 有限要素法/ })).toHaveAttribute('aria-selected', 'true');
   });
 });

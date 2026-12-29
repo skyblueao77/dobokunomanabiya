@@ -45,7 +45,10 @@ import {
   type AppRoute,
 } from './utils/router';
 import { LocaleProvider, type Locale } from './utils/i18n';
-import type { FeedbackContext } from './utils/feedback';
+import {
+  parseFeedbackQueryPrefill,
+  type FeedbackContext,
+} from './utils/feedback';
 import { PortalHeader } from './components/PortalHeader';
 import { PortalHome } from './components/PortalHome';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -140,6 +143,7 @@ export function App({ initialLocation }: AppProps = {}) {
   const themePref = themeOverride ?? storedTheme;
   const hasRedirectedLegacyHashRef = useRef(false);
   const hasMountedSeoRef = useRef(false);
+  const hasAppliedFeedbackPrefillRef = useRef(false);
   const mainRef = useRef<HTMLElement | null>(null);
   const pendingFocusRef = useRef(false);
 
@@ -433,6 +437,27 @@ export function App({ initialLocation }: AppProps = {}) {
     setFeedbackOpen(true);
   };
 
+  useEffect(() => {
+    if (hasAppliedFeedbackPrefillRef.current || typeof window === 'undefined') return;
+    if (route !== 'home') return;
+    const prefill = parseFeedbackQueryPrefill(window.location.search);
+    if (!prefill) return;
+    hasAppliedFeedbackPrefillRef.current = true;
+    const currentPath = `${window.location.pathname}${window.location.search}`;
+    const cleanedPath = buildRoutePath('home', selectedSubject, '', locale);
+    replaceHistoryUrl(cleanedPath);
+    Promise.resolve().then(() => {
+      openFeedback({
+        category: prefill.category,
+        targetPath: currentPath,
+        unitId: null,
+        unitTitle: prefill.topic || undefined,
+        locationHint: prefill.topic,
+      });
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [route, selectedSubject, locale]);
+
   const isEn = locale === 'en';
 
   return (
@@ -516,7 +541,7 @@ export function App({ initialLocation }: AppProps = {}) {
                   progress={progress}
                   selectedSubject={selectedSubject}
                   onSelectSubject={handleSelectSubjectOnHome}
-                  onOpenUnit={(id) => navigate(id)}
+                  onOpenUnit={(id, search) => navigate(id, undefined, search)}
                   onOpenReference={() => navigate('reference')}
                   onOpenFeedback={(override) => openFeedback(override)}
                 />
