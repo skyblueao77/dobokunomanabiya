@@ -25,11 +25,10 @@ test.describe('WCAG 2.2 AA automated accessibility audit (axe-core)', () => {
 
       await page.evaluate(() => {
         window.localStorage.setItem('color-scheme', 'dark');
-        const meta = document.querySelector('meta[name="color-scheme"]');
-        if (meta) meta.setAttribute('content', 'dark');
       });
+      await page.reload({ waitUntil: 'load' });
       await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute('content', 'dark');
-      await waitForLayout(page);
+      await waitForPageReady(page, route);
 
       const darkResults = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
       expect(darkResults.violations, `${route} (dark)`).toEqual([]);
@@ -41,7 +40,7 @@ test.describe('WCAG 2.2 AA automated accessibility audit (axe-core)', () => {
   }) => {
     await page.goto('/', { waitUntil: 'load' });
     await waitForPageReady(page);
-    await page.getByRole('button', { name: '誤りを報告', exact: true }).click();
+    await page.getByRole('button', { name: '誤り報告', exact: true }).click();
     await expect(page.locator('dialog[open]')).toBeVisible();
 
     const jaResults = await new AxeBuilder({ page })
@@ -91,19 +90,16 @@ test.describe('WCAG 2.2 AA automated accessibility audit (axe-core)', () => {
 
       await page.evaluate(() => {
         window.localStorage.setItem('color-scheme', 'dark');
-        const meta = document.querySelector('meta[name="color-scheme"]');
-        if (meta) meta.setAttribute('content', 'dark');
       });
+      await page.reload({ waitUntil: 'load' });
       await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute('content', 'dark');
-      await waitForLayout(page);
+      await waitForPageReady(page, route);
 
       const darkResults = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
       expect(darkResults.violations, `${route} (dark)`).toEqual([]);
 
       await page.evaluate(() => {
         window.localStorage.setItem('color-scheme', 'light');
-        const meta = document.querySelector('meta[name="color-scheme"]');
-        if (meta) meta.setAttribute('content', 'light');
       });
     }
   });

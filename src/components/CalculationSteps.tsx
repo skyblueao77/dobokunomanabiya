@@ -27,7 +27,7 @@ export const CalculationSteps: React.FC<CalculationStepsProps> = ({ inputs, resu
     <section className="@container app-surface rounded-xl shadow-sm overflow-hidden">
       <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex items-center justify-between">
         <h2 className="text-sm font-semibold">
-          {t('途中式・検算パネル（リアルタイム計算）', 'Step-by-Step Calculation & Verification')}
+          {t('途中計算', 'Step-by-step calculation')}
         </h2>
         <span className="text-xs app-text-muted">
           {isEff ? t('有効応力基準', 'Effective Stress') : t('全応力基準', 'Total Stress')}

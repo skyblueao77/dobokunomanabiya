@@ -226,7 +226,7 @@ export const PipeCh1Reynolds: React.FC<StandardChapterProps> = ({
             </div>
             <details className="border-t border-[var(--border-subtle)] px-4 py-2 text-xs group">
               <summary className="diagram-summary flex items-center justify-between cursor-pointer font-semibold app-text-muted py-1 list-none">
-                <span>{t('せん断応力の比較サマリー（支援技術・検算用）', 'Shear Stress Summary (Screen Reader & Verification)')}</span>
+                <span>{t('せん断応力の数値一覧', 'Shear stress table')}</span>
                 <ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
               </summary>
               <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 pb-1 font-mono-num">

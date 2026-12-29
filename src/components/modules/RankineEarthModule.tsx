@@ -578,10 +578,7 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
             <details className="app-surface rounded-xl px-4 py-2 text-xs group">
               <summary className="diagram-summary flex items-center justify-between cursor-pointer font-semibold app-text-muted py-1 list-none">
                 <span>
-                  {t(
-                    '図解の数値サマリー（スクリーンリーダー・検算用）',
-                    'Numerical Summary (Screen Reader & Verification)'
-                  )}
+                  {t('数値一覧', 'Numerical summary')}
                 </span>
                 <ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
               </summary>

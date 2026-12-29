@@ -6,8 +6,8 @@
     <!-- Opt into native OS text scaling while preserving relative rem/em units -->
     <meta name="text-scale" content="scale" />
     <!-- MANDATORY: Declare support for both light and dark themes -->
-    <meta name="color-scheme" content="light dark" />
-    <script id="theme-init">try{var t=localStorage.getItem('color-scheme');if(t==='light'||t==='dark'){var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=t}}catch{}</script>
+    <meta name="color-scheme" content="light" />
+    <script id="theme-init">try{var t=localStorage.getItem('color-scheme');if(t==='light'||t==='dark'||t==='system'){var m=document.querySelector('meta[name="color-scheme"]');if(m)m.content=t==='system'?'light dark':t}}catch{}</script>
     <title>土木の学び舎｜土木工学・数理計画インタラクティブ学習ポータル</title>
     <meta
       name="description"
@@ -27,7 +27,7 @@
       hreflang="x-default"
       href="https://dobokunomanabiya.skyblueao77.workers.dev/"
     />
-    <meta name="theme-color" content="#1b4d7a" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#f5f4f0" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#14171a" media="(prefers-color-scheme: dark)" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ja_JP" />

@@ -267,6 +267,44 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await expect(page.getByText('演習達成: 0 / 8')).toBeVisible();
   });
 
+  test('defaults to light drafting-note theme even under OS dark preference, persists dark toggle on reload, removes header badge, and slims notice bar', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      colorScheme: 'dark',
+      viewport: { width: 1280, height: 800 },
+    });
+    const page = await context.newPage();
+    try {
+      await page.goto('/', { waitUntil: 'load' });
+      await waitForPageReady(page);
+
+      // First visit (empty localStorage) must default to light even if OS prefers dark
+      await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute('content', 'light');
+      expect(await page.evaluate(() => window.localStorage.getItem('color-scheme'))).toBeNull();
+
+      // Header must not display the removed 学習補助 badge
+      await expect(page.locator('header .app-notice-badge')).toHaveCount(0);
+
+      // Notice bar must stay on a single slim line (~32px) on desktop with working links
+      const noticeBox = await page.locator('aside.app-notice-banner').boundingBox();
+      expect(noticeBox).not.toBeNull();
+      expect(noticeBox!.height).toBeLessThanOrEqual(40);
+      await expect(page.locator('aside.app-notice-banner').getByRole('button', { name: '誤り報告' })).toBeVisible();
+
+      // Switch to dark theme and confirm reload restores it
+      await page.getByRole('button', { name: '表示設定を開く' }).click();
+      await page.getByText('ダークモード').click();
+      await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute('content', 'dark');
+      await page.reload({ waitUntil: 'load' });
+      await waitForPageReady(page);
+      await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute('content', 'dark');
+      expect(await page.evaluate(() => window.localStorage.getItem('color-scheme'))).toBe('dark');
+    } finally {
+      await context.close();
+    }
+  });
+
   test('SoilStrainShearCourseModule supports chapter navigation, interactive toggles, and auto-graded exercises', async ({
     page,
   }) => {

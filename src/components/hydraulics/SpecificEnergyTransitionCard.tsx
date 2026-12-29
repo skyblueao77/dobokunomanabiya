@@ -286,7 +286,7 @@ export const SpecificEnergyTransitionCard: React.FC<Props> = ({
             </svg>
             <details className="app-surface-subtle rounded-lg px-3 py-2 text-xs group">
               <summary className="diagram-summary flex items-center justify-between cursor-pointer font-semibold app-text-muted list-none">
-                <span>{t('チョーキング判定の詳細（検算用）', 'Choking Check Details')}</span>
+                <span>{t('チョーキング判定', 'Choking check')}</span>
                 <ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
               </summary>
               <div className="pt-2 font-mono-num space-y-1">

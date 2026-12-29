@@ -192,7 +192,7 @@ export const CompoundCh1Uniform: React.FC<StandardChapterProps> = ({
             </div>
             <details className="border-t border-[var(--border-subtle)] px-4 py-2 text-xs group">
               <summary className="diagram-summary flex items-center justify-between cursor-pointer font-semibold app-text-muted py-1 list-none">
-                <span>{t('領域別水理諸元テーブル（支援技術・検算用）', 'Sub-Section Table (Screen Reader & Verification)')}</span>
+                <span>{t('領域別水理諸元', 'Sub-section table')}</span>
                 <ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
               </summary>
               <div className="overflow-x-auto pt-2">

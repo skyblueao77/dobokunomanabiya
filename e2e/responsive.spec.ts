@@ -128,7 +128,7 @@ test.describe('Responsive layout verification across mobile and desktop', () => 
     await page.locator('summary.wip-summary').click();
     const expandedWipBox = await page.locator('aside.app-notice-banner').boundingBox();
     expect(expandedWipBox!.height).toBeGreaterThan(wipBox!.height + 40);
-    await expect(page.locator('aside.app-notice-banner').getByRole('button', { name: '誤りを報告' })).toBeVisible();
+    await expect(page.locator('aside.app-notice-banner').getByRole('button', { name: '誤り報告' })).toBeVisible();
     await page.locator('summary.wip-summary').click();
 
     // 3. First unit card starts within the 812px first view

@@ -162,7 +162,7 @@ const PortalSettingsPanel: React.FC<PortalSettingsPanelProps> = ({
       </div>
       <fieldset className="space-y-2">
         <legend className="text-xs app-text-muted mb-1">
-          {t('配色モード（OS設定と連動 / 手動固定）', 'Color theme (OS sync or fixed)')}
+          {t('配色モード', 'Color theme')}
         </legend>
         {(
           [
@@ -232,7 +232,7 @@ const PortalSettingsPanel: React.FC<PortalSettingsPanelProps> = ({
 
       <div className="border-t border-[var(--border-subtle)] pt-3 space-y-2">
         <p className="text-xs font-bold">
-          {t('学習進捗データの管理（端末内保存）', 'Study Progress (Saved Locally)')}
+          {t('学習進捗の管理', 'Study progress')}
         </p>
         <div className="grid grid-cols-2 gap-2">
           <button

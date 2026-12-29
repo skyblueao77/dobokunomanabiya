@@ -611,10 +611,7 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
       <section className="app-surface rounded-xl shadow-sm overflow-hidden">
         <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex items-center justify-between gap-2">
           <h2 className="text-sm font-semibold">
-            {t(
-              '途中式・検算パネル（比エネルギーと運動量保存）',
-              'Step-by-Step Verification (Specific Energy & Momentum)'
-            )}
+            {t('途中計算', 'Step-by-step calculation')}
           </h2>
           <span className="text-xs app-text-muted">
             <MathText text="$g = 9.80665$ m/s²" />
@@ -695,10 +692,7 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
 
       <ChapterExercisePanel
         chapterTitle={t('比エネルギー曲線・限界水深・跳水', 'Specific Energy Curve & Hydraulic Jump')}
-        heading={t(
-          '比エネルギー・跳水のオリジナル演習（自動採点・シミュレーター検算対応）',
-          'Specific Energy & Hydraulic Jump Practice Problems (Auto-Graded)'
-        )}
+        heading={t('演習問題', 'Practice problems')}
         progressLabel={t('この単元の演習達成', 'Exercises')}
         exercises={exercises}
         parametricTemplates={parametricTemplates}

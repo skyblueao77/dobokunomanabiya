@@ -213,7 +213,7 @@ export const ConsolidationCh1Mechanism: React.FC<StandardChapterProps> = ({
 
           {/* Synced Tv slider */}
           <SliderInput
-            label={t('時間係数（連動）', 'Time Factor (synced)')}
+            label={t('時間係数', 'Time factor')}
             symbol="Tv"
             symbolTex="T_v"
             unit="-"
@@ -353,7 +353,7 @@ export const ConsolidationCh1Mechanism: React.FC<StandardChapterProps> = ({
             <details className="border-t border-[var(--border-subtle)] px-4 py-2 text-xs group">
               <summary className="diagram-summary flex items-center justify-between cursor-pointer font-semibold app-text-muted py-1 list-none">
                 <span>
-                  {t('深さ別の数値テーブル（検算・支援技術用）', 'Depth-by-Depth Table (Verification & Screen Reader)')}
+                  {t('深さ別の数値一覧', 'Depth-by-depth table')}
                 </span>
                 <ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
               </summary>

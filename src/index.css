@@ -18,130 +18,134 @@
   --color-blue-300: #bdd6ee;
   --color-blue-400: #93b8d9;
   --color-blue-500: #4678a3;
-  --color-blue-600: #245d8f;
-  --color-blue-700: #1b4d7a;
-  --color-blue-800: #143b5e;
-  --color-blue-900: #0f2c47;
-  --color-blue-950: #0a1f33;
+  --color-blue-600: #255a8a;
+  --color-blue-700: #1e4b75;
+  --color-blue-800: #153858;
+  --color-blue-900: #0f2942;
+  --color-blue-950: #0a1c2e;
 
   /* Muted steel-indigo (replaces loud Tailwind indigo/purple feel) */
-  --color-indigo-50: #f0f1f6;
-  --color-indigo-100: #e0e3ed;
-  --color-indigo-200: #c3c8da;
-  --color-indigo-300: #a8adc9;
-  --color-indigo-400: #878db0;
-  --color-indigo-500: #63698d;
-  --color-indigo-600: #4e5375;
-  --color-indigo-700: #3d4261;
-  --color-indigo-800: #2e334d;
-  --color-indigo-900: #23273b;
-  --color-indigo-950: #181b29;
+  --color-indigo-50: #f1eff5;
+  --color-indigo-100: #e2dfeb;
+  --color-indigo-200: #c6c1d6;
+  --color-indigo-300: #b1a6cc;
+  --color-indigo-400: #8e83ad;
+  --color-indigo-500: #6a5f8a;
+  --color-indigo-600: #5a4f7a;
+  --color-indigo-700: #4f416e;
+  --color-indigo-800: #3d3257;
+  --color-indigo-900: #2d2442;
+  --color-indigo-950: #1e182e;
 
-  /* Muted engineering handbook semantic accents (all 700 shades >= 6:1 on #ebedf0) */
-  --color-amber-300: #dfc08d;
-  --color-amber-400: #d1aa70;
-  --color-amber-700: #7a4f1b;
-  --color-amber-800: #5c3a12;
+  /* Muted drafting-ink semantic accents (all 700 shades >= 6.5:1 on light surfaces) */
+  --color-amber-300: #e1c393;
+  --color-amber-400: #d4ae76;
+  --color-amber-700: #7c4d1f;
+  --color-amber-800: #5e3915;
   --color-emerald-300: #93cbb0;
   --color-emerald-400: #74b898;
-  --color-emerald-700: #1d6346;
-  --color-emerald-800: #164b35;
-  --color-teal-300: #8cc9c2;
-  --color-teal-400: #6ab5ad;
-  --color-teal-700: #1a5c5c;
+  --color-emerald-700: #1d6044;
+  --color-emerald-800: #164a34;
+  --color-teal-300: #8fcbc4;
+  --color-teal-400: #6fb8b0;
+  --color-teal-700: #175c5b;
   --color-red-300: #e6a1a1;
   --color-red-400: #e08282;
-  --color-red-700: #992626;
+  --color-red-700: #9b2a2a;
 }
 
-/* Synchronize Tailwind v4 dark:* utilities with manual meta[name="color-scheme"] override and OS preference */
+/* Synchronize Tailwind v4 dark:* utilities with manual meta[name="color-scheme"] override and explicit system mode */
 @custom-variant dark {
   &:where(:root:has(> head > meta[name="color-scheme"][content="dark"]) *) {
     @slot;
   }
   @media (prefers-color-scheme: dark) {
-    &:where(:root:not(:has(> head > meta[name="color-scheme"][content="light"])) *) {
+    &:where(:root:has(> head > meta[name="color-scheme"][content="light dark"]) *) {
       @slot;
     }
   }
 }
 
 /* ==========================================================================
-   Swiss Skeleton x Civil Engineering Handbook Tokens (Light & Dark, AA+)
+   Drafting-Note x Civil Engineering Handbook Tokens (Light Default & Dark, AA+)
    ========================================================================== */
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
-  /* Paper, concrete, and steel neutrals (no pure #000 / #fff halation) */
-  --surface-page-light: #f4f5f6;
+  /* Drafting paper, calm card white, and sumi-ink neutrals (no pure #000 / #fff halation) */
+  --surface-page-light: #f5f4f0;
   --surface-page-dark: #14171a;
-  --surface-card-light: #fcfcfd;
+  --surface-card-light: #fdfdfc;
   --surface-card-dark: #1b1f23;
-  --surface-subtle-light: #ebedf0;
+  --surface-subtle-light: #eceae4;
   --surface-subtle-dark: #23282e;
 
-  --text-primary-light: #16191e;
+  --page-grid-line-light: rgb(30 75 117 / 0.045);
+  --page-grid-line-dark: transparent;
+
+  --text-primary-light: #1c1e21;
   --text-primary-dark: #e5e8ec;
-  --text-muted-light: #4a525c;
+  --text-muted-light: #4d535b;
   --text-muted-dark: #9ea7b2;
 
-  --border-subtle-light: #c8ced6;
+  --border-subtle-light: #d0d3d8;
   --border-subtle-dark: #333a42;
-  --border-control-light: #5e6875;
+  --border-control-light: #636b75;
   --border-control-dark: #88929e;
 
-  /* Single domain accent: Prussian blueprint drafting blue (desaturated ~25% in dark mode) */
-  --brand-accent-light: #1b4d7a;
-  --brand-accent-dark: #7fa8cc;
-  --brand-accent-hover-light: #143b5e;
-  --brand-accent-hover-dark: #9abbd7;
+  /* Primary drafting-ink accent: desaturated Prussian blue */
+  --brand-accent-light: #1e4b75;
+  --brand-accent-dark: #85add1;
+  --brand-accent-hover-light: #153858;
+  --brand-accent-hover-dark: #9fbfdb;
 
   /* Discipline tokens */
   --radius-panel: 2px;
   --radius-control: 3px;
   --measure-prose: 42rem;
 
-  /* Technical callout / WIP notice (muted drafting note, no loud orange banner) */
-  --notice-bg-light: #f2f1ed;
-  --notice-bg-dark: #1e2124;
-  --notice-border-light: #6e6a61;
-  --notice-border-dark: #7d8590;
-  --notice-text-light: #22201c;
-  --notice-text-dark: #dce0e5;
-  --notice-accent-light: #444038;
-  --notice-accent-dark: #c8ced6;
+  /* Slim neutral notice strip (calm drafting footnote, no badge/double-border noise) */
+  --notice-bg-light: #efeee9;
+  --notice-bg-dark: #1c2024;
+  --notice-border-light: #d4d3cc;
+  --notice-border-dark: #30363e;
+  --notice-text-light: #34383e;
+  --notice-text-dark: #cfd4da;
+  --notice-accent-light: #1e4b75;
+  --notice-accent-dark: #9abbd7;
 
-  /* Theme-aware SVG & chart tokens (WCAG AA >= 4.5:1 text, >= 3:1 graphics, desaturated in dark mode) */
-  --diagram-blue-light: #1b4d7a;
-  --diagram-blue-dark: #7fa8cc;
-  --diagram-blue-fill-light: rgb(27 77 122 / 0.12);
-  --diagram-blue-fill-dark: rgb(127 168 204 / 0.18);
+  /* Theme-aware SVG & chart tokens (WCAG AA >= 4.5:1 text, >= 3:1 graphics, drafting ink tones) */
+  --diagram-blue-light: #1e4b75;
+  --diagram-blue-dark: #85add1;
+  --diagram-blue-fill-light: rgb(30 75 117 / 0.12);
+  --diagram-blue-fill-dark: rgb(133 173 209 / 0.18);
   --diagram-indigo-light: #3d4261;
   --diagram-indigo-dark: #a3a9cc;
-  --diagram-teal-light: #1a5c5c;
-  --diagram-teal-dark: #6ab5ad;
-  --diagram-teal-fill-light: rgb(26 92 92 / 0.14);
-  --diagram-teal-fill-dark: rgb(106 181 173 / 0.18);
-  --diagram-amber-light: #8a5614;
+  --diagram-teal-light: #175c5b;
+  --diagram-teal-dark: #6fb8b0;
+  --diagram-teal-fill-light: rgb(23 92 91 / 0.14);
+  --diagram-teal-fill-dark: rgb(111 184 176 / 0.18);
+  --diagram-amber-light: #7f4f16;
   --diagram-amber-dark: #d9b06c;
-  --diagram-red-light: #a62b2b;
+  --diagram-red-light: #9b2a2a;
   --diagram-red-dark: #e08282;
-  --diagram-red-fill-light: rgb(166 43 43 / 0.10);
+  --diagram-red-fill-light: rgb(155 42 42 / 0.10);
   --diagram-red-fill-dark: rgb(224 130 130 / 0.16);
-  --diagram-emerald-light: #1d6346;
+  --diagram-emerald-light: #1d6044;
   --diagram-emerald-dark: #6eb893;
-  --diagram-violet-light: #4e416e;
-  --diagram-violet-dark: #afa0cc;
-  --diagram-sky-light: #185a7d;
+  --diagram-violet-light: #4f416e;
+  --diagram-violet-dark: #b1a6cc;
+  --diagram-sky-light: #18587a;
   --diagram-sky-dark: #74b0d1;
-  --diagram-muted-light: #4a525c;
+  --diagram-muted-light: #4d535b;
   --diagram-muted-dark: #9ea7b2;
-  --diagram-halo-light: #fcfcfd;
+  --diagram-halo-light: #fdfdfc;
   --diagram-halo-dark: #1b1f23;
 
   --surface-page: var(--surface-page-light);
   --surface-card: var(--surface-card-light);
   --surface-subtle: var(--surface-subtle-light);
+  --page-grid-line: var(--page-grid-line-light);
   --text-primary: var(--text-primary-light);
   --text-muted: var(--text-muted-light);
   --border-subtle: var(--border-subtle-light);
@@ -168,11 +172,14 @@
   --diagram-halo: var(--diagram-halo-light);
 
   --target-size: 24px;
-  --scrollbar-track: #dfe3e8;
-  --scrollbar-thumb: #687380;
+  --scrollbar-track: #e6e4de;
+  --scrollbar-thumb: #68707a;
 
   &:has(> head > meta[name="color-scheme"][content="dark"]) {
     color-scheme: dark;
+  }
+  &:has(> head > meta[name="color-scheme"][content="light dark"]) {
+    color-scheme: light dark;
   }
   &:has(> head > meta[name="color-scheme"][content="light"]) {
     color-scheme: light;
@@ -180,10 +187,11 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:has(> head > meta[name="color-scheme"][content="light dark"]) {
     --surface-page: var(--surface-page-dark);
     --surface-card: var(--surface-card-dark);
     --surface-subtle: var(--surface-subtle-dark);
+    --page-grid-line: var(--page-grid-line-dark);
     --text-primary: var(--text-primary-dark);
     --text-muted: var(--text-muted-dark);
     --border-subtle: var(--border-subtle-dark);
@@ -217,6 +225,7 @@
     --surface-page: light-dark(var(--surface-page-light), var(--surface-page-dark));
     --surface-card: light-dark(var(--surface-card-light), var(--surface-card-dark));
     --surface-subtle: light-dark(var(--surface-subtle-light), var(--surface-subtle-dark));
+    --page-grid-line: light-dark(var(--page-grid-line-light), var(--page-grid-line-dark));
     --text-primary: light-dark(var(--text-primary-light), var(--text-primary-dark));
     --text-muted: light-dark(var(--text-muted-light), var(--text-muted-dark));
     --border-subtle: light-dark(var(--border-subtle-light), var(--border-subtle-dark));
@@ -240,8 +249,8 @@
     --diagram-sky: light-dark(var(--diagram-sky-light), var(--diagram-sky-dark));
     --diagram-muted: light-dark(var(--diagram-muted-light), var(--diagram-muted-dark));
     --diagram-halo: light-dark(var(--diagram-halo-light), var(--diagram-halo-dark));
-    --scrollbar-track: light-dark(#dfe3e8, #23282e);
-    --scrollbar-thumb: light-dark(#687380, #88929e);
+    --scrollbar-track: light-dark(#e6e4de, #23282e);
+    --scrollbar-thumb: light-dark(#68707a, #88929e);
   }
 }
 
@@ -251,6 +260,7 @@
   --surface-page: var(--surface-page-dark);
   --surface-card: var(--surface-card-dark);
   --surface-subtle: var(--surface-subtle-dark);
+  --page-grid-line: var(--page-grid-line-dark);
   --text-primary: var(--text-primary-dark);
   --text-muted: var(--text-muted-dark);
   --border-subtle: var(--border-subtle-dark);
@@ -283,6 +293,7 @@
   --surface-page: var(--surface-page-light);
   --surface-card: var(--surface-card-light);
   --surface-subtle: var(--surface-subtle-light);
+  --page-grid-line: var(--page-grid-line-light);
   --text-primary: var(--text-primary-light);
   --text-muted: var(--text-muted-light);
   --border-subtle: var(--border-subtle-light);
@@ -306,8 +317,8 @@
   --diagram-sky: var(--diagram-sky-light);
   --diagram-muted: var(--diagram-muted-light);
   --diagram-halo: var(--diagram-halo-light);
-  --scrollbar-track: #dfe3e8;
-  --scrollbar-thumb: #687380;
+  --scrollbar-track: #e6e4de;
+  --scrollbar-thumb: #68707a;
 }
 
 @media (pointer: coarse), (max-width: 48rem) {
@@ -326,6 +337,10 @@
 
   body {
     background-color: var(--surface-page);
+    background-image:
+      linear-gradient(to right, var(--page-grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--page-grid-line) 1px, transparent 1px);
+    background-size: 24px 24px;
     color: var(--text-primary);
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "BIZ UDPGothic", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
     font-size: 1rem;
@@ -1102,38 +1117,38 @@
 }
 
 [data-subject-theme="structural"] {
-  --subj-accent: #1b4d7a;
-  --subj-text: #1b4d7a;
+  --subj-accent: #1e4b75;
+  --subj-text: #1e4b75;
   --subj-bg-soft: #eef2f6;
-  --subj-border: #9cb2c7;
+  --subj-border: #a4b6c9;
 }
 
 [data-subject-theme="hydraulics"] {
-  --subj-accent: #1a5c5c;
-  --subj-text: #185454;
-  --subj-bg-soft: #edf3f3;
-  --subj-border: #96b8b8;
+  --subj-accent: #175c5b;
+  --subj-text: #165554;
+  --subj-bg-soft: #edf3f2;
+  --subj-border: #9bbab9;
 }
 
 [data-subject-theme="soil"] {
-  --subj-accent: #7a4f1b;
-  --subj-text: #6e4516;
-  --subj-bg-soft: #f5f2ec;
-  --subj-border: #c9b597;
+  --subj-accent: #7c4d1f;
+  --subj-text: #70441a;
+  --subj-bg-soft: #f5f1ea;
+  --subj-border: #cbb79c;
 }
 
 [data-subject-theme="math-programming"] {
-  --subj-accent: #4e416e;
+  --subj-accent: #4f416e;
   --subj-text: #453963;
   --subj-bg-soft: #f1eff5;
-  --subj-border: #b3acc7;
+  --subj-border: #b6afc9;
 }
 
 [data-subject-theme="emerald"] {
-  --subj-accent: #1d6346;
-  --subj-text: #1a593f;
+  --subj-accent: #1d6044;
+  --subj-text: #1a563d;
   --subj-bg-soft: #edf3f0;
-  --subj-border: #98baa9;
+  --subj-border: #9bbba9;
 }
 
 [data-subject-theme="rose"] {
@@ -1144,8 +1159,8 @@
 }
 
 [data-subject-theme="cyan"] {
-  --subj-accent: #185a7d;
-  --subj-text: #155170;
+  --subj-accent: #18587a;
+  --subj-text: #154f6e;
   --subj-bg-soft: #edf2f5;
   --subj-border: #97b6c7;
 }
@@ -1153,54 +1168,54 @@
 [data-subject-theme="slate"] {
   --subj-accent: #3d4550;
   --subj-text: #353d47;
-  --subj-bg-soft: #ebedf0;
-  --subj-border: #a3abb5;
+  --subj-bg-soft: #eceae4;
+  --subj-border: #a8aeb7;
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) [data-subject-theme="structural"] {
-    --subj-accent: #7fa8cc;
-    --subj-text: #99bcd9;
-    --subj-bg-soft: rgb(127 168 204 / 0.12);
-    --subj-border: rgb(127 168 204 / 0.38);
+  :root:has(> head > meta[name="color-scheme"][content="light dark"]) [data-subject-theme="structural"] {
+    --subj-accent: #85add1;
+    --subj-text: #9fbfdb;
+    --subj-bg-soft: rgb(133 173 209 / 0.12);
+    --subj-border: rgb(133 173 209 / 0.38);
   }
-  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) [data-subject-theme="hydraulics"] {
-    --subj-accent: #6ab5ad;
-    --subj-text: #8cc9c2;
-    --subj-bg-soft: rgb(106 181 173 / 0.12);
-    --subj-border: rgb(106 181 173 / 0.38);
+  :root:has(> head > meta[name="color-scheme"][content="light dark"]) [data-subject-theme="hydraulics"] {
+    --subj-accent: #6fb8b0;
+    --subj-text: #8fcbc4;
+    --subj-bg-soft: rgb(111 184 176 / 0.12);
+    --subj-border: rgb(111 184 176 / 0.38);
   }
-  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) [data-subject-theme="soil"] {
-    --subj-accent: #d1aa70;
-    --subj-text: #dfc08d;
-    --subj-bg-soft: rgb(209 170 112 / 0.13);
-    --subj-border: rgb(209 170 112 / 0.38);
+  :root:has(> head > meta[name="color-scheme"][content="light dark"]) [data-subject-theme="soil"] {
+    --subj-accent: #d4ae76;
+    --subj-text: #e1c393;
+    --subj-bg-soft: rgb(212 174 118 / 0.13);
+    --subj-border: rgb(212 174 118 / 0.38);
   }
-  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) [data-subject-theme="math-programming"] {
-    --subj-accent: #aba0c9;
-    --subj-text: #c2b8db;
-    --subj-bg-soft: rgb(171 160 201 / 0.13);
-    --subj-border: rgb(171 160 201 / 0.38);
+  :root:has(> head > meta[name="color-scheme"][content="light dark"]) [data-subject-theme="math-programming"] {
+    --subj-accent: #b1a6cc;
+    --subj-text: #c7bede;
+    --subj-bg-soft: rgb(177 166 204 / 0.13);
+    --subj-border: rgb(177 166 204 / 0.38);
   }
-  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) [data-subject-theme="emerald"] {
+  :root:has(> head > meta[name="color-scheme"][content="light dark"]) [data-subject-theme="emerald"] {
     --subj-accent: #74b898;
     --subj-text: #93cbb0;
     --subj-bg-soft: rgb(116 184 152 / 0.12);
     --subj-border: rgb(116 184 152 / 0.38);
   }
-  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) [data-subject-theme="rose"] {
+  :root:has(> head > meta[name="color-scheme"][content="light dark"]) [data-subject-theme="rose"] {
     --subj-accent: #cf8c9a;
     --subj-text: #dfabb6;
     --subj-bg-soft: rgb(207 140 154 / 0.12);
     --subj-border: rgb(207 140 154 / 0.38);
   }
-  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) [data-subject-theme="cyan"] {
+  :root:has(> head > meta[name="color-scheme"][content="light dark"]) [data-subject-theme="cyan"] {
     --subj-accent: #74b0d1;
     --subj-text: #94c3de;
     --subj-bg-soft: rgb(116 176 209 / 0.12);
     --subj-border: rgb(116 176 209 / 0.38);
   }
-  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) [data-subject-theme="slate"] {
+  :root:has(> head > meta[name="color-scheme"][content="light dark"]) [data-subject-theme="slate"] {
     --subj-accent: #9ea7b2;
     --subj-text: #bcc3cc;
     --subj-bg-soft: rgb(158 167 178 / 0.12);
@@ -1209,28 +1224,28 @@
 }
 
 :root:has(> head > meta[name="color-scheme"][content="dark"]) [data-subject-theme="structural"] {
-  --subj-accent: #7fa8cc;
-  --subj-text: #99bcd9;
-  --subj-bg-soft: rgb(127 168 204 / 0.12);
-  --subj-border: rgb(127 168 204 / 0.38);
+  --subj-accent: #85add1;
+  --subj-text: #9fbfdb;
+  --subj-bg-soft: rgb(133 173 209 / 0.12);
+  --subj-border: rgb(133 173 209 / 0.38);
 }
 :root:has(> head > meta[name="color-scheme"][content="dark"]) [data-subject-theme="hydraulics"] {
-  --subj-accent: #6ab5ad;
-  --subj-text: #8cc9c2;
-  --subj-bg-soft: rgb(106 181 173 / 0.12);
-  --subj-border: rgb(106 181 173 / 0.38);
+  --subj-accent: #6fb8b0;
+  --subj-text: #8fcbc4;
+  --subj-bg-soft: rgb(111 184 176 / 0.12);
+  --subj-border: rgb(111 184 176 / 0.38);
 }
 :root:has(> head > meta[name="color-scheme"][content="dark"]) [data-subject-theme="soil"] {
-  --subj-accent: #d1aa70;
-  --subj-text: #dfc08d;
-  --subj-bg-soft: rgb(209 170 112 / 0.13);
-  --subj-border: rgb(209 170 112 / 0.38);
+  --subj-accent: #d4ae76;
+  --subj-text: #e1c393;
+  --subj-bg-soft: rgb(212 174 118 / 0.13);
+  --subj-border: rgb(212 174 118 / 0.38);
 }
 :root:has(> head > meta[name="color-scheme"][content="dark"]) [data-subject-theme="math-programming"] {
-  --subj-accent: #aba0c9;
-  --subj-text: #c2b8db;
-  --subj-bg-soft: rgb(171 160 201 / 0.13);
-  --subj-border: rgb(171 160 201 / 0.38);
+  --subj-accent: #b1a6cc;
+  --subj-text: #c7bede;
+  --subj-bg-soft: rgb(177 166 204 / 0.13);
+  --subj-border: rgb(177 166 204 / 0.38);
 }
 :root:has(> head > meta[name="color-scheme"][content="dark"]) [data-subject-theme="emerald"] {
   --subj-accent: #74b898;
@@ -1280,17 +1295,16 @@
   overscroll-behavior: contain;
 }
 
-/* WIP / accuracy notice tokens */
+/* Slim neutral study-aid notice strip */
 .app-notice-banner {
   background-color: var(--notice-bg);
   color: var(--notice-text);
   border: 1px solid var(--notice-border);
-  border-inline-start-width: 4px;
 }
 
 .app-notice-badge {
   background-color: var(--notice-bg);
-  color: var(--notice-accent);
+  color: var(--notice-text);
   border: 1px solid var(--notice-border);
 }
 
@@ -1335,6 +1349,9 @@
   }
   .app-notice-accent {
     color: Highlight;
+  }
+  body {
+    background-image: none;
   }
   .unit-card-wrapper,
   .app-hero-blueprint,
@@ -1737,7 +1754,7 @@ dialog::backdrop {
   }
 
   @media (prefers-color-scheme: dark) {
-    :root:not(:has(> head > meta[name="color-scheme"][content="light"])) :is(.table-scroll-region, .math-scroll-region, .matrix-table-scroll) {
+    :root:has(> head > meta[name="color-scheme"][content="light dark"]) :is(.table-scroll-region, .math-scroll-region, .matrix-table-scroll) {
       --scrollbar-thumb: #ffffff;
       --scrollbar-track: #000000;
     }
@@ -1869,6 +1886,7 @@ dialog::backdrop {
 
   body {
     background: #ffffff !important;
+    background-image: none !important;
     color: #0f172a !important;
     font-size: 11pt;
   }
