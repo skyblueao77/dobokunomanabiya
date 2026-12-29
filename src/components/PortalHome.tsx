@@ -197,12 +197,12 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                 <span className="whitespace-nowrap">{t('BMD: 下側引張正', 'BMD: tension-side (+)')}</span>
               )}
               {selectedSubjectInfo?.id === 'hydraulics' && (
-                <span className="whitespace-nowrap">{t('水理学: g = 9.80665 m/s²・下り勾配正', 'Hydraulics: g = 9.80665 m/s² · downward (+)')}</span>
+                <span className="max-w-full">{t('水理学: g = 9.80665 m/s²・下り勾配正', 'Hydraulics: g = 9.80665 m/s² · downward (+)')}</span>
               )}
               {selectedSubjectInfo?.id === 'math-programming' && (
-                <span className="whitespace-nowrap">{t('数理計画: 双対性・凸最適化・感度分析', 'Optimization: duality · convexity · sensitivity')}</span>
+                <span className="max-w-full">{t('数理計画: 双対性・凸最適化・感度分析', 'Optimization: duality · convexity · sensitivity')}</span>
               )}
-              <span className="whitespace-nowrap">
+              <span className="max-w-full">
                 {selectedSubjectInfo
                   ? isEn
                     ? `${LEARNING_UNITS.filter((u) => u.subjectId === selectedSubjectInfo.id).length} units`
