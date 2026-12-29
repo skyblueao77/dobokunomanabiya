@@ -17,6 +17,14 @@
   ! Cache-Control
   Cache-Control: no-cache, no-store, must-revalidate
 
+/registerSW.js
+  ! Cache-Control
+  Cache-Control: public, max-age=3600
+
+/manifest.webmanifest
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+
 /robots.txt
   ! Content-Type
   Content-Type: text/plain; charset=utf-8

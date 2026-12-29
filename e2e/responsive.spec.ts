@@ -229,4 +229,91 @@ test.describe('Responsive layout verification across mobile and desktop', () => 
     });
     expect(tableOverflow).toBeLessThanOrEqual(2);
   });
+
+  test('top pages (/ and /en) maintain CLS < 0.01 across desktop and mobile viewports', async ({
+    browser,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', 'layout-shift PerformanceObserver is Chromium-only');
+
+    const cases = [
+      { path: '/', width: 1350, height: 940, isMobile: false },
+      { path: '/', width: 1280, height: 720, isMobile: false },
+      { path: '/', width: 1024, height: 768, isMobile: false },
+      { path: '/', width: 992, height: 800, isMobile: false },
+      { path: '/', width: 991, height: 800, isMobile: false },
+      { path: '/', width: 412, height: 823, isMobile: true },
+      { path: '/en', width: 1350, height: 940, isMobile: false },
+      { path: '/en', width: 1280, height: 720, isMobile: false },
+      { path: '/en', width: 992, height: 800, isMobile: false },
+      { path: '/en', width: 412, height: 823, isMobile: true },
+    ] as const;
+
+    for (const c of cases) {
+      const ctx = await browser.newContext({
+        baseURL: 'http://127.0.0.1:4173',
+        viewport: { width: c.width, height: c.height },
+        isMobile: c.isMobile,
+        hasTouch: c.isMobile,
+        serviceWorkers: 'block',
+      });
+      try {
+        const page = await ctx.newPage();
+        await page.route('https://static.cloudflareinsights.com/**', async (route) => {
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/javascript; charset=utf-8',
+            body: 'export {};\n',
+          });
+        });
+        await page.route('https://cloudflareinsights.com/**', async (route) => {
+          await route.fulfill({ status: 204, body: '' });
+        });
+        await page.addInitScript(() => {
+          const w = window as unknown as {
+            __clsValue: number;
+            __clsEntries: Array<{ value: number; startTime: number }>;
+          };
+          w.__clsValue = 0;
+          w.__clsEntries = [];
+          const observer = new PerformanceObserver((list) => {
+            for (const entry of list.getEntries()) {
+              const ls = entry as PerformanceEntry & { value?: number; hadRecentInput?: boolean };
+              if (!ls.hadRecentInput && typeof ls.value === 'number') {
+                w.__clsValue += ls.value;
+                w.__clsEntries.push({ value: ls.value, startTime: ls.startTime });
+              }
+            }
+          });
+          observer.observe({ type: 'layout-shift', buffered: true });
+        });
+
+        await page.goto(c.path, { waitUntil: 'load' });
+        await waitForPageReady(page, c.path);
+        // Allow post-hydration layout/effects (e.g. header matchMedia sync) to settle
+        await page.evaluate(
+          () =>
+            new Promise<void>((resolve) =>
+              requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+            )
+        );
+        await page.waitForTimeout(250);
+
+        const result = await page.evaluate(() => {
+          const w = window as unknown as {
+            __clsValue: number;
+            __clsEntries: Array<{ value: number; startTime: number }>;
+          };
+          return { cls: w.__clsValue, entries: w.__clsEntries };
+        });
+
+        expect(
+          result.cls,
+          `CLS regression on ${c.path} at ${c.width}x${c.height}: ${result.cls.toFixed(6)} (${JSON.stringify(result.entries)})`
+        ).toBeLessThan(0.01);
+      } finally {
+        await ctx.close();
+      }
+    }
+  });
 });
