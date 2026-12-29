@@ -5,6 +5,8 @@ import {
   MAX_FEEDBACK_MESSAGE_LENGTH,
   MAX_LOCATION_HINT_LENGTH,
   MIN_FEEDBACK_MESSAGE_LENGTH,
+  formatFencedCodeBlock,
+  formatInlineCode,
   maskPii,
   validateFeedbackPayload,
 } from './feedbackCore.js';
@@ -141,16 +143,18 @@ export function buildPrefilledGitHubIssueUrl(
   if (locale === 'en') {
     const titleTarget = input.unitTitle ? `[${input.unitTitle}] ` : '[Portal] ';
     const title = `${titleTarget}${catLabel}`;
+    const maskedHint = maskPii(input.locationHint?.trim() ?? '');
+    const maskedMsg = maskPii(input.message.trim()) || '(Please describe details here)';
     const bodyLines = [
       '## Category',
       `- ${catLabel}`,
       '',
       '## Page & Context',
-      `- Target Path: \`${input.targetPath || '/en'}\``,
-      ...(input.locationHint?.trim() ? [`- Section: ${maskPii(input.locationHint.trim())}`] : []),
+      `- Target Path: ${formatInlineCode(input.targetPath || '/en', '/en')}`,
+      ...(maskedHint ? [`- Section: ${formatInlineCode(maskedHint, '(none)')}`] : []),
       '',
       '## Details',
-      maskPii(input.message.trim()) || '(Please describe details here)',
+      formatFencedCodeBlock(maskedMsg),
     ];
     const params = new URLSearchParams({
       title,
@@ -161,16 +165,18 @@ export function buildPrefilledGitHubIssueUrl(
 
   const titleTarget = input.unitTitle ? `【${input.unitTitle}】` : '【サイト全体】';
   const title = `${titleTarget}${catLabel}`;
+  const maskedHint = maskPii(input.locationHint?.trim() ?? '');
+  const maskedMsg = maskPii(input.message.trim()) || '（詳細をここにご記入ください）';
   const bodyLines = [
     `## 報告種別`,
     `- ${catLabel}`,
     '',
     `## 対象ページ・再現条件`,
-    `- 対象パス: \`${input.targetPath || '/'}\``,
-    ...(input.locationHint?.trim() ? [`- 該当箇所: ${maskPii(input.locationHint.trim())}`] : []),
+    `- 対象パス: ${formatInlineCode(input.targetPath || '/', '/')}`,
+    ...(maskedHint ? [`- 該当箇所: ${formatInlineCode(maskedHint)}`] : []),
     '',
     `## 詳細内容`,
-    maskPii(input.message.trim()) || '（詳細をここにご記入ください）',
+    formatFencedCodeBlock(maskedMsg),
   ];
 
   const params = new URLSearchParams({

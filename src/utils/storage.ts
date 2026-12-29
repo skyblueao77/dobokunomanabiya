@@ -55,10 +55,14 @@ export function notifyProgressSync(): void {
   }
 }
 
+const MAX_SANITIZED_ARRAY_LENGTH = 1000;
+
 function sanitizeStringArray(val: unknown): string[] {
   if (!Array.isArray(val)) return [];
   const unique = new Set<string>();
-  for (const item of val) {
+  const limit = Math.min(val.length, MAX_SANITIZED_ARRAY_LENGTH);
+  for (let i = 0; i < limit; i += 1) {
+    const item = val[i];
     if (typeof item === 'string' && item.trim().length > 0 && item.length <= 64) {
       unique.add(item.trim());
     }
@@ -69,7 +73,9 @@ function sanitizeStringArray(val: unknown): string[] {
 function sanitizeNumberArray(val: unknown): number[] {
   if (!Array.isArray(val)) return [];
   const unique = new Set<number>();
-  for (const item of val) {
+  const limit = Math.min(val.length, MAX_SANITIZED_ARRAY_LENGTH);
+  for (let i = 0; i < limit; i += 1) {
+    const item = val[i];
     if (typeof item === 'number' && Number.isInteger(item) && item >= 0 && item <= 10_000) {
       unique.add(item);
     }

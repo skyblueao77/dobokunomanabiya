@@ -80,7 +80,7 @@
       "learningObjectives": [
         "Understand diagrams and step-by-step derivations under Japanese civil engineering conventions (compression-positive soil stress, tension-side BMD)",
         "Build geometric intuition for physical sensitivity and optimization via interactive parameter sliders",
-        "Reinforce mastery with original auto-graded exercises and worked steps (always cross-check with textbooks)"
+        "Verify calculations with original auto-graded exercises and worked steps (cross-check with textbooks)"
       ]
     }
   },
@@ -148,7 +148,7 @@
         }
       ],
       "learningObjectives": [
-        "Master SFD and tension-side positive BMD sign conventions",
+        "Apply SFD and tension-side positive BMD sign conventions",
         "Apply rigid/elastic virtual work, Maxwell-Betti reciprocity, influence lines, and Castigliano's theorems",
         "Trace direct stiffness matrix assembly through Excel MINVERSE/MMULT FEM sheets and 2D CST plane elasticity"
       ]
@@ -279,13 +279,14 @@
     },
     "math-programming": {
       "path": "/en/subject/math-programming",
-      "name": "Mathematical Programming",
-      "englishName": "Mathematical Programming",
-      "title": "Mathematical Programming | Doboku no Manabiya",
-      "description": "Master Linear Programming (graphical, simplex, duality, sensitivity, transportation) and Nonlinear Programming (Hessian, Envelope, Newton) in {{SUBJECT_UNITS:math-programming}} units.",
-      "h1": "Mathematical Programming | Interactive Learning Units",
-      "lead": "Master Linear Programming (5 chapters, 25 exercises) and Nonlinear Programming (3 chapters, 15 exercises) through structured Understand, Imagine, and Exercise workflows.",
+      "name": "Optimization",
+      "englishName": "Optimization",
+      "title": "Optimization | Doboku no Manabiya",
+      "description": "Study Linear Programming (graphical, simplex, duality, sensitivity, transportation) and Nonlinear Programming (Hessian, Envelope, Newton) in {{SUBJECT_UNITS:math-programming}} units.",
+      "h1": "Optimization | Interactive Learning Units",
+      "lead": "Work through Linear Programming (5 chapters, 25 exercises) and Nonlinear Programming (3 chapters, 15 exercises) with step-by-step derivations, plots, and exercises.",
       "keywords": [
+        "Optimization",
         "Mathematical Programming",
         "Linear Programming",
         "Simplex Method",
@@ -327,7 +328,7 @@
   "portalFaqs": [
     {
       "question": "What is Doboku no Manabiya?",
-      "answer": "Doboku no Manabiya is a free, browser-based interactive learning portal aligned with Japanese university and KOSEN civil engineering curricula (Soil Mechanics, Structural Mechanics, Hydraulics, and Mathematical Programming). It is an educational study aid undergoing ongoing verification; always verify concepts and answers against official textbooks and standards."
+      "answer": "Doboku no Manabiya is a free, browser-based interactive learning portal aligned with Japanese university and KOSEN civil engineering curricula (Soil Mechanics, Structural Mechanics, Hydraulics, and Optimization). It is an educational study aid undergoing ongoing verification; always verify concepts and answers against official textbooks and standards."
     },
     {
       "question": "Do I need an account or app installation?",
@@ -335,15 +336,15 @@
     },
     {
       "question": "Which subjects and units are included?",
-      "answer": "The portal covers {{SUBJECT_COUNT}} subjects and {{UNIT_COUNT}} units plus a formula cheat sheet & unit converter: Structural Mechanics (Simple Beam SFD/BMD, Cantilever Beam SFD/BMD & Deflection, Virtual Work / Energy Methods & Influence Lines, Matrix Structural Analysis, Finite Element Method), Hydraulics (Fluid Equations & Laminar Flow, Turbulence & Pipe Friction Loss, Uniform Open-Channel Flow / Manning's Formula, Compound Channels & Equivalent Roughness, Specific Energy & Hydraulic Jump, Gradually Varied Flow), Soil Mechanics (Ground Continuum Stress & Deformation, Strain Definitions & Direct/Triaxial Shear, Mohr's Circle, Rankine Earth Pressure), and Mathematical Programming (Linear Programming, Nonlinear Programming)."
+      "answer": "The portal covers {{SUBJECT_COUNT}} subjects and {{UNIT_COUNT}} units plus a formula cheat sheet & unit converter: Structural Mechanics (Simple Beam SFD/BMD, Cantilever Beam SFD/BMD & Deflection, Virtual Work / Energy Methods & Influence Lines, Matrix Structural Analysis, Finite Element Method), Hydraulics (Fluid Equations & Laminar Flow, Turbulence & Pipe Friction Loss, Uniform Open-Channel Flow / Manning's Formula, Compound Channels & Equivalent Roughness, Specific Energy & Hydraulic Jump, Gradually Varied Flow), Soil Mechanics (Ground Continuum Stress & Deformation, Strain Definitions & Direct/Triaxial Shear, Mohr's Circle, Rankine Earth Pressure), and Optimization (Linear Programming, Nonlinear Programming)."
     },
     {
       "question": "Which sign conventions are used in Soil Mechanics and Structural Mechanics?",
       "answer": "Following standard Japanese civil engineering textbooks, Soil Mechanics uses compression positive (+) and tension negative (−), while Structural Mechanics draws Bending Moment Diagrams (BMD) on the tension side (positive downward). Because mechanical engineering often uses tension positive, sign conventions are explicitly noted on each unit and on the Reference page."
     },
     {
-      "question": "What optimization methods are covered in Mathematical Programming?",
-      "answer": "Linear Programming covers formulation & graphical solving, Gauss–Jordan pivoting, simplex tableaus (including two-phase), duality & complementarity, sensitivity analysis, and transportation/assignment problems (25 exercises). Nonlinear Programming covers 1st/2nd-order optimality & Hessian tests, strict convexity & Envelope Theorem sensitivity, and multivariate Newton's method (15 exercises)."
+      "question": "What optimization methods are covered in Optimization?",
+      "answer": "Linear Programming covers formulation & graphical solving, Gauss–Jordan pivoting, simplex tableaus (including two-phase), duality & complementarity, sensitivity analysis, and transportation/assignment problems (25 exercises). Nonlinear Programming covers 1st/2nd-order optimality & Hessian tests, strict convexity & envelope theorem sensitivity, and multivariate Newton's method (15 exercises)."
     },
     {
       "question": "Can I use simulation results for real engineering design or construction decisions?",

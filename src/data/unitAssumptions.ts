@@ -15,7 +15,7 @@ export interface UnitAssumptionSpec {
 }
 
 /**
- * Bilingual basic assumptions & limitations for all 17 units.
+ * Bilingual basic assumptions & limitations for all 18 units.
  * Loaded dynamically by UnitAssumptionsCard so this catalog stays out of
  * initial entry JS, SW precache, and CourseModuleShell chunks.
  *
@@ -127,6 +127,32 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
       limitations: [
         'Depth-varying stiffness, layered profiles, and plastic stress redistribution are not captured.',
         'Time-dependent consolidation settlement, dissipation, and finite-strain effects are excluded.',
+      ],
+    },
+  },
+  'soil-consolidation': {
+    ja: {
+      convention: '圧縮正（＋）・一次元排水',
+      assumptions: [
+        '均質な完全飽和粘土層が鉛直方向のみに圧縮・排水し、土粒子と間隙水は非圧縮とみなす。',
+        '排水はダルシー則に従い、透水係数 k・体積圧縮係数 mv・圧密係数 cv は圧密中一定とする。',
+        '上載荷重は瞬時かつ一様に載荷され、有効応力増分 Δσ′ = u0 − u に従って沈下が進行する。',
+      ],
+      limitations: [
+        '二次圧密（クリープ）および過圧密・正規圧密をまたぐ段階的履歴（e–log p′ 折れ線）の厳密評価は対象外。',
+        '水平排水を伴う2次元・3次元圧密やバーチカルドレーン、大変形に伴う層厚変化・自重変化は無視する。',
+      ],
+    },
+    en: {
+      convention: 'Compression (+) / 1D Drainage',
+      assumptions: [
+        'Homogeneous, fully saturated clay compresses and drains solely vertically with incompressible solids and pore water.',
+        'Flow obeys Darcy law with constant hydraulic conductivity k, volume compressibility mv, and consolidation coefficient cv.',
+        'Load is applied instantaneously and uniformly, transferring excess pore pressure into effective stress (Δσ′ = u0 − u).',
+      ],
+      limitations: [
+        'Secondary compression (creep) and detailed transitions across preconsolidation stress are excluded.',
+        '2D/3D lateral drainage, vertical drains, finite-strain thickness reduction, and self-weight variations are omitted.',
       ],
     },
   },

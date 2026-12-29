@@ -65,7 +65,7 @@ test.describe('Responsive layout verification across mobile and desktop', () => 
     expect(enRefTheadDisplay).toBe('none');
   });
 
-  test('desktop (1280px): 3-column unit grid, inline nav, and sticky simulator controls (JA & EN)', async ({
+  test('desktop (1280px): Swiss index ledger, inline nav, and sticky simulator controls (JA & EN)', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -75,12 +75,16 @@ test.describe('Responsive layout verification across mobile and desktop', () => 
     // Menu button hidden on wide desktop
     await expect(page.getByRole('button', { name: 'メニュー' })).toBeHidden();
 
-    // 3-column unit grid at xl (1280px)
-    const gridCols = await page
+    // Swiss 1px-ruled index ledger on wide desktop (18 sequential rows)
+    const ledgerMetrics = await page
       .locator('[role="tabpanel"] .unit-grid')
       .first()
-      .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length);
-    expect(gridCols).toBe(3);
+      .evaluate((el) => {
+        const style = getComputedStyle(el);
+        return { display: style.display, flexDirection: style.flexDirection };
+      });
+    expect(ledgerMetrics.display).toBe('flex');
+    expect(ledgerMetrics.flexDirection).toBe('column');
 
     // Table headers visible on desktop (/reference)
     await page.goto('/reference', { waitUntil: 'load' });
@@ -132,14 +136,14 @@ test.describe('Responsive layout verification across mobile and desktop', () => 
     expect(firstCardBox).not.toBeNull();
     expect(firstCardBox!.y).toBeLessThan(812);
 
-    // 4. All 17 unit cards achieve >= 30% height reduction vs 377px baseline (avg <= 265px)
+    // 4. All 18 unit cards achieve >= 30% height reduction vs 377px baseline (avg <= 265px)
     const cardStats = await page.evaluate(() => {
       const cards = Array.from(document.querySelectorAll('.unit-card-wrapper'));
       const heights = cards.map((c) => c.getBoundingClientRect().height);
       const avg = heights.reduce((a, b) => a + b, 0) / heights.length;
       return { count: cards.length, avg, max: Math.max(...heights) };
     });
-    expect(cardStats.count).toBe(17);
+    expect(cardStats.count).toBe(18);
     expect(cardStats.avg).toBeLessThanOrEqual(265);
 
     // 5. Mobile header controls & category tabs meet 44px touch height and single-row layout
@@ -224,5 +228,92 @@ test.describe('Responsive layout verification across mobile and desktop', () => 
       return region ? region.scrollWidth - region.clientWidth : -1;
     });
     expect(tableOverflow).toBeLessThanOrEqual(2);
+  });
+
+  test('top pages (/ and /en) maintain CLS < 0.01 across desktop and mobile viewports', async ({
+    browser,
+    browserName,
+  }) => {
+    test.skip(browserName !== 'chromium', 'layout-shift PerformanceObserver is Chromium-only');
+
+    const cases = [
+      { path: '/', width: 1350, height: 940, isMobile: false },
+      { path: '/', width: 1280, height: 720, isMobile: false },
+      { path: '/', width: 1024, height: 768, isMobile: false },
+      { path: '/', width: 992, height: 800, isMobile: false },
+      { path: '/', width: 991, height: 800, isMobile: false },
+      { path: '/', width: 412, height: 823, isMobile: true },
+      { path: '/en', width: 1350, height: 940, isMobile: false },
+      { path: '/en', width: 1280, height: 720, isMobile: false },
+      { path: '/en', width: 992, height: 800, isMobile: false },
+      { path: '/en', width: 412, height: 823, isMobile: true },
+    ] as const;
+
+    for (const c of cases) {
+      const ctx = await browser.newContext({
+        baseURL: 'http://127.0.0.1:4173',
+        viewport: { width: c.width, height: c.height },
+        isMobile: c.isMobile,
+        hasTouch: c.isMobile,
+        serviceWorkers: 'block',
+      });
+      try {
+        const page = await ctx.newPage();
+        await page.route('https://static.cloudflareinsights.com/**', async (route) => {
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/javascript; charset=utf-8',
+            body: 'export {};\n',
+          });
+        });
+        await page.route('https://cloudflareinsights.com/**', async (route) => {
+          await route.fulfill({ status: 204, body: '' });
+        });
+        await page.addInitScript(() => {
+          const w = window as unknown as {
+            __clsValue: number;
+            __clsEntries: Array<{ value: number; startTime: number }>;
+          };
+          w.__clsValue = 0;
+          w.__clsEntries = [];
+          const observer = new PerformanceObserver((list) => {
+            for (const entry of list.getEntries()) {
+              const ls = entry as PerformanceEntry & { value?: number; hadRecentInput?: boolean };
+              if (!ls.hadRecentInput && typeof ls.value === 'number') {
+                w.__clsValue += ls.value;
+                w.__clsEntries.push({ value: ls.value, startTime: ls.startTime });
+              }
+            }
+          });
+          observer.observe({ type: 'layout-shift', buffered: true });
+        });
+
+        await page.goto(c.path, { waitUntil: 'load' });
+        await waitForPageReady(page, c.path);
+        // Allow post-hydration layout/effects (e.g. header matchMedia sync) to settle
+        await page.evaluate(
+          () =>
+            new Promise<void>((resolve) =>
+              requestAnimationFrame(() => requestAnimationFrame(() => resolve()))
+            )
+        );
+        await page.waitForTimeout(250);
+
+        const result = await page.evaluate(() => {
+          const w = window as unknown as {
+            __clsValue: number;
+            __clsEntries: Array<{ value: number; startTime: number }>;
+          };
+          return { cls: w.__clsValue, entries: w.__clsEntries };
+        });
+
+        expect(
+          result.cls,
+          `CLS regression on ${c.path} at ${c.width}x${c.height}: ${result.cls.toFixed(6)} (${JSON.stringify(result.entries)})`
+        ).toBeLessThan(0.01);
+      } finally {
+        await ctx.close();
+      }
+    }
   });
 });

@@ -81,10 +81,22 @@ const PortalSettingsPanel: React.FC<PortalSettingsPanelProps> = ({
     }
   };
 
+  const MAX_IMPORT_FILE_BYTES = 1024 * 1024;
+
   const handleImportFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
+    if (file.size > MAX_IMPORT_FILE_BYTES) {
+      onProgressNoticeChange({
+        kind: 'err',
+        text: t(
+          'JSON ファイルが大きすぎます（上限 1 MB）。',
+          'JSON file is too large (max 1 MB).'
+        ),
+      });
+      return;
+    }
     try {
       const text = await file.text();
       const parsed: unknown = JSON.parse(text);
@@ -283,7 +295,7 @@ const PortalSettingsPanel: React.FC<PortalSettingsPanelProps> = ({
             className="interactive-btn app-surface w-full inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold cursor-pointer"
           >
             <MessageSquareWarning className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>{t('誤りの報告・改善リクエスト', 'Report Error / Feedback')}</span>
+            <span>{t('誤りの報告・改善リクエスト', 'Report error / feedback')}</span>
           </button>
         </div>
       )}

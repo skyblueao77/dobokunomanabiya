@@ -5,7 +5,7 @@ import { waitForPageReady } from './auditHelpers';
 test.describe('Cross-browser & WebKit/iPad module compatibility', () => {
   test.setTimeout(180_000);
 
-  test('all 17 learning unit modules render cleanly without JS/parse/ErrorBoundary errors (JA)', async ({
+  test('all 18 learning unit modules render cleanly without JS/parse/ErrorBoundary errors (JA)', async ({
     page,
   }) => {
     const errors: string[] = [];
@@ -72,7 +72,7 @@ test.describe('Cross-browser & WebKit/iPad module compatibility', () => {
     }
 
     // 2. Open FeedbackDialog (uses lookbehind-free feedbackCore.js)
-    const reportBtn = page.getByRole('button', { name: /誤り・改善を報告|Report Error/ }).first();
+    const reportBtn = page.getByRole('button', { name: /誤り・改善を報告|Report [Ee]rror/ }).first();
     await expect(reportBtn).toBeVisible();
     await reportBtn.click();
     const dialog = page.locator('dialog[open]');

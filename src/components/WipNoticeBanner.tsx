@@ -34,8 +34,8 @@ export const WipNoticeBanner: React.FC<WipNoticeBannerProps> = ({
               aria-hidden="true"
             />
             <span className="app-notice-badge inline-flex items-center rounded px-1.5 md:px-2 py-0.5 text-[11px] font-bold tracking-wide shrink-0">
-              <span className="md:hidden">{t('学習補助', 'Study Aid')}</span>
-              <span className="hidden md:inline">{t('継続検証中', 'Ongoing Verification')}</span>
+              <span className="md:hidden">{t('学習補助', 'Study aid')}</span>
+              <span className="hidden md:inline">{t('継続検証中', 'Ongoing verification')}</span>
             </span>
             <span className="font-semibold flex-1 min-w-0 truncate text-xs sm:text-[13px]">
               {t(
@@ -67,7 +67,7 @@ export const WipNoticeBanner: React.FC<WipNoticeBannerProps> = ({
                 >
                   {t(
                     '免責事項・利用規約・検証方針を確認する',
-                    'Review Disclaimer, Terms & Verification Policy'
+                    'Review disclaimer, terms & verification policy'
                   )}
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
@@ -79,7 +79,7 @@ export const WipNoticeBanner: React.FC<WipNoticeBannerProps> = ({
                   className="md:hidden interactive-btn app-notice-badge inline-flex items-center gap-1 rounded-lg px-3 py-2 min-h-[44px] text-xs font-bold cursor-pointer shrink-0 no-print"
                 >
                   <MessageSquareWarning className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  <span>{t('誤りを報告', 'Report Error')}</span>
+                  <span>{t('誤りを報告', 'Report error')}</span>
                 </button>
               )}
             </div>
@@ -93,7 +93,7 @@ export const WipNoticeBanner: React.FC<WipNoticeBannerProps> = ({
             className="hidden md:inline-flex interactive-btn app-notice-badge items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold cursor-pointer shrink-0 no-print"
           >
             <MessageSquareWarning className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>{t('誤りを報告', 'Report Error')}</span>
+            <span>{t('誤りを報告', 'Report error')}</span>
           </button>
         )}
       </div>

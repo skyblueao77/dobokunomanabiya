@@ -357,7 +357,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
           })}
           className="site-logo flex items-center gap-1.5 sm:gap-2 rounded-lg px-1 py-1 min-h-[44px] sm:min-h-0 min-w-0 flex-1 sm:flex-initial"
         >
-          <span className="flex h-7 w-7 min-[380px]:h-8 min-[380px]:w-8 shrink-0 items-center justify-center rounded-lg bg-blue-700 text-white shadow-sm">
+          <span className="flex h-7 w-7 min-[380px]:h-8 min-[380px]:w-8 shrink-0 items-center justify-center rounded-sm bg-[var(--accent-color)] text-white dark:text-[#14171a]">
             <Compass className="h-4 w-4" aria-hidden="true" />
           </span>
           <span className="flex items-center gap-1.5 min-w-0">
@@ -369,7 +369,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                 isEn ? '2xl:inline-flex' : 'min-[480px]:inline-flex'
               } shrink-0 rounded px-1.5 py-0.5 text-xs font-bold leading-none`}
             >
-              {t('学習補助', 'Study Aid')}
+              {t('学習補助', 'Study aid')}
             </span>
           </span>
         </a>
@@ -414,9 +414,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
               ).length;
               const subId = `${baseId}-sub-${subject.id}`;
               const isSubjectActive = activeSubject === subject.id;
-              const subjectLabel = isWide
-                ? getSubjectNavLabel(subject, locale)
-                : getSubjectName(subject, locale);
+              const shortSubjectLabel = getSubjectNavLabel(subject, locale);
               const fullSubjectName = getSubjectName(subject, locale);
 
               return (
@@ -441,23 +439,26 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                     className="dropdown-trigger nav-link-item inline-flex items-center justify-between gap-1.5 rounded-md px-2.5 py-2 min-h-[44px] sm:min-h-0 text-xs sm:text-sm font-semibold hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
                   >
                     <span className="inline-flex items-center gap-2 min-w-0">
-                      {!isWide && (
-                        <SubjectBadgeIcon
-                          iconKey={subject.iconKey}
-                          className="h-4 w-4 shrink-0 text-[var(--subj-text,var(--accent-color))]"
-                        />
+                      <SubjectBadgeIcon
+                        iconKey={subject.iconKey}
+                        className="nav-mobile-only h-4 w-4 shrink-0 text-[var(--subj-text,var(--accent-color))]"
+                      />
+                      {shortSubjectLabel !== fullSubjectName ? (
+                        <>
+                          <span className="nav-mobile-only">{fullSubjectName}</span>
+                          <span className="nav-desktop-only">{shortSubjectLabel}</span>
+                        </>
+                      ) : (
+                        <span>{fullSubjectName}</span>
                       )}
-                      <span>{subjectLabel}</span>
                     </span>
                     <span className="inline-flex items-center gap-1.5 shrink-0">
-                      {!isWide && (
-                        <span
-                          aria-hidden="true"
-                          className="app-surface-subtle rounded-full px-2 py-0.5 text-[11px] font-mono-num app-text-muted"
-                        >
-                          {completedInSubject}/{units.length}
-                        </span>
-                      )}
+                      <span
+                        aria-hidden="true"
+                        className="nav-mobile-only app-surface-subtle rounded-full px-2 py-0.5 text-[11px] font-mono-num app-text-muted"
+                      >
+                        {completedInSubject}/{units.length}
+                      </span>
                       <ChevronDown
                         className="chevron-icon h-3.5 w-3.5 shrink-0 transition-transform duration-150"
                         aria-hidden="true"
@@ -638,7 +639,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                       className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400"
                       aria-hidden="true"
                     />
-                    <span>{t('誤り報告・ご意見', 'Report Error / Feedback')}</span>
+                    <span>{t('誤り報告・ご意見', 'Report error / feedback')}</span>
                   </button>
                 )}
               </li>
@@ -695,7 +696,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
               type="button"
               aria-haspopup="dialog"
               aria-label={t('誤り報告・ご意見を開く', 'Open feedback and error report')}
-              title={t('誤り報告・ご意見', 'Report Error / Feedback')}
+              title={t('誤り報告・ご意見', 'Report error / feedback')}
               onClick={() => {
                 closeAllNavigationPopovers();
                 onOpenFeedback();

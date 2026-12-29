@@ -16,11 +16,11 @@ const PROHIBITED_SOURCE_RE =
   /大学|学部|工学部|研究室|講義|第\s*\d+\s*回|university|faculty|department\s+of|lecture\s*#?\d+/i;
 
 describe('UNIT_ASSUMPTIONS catalog', () => {
-  it('covers all 17 units in UNIT_METADATA_LIST with no missing or extra entries', () => {
+  it('covers all 18 units in UNIT_METADATA_LIST with no missing or extra entries', () => {
     const expectedIds = UNIT_METADATA_LIST.map((u) => u.id).sort();
     const actualIds = Object.keys(UNIT_ASSUMPTIONS).sort();
     expect(actualIds).toEqual(expectedIds);
-    expect(actualIds.length).toBe(17);
+    expect(actualIds.length).toBe(18);
   });
 
   it('provides concise, non-empty bilingual assumptions & limitations for every unit', () => {
@@ -80,6 +80,7 @@ describe('UNIT_ASSUMPTIONS catalog', () => {
       'rankine-earth-pressure',
       'soil-strain-shear',
       'geomechanics-continuum',
+      'soil-consolidation',
     ] as const) {
       expect(UNIT_ASSUMPTIONS[id].ja.convention).toContain('圧縮正');
       expect(UNIT_ASSUMPTIONS[id].en.convention).toContain('Compression (+)');

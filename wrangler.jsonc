@@ -19,6 +19,7 @@
   // 秘密値をこのファイルへ記載せず、Cloudflare Dashboard または `npx wrangler secret put GITHUB_TOKEN` で
   // Secret `GITHUB_TOKEN`（対象リポジトリの Issues: Read and write 権限）を登録してください。
   // 対象リポジトリを変更する場合のみ環境変数 `GITHUB_REPO`（デフォルト: skyblueao77/dobokunomanabiya）を設定します。
+  // レート制限キーの IP ハッシュを強化する場合は、任意で Secret `IP_HASH_SALT`（ランダムな文字列）を登録してください。
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

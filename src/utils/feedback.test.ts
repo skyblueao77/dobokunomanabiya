@@ -69,4 +69,31 @@ describe('feedback validation, PII masking & GitHub fallback URL', () => {
     expect(url).not.toContain('foo@example.org');
     expect(decodeURIComponent(url)).toContain('/unit/beam-sfd-bmd?L=8');
   });
+
+  it('fences backticks and Markdown injection payloads in prefilled GitHub issue URLs', () => {
+    const jaUrl = buildPrefilledGitHubIssueUrl({
+      category: 'typo',
+      targetPath: '/unit/mohr-circle?x=`injected`',
+      locationHint: '第1章 `hint`',
+      message: '本文テスト\n```\n@everyone ![x](https://evil.example/a.png)\n```',
+    });
+    const jaBody = new URL(jaUrl).searchParams.get('body') ?? '';
+    expect(jaBody).toContain('`` /unit/mohr-circle?x=`injected` ``');
+    expect(jaBody).toContain('`` 第1章 `hint` ``');
+    expect(jaBody).toContain('````text\n本文テスト\n```\n@everyone ![x](https://evil.example/a.png)\n```\n````');
+
+    const enUrl = buildPrefilledGitHubIssueUrl(
+      {
+        category: 'formula',
+        targetPath: '/en/unit/mohr-circle',
+        locationHint: '`sec`',
+        message: 'Check ```block``` content',
+      },
+      'en'
+    );
+    const enBody = new URL(enUrl).searchParams.get('body') ?? '';
+    expect(enBody).toContain('`/en/unit/mohr-circle`');
+    expect(enBody).toContain('`` `sec` ``');
+    expect(enBody).toContain('````text\nCheck ```block``` content\n````');
+  });
 });
