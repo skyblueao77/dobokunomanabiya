@@ -5,6 +5,7 @@ import { useI18n } from '../utils/i18n';
 const CURRENT_YEAR = new Date().getFullYear();
 
 const LEGAL_TOC_SECTIONS = [
+  { id: 'about', ja: 'このノートについて', en: 'About' },
   { id: 'disclaimer', ja: '免責事項', en: 'Disclaimer' },
   { id: 'terms', ja: '利用規約', en: 'Terms of Use' },
   { id: 'privacy', ja: 'プライバシー・外部送信', en: 'Privacy' },
@@ -59,26 +60,80 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
       <header className="app-surface rounded-xl p-4 sm:p-6 space-y-2">
         <h1 id="main-content" tabIndex={-1} className="text-lg sm:text-2xl font-bold">
           {isEn ? (
-            'Terms, Disclaimer, Privacy Policy, Engineering Ethics & Accessibility'
+            'About, Terms, Disclaimer, Privacy, Engineering Ethics & Accessibility'
           ) : (
             <>
-              利用規約・<wbr />免責事項・<wbr />プライバシーポリシー・<wbr />技術者倫理・<wbr />アクセシビリティ方針
+              このノートについて・<wbr />利用規約・<wbr />免責事項・<wbr />プライバシー・<wbr />技術者倫理・<wbr />アクセシビリティ方針
             </>
           )}
         </h1>
         <p className="text-sm app-text-muted">
           {t(
-            '「土木の学び舎」（以下「本サイト」といいます）をご利用いただくにあたり、法的・倫理的・アクセシビリティの観点から以下の事項をご確認ください。本サイトを利用した時点で、これらの内容に同意したものとみなします。',
-            'Please review the following legal, ethical, and accessibility policies before using Doboku no Manabiya ("this site"). By using this site, you agree to these terms.'
+            '「土木の学び舎」の制作背景、検証している範囲、利用上のルールと方針をまとめています。',
+            'Background on how Doboku no Manabiya is built and checked, along with its terms, privacy, ethics, and accessibility policies.'
           )}
         </p>
         <p className="text-xs app-text-muted font-mono-num">
           {t(
-            '制定日：2026年11月16日 ／ 最終改定日：2026年12月25日',
-            'Established: Nov 16, 2026 / Last Updated: Dec 25, 2026'
+            '制定日：2026年11月16日 ／ 最終改定日：2026年12月30日',
+            'Established: Nov 16, 2026 / Last Updated: Dec 30, 2026'
           )}
         </p>
       </header>
+
+      {/* 0. このノートについて */}
+      <section id="about" className="app-surface rounded-xl p-4 sm:p-6 space-y-3 scroll-mt-24">
+        <div className="flex items-center gap-2.5 border-b border-[var(--border-subtle)] pb-3">
+          <BookOpen className="h-5 w-5 text-[var(--accent-color)] shrink-0" aria-hidden="true" />
+          <h2 className="text-lg font-bold">
+            {t('この計算ノートについて', 'About this notebook')}
+          </h2>
+        </div>
+        <div className="space-y-2.5 text-sm leading-relaxed app-text-muted">
+          <p>
+            {t(
+              '土木工学の演習で「紙で出した答えの符号が合っているか分からない」「数式だけ見てもパラメータを動かしたときの変化が追えない」という場面を埋めるため、個人（skyblueao77）が手計算検算用のノートとして作っています。',
+              'This started as a personal calculation notebook (maintained by skyblueao77) for checking signs, units, and parameter sensitivity by hand alongside standard civil engineering exercises.'
+            )}
+          </p>
+          <ul className="list-disc pl-5 space-y-1.5">
+            <li>
+              <strong className="text-[var(--text-primary)]">
+                {t('生成AIで下書きした部分：', 'Drafted with generative AI: ')}
+              </strong>
+              {t(
+                'UIコードの雛形、解説文・演習問題の初稿、英語版テキストの翻訳には生成AIを使っています。',
+                'UI scaffolding, initial drafts of explanations and exercises, and English translations are drafted with generative AI assistance.'
+              )}
+            </li>
+            <li>
+              <strong className="text-[var(--text-primary)]">
+                {t('手計算と自動テストで確かめている部分：', 'Checked by hand & automated tests: ')}
+              </strong>
+              {t(
+                '主要ソルバーと演習246問の数値・境界条件・符号規約（土質力学＝圧縮正、BMD＝下側引張正）は、手計算および Vitest 単体テスト／Playwright E2E テストで検証しています。',
+                'Core solvers and all 246 exercises—including sign conventions (soil compression+, tension-side BMD) and boundary cases—are checked by hand calculations, Vitest unit tests, and Playwright E2E tests.'
+              )}
+            </li>
+            <li>
+              <strong className="text-[var(--text-primary)]">
+                {t('間違いを見つけたら：', 'Spotted an error? ')}
+              </strong>
+              {t('符号の向き・単位・解説の違和感など、1行でも構わないので ', 'Even a one-line note on a suspicious sign, unit, or step helps—please open an issue on ')}
+              <a
+                href="https://github.com/skyblueao77/dobokunomanabiya/issues"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline inline-flex items-center gap-0.5 text-[var(--text-primary)] hover:text-blue-700 dark:hover:text-blue-400"
+              >
+                GitHub Issues
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+              {t(' かサイト内の「誤りを報告」から教えてください。', ' or use the in-site report form.')}
+            </li>
+          </ul>
+        </div>
+      </section>
 
       {/* 1. 免責事項 */}
       <section id="disclaimer" className="app-surface rounded-xl p-4 sm:p-6 space-y-4 scroll-mt-24">
@@ -90,62 +145,31 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
         </div>
 
         <div className="space-y-3 text-sm leading-relaxed">
-          <div className="app-notice-banner rounded-lg p-4 space-y-1.5">
-            <p className="font-bold app-notice-accent">
-              {t(
-                '継続検証中のお知らせ：学習補助専用として教科書・基準と照合のうえご利用ください',
-                'Ongoing Verification Notice: Use as a study aid and verify with textbooks and standards'
-              )}
-            </p>
-            <p>
-              {isEn ? (
-                <>
-                  This site is an educational learning aid undergoing ongoing verification and
-                  improvement. Explanations, formulas, computation logic, numerical outputs,
-                  diagrams, and exercise solutions may contain{' '}
-                  <strong>errors or idealized simplifications</strong>. Always verify against
-                  university/KOSEN textbooks and official design standards, and use solely as a
-                  supplementary learning aid.
-                </>
-              ) : (
-                <>
-                  本サイトは公開後も継続的な検証・改善を行っている学習支援サイトであり、掲載されている解説文、数式、計算ロジック、数値結果、グラフ・図解および演習問題の解答には
-                  <strong>誤りやモデルの単純化</strong>
-                  が含まれる可能性があります。必ず大学・高専の教科書や公的基準と照合のうえ、補助的な参考資料としてのみご利用ください。
-                </>
-              )}
-            </p>
-          </div>
-
           <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 space-y-1.5">
             <p className="font-bold text-amber-700 dark:text-amber-300">
               {t(
-                '重要：教育・学習目的限定（実務設計・経営判断への使用禁止）',
-                'Important: Educational Use Only (No Design or Operational Use)'
+                '教育・学習目的限定（実務設計・判断への使用不可）',
+                'Educational Use Only (No Design or Operational Use)'
               )}
             </p>
             <p>
               {isEn ? (
                 <>
-                  Calculation results, charts, diagrams, and simulations on this site are provided
-                  solely to aid conceptual learning in civil engineering and mathematical
-                  programming.{' '}
+                  Results and diagrams here are simplified for learning civil engineering and
+                  optimization.{' '}
                   <strong>
-                    Never use them for real civil or building structural design, construction
-                    planning, safety checks, regulatory submissions, capital investment, procurement,
-                    emergency dispatch, or budget allocation.
+                    Do not use them for real structural design, construction planning, safety
+                    checks, regulatory submissions, procurement, or budget allocation.
                   </strong>{' '}
-                  In practice, always follow applicable laws, official standards (highway bridge
-                  specifications, geotechnical codes, hydraulic handbooks, etc.), and licensed
-                  professional engineers.
+                  In practice, follow official standards and licensed engineers.
                 </>
               ) : (
                 <>
-                  本サイトで提供される計算結果、グラフ、図解およびシミュレーションは、土木工学および数理計画の概念理解と学習支援のみを目的としています。
+                  計算結果・図解・演習は、土木工学と数理計画の概念確認を目的とした単純化モデルです。
                   <strong>
-                    実際の土木構造物・建築物の設計、施工計画、安全照査、公的機関への申請、ならびに事業投資判断、資材調達・発注、緊急配車、予算配分などの実務意思決定には絶対に使用しないでください。
+                    実際の構造物・建築物の設計、施工計画、安全照査、申請、発注・予算配分などの実務判断には使えません。
                   </strong>
-                  実務においては、必ず関係法令、最新の各種設計基準（道路橋示方書、地盤工学会基準、水理公式集等）および有資格者（技術士等）の専門的判断に従ってください。
+                  実務では関係法令、各種設計基準（道路橋示方書、地盤工学会基準、水理公式集等）および有資格者の判断に従ってください。
                 </>
               )}
             </p>
@@ -154,11 +178,11 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
           <ul className="list-disc pl-5 space-y-2 app-text-muted">
             <li>
               <strong className="text-[var(--text-primary)]">
-                {t('継続検証と誤りの可能性：', 'Ongoing verification & potential errors: ')}
+                {t('誤りの可能性：', 'Potential errors: ')}
               </strong>
               {t(
-                '本サイトは公開後も継続的な検証・改善を行っており、物理式・境界条件・符号規約・表示文言・数値計算の実装に誤りが残存している可能性があります。内容の正確性・完全性・最新性は一切保証されません。',
-                'This site undergoes continuous verification and improvement; errors may remain in equations, boundary conditions, sign conventions, wording, and numerical routines. Accuracy, completeness, and timeliness are not warranted.'
+                '数式・境界条件・符号・表示文言・数値実装には誤りが残る可能性があります。正確性・完全性・最新性は保証されないため、重要な箇所は教科書や基準と照合してください。',
+                'Errors may remain in equations, boundary conditions, sign conventions, wording, or numerical code. Accuracy and completeness are not warranted; check key results against textbooks and standards.'
               )}
             </li>
             <li>
@@ -166,8 +190,8 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
                 {t('モデルの単純化と計算精度：', 'Model simplifications & precision: ')}
               </strong>
               {t(
-                '本サイトのシミュレーションは教育上の分かりやすさを優先し、一様地盤・理想弾塑性体・定常流などの物理的単純化や、確定論的・線形近似・単一目的関数による数理計画モデルの単純化に基づいています。また、数値計算上の丸め誤差・局所解への収束やプログラム上の不具合等により、厳密解や実際の現象と異なる結果が生じる場合があります。',
-                'Simulations prioritize pedagogical clarity via idealized assumptions (homogeneous soil, ideal elasticity, steady flow, deterministic/linear models, single objectives). Floating-point rounding, local minima, or software bugs may cause results to differ from exact values or real behavior.'
+                '一様地盤・理想弾塑性体・定常流などの物理的単純化や、確定論的・線形近似・単一目的関数のモデルに基づいています。丸め誤差・局所解・実装上の不具合で厳密解や実現象とずれる場合があります。',
+                'Simulations use idealized assumptions (homogeneous soil, ideal elasticity, steady flow, deterministic/linear models, single objectives). Rounding, local minima, or bugs may differ from exact values or real behavior.'
               )}
             </li>
             <li>
@@ -424,65 +448,59 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
         </div>
 
         <div className="space-y-3 text-sm leading-relaxed app-text-muted">
-          <p>
-            {t(
-              '土木工学および社会基盤計画は、道路・橋梁・河川・地盤・輸送網などの社会インフラを通じて、人々の生命・財産および安全な暮らしを支える重要な学問・技術分野です。本サイトは、以下の倫理的姿勢を重視しています。',
-              'Civil engineering and infrastructure planning protect public safety, livelihoods, and resilience across roads, bridges, rivers, foundations, and transport networks. This site emphasizes the following ethical principles:'
-            )}
-          </p>
           <ul className="list-disc pl-5 space-y-2">
             <li>
               <strong className="text-[var(--text-primary)]">
-                {t('ブラックボックス化への戒め：', 'Guard against black-box usage: ')}
+                {t('ブラックボックスにしない：', 'Avoiding black-box usage: ')}
               </strong>
               {t(
-                '計算ツールやソフトウェアの出力を無批判に鵜呑みにせず、常に背後にある力学原理・最適化条件・仮定条件・物理的および工学的意味を理解し、妥当性を自ら検証する姿勢を大切にしてください。',
-                'Never accept software output uncritically; always examine the underlying mechanics, optimality conditions, modeling assumptions, and physical plausibility.'
+                '計算ツールが出した値は、前提条件・符号規約・単位・オーダーを紙でも確認したうえで解釈する前提で作っています。',
+                'Check assumptions, sign conventions, units, and order of magnitude by hand rather than taking tool output at face value.'
               )}
             </li>
             <li>
               <strong className="text-[var(--text-primary)]">
-                {t('数理最適化における価値判断と社会的責任：', 'Value judgments in optimization: ')}
+                {t('最適化モデルの前提：', 'Limits of optimization models: ')}
               </strong>
               {t(
-                '最適化手法が示す「最適解」は、設定した単一の目的関数と制約のもとでの数学的帰結に過ぎません。実務の計画立案では、総費用や総距離といった効率性だけでなく、公平性・人命や構造物の安全性・環境負荷・災害時の冗長性（レジリエンス）など、数値化しにくい価値判断との両立が技術者に求められます。',
-                'An "optimal solution" is merely the mathematical consequence of a chosen objective function and constraints. Real infrastructure planning requires balancing cost efficiency with safety, equity, environmental impact, and disaster resilience.'
+                '最適解は選んだ目的関数と制約条件の帰結です。実際の計画では安全性・公平性・環境条件など目的関数に入っていない要素を別途評価します。',
+                'An optimal solution reflects only the chosen objective and constraints; real planning weighs safety, equity, and environmental factors separately.'
               )}
             </li>
             <li>
               <strong className="text-[var(--text-primary)]">
-                {t('学術的誠実性（Academic Integrity）：', 'Academic integrity: ')}
+                {t('課題・試験での扱い：', 'Assignments & exams: ')}
               </strong>
               {t(
-                '本サイトの計算機能や演習解説は、自らの理解を深めるための補助教材として提供されています。学校の課題や試験において、理解を伴わないまま結果を転記する等の不正行為には使用しないでください。',
-                'Calculators and worked steps are provided to support genuine understanding. Do not copy outputs blindly for graded assignments or examinations.'
+                '計算機能や途中式は検算・理解用です。課題や試験へのそのままの転記には使わないでください。',
+                'Use calculators and steps to check your own work, not to copy answers into graded assignments or exams.'
               )}
             </li>
             <li>
               <strong className="text-[var(--text-primary)]">
-                {t('知的財産権および講義資料等の適切な取り扱い：', 'Respect for instructional copyright: ')}
+                {t('著作権・資料の取り扱い：', 'Copyright & course materials: ')}
               </strong>
               {t(
-                '本サイトの教材・問題設定・解説文は、著作権の保護対象とならない一般的な学術理論および標準的手法に基づき独自に作成されています。大学等の学習管理システム（LMS）等で配布される講義資料・スライド・授業動画の無断転載や再配布は一切行わない方針をとっており、利用者の皆様にも各教育機関の規程および著作権の遵守を求めます。',
-                'Content on this site is authored independently from standard engineering theory and public mathematical methods. We do not reproduce third-party university slides or LMS materials and ask learners to respect institutional policies as well.'
+                '問題設定と解説は一般的な理論・標準手法をもとに独自に作成しています。大学等の講義資料・LMS配布物の転載や再配布は行っていません。',
+                'Problems and explanations are authored independently from standard theory and methods; third-party lecture slides or LMS handouts are not reproduced.'
               )}
             </li>
             <li>
               <strong className="text-[var(--text-primary)]">
-                {t('カリキュラム編成方針：', 'Curriculum design policy: ')}
+                {t('単元構成：', 'Curriculum scope: ')}
               </strong>
               {t(
-                '本サイトの科目・単元構成は、公的な教育参照基準および一般的な土木工学・数理計画のカリキュラム体系を参考に独自に編成しています。特定の大学・高専の講義シラバスや教科書と同一の構成を意図するものではありません。',
-                'The subject and unit structure is independently organized with reference to public educational standards and general civil engineering / optimization curriculum frameworks, rather than any single university syllabus or textbook.'
+                '公的な教育参照基準と一般的な土木工学・数理計画の分野構成を参考に独自に並べています。特定の大学・高専のシラバスや教科書と同一ではありません。',
+                'Unit order follows general civil engineering and optimization topics independently, not any single institution syllabus or textbook.'
               )}
             </li>
             <li>
               <strong className="text-[var(--text-primary)]">
-                {t('生成AIの利用について：', 'Use of generative AI: ')}
+                {t('生成AIの利用範囲：', 'Generative AI usage: ')}
               </strong>
               {t(
-                '本サイトのプログラム実装、解説文・演習問題の下書き作成、翻訳および検証作業の一部において生成AIを活用しています。生成AIの出力には誤りや不適切な表現が含まれる可能性があるため、必ず教科書・公的基準と照合のうえ学習補助としてご利用ください。',
-                'Generative AI tools are used to assist with parts of software implementation, drafting explanations and exercises, translation, and verification. Because AI-generated output may contain errors, always verify formulas and explanations against standard textbooks and official design codes.'
+                '下書き・翻訳・実装補助に使った範囲と検証方法は、上部の「この計算ノートについて」に記載しています。',
+                'See "About this notebook" above for what was drafted with generative AI versus checked by hand and automated tests.'
               )}
             </li>
           </ul>

@@ -1075,7 +1075,7 @@
       },
       {
         "question": "What caution applies when interpreting shadow prices in infrastructure planning?",
-        "answer": "A shadow price only measures the marginal change in the optimal objective value (such as profit increase in maximization or cost reduction in minimization) while the current optimal basis stays valid; large capacity expansions trigger basis changes, and real planning must also weigh safety, equity, and resilience."
+        "answer": "A shadow price only measures the marginal change in the optimal objective value (profit increase in maximization or cost reduction in minimization) while the current optimal basis stays valid; large capacity changes trigger a basis switch, so always read it alongside its allowable range."
       }
     ],
     "nlp-optimization": [

@@ -8,7 +8,7 @@
     "home": {
       "path": "/en",
       "title": "Doboku no Manabiya | Civil Engineering Learning Portal",
-      "description": "Free interactive civil engineering portal: Structural, Hydraulics ({{SUBJECT_UNITS:hydraulics}} units), Soil Mechanics (compression+), and Optimization ({{UNIT_COUNT}} units).",
+      "description": "Free civil engineering notebook: Structural, Hydraulics, Soil (compression+), and Optimization — {{UNIT_COUNT}} units total with plots and worked steps.",
       "h1": "Doboku no Manabiya",
       "lead": "From double-checking hand calculations to building intuition before exams—an interactive civil engineering calculation notebook.",
       "keywords": [
@@ -35,7 +35,7 @@
         "Interactive Simulator"
       ],
       "educationalLevel": "Undergraduate & KOSEN (Intro to Advanced)",
-      "timeRequired": "PT575M",
+      "timeRequired": "PT635M",
       "keyFormulas": [
         {
           "name": "Principal Stresses & Transformation (Compression +)",
@@ -222,9 +222,9 @@
       "name": "Soil Mechanics",
       "englishName": "Soil Mechanics",
       "title": "Soil Mechanics Simulators | Doboku no Manabiya",
-      "description": "Explore {{SUBJECT_UNITS:soil}} compression-positive soil mechanics units: continuum stress tensors, direct/triaxial shear testing, Mohr circle, and Rankine earth pressure.",
+      "description": "Explore {{SUBJECT_UNITS:soil}} compression-positive soil mechanics units: Mohr circle, Rankine earth pressure, direct/triaxial shear, continuum stress tensors, and 1D consolidation.",
       "h1": "Soil Mechanics | Interactive Learning Units",
-      "lead": "Study compression-positive (+) soil mechanics across {{SUBJECT_UNITS:soil}} structured units: Mohr's circle & failure criterion, Rankine active/passive earth pressure, strain definitions & direct/triaxial shear tests, and continuum stress tensors, Cauchy formula, pole method & Boussinesq ground stresses.",
+      "lead": "Study compression-positive (+) soil mechanics across {{SUBJECT_UNITS:soil}} units: Mohr's circle & failure criterion, Rankine active/passive earth pressure, strain definitions & direct/triaxial shear tests, continuum stress tensors / pole method / Boussinesq ground stresses, and Terzaghi 1D consolidation.",
       "keywords": [
         "Soil Mechanics",
         "Compression Positive",
@@ -237,10 +237,11 @@
         "Effective Stress",
         "Pole Method",
         "Boussinesq",
-        "Rankine Earth Pressure"
+        "Rankine Earth Pressure",
+        "1D Consolidation"
       ],
       "educationalLevel": "Undergraduate Year 2–3 / Applied",
-      "timeRequired": "PT140M",
+      "timeRequired": "PT200M",
       "keyFormulas": [
         {
           "name": "Compression-Positive Strains & Engineering Shear Strain",
@@ -328,7 +329,7 @@
   "portalFaqs": [
     {
       "question": "What is Doboku no Manabiya?",
-      "answer": "Doboku no Manabiya is a free, browser-based interactive learning portal aligned with Japanese university and KOSEN civil engineering curricula (Soil Mechanics, Structural Mechanics, Hydraulics, and Optimization). It is an educational study aid undergoing ongoing verification; always verify concepts and answers against official textbooks and standards."
+      "answer": "Doboku no Manabiya is a free, browser-based civil engineering calculation notebook aligned with Japanese university and KOSEN curricula (Soil Mechanics, Structural Mechanics, Hydraulics, and Optimization). Cross-check formulas and answers against textbooks and official standards before relying on them."
     },
     {
       "question": "Do I need an account or app installation?",
@@ -336,7 +337,7 @@
     },
     {
       "question": "Which subjects and units are included?",
-      "answer": "The portal covers {{SUBJECT_COUNT}} subjects and {{UNIT_COUNT}} units plus a formula cheat sheet & unit converter: Structural Mechanics (Simple Beam SFD/BMD, Cantilever Beam SFD/BMD & Deflection, Virtual Work / Energy Methods & Influence Lines, Matrix Structural Analysis, Finite Element Method), Hydraulics (Fluid Equations & Laminar Flow, Turbulence & Pipe Friction Loss, Uniform Open-Channel Flow / Manning's Formula, Compound Channels & Equivalent Roughness, Specific Energy & Hydraulic Jump, Gradually Varied Flow), Soil Mechanics (Ground Continuum Stress & Deformation, Strain Definitions & Direct/Triaxial Shear, Mohr's Circle, Rankine Earth Pressure), and Optimization (Linear Programming, Nonlinear Programming)."
+      "answer": "The portal covers {{SUBJECT_COUNT}} subjects and {{UNIT_COUNT}} units plus a formula cheat sheet & unit converter: Structural Mechanics (Simple Beam SFD/BMD, Cantilever Beam SFD/BMD & Deflection, Virtual Work / Energy Methods & Influence Lines, Matrix Structural Analysis, Finite Element Method), Hydraulics (Fluid Equations & Laminar Flow, Turbulence & Pipe Friction Loss, Uniform Open-Channel Flow / Manning's Formula, Compound Channels & Equivalent Roughness, Specific Energy & Hydraulic Jump, Gradually Varied Flow), Soil Mechanics (Mohr's Circle, Rankine Earth Pressure, Strain Definitions & Direct/Triaxial Shear, Ground Continuum Stress & Deformation, 1D Consolidation), and Optimization (Linear Programming, Nonlinear Programming)."
     },
     {
       "question": "Which sign conventions are used in Soil Mechanics and Structural Mechanics?",
@@ -348,7 +349,7 @@
     },
     {
       "question": "Can I use simulation results for real engineering design or construction decisions?",
-      "answer": "No. Never use this site for structural design, construction planning, safety checks, capital budgeting, or emergency dispatch. It is an educational study aid undergoing ongoing verification that uses simplified models and may contain errors; always rely on official codes and licensed engineers."
+      "answer": "No. Do not use this site for structural design, construction planning, safety checks, capital budgeting, or emergency dispatch. It uses simplified educational models and may contain errors; always rely on official codes and licensed engineers."
     },
     {
       "question": "Can I share configured parameters or chapter positions via URL?",

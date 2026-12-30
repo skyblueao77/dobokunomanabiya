@@ -252,12 +252,12 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
             >
               <p className="text-sm font-bold text-emerald-800 dark:text-emerald-300 inline-flex items-center gap-2">
                 <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
-                <span>{t('ご報告ありがとうございました！', 'Thank you for your report!')}</span>
+                <span>{t('送っていただきありがとうございます', 'Thanks for the report')}</span>
               </p>
               <p className="text-xs sm:text-sm leading-relaxed">
                 {t(
-                  'フィードバックを受け付けました。内容を確認し、数式・図解・解説の改善に活用いたします。',
-                  'Your feedback has been received. We will review it to improve formulas, diagrams, and explanations.'
+                  '内容を確認して、符号や計算手順にずれがあれば直します。',
+                  'I will check the details and fix any sign, unit, or calculation errors.'
                 )}
               </p>
               <p className="text-xs font-mono-num app-text-muted">
