@@ -3,6 +3,7 @@ import { type MohrInputs, type MohrResult } from '../utils/mohrPhysics';
 import { useI18n } from '../utils/i18n';
 import { MathText } from './MathText';
 import { SvgMathText } from './svg/SvgMathText';
+import { DraftingDefs, getDraftingIds } from './svg/DraftingDefs';
 
 interface SoilElementSVGProps {
   inputs: MohrInputs;
@@ -12,6 +13,7 @@ interface SoilElementSVGProps {
 export const SoilElementSVG: React.FC<SoilElementSVGProps> = ({ inputs, result }) => {
   const { t } = useI18n();
   const uid = useId();
+  const draftIds = getDraftingIds(uid);
   const arrowBlueId = `${uid}-arrow-blue`;
   const arrowTealId = `${uid}-arrow-teal`;
   const s1Label = inputs.useEffectiveStress
@@ -21,8 +23,14 @@ export const SoilElementSVG: React.FC<SoilElementSVGProps> = ({ inputs, result }
     ? `σ′_3=${result.activeSigma3}`
     : `σ_3=${result.activeSigma3}`;
 
+  const thetaRad = (inputs.theta * Math.PI) / 180;
+  const bisectorRad = thetaRad / 2;
+  const labelDist = inputs.theta < 12 ? 48 : 42;
+  const thetaLabelX = 130 + labelDist * Math.cos(bisectorRad);
+  const thetaLabelY = 110 - labelDist * Math.sin(bisectorRad);
+
   return (
-    <div className="app-surface rounded-xl overflow-hidden">
+    <div className="app-surface rounded-sm overflow-hidden">
       <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex items-center justify-between gap-2 flex-wrap">
         <span className="text-sm font-semibold">
           <MathText
@@ -44,8 +52,8 @@ export const SoilElementSVG: React.FC<SoilElementSVGProps> = ({ inputs, result }
 
       <div className="p-3 flex flex-col items-center">
         <svg
-          viewBox="0 0 260 220"
-          className="w-full max-w-[260px] h-auto select-none"
+          viewBox="-16 0 292 220"
+          className="w-full max-w-[292px] h-auto select-none"
           role="img"
           aria-label={t(
             '微小土要素とせん断面の角度θの対応図',
@@ -53,6 +61,7 @@ export const SoilElementSVG: React.FC<SoilElementSVGProps> = ({ inputs, result }
           )}
         >
           <defs>
+            <DraftingDefs idPrefix={uid} />
             <marker
               id={arrowBlueId}
               viewBox="0 0 10 10"
@@ -82,10 +91,9 @@ export const SoilElementSVG: React.FC<SoilElementSVGProps> = ({ inputs, result }
             y="60"
             width="100"
             height="100"
-            fill="currentColor"
-            fillOpacity="0.06"
+            fill={`url(#${draftIds.soilDots})`}
             stroke="currentColor"
-            strokeOpacity="0.78"
+            strokeOpacity="0.82"
             strokeWidth="2"
           />
 
@@ -134,9 +142,12 @@ export const SoilElementSVG: React.FC<SoilElementSVGProps> = ({ inputs, result }
             markerEnd={`url(#${arrowBlueId})`}
           />
           <SvgMathText
-            x="40"
-            y="96"
+            x="34"
+            y="94"
             textAnchor="middle"
+            paintOrder="stroke"
+            stroke="var(--diagram-halo)"
+            strokeWidth="3.5"
             className="text-[11px] font-bold fill-[var(--diagram-blue)] font-num"
             text={`${s3Label} kPa`}
           />
@@ -154,18 +165,19 @@ export const SoilElementSVG: React.FC<SoilElementSVGProps> = ({ inputs, result }
 
           <g transform={`rotate(${-inputs.theta} 130 110)`}>
             <line x1="82" y1="110" x2="178" y2="110" stroke="var(--diagram-teal)" strokeWidth="2.5" />
+            {/* Shear stress τ using JIS harpoon half-arrow */}
             <line
-              x1="110"
+              x1="108"
               y1="103"
-              x2="150"
+              x2="152"
               y2="103"
               stroke="var(--diagram-teal)"
               strokeWidth="2"
-              markerEnd={`url(#${arrowTealId})`}
+              markerEnd={`url(#${draftIds.harpoonTeal})`}
             />
             <line
               x1="130"
-              y1="78"
+              y1="76"
               x2="130"
               y2="106"
               stroke="var(--diagram-teal)"
@@ -176,20 +188,20 @@ export const SoilElementSVG: React.FC<SoilElementSVGProps> = ({ inputs, result }
 
           {inputs.theta > 0 && (
             <path
-              d={`M 162 110 A 32 32 0 0 0 ${
-                130 + 32 * Math.cos((inputs.theta * Math.PI) / 180)
-              } ${110 - 32 * Math.sin((inputs.theta * Math.PI) / 180)}`}
+              d={`M 162 110 A 32 32 0 0 0 ${130 + 32 * Math.cos(thetaRad)} ${110 - 32 * Math.sin(thetaRad)}`}
               fill="none"
               stroke="var(--diagram-teal)"
               strokeWidth="1.5"
             />
           )}
           <text
-            x="170"
-            y="102"
+            x={thetaLabelX}
+            y={thetaLabelY + 4}
+            textAnchor="start"
             className="text-xs font-bold fill-[var(--diagram-teal)] font-num"
             stroke="var(--diagram-halo)"
-            strokeWidth="3"
+            strokeWidth="3.5"
+            strokeLinejoin="round"
             paintOrder="stroke"
           >
             θ={inputs.theta}°

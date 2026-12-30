@@ -1,10 +1,11 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ChevronDown, Pause, Play } from 'lucide-react';
 import type { SpecificEnergyInputs, SpecificEnergyResult } from '../../utils/civilPhysics';
 import { useI18n } from '../../utils/i18n';
 import { subscribeMediaQuery } from '../../utils/mediaQuery';
 import { MathText } from '../MathText';
 import { SvgMathText } from '../svg/SvgMathText';
+import { DraftingDefs, WaterLevelSymbol, getDraftingIds } from '../svg/DraftingDefs';
 import {
   PROFILE_BED_Y,
   PROFILE_VIEW_H,
@@ -42,6 +43,8 @@ export const LongitudinalProfileGraphic: React.FC<LongitudinalProfileGraphicProp
   regimeLabel,
 }) => {
   const { t } = useI18n();
+  const svgUid = useId();
+  const draftIds = getDraftingIds(svgUid);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const ensureLoopRef = useRef<(() => void) | null>(null);
@@ -408,14 +411,16 @@ export const LongitudinalProfileGraphic: React.FC<LongitudinalProfileGraphicProp
                   )
             }
           >
-            {/* 水路底面 */}
+            <defs>
+              <DraftingDefs idPrefix={svgUid} />
+            </defs>
+            {/* 水路底面（ハッチング） */}
             <rect
               x="20"
               y={PROFILE_BED_Y}
               width={PROFILE_VIEW_W - 40}
               height="16"
-              fill="currentColor"
-              fillOpacity="0.12"
+              fill={`url(#${draftIds.hatchConcrete})`}
             />
             <line
               x1="20"
@@ -425,6 +430,11 @@ export const LongitudinalProfileGraphic: React.FC<LongitudinalProfileGraphicProp
               stroke="currentColor"
               strokeWidth="2.5"
             />
+            {/* 水面記号 ∇ */}
+            <WaterLevelSymbol x={PROFILE_X_LEFT + 34} y={geom.h1Y} />
+            {result.canJump && result.sequentDepth !== null && (
+              <WaterLevelSymbol x={PROFILE_X_RIGHT - 34} y={geom.h2Y} />
+            )}
 
             {/* 静的フォールバック（SSR・印刷・強制カラーモード用） */}
             <path

@@ -12,6 +12,7 @@ import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { SvgMathText } from '../svg/SvgMathText';
+import { DraftingDefs, getDraftingIds } from '../svg/DraftingDefs';
 import { UnitHeaderShell } from '../UnitHeaderShell';
 import { UnitAssumptionsCard } from '../UnitAssumptionsCard';
 import { ResultSummaryStrip, UnitTabsProvider } from '../UnitTabs';
@@ -48,9 +49,15 @@ const RANKINE_PRESETS: {
     mode: 'active',
   },
   {
-    label: '上載荷重あり擁壁',
-    labelEn: 'With Surface Surcharge',
+    label: '密な砂（φ=35°）',
+    labelEn: 'Dense Sand (φ=35°)',
     inputs: { height: 5, gamma: 19, phi: 35, c: 0, q: 20 },
+    mode: 'active',
+  },
+  {
+    label: '軟弱粘土（自立検討）',
+    labelEn: 'Soft Clay (Tension Zone)',
+    inputs: { height: 4, gamma: 16, phi: 0, c: 20, q: 0 },
     mode: 'active',
   },
 ];
@@ -90,6 +97,7 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
   const [mode, setMode] = useState<'active' | 'passive'>(initialState.mode);
   const res = useMemo(() => calculateRankineEarthPressure(inputs), [inputs]);
   const svgUid = useId();
+  const draftIds = getDraftingIds(svgUid);
   const arrowAmberId = `${svgUid}-rankine-amber`;
   const arrowResultId = `${svgUid}-rankine-result`;
 
@@ -283,6 +291,7 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
               )}
             >
               <defs>
+                <DraftingDefs idPrefix={svgUid} />
                 <marker
                   id={arrowAmberId}
                   viewBox="0 0 10 10"
@@ -307,6 +316,22 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
                 </marker>
               </defs>
 
+              {/* 背面土パターン */}
+              <rect
+                x="150"
+                y={wallTopY}
+                width="370"
+                height={wallBotY - wallTopY}
+                fill={`url(#${draftIds.soilDots})`}
+              />
+              {/* 擁壁基礎下の地盤ハッチング */}
+              <rect
+                x="70"
+                y={wallBotY}
+                width="450"
+                height="12"
+                fill={`url(#${draftIds.hatchGround})`}
+              />
               {/* 地盤面 */}
               <line
                 x1="150"
@@ -314,7 +339,7 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
                 x2="520"
                 y2={wallTopY}
                 stroke="currentColor"
-                strokeOpacity="0.6"
+                strokeOpacity="0.72"
                 strokeWidth="2"
               />
               {/* 上載荷重矢印 */}
@@ -336,19 +361,22 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
                   x="300"
                   y="19"
                   textAnchor="middle"
+                  stroke="var(--diagram-halo)"
+                  strokeWidth="3.5"
+                  strokeLinejoin="round"
+                  paintOrder="stroke"
                   className="text-xs font-semibold fill-[var(--diagram-amber)] font-num"
                 >
                   {t(`上載荷重 q = ${inputs.q} kPa`, `Surcharge q = ${inputs.q} kPa`)}
                 </text>
               )}
 
-              {/* 擁壁本体 */}
+              {/* 擁壁本体（コンクリートハッチング） */}
               <polygon
                 points={`120,${wallTopY} 150,${wallTopY} 150,${wallBotY} 95,${wallBotY}`}
-                fill="currentColor"
-                fillOpacity="0.16"
+                fill={`url(#${draftIds.hatchConcrete})`}
                 stroke="currentColor"
-                strokeOpacity="0.7"
+                strokeOpacity="0.78"
                 strokeWidth="2"
               />
 
@@ -374,6 +402,9 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
                           : wallTopY + z0Px + 12
                     }
                     textAnchor="start"
+                    paintOrder="stroke"
+                    stroke="var(--diagram-halo)"
+                    strokeWidth="3.5"
                     className="text-xs font-semibold fill-[var(--diagram-red)] font-num"
                     text={
                       res.isFullHeightTension
@@ -404,7 +435,10 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
                   {topWidth > 0 && (
                     <SvgMathText
                       x={158 + topWidth}
-                      y={wallTopY + z0Px + 14}
+                      y={wallTopY + z0Px + 17}
+                      paintOrder="stroke"
+                      stroke="var(--diagram-halo)"
+                      strokeWidth="3.5"
                       className="text-xs font-semibold font-num"
                       style={{ fill: diagramStroke }}
                       text={`${isActive ? 'p_a(0)' : 'p_p(0)'} = ${isActive ? res.paTop : res.ppTop} kPa`}
@@ -413,6 +447,9 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
                   <SvgMathText
                     x={154 + botWidth}
                     y={wallBotY + 18}
+                    paintOrder="stroke"
+                    stroke="var(--diagram-halo)"
+                    strokeWidth="3.5"
                     className="text-xs font-bold font-num"
                     style={{ fill: diagramStroke }}
                     text={`${isActive ? 'p_a(H)' : 'p_p(H)'} = ${isActive ? res.paBottom : res.ppBottom} kPa`}
@@ -423,6 +460,9 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
                   x="275"
                   y={(wallTopY + wallBotY) / 2}
                   textAnchor="middle"
+                  paintOrder="stroke"
+                  stroke="var(--diagram-halo)"
+                  strokeWidth="4"
                   className="text-xs font-bold fill-[var(--diagram-red)]"
                   text={t(
                     '粘着力により全高で p_a(z) ≤ 0（自立可能域・P_a = 0 kN/m）',
@@ -446,6 +486,9 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
                   <SvgMathText
                     x={Math.max(250, 150 + botWidth + 46)}
                     y={resultantY + 4}
+                    paintOrder="stroke"
+                    stroke="var(--diagram-halo)"
+                    strokeWidth="3.5"
                     className="text-xs font-bold fill-[var(--diagram-red)] font-num"
                     text={`${isActive ? 'P_a' : 'P_p'} = ${resultantForce} kN/m`}
                   />
@@ -479,17 +522,29 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
                     x="74"
                     y={(resultantY + wallBotY) / 2 + 4}
                     textAnchor="end"
+                    paintOrder="stroke"
+                    stroke="var(--diagram-halo)"
+                    strokeWidth="3.5"
                     className="text-[11px] font-bold fill-[var(--diagram-red)] font-num"
                     text={`${isActive ? 'y_a' : 'y_p'} = ${resultantHeight} m`}
                   />
                 </g>
               )}
 
-              {/* 擁壁高さラベル */}
+              {/* 擁壁高さ H 寸法線・ラベル */}
+              <g stroke="var(--diagram-muted)" strokeWidth="1">
+                <line x1="2" y1={wallTopY} x2="2" y2={wallBotY} />
+                <line x1="-2" y1={wallTopY} x2="6" y2={wallTopY} />
+                <line x1="-2" y1={wallBotY} x2="6" y2={wallBotY} />
+              </g>
               <text
                 x="56"
                 y={wallTopY + 26}
                 textAnchor="middle"
+                stroke="var(--diagram-halo)"
+                strokeWidth="3.5"
+                strokeLinejoin="round"
+                paintOrder="stroke"
                 className="text-xs font-semibold fill-current font-num"
               >
                 H = {inputs.height} m
@@ -631,6 +686,19 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
                 { label: '$P_p$', value: `${res.totalPassiveForce} kN/m ($y_p=${res.passiveForceHeight}$ m)` },
               ]}
             />
+            {isActive && res.isFullHeightTension && (
+              <p
+                role="status"
+                className="mx-3 mt-2 sm:mx-4 rounded-sm border border-[var(--border-subtle)] bg-[color-mix(in_oklab,var(--diagram-amber),transparent_92%)] px-3 py-1.5 text-xs leading-relaxed"
+              >
+                <MathText
+                  text={t(
+                    `理論上の引張亀裂深さ $z_0 = ${res.theoreticalTensionCrackDepth}$ m が壁高 $H = ${inputs.height}$ m を超えるため、主働土圧の計算値は全高で負となり $P_a = 0$ kN/m（理論上は自立可能）になります。実務設計では亀裂への雨水浸入による水圧や最低土圧係数等を別途考慮します。`,
+                    `Theoretical tension crack depth $z_0 = ${res.theoreticalTensionCrackDepth}$ m exceeds wall height $H = ${inputs.height}$ m, so active pressure is negative over the full height and $P_a = 0$ kN/m (theoretically self-standing). In practice, check crack water pressure and minimum earth pressure requirements.`
+                  )}
+                />
+              </p>
+            )}
             <div className="p-3 sm:p-4 grid grid-cols-1 @2xl:grid-cols-2 gap-3 text-sm">
               <div className="app-surface-subtle rounded-sm p-3 space-y-1 min-w-0">
                 <h3 className="text-xs font-semibold app-text-muted">

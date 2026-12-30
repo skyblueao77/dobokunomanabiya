@@ -9,6 +9,7 @@ import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { SvgMathText } from '../svg/SvgMathText';
+import { DraftingDefs, getDraftingIds } from '../svg/DraftingDefs';
 import { UnitHeaderShell } from '../UnitHeaderShell';
 import { UnitAssumptionsCard } from '../UnitAssumptionsCard';
 import { ResultSummaryStrip, UnitTabsProvider } from '../UnitTabs';
@@ -72,6 +73,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
   const [inputs, setInputs] = useState<BeamInputs>(() => parseInitialBeamInputs());
   const res = useMemo(() => calculateSimplySupportedBeam(inputs), [inputs]);
   const svgUid = useId();
+  const draftIds = getDraftingIds(svgUid);
   const arrowRedId = `${svgUid}-arrow-red`;
   const arrowAmberId = `${svgUid}-arrow-amber`;
   const arrowEmeraldId = `${svgUid}-arrow-emerald`;
@@ -236,6 +238,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
             )}
           >
               <defs>
+                <DraftingDefs idPrefix={svgUid} />
                 <marker
                   id={arrowRedId}
                   viewBox="0 0 10 10"
@@ -252,8 +255,8 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
                   viewBox="0 0 10 10"
                   refX="8"
                   refY="5"
-                  markerWidth="5"
-                  markerHeight="5"
+                  markerWidth="5.5"
+                  markerHeight="5.5"
                   orient="auto"
                 >
                   <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--diagram-amber)" />
@@ -332,6 +335,10 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
                     x={xEnd - 4}
                     y={beamY - 26}
                     textAnchor="end"
+                    stroke="var(--diagram-halo)"
+                    strokeWidth="3.5"
+                    strokeLinejoin="round"
+                    paintOrder="stroke"
                     className="text-[11px] font-bold fill-[var(--diagram-amber)] font-num"
                   >
                     w = {inputs.udl} kN/m
@@ -355,6 +362,10 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
                     x={Math.max(xStart + 36, Math.min(xEnd - 36, loadX))}
                     y="14"
                     textAnchor="middle"
+                    stroke="var(--diagram-halo)"
+                    strokeWidth="3.5"
+                    strokeLinejoin="round"
+                    paintOrder="stroke"
                     className="text-xs font-bold fill-[var(--diagram-red)] font-num"
                   >
                     P = {inputs.pointLoad} kN (a = {inputs.loadPos} m)
@@ -365,23 +376,30 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
               {/* 梁本体 */}
               <line x1={xStart} y1={beamY} x2={xEnd} y2={beamY} stroke="currentColor" strokeWidth="4" />
 
-              {/* 左：ピン支点 A */}
+              {/* 左：ピン支点 A + 地盤ハッチング */}
               <polygon
                 points={`${xStart},${beamY + 2} ${xStart - 10},${beamY + 18} ${xStart + 10},${beamY + 18}`}
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="2"
               />
+              <rect
+                x={xStart - 15}
+                y={beamY + 18}
+                width="30"
+                height="7"
+                fill={`url(#${draftIds.hatchGround})`}
+              />
               <line
-                x1={xStart - 14}
+                x1={xStart - 15}
                 y1={beamY + 18}
-                x2={xStart + 14}
+                x2={xStart + 15}
                 y2={beamY + 18}
                 stroke="currentColor"
                 strokeWidth="2"
               />
 
-              {/* 右：ローラー支点 B */}
+              {/* 右：ローラー支点 B + 地盤ハッチング */}
               <polygon
                 points={`${xEnd},${beamY + 2} ${xEnd - 10},${beamY + 15} ${xEnd + 10},${beamY + 15}`}
                 fill="none"
@@ -390,10 +408,17 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
               />
               <circle cx={xEnd - 5} cy={beamY + 18.5} r="2.8" fill="none" stroke="currentColor" strokeWidth="1.5" />
               <circle cx={xEnd + 5} cy={beamY + 18.5} r="2.8" fill="none" stroke="currentColor" strokeWidth="1.5" />
+              <rect
+                x={xEnd - 15}
+                y={beamY + 22}
+                width="30"
+                height="7"
+                fill={`url(#${draftIds.hatchGround})`}
+              />
               <line
-                x1={xEnd - 14}
+                x1={xEnd - 15}
                 y1={beamY + 22}
-                x2={xEnd + 14}
+                x2={xEnd + 15}
                 y2={beamY + 22}
                 stroke="currentColor"
                 strokeWidth="2"
@@ -402,46 +427,82 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
               {/* 支点反力ベクトル RA, RB */}
               <line
                 x1={xStart}
-                y1={beamY + 38}
+                y1={beamY + 41}
                 x2={xStart}
-                y2={beamY + 23}
+                y2={beamY + 26}
                 stroke="var(--diagram-emerald)"
                 strokeWidth="2"
                 markerEnd={`url(#${arrowEmeraldId})`}
               />
               <SvgMathText
                 x={xStart}
-                y={beamY + 50}
+                y={beamY + 53}
                 textAnchor="middle"
+                paintOrder="stroke"
+                stroke="var(--diagram-halo)"
+                strokeWidth="3.5"
                 className="text-[11px] font-bold fill-[var(--diagram-emerald)] font-num"
                 text={`R_A = ${res.ra} kN`}
               />
 
               <line
                 x1={xEnd}
-                y1={beamY + 38}
+                y1={beamY + 41}
                 x2={xEnd}
-                y2={beamY + 25}
+                y2={beamY + 30}
                 stroke="var(--diagram-emerald)"
                 strokeWidth="2"
                 markerEnd={`url(#${arrowEmeraldId})`}
               />
               <SvgMathText
                 x={xEnd}
-                y={beamY + 50}
+                y={beamY + 53}
                 textAnchor="middle"
+                paintOrder="stroke"
+                stroke="var(--diagram-halo)"
+                strokeWidth="3.5"
                 className="text-[11px] font-bold fill-[var(--diagram-emerald)] font-num"
                 text={`R_B = ${res.rb} kN`}
               />
 
+              {/* 寸法線（スパン L・載荷位置 a） */}
+              <g stroke="var(--diagram-muted)" strokeWidth="1">
+                <line x1={xStart + 24} y1={beamY + 22} x2={xEnd - 24} y2={beamY + 22} />
+                <line x1={xStart + 24} y1={beamY + 18} x2={xStart + 24} y2={beamY + 26} />
+                <line x1={xEnd - 24} y1={beamY + 18} x2={xEnd - 24} y2={beamY + 26} />
+              </g>
               <text
                 x={(xStart + xEnd) / 2}
-                y={beamY + 20}
+                y={beamY + 19}
                 textAnchor="middle"
+                stroke="var(--diagram-halo)"
+                strokeWidth="3.5"
+                strokeLinejoin="round"
+                paintOrder="stroke"
                 className="text-[11px] font-semibold fill-[var(--diagram-muted)] font-num"
               >
                 L = {inputs.span} m
               </text>
+              {inputs.pointLoad > 0 && loadX - xStart > 48 && xEnd - loadX > 24 && (
+                <>
+                  <g stroke="var(--diagram-red)" strokeOpacity="0.65" strokeWidth="1">
+                    <line x1={xStart} y1={beamY + 38} x2={loadX} y2={beamY + 38} />
+                    <line x1={loadX} y1={beamY + 34} x2={loadX} y2={beamY + 42} />
+                  </g>
+                  <text
+                    x={(xStart + loadX) / 2}
+                    y={beamY + 35}
+                    textAnchor="middle"
+                    stroke="var(--diagram-halo)"
+                    strokeWidth="3.5"
+                    strokeLinejoin="round"
+                    paintOrder="stroke"
+                    className="text-[11px] font-semibold fill-[var(--diagram-red)] font-num"
+                  >
+                    a = {inputs.loadPos} m
+                  </text>
+                </>
+              )}
 
               {/* SFD */}
               <line

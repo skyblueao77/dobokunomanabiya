@@ -3,6 +3,7 @@ import { degToRad, type MohrInputs, type MohrResult } from '../utils/mohrPhysics
 import { useI18n } from '../utils/i18n';
 import { SvgMathText } from './svg/SvgMathText';
 import { MathText } from './MathText';
+import { DraftingDefs, getDraftingIds } from './svg/DraftingDefs';
 
 interface MohrCircleSVGProps {
   inputs: MohrInputs;
@@ -11,7 +12,9 @@ interface MohrCircleSVGProps {
 
 export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) => {
   const { t } = useI18n();
-  const clipId = `${useId()}-mohr-plot-area`;
+  const uid = useId();
+  const draftIds = getDraftingIds(uid);
+  const clipId = `${uid}-mohr-plot-area`;
   const width = 640;
   const height = 440;
   const padLeft = 56;
@@ -99,13 +102,14 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
         )}
       >
         <defs>
+          <DraftingDefs idPrefix={uid} />
           <clipPath id={clipId}>
             <rect x={padLeft} y={padTop} width={plotW} height={plotH} />
           </clipPath>
         </defs>
 
         {/* 背景グリッド */}
-        <g stroke="currentColor" strokeOpacity="0.16" strokeWidth="1">
+        <g stroke="currentColor" strokeOpacity="0.14" strokeWidth="1">
           {sigmaTicks.map((s) => (
             <line key={`gx-${s}`} x1={toX(s)} y1={padTop} x2={toX(s)} y2={height - padBottom} />
           ))}
@@ -114,27 +118,41 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
           ))}
         </g>
 
-        {/* 座標軸 */}
+        {/* 座標軸＋矢じり・短目盛り */}
         <line
           x1={padLeft}
           y1={originY}
           x2={width - padRight}
           y2={originY}
           stroke="currentColor"
-          strokeOpacity="0.72"
+          strokeOpacity="0.78"
           strokeWidth="1.5"
+          markerEnd={`url(#${draftIds.axisArrow})`}
         />
         {originX >= padLeft && originX <= width - padRight && (
           <line
             x1={originX}
-            y1={padTop}
+            y1={height - padBottom}
             x2={originX}
-            y2={height - padBottom}
+            y2={padTop}
             stroke="currentColor"
-            strokeOpacity="0.72"
+            strokeOpacity="0.78"
             strokeWidth="1.5"
+            markerEnd={`url(#${draftIds.axisArrow})`}
           />
         )}
+        <g stroke="currentColor" strokeOpacity="0.7" strokeWidth="1.2">
+          {sigmaTicks.map((s) => (
+            <line key={`tkx-${s}`} x1={toX(s)} y1={originY - 3.5} x2={toX(s)} y2={originY + 3.5} />
+          ))}
+          {originX >= padLeft &&
+            originX <= width - padRight &&
+            tauTicks
+              .filter((tv) => tv !== 0)
+              .map((tv) => (
+                <line key={`tky-${tv}`} x1={originX - 3.5} y1={toY(tv)} x2={originX + 3.5} y2={toY(tv)} />
+              ))}
+        </g>
 
         {/* 軸タイトル（量 / 単位 表記） */}
         <text
@@ -184,6 +202,56 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
             strokeDasharray="6 4"
             opacity="0.82"
           />
+
+          {/* c 切片および φ 角度弧 */}
+          {inputs.c > 0 && originX >= padLeft && originX <= width - padRight && (
+            <>
+              <circle cx={originX} cy={toY(inputs.c)} r="3.5" fill="var(--diagram-amber)" />
+              <text
+                x={originX - 7}
+                y={toY(inputs.c) - 6}
+                textAnchor="end"
+                className="text-[11px] font-bold fill-[var(--diagram-amber)] font-num"
+                stroke="var(--diagram-halo)"
+                strokeWidth="3.5"
+                strokeLinejoin="round"
+                paintOrder="stroke"
+              >
+                {inputs.useEffectiveStress ? 'c′' : 'c'}={inputs.c}
+              </text>
+            </>
+          )}
+          {inputs.phi > 0 && originX >= padLeft && originX <= width - padRight && (
+            <g>
+              <line
+                x1={originX}
+                y1={toY(inputs.c)}
+                x2={originX + 54}
+                y2={toY(inputs.c)}
+                stroke="var(--diagram-amber)"
+                strokeOpacity="0.5"
+                strokeWidth="1"
+                strokeDasharray="3 3"
+              />
+              <path
+                d={`M ${originX + 36} ${toY(inputs.c)} A 36 36 0 0 0 ${originX + 36 * Math.cos(phiRad)} ${toY(inputs.c) - 36 * Math.sin(phiRad)}`}
+                fill="none"
+                stroke="var(--diagram-amber)"
+                strokeWidth="1.4"
+              />
+              <text
+                x={originX + 42}
+                y={toY(inputs.c) - Math.max(8, 36 * Math.sin(phiRad / 2) - 3)}
+                className="text-[11px] font-semibold fill-[var(--diagram-amber)] font-num"
+                stroke="var(--diagram-halo)"
+                strokeWidth="3.5"
+                strokeLinejoin="round"
+                paintOrder="stroke"
+              >
+                {inputs.useEffectiveStress ? 'φ′' : 'φ'}={inputs.phi}°
+              </text>
+            </g>
+          )}
 
           {/* 全応力円（有効応力モード時は破線比較） */}
           {inputs.useEffectiveStress && (
