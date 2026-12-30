@@ -497,7 +497,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
                     strokeWidth="3.5"
                     strokeLinejoin="round"
                     paintOrder="stroke"
-                    className="text-[11px] font-semibold fill-[var(--diagram-red)] font-mono-num"
+                    className="text-[11px] font-semibold fill-[var(--diagram-red)] font-num"
                   >
                     a = {inputs.loadPos} m
                   </text>

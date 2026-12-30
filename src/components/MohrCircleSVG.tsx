@@ -211,7 +211,7 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
                 x={originX - 7}
                 y={toY(inputs.c) - 6}
                 textAnchor="end"
-                className="text-[11px] font-bold fill-[var(--diagram-amber)] font-mono-num"
+                className="text-[11px] font-bold fill-[var(--diagram-amber)] font-num"
                 stroke="var(--diagram-halo)"
                 strokeWidth="3.5"
                 strokeLinejoin="round"
@@ -242,7 +242,7 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
               <text
                 x={originX + 42}
                 y={toY(inputs.c) - Math.max(8, 36 * Math.sin(phiRad / 2) - 3)}
-                className="text-[11px] font-semibold fill-[var(--diagram-amber)] font-mono-num"
+                className="text-[11px] font-semibold fill-[var(--diagram-amber)] font-num"
                 stroke="var(--diagram-halo)"
                 strokeWidth="3.5"
                 strokeLinejoin="round"
