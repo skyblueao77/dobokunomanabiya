@@ -241,11 +241,23 @@ export const ConsolidationCh2Settlement: React.FC<StandardChapterProps> = ({
             symbolTex="c_v"
             unit="m²/d"
             value={state.cvM2PerDay}
-            min={0.005}
+            min={0.001}
             max={0.5}
-            step={0.005}
+            step={0.001}
             onChange={(v) => setState((p) => ({ ...p, cvM2PerDay: v }))}
           />
+          <p className="text-[11px] app-text-muted -mt-1">
+            {(() => {
+              const cm2 = Math.round(state.cvM2PerDay * 10000);
+              const soilNote =
+                state.cvM2PerDay <= 0.005
+                  ? t('軟弱沖積粘土の代表域', 'soft alluvial clay range')
+                  : state.cvM2PerDay <= 0.05
+                    ? t('中硬質粘土〜シルト質粘土', 'medium clay to silty clay')
+                    : t('砂質シルト・高透水粘土', 'sandy silt / fast-draining clay');
+              return t(`= ${cm2.toLocaleString()} cm²/d（目安：${soilNote}）`, `= ${cm2.toLocaleString()} cm²/d (${soilNote})`);
+            })()}
+          </p>
 
           {/* Settlement calculation method toggle */}
           <div className="pt-2 border-t border-[var(--border-subtle)] space-y-2">

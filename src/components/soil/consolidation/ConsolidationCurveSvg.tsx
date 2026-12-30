@@ -142,7 +142,7 @@ export const ConsolidationCurveSvg: React.FC<ConsolidationCurveSvgProps> = ({
                 : 'text-[var(--text-primary)] hover:bg-[var(--surface-card)]'
             }`}
           >
-            <em>U</em>–log <em>T</em><sub>v</sub>
+            <em>U</em>–log<sub>10</sub> <em>T</em><sub>v</sub>
             {t('（対数表示）', ' (Log scale)')}
           </button>
           <button
@@ -196,9 +196,9 @@ export const ConsolidationCurveSvg: React.FC<ConsolidationCurveSvgProps> = ({
               {isMajor && (
                 <text
                   x={padL - 8}
-                  y={y + 3.5}
+                  y={y + 4}
                   textAnchor="end"
-                  className="text-[10px] font-num fill-[var(--text-muted)]"
+                  className="text-xs font-num fill-[var(--text-muted)]"
                 >
                   {`${Math.round(u * 100)}%`}
                 </text>
@@ -243,9 +243,9 @@ export const ConsolidationCurveSvg: React.FC<ConsolidationCurveSvgProps> = ({
                   />
                   <SvgMathText
                     x={x}
-                    y={padT + plotH + 16}
+                    y={padT + plotH + 18}
                     textAnchor="middle"
-                    className="text-[10px] font-num fill-[var(--text-muted)]"
+                    className="text-xs font-num fill-[var(--text-muted)]"
                     text={label}
                   />
                 </g>
@@ -267,9 +267,9 @@ export const ConsolidationCurveSvg: React.FC<ConsolidationCurveSvgProps> = ({
                 />
                 <text
                   x={x}
-                  y={padT + plotH + 16}
+                  y={padT + plotH + 18}
                   textAnchor="middle"
-                  className="text-[10px] font-num fill-[var(--text-muted)]"
+                  className="text-xs font-num fill-[var(--text-muted)]"
                 >
                   {sv.toFixed(1)}
                 </text>

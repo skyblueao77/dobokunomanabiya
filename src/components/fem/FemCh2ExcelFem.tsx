@@ -307,6 +307,31 @@ export const FemCh2ExcelFem: React.FC<StandardChapterProps> = ({
                   step={5}
                   onChange={setF3}
                 />
+                {(() => {
+                  const eps1 = Math.abs((f2 + f3) / Math.max(ea1, 1e-6));
+                  const eps2 = Math.abs(f3 / Math.max(ea2, 1e-6));
+                  const maxEpsPct = Math.max(eps1, eps2) * 100;
+                  return (
+                    <p
+                      role="status"
+                      className={`text-[11px] leading-snug pt-1 ${
+                        maxEpsPct > 0.2
+                          ? 'text-amber-800 dark:text-amber-300'
+                          : 'app-text-muted'
+                      }`}
+                    >
+                      {maxEpsPct > 0.2
+                        ? t(
+                            `計算上の最大ひずみ ε = ${maxEpsPct.toFixed(1)}%（> 0.2%）。Excel手計算向けの縮尺・無次元モデル値です（実鋼材・RCは EA ≈ 10⁴〜10⁵ kN）。`,
+                            `Scaled textbook rigidity (max strain ε = ${maxEpsPct.toFixed(1)}% > 0.2%); real steel/RC members have EA ≈ 10,000–100,000 kN.`
+                          )
+                        : t(
+                            '※ Excel手計算向けの縮尺モデル（実鋼材・RCは EA ≈ 10⁴〜10⁵ kN）。',
+                            'Scaled textbook rigidity for spreadsheet checking (real steel/RC: EA ≈ 10,000–100,000 kN).'
+                          )}
+                    </p>
+                  );
+                })()}
               </>
             ) : (
               <>

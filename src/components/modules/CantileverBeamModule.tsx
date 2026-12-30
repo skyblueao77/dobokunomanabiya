@@ -867,6 +867,36 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
             { label: '$\\theta_{\\max}$', value: `${res.tipSlopeMrad} mrad` },
           ]}
         />
+        {(() => {
+          const ratio = inputs.span > 0 ? res.tipDeflectionMm / (inputs.span * 1000) : 0;
+          if (ratio > 1 / 20) {
+            return (
+              <p
+                role="status"
+                className="border-t border-[var(--border-subtle)] px-4 py-1.5 text-xs text-red-700 dark:text-red-300"
+              >
+                {t(
+                  `注意：δ/L = ${(ratio * 100).toFixed(1)}%（> 1/20）。微小変形・線形弾性梁理論（v″ = −M/EI）の前提外です。`,
+                  `Warning: δ/L = ${(ratio * 100).toFixed(1)}% (> 1/20) exceeds small-deflection Euler–Bernoulli theory.`
+                )}
+              </p>
+            );
+          }
+          if (ratio > 1 / 200) {
+            return (
+              <p
+                role="status"
+                className="border-t border-[var(--border-subtle)] px-4 py-1.5 text-xs text-amber-700 dark:text-amber-300"
+              >
+                {t(
+                  `目安超過：δ/L = 1/${Math.round(1 / ratio)}（> 1/200）。実務の使用性目安を超える大きなたわみです。`,
+                  `Serviceability note: δ/L = 1/${Math.round(1 / ratio)} (> 1/200) exceeds typical deflection limits.`
+                )}
+              </p>
+            );
+          }
+          return null;
+        })()}
         <div className="p-4 grid grid-cols-1 @2xl:grid-cols-2 @5xl:grid-cols-3 gap-4 text-sm">
           <div className="app-surface-subtle rounded-sm p-3.5 min-w-0">
             <h3 className="text-xs font-semibold app-text-muted mb-1.5">

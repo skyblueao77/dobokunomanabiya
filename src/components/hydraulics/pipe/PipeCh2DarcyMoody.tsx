@@ -164,12 +164,29 @@ export const PipeCh2DarcyMoody: React.FC<StandardChapterProps> = ({
             symbol="ν"
             symbolTex="\nu"
             unit="mm²/s"
-            value={roundTo(inputs.kinematicViscosity * 1e6, 1)}
+            value={roundTo(inputs.kinematicViscosity * 1e6, 2)}
             min={0.5}
             max={100}
-            step={0.5}
+            step={0.01}
             onChange={(v) => setInputs((p) => ({ ...p, kinematicViscosity: v * 1e-6 }))}
           />
+          <div className="flex flex-wrap items-center gap-1 text-[11px]">
+            <span className="app-text-muted mr-0.5">{t('水温目安:', 'Water:')}</span>
+            {[
+              { label: '5℃', nu: 1.52e-6 },
+              { label: '10℃', nu: 1.31e-6 },
+              { label: '20℃', nu: 1.0e-6 },
+            ].map((wt) => (
+              <button
+                key={wt.label}
+                type="button"
+                onClick={() => setInputs((p) => ({ ...p, kinematicViscosity: wt.nu }))}
+                className="interactive-btn app-surface-subtle rounded px-1.5 py-0.5 cursor-pointer border border-[var(--border-subtle)]"
+              >
+                {wt.label} ({(wt.nu * 1e6).toFixed(2)})
+              </button>
+            ))}
+          </div>
 
           <div className="app-surface-subtle rounded-lg p-3 text-xs space-y-1 font-num">
             <div className="flex justify-between">
@@ -196,7 +213,23 @@ export const PipeCh2DarcyMoody: React.FC<StandardChapterProps> = ({
             </div>
           </div>
 
-          {res.regimeCode === 'transitional' && (
+          {inputs.discharge === 0 && (
+            <p role="status" className="border-t border-[var(--border-subtle)] pt-2 text-xs text-amber-800 dark:text-amber-300">
+              {t(
+                '流量 Q = 0（静水状態）のため流速・レイノルズ数が 0 となり、摩擦損失係数 f は定義されません。',
+                'With Q = 0 (no flow), Re = 0 and the friction factor f is undefined.'
+              )}
+            </p>
+          )}
+          {res.relativeRoughness > 0.05 && (
+            <p role="status" className="border-t border-[var(--border-subtle)] pt-2 text-xs text-red-700 dark:text-red-300">
+              {t(
+                `注意：ε/D = ${res.relativeRoughness.toFixed(3)}（> 0.05）。ムーディ線図の標準適用範囲外です。`,
+                `Warning: ε/D = ${res.relativeRoughness.toFixed(3)} (> 0.05) exceeds the standard Moody chart range.`
+              )}
+            </p>
+          )}
+          {res.regimeCode === 'transitional' && inputs.discharge > 0 && (
             <p className="rounded-lg bg-amber-500/15 border border-amber-500/40 px-3 py-2 text-xs font-semibold text-amber-900 dark:text-amber-200">
               {t(
                 '遷移域 (2100 < Re < 4000) は流れが不安定なため、表示値はコールブルック式の参考値です。',
