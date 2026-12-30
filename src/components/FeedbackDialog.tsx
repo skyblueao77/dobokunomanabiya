@@ -263,6 +263,19 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
               <p className="text-xs font-mono-num app-text-muted">
                 {t('受付ID:', 'Report ID:')} {submitState.reportId.slice(0, 8)}
               </p>
+              <p className="text-xs app-text-muted">
+                {t('修正状況の確認や追記が必要な場合は ', 'Need to track progress or add details? Visit ')}
+                <a
+                  href="https://github.com/skyblueao77/dobokunomanabiya/issues"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-[var(--text-primary)] inline-flex items-center gap-0.5"
+                >
+                  <span>GitHub Issues</span>
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                </a>
+                {isEn ? '.' : ' もご利用いただけます。'}
+              </p>
             </div>
             <div className="flex justify-end">
               <button

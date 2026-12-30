@@ -323,8 +323,8 @@ function buildDescriptorsForLocale(locale, catalog, buildRouteSeoData) {
         </div>
       </header>
       <main id="main-content" class="mx-auto max-w-7xl px-4 sm:px-6 py-6 space-y-6">
-        <aside aria-label="${isEn ? 'Important notice on study-aid-only use and content verification' : '学習補助専用および内容の正確性に関する重要なお知らせ'}" class="app-notice-banner rounded-xl px-4 py-3 text-xs sm:text-sm leading-relaxed">
-          <p><strong class="app-notice-accent">${isEn ? 'Ongoing Verification' : '継続検証中'}</strong>${isEn ? ': Content and calculation results may contain errors or simplifications. Educational study aid only; never use for engineering design or construction.' : '：掲載内容・計算結果には誤りやモデルの単純化が含まれる可能性があります。教育・学習補助専用とし、実務設計・施工・意思決定には使用しないでください。'}</p>
+        <aside aria-label="${isEn ? 'Notice on educational use and verification' : '学習用・実務利用不可に関する注意'}" class="app-notice-banner rounded-xl px-4 py-3 text-xs sm:text-sm leading-relaxed">
+          <p><strong class="app-notice-accent">${isEn ? 'Educational Calculation Notebook' : '学習用ノート'}</strong>${isEn ? ': Content and calculation results may contain errors or simplifications. Cross-check with textbooks; never use for practical engineering design or construction.' : '：掲載内容・計算結果には誤りやモデルの単純化が含まれる場合があります。教科書・公的基準と照合のうえ利用し、実務設計・施工・意思決定には使用しないでください。'}</p>
         </aside>
         <article class="app-surface rounded-xl p-6 space-y-4">
           <h1 class="text-xl sm:text-2xl font-bold">${escapeHtml(uMeta.h1)}</h1>
@@ -733,7 +733,7 @@ function generateUnitMarkdown(locale, unitId, uMeta) {
 - Interactive Simulator: ${siteUrl}${uMeta.path}
 - Level: ${uMeta.educationalLevel} / Est. Time: ${formatDurationLabel(uMeta.timeRequired, true)}
 - Sign Convention: ${signConvention}
-- Disclaimer: Educational study aid undergoing ongoing verification. Never use for practical engineering design, construction, or operational decisions.
+- Disclaimer: Educational calculation notebook. May contain errors or simplifications; cross-check with textbooks and never use for practical engineering design, construction, or operational decisions.
 
 ## Learning Objectives
 ${objectivesMd}
@@ -758,7 +758,7 @@ ${relatedMd}
 - インタラクティブ画面: ${siteUrl}${uMeta.path}
 - 対象水準: ${uMeta.educationalLevel} / 所要目安: ${formatDurationLabel(uMeta.timeRequired, false)}
 - 採用符号規約: ${signConvention}
-- 注記: 教育・学習補助専用のツールです（継続検証中）。実務設計・施工・意思決定への利用は禁止しています。
+- 注記: 学習用の計算ノートです。誤りや単純化が含まれる場合があるため教科書・公的基準と照合し、実務設計・施工・意思決定には使用しないでください。
 
 ## 学習目標
 ${objectivesMd}
@@ -798,7 +798,7 @@ function generateLlmsTxt(locale) {
   if (isEn) {
     return `# ${catalog.siteName} (English Edition)
 
-> ${catalog.routes.home.lead} Compliant with Japanese standard civil engineering textbook conventions (Soil Mechanics: compression positive; BMD: tension-side positive). Collects zero personal information (educational study aid under ongoing verification; practical design prohibited).
+> ${catalog.routes.home.lead} Compliant with Japanese standard civil engineering textbook conventions (Soil Mechanics: compression positive; BMD: tension-side positive). Collects zero personal information (educational calculation notebook; practical design prohibited).
 
 ## Japanese Edition
 - [土木の学び舎 (日本語版)](${siteUrl}/llms.txt)
@@ -825,7 +825,7 @@ ${mdLines}
 
   return `# ${catalog.siteName}
 
-> ${catalog.routes.home.lead} 日本の標準教科書規約（土質力学：圧縮正、BMD：下側引張正）に準拠し、個人情報は一切収集しません（教育・学習補助専用／継続検証中・実務利用禁止）。
+> ${catalog.routes.home.lead} 日本の標準教科書規約（土質力学：圧縮正、BMD：下側引張正）に準拠し、個人情報は一切収集しません（学習用の計算ノート・実務利用禁止）。
 
 ## English Edition
 - [Doboku no Manabiya (English)](${siteUrl}/en/llms.txt)
@@ -868,7 +868,7 @@ function generateLlmsFullTxt(locale) {
 - URL: ${siteUrl}/en
 - Sitemap: ${siteUrl}/sitemap.xml
 - Last Modified: ${catalog.lastModified}
-- Disclaimer: This site is an educational study aid under ongoing verification and may contain errors or simplifications. Never use for practical engineering design, construction, or operational decisions.
+- Disclaimer: This site is an educational calculation notebook and may contain errors or simplifications. Cross-check with textbooks and never use for practical engineering design, construction, or operational decisions.
 
 ## Portal FAQ
 ${portalFaqMd}
@@ -885,7 +885,7 @@ ${unitSections}`;
 - 公開URL: ${siteUrl}/
 - サイトマップ: ${siteUrl}/sitemap.xml
 - 最終更新日: ${catalog.lastModified}
-- 注意事項: 本サイトは継続検証中の教育・学習補助ツールであり、掲載内容・計算結果に誤りやモデルの単純化を含む可能性があります。教育・学習補助目的のみに利用し、実務設計・施工・意思決定には使用しないでください。
+- 注意事項: 本サイトは学習用の計算ノートであり、掲載内容・計算結果に誤りやモデルの単純化を含む場合があります。教科書・公的基準と照合し、実務設計・施工・意思決定には使用しないでください。
 
 ## ポータル全体 FAQ
 ${portalFaqMd}

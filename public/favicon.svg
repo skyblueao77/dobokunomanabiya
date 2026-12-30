@@ -1,15 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#1b4d7a" />
+  <rect width="512" height="512" fill="#1e4b75" />
   <!-- Geometric Mohr / structural circle backdrop -->
   <circle cx="256" cy="240" r="144" fill="none" stroke="#93b3d0" stroke-opacity="0.45" stroke-width="20" />
   <!-- Arch bridge deck -->
-  <line x1="88" y1="252" x2="424" y2="252" stroke="#f4f5f6" stroke-width="30" stroke-linecap="round" />
+  <line x1="88" y1="252" x2="424" y2="252" stroke="#f5f4f0" stroke-width="30" stroke-linecap="round" />
   <!-- Main structural arch -->
-  <path d="M 112 314 Q 256 124 400 314" fill="none" stroke="#f4f5f6" stroke-width="34" stroke-linecap="round" />
+  <path d="M 112 314 Q 256 124 400 314" fill="none" stroke="#f5f4f0" stroke-width="34" stroke-linecap="round" />
   <!-- Vertical structural hangers -->
-  <line x1="184" y1="224" x2="184" y2="252" stroke="#f4f5f6" stroke-width="18" stroke-linecap="round" />
-  <line x1="256" y1="196" x2="256" y2="252" stroke="#f4f5f6" stroke-width="18" stroke-linecap="round" />
-  <line x1="328" y1="224" x2="328" y2="252" stroke="#f4f5f6" stroke-width="18" stroke-linecap="round" />
+  <line x1="184" y1="224" x2="184" y2="252" stroke="#f5f4f0" stroke-width="18" stroke-linecap="round" />
+  <line x1="256" y1="196" x2="256" y2="252" stroke="#f5f4f0" stroke-width="18" stroke-linecap="round" />
+  <line x1="328" y1="224" x2="328" y2="252" stroke="#f5f4f0" stroke-width="18" stroke-linecap="round" />
   <!-- Principal point accent -->
   <circle cx="256" cy="196" r="20" fill="#d9b06c" />
   <!-- Hydraulic wave line -->
