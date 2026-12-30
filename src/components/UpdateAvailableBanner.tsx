@@ -18,7 +18,7 @@ export const UpdateAvailableBanner: React.FC<UpdateAvailableBannerProps> = ({
       role="status"
       aria-live="polite"
       aria-label={t('新しいバージョンのお知らせ', 'New version available')}
-      className="app-surface rounded-xl px-4 py-3 mb-4 border-l-4 border-l-blue-700 dark:border-l-blue-400 shadow-sm"
+      className="app-surface rounded-xl px-4 py-3 mb-4 border-l-4 border-l-blue-700 dark:border-l-blue-400"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 min-w-0">

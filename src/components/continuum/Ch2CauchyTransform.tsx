@@ -105,7 +105,7 @@ export const Ch2CauchyTransform: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解 */}
-      <section data-unit-tab-section="notes" className="@container app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section data-unit-tab-section="notes" className="@container app-surface rounded-xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
@@ -165,7 +165,7 @@ export const Ch2CauchyTransform: React.FC<StandardChapterProps> = ({
 
       {/* 2. 想像 */}
       <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
+        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4">
           <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2 gap-2 flex-wrap">
             <h2 className="text-sm font-bold">
               {t('断面法線・座標回転シミュレーター', 'Plane Normal & Axis Rotation')}
@@ -207,7 +207,7 @@ export const Ch2CauchyTransform: React.FC<StandardChapterProps> = ({
         </aside>
 
         <div className="lg:col-span-7 space-y-4">
-          <div className="app-surface rounded-xl overflow-hidden shadow-sm">
+          <div className="app-surface rounded-xl overflow-hidden">
             <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex items-center justify-between flex-wrap gap-2">
               <span className="text-sm font-semibold">
                 <MathText
@@ -217,7 +217,7 @@ export const Ch2CauchyTransform: React.FC<StandardChapterProps> = ({
                   )}
                 />
               </span>
-              <span className="text-xs font-mono-num app-text-muted">
+              <span className="text-xs font-num app-text-muted">
                 <MathText text={`$\\mathbf{n} = (${round4(nVec[0])},\\ ${round4(nVec[1])},\\ ${round4(nVec[2])})$`} />
               </span>
             </div>
@@ -342,7 +342,7 @@ export const Ch2CauchyTransform: React.FC<StandardChapterProps> = ({
                 <SvgMathText
                   x="20"
                   y="26"
-                  className="text-xs font-bold fill-current font-mono-num"
+                  className="text-xs font-bold fill-current font-num"
                   text={`θ = ${theta}° (φ_z = ${tiltZ}°)`}
                 />
               </svg>
@@ -352,7 +352,7 @@ export const Ch2CauchyTransform: React.FC<StandardChapterProps> = ({
                   <div className="app-text-muted">
                     <MathText text={t('垂直応力 $\\sigma_n$', 'Normal Stress $\\sigma_n$')} />
                   </div>
-                  <div className="font-bold text-blue-700 dark:text-blue-300 font-mono-num text-sm">
+                  <div className="font-bold text-blue-700 dark:text-blue-300 font-num text-sm">
                     {round2(cauchy.sigmaN)} kPa
                   </div>
                 </div>
@@ -360,7 +360,7 @@ export const Ch2CauchyTransform: React.FC<StandardChapterProps> = ({
                   <div className="app-text-muted">
                     <MathText text={t('せん断応力大きさ $\\tau_n$', 'Shear Magnitude $\\tau_n$')} />
                   </div>
-                  <div className="font-bold text-teal-700 dark:text-teal-300 font-mono-num text-sm">
+                  <div className="font-bold text-teal-700 dark:text-teal-300 font-num text-sm">
                     {round2(cauchy.tauN)} kPa
                   </div>
                 </div>
@@ -368,7 +368,7 @@ export const Ch2CauchyTransform: React.FC<StandardChapterProps> = ({
                   <div className="app-text-muted">
                     <MathText text={t('合応力大きさ $\\|\\mathbf{t}\\|$', 'Resultant $\\|\\mathbf{t}\\|$')} />
                   </div>
-                  <div className="font-bold text-violet-700 dark:text-violet-300 font-mono-num text-sm">
+                  <div className="font-bold text-violet-700 dark:text-violet-300 font-num text-sm">
                     {round2(cauchy.tractionMagnitude)} kPa
                   </div>
                 </div>
@@ -376,7 +376,7 @@ export const Ch2CauchyTransform: React.FC<StandardChapterProps> = ({
             </div>
           </div>
 
-          <div className="app-surface rounded-xl p-4 shadow-sm space-y-2">
+          <div className="app-surface rounded-xl p-4 space-y-2">
             <h3 className="text-xs font-bold app-text-muted">
               {t(
                 `リアルタイム計算（${convention === 'compression' ? '圧縮正' : '引張正'}・コーシーの公式 & 2D座標変換）`,

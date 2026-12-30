@@ -110,7 +110,7 @@ export const UnitTabsBar: React.FC<UnitTabsBarProps> = ({
               <Icon className="hidden min-[380px]:block h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>{label}</span>
               {badge && (
-                <span className="hidden sm:inline-flex font-mono-num text-[11px] app-surface-subtle rounded px-1.5 py-0.5 leading-none app-text-muted">
+                <span className="hidden sm:inline-flex font-num text-[11px] app-surface-subtle rounded px-1.5 py-0.5 leading-none app-text-muted">
                   {badge}
                 </span>
               )}
@@ -334,7 +334,7 @@ export const ResultSummaryStrip: React.FC<{ items: readonly SummaryMetricItem[] 
   };
 
   return (
-    <dl className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-b border-[var(--border-subtle)] bg-[var(--surface-page)] px-3 sm:px-4 py-2 text-xs font-mono-num">
+    <dl className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-b border-[var(--border-subtle)] bg-[var(--surface-page)] px-3 sm:px-4 py-2 text-xs font-num">
       {items.map((item, idx) => (
         <div key={idx} className="inline-flex items-baseline gap-1.5 min-w-0">
           <dt className="app-text-muted font-sans font-medium whitespace-nowrap">

@@ -105,7 +105,7 @@ export const GvfCh1Equation: React.FC<StandardChapterProps> = ({
           <div className="app-surface rounded-xl overflow-hidden">
             <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-semibold">{t('水深と基準水深の比較（等流・限界）', 'Depth vs. Reference Depths (Normal & Critical)')}</h2>
-              <span className="text-xs font-mono-num font-bold">
+              <span className="text-xs font-num font-bold">
                 {res.isNearCritical ? (
                   t('特異点近傍 (Fr ≈ 1)', 'Near Critical (Fr ≈ 1)')
                 ) : (
@@ -131,7 +131,7 @@ export const GvfCh1Equation: React.FC<StandardChapterProps> = ({
                   x="141"
                   y={Math.max(16, hY - 7)}
                   textAnchor="middle"
-                  className="text-xs font-mono-num font-bold fill-[var(--diagram-blue)]"
+                  className="text-xs font-num font-bold fill-[var(--diagram-blue)]"
                   text={`h = ${inputs.depth} m`}
                 />
                 {/* Critical depth reference */}
@@ -139,7 +139,7 @@ export const GvfCh1Equation: React.FC<StandardChapterProps> = ({
                 <SvgMathText
                   x="372"
                   y={hcY + 4}
-                  className="text-xs font-mono-num font-bold fill-[var(--diagram-red)]"
+                  className="text-xs font-num font-bold fill-[var(--diagram-red)]"
                   text={`h_c = ${roundTo(res.criticalDepth, 2)}`}
                 />
                 {/* Normal depth reference */}
@@ -149,7 +149,7 @@ export const GvfCh1Equation: React.FC<StandardChapterProps> = ({
                     <SvgMathText
                       x="372"
                       y={Math.abs(h0Y - hcY) < 15 ? (h0Y < hcY ? h0Y - 6 : h0Y + 14) : h0Y + 4}
-                      className="text-xs font-mono-num font-bold fill-[var(--diagram-teal)]"
+                      className="text-xs font-num font-bold fill-[var(--diagram-teal)]"
                       text={`h_0 = ${roundTo(res.normalDepth, 2)}`}
                     />
                   </>
@@ -167,7 +167,7 @@ export const GvfCh1Equation: React.FC<StandardChapterProps> = ({
                   x="283"
                   y="104"
                   textAnchor="middle"
-                  className="text-xs font-mono-num font-semibold fill-[var(--diagram-muted)]"
+                  className="text-xs font-num font-semibold fill-[var(--diagram-muted)]"
                   text={`Fr = ${roundTo(res.froude, 2)}`}
                 />
                 <text x="234" y="186" textAnchor="middle" className="text-xs font-semibold fill-[var(--diagram-muted)]">
@@ -186,7 +186,7 @@ export const GvfCh1Equation: React.FC<StandardChapterProps> = ({
                 <span>{t('符号判定の数値一覧', 'Sign-check summary')}</span>
                 <ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
               </summary>
-              <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 pb-1 font-mono-num">
+              <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 pb-1 font-num">
                 <div><dt className="app-text-muted"><MathText text="$I_0 - I_e$" /></dt><dd className="font-bold">{signLabel(slopeDiff)} ({slopeDiff.toExponential(2)})</dd></div>
                 <div><dt className="app-text-muted"><MathText text="$1 - Fr^2$" /></dt><dd className="font-bold">{signLabel(denom)} ({roundTo(denom, 3)})</dd></div>
                 <div><dt className="app-text-muted"><MathText text="$I_c$" /></dt><dd className="font-bold">{res.criticalSlope.toFixed(5)}</dd></div>

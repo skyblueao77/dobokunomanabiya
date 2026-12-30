@@ -223,7 +223,7 @@ export const ReferencePage: React.FC<ReferencePageProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="app-surface rounded-2xl p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+      <div className="app-surface rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-xs app-text-muted mb-1">
             <span>{t('全科目横断リファレンス', 'Cross-Subject Reference')}</span>
@@ -273,7 +273,7 @@ export const ReferencePage: React.FC<ReferencePageProps> = ({
       </div>
 
       {/* 1. インタラクティブ単位換算ツール */}
-      <section aria-labelledby="converter-heading" className="app-surface rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+      <section aria-labelledby="converter-heading" className="app-surface rounded-2xl p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 id="converter-heading" className="text-base font-bold flex items-center gap-2">
@@ -316,7 +316,7 @@ export const ReferencePage: React.FC<ReferencePageProps> = ({
               step="any"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
-              className="app-surface w-full rounded-lg px-3 py-2 text-sm font-mono-num"
+              className="app-surface w-full rounded-lg px-3 py-2 text-sm font-num"
             />
           </div>
           <div className="md:col-span-7 space-y-1">
@@ -349,14 +349,14 @@ export const ReferencePage: React.FC<ReferencePageProps> = ({
               }`}
             >
               <div className="text-xs app-text-muted">{row.label}</div>
-              <div className="text-base font-bold font-mono-num mt-0.5">{row.display}</div>
+              <div className="text-base font-bold font-num mt-0.5">{row.display}</div>
             </div>
           ))}
         </div>
       </section>
 
       {/* 2. 科目別の符号規約比較表 */}
-      <section aria-labelledby="sign-convention-heading" className="app-surface rounded-2xl p-4 sm:p-5 shadow-sm space-y-3">
+      <section aria-labelledby="sign-convention-heading" className="app-surface rounded-2xl p-4 sm:p-5 space-y-3">
         <h2 id="sign-convention-heading" className="text-base font-bold flex items-center gap-2">
           <Scale className="h-4 w-4 text-[var(--accent-color)]" aria-hidden="true" />
           {t(
@@ -487,7 +487,7 @@ export const ReferencePage: React.FC<ReferencePageProps> = ({
               <article
                 key={unit.id}
                 data-subject-theme={subject?.themeKey}
-                className="app-surface rounded-xl p-4 shadow-sm flex flex-col justify-between gap-2 print-break-avoid"
+                className="app-surface rounded-xl p-4 flex flex-col justify-between gap-2 print-break-avoid"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 text-xs app-text-muted mb-1">

@@ -69,7 +69,7 @@ export const UnitAssumptionsCard: React.FC<UnitAssumptionsCardProps> = ({
       open={defaultOpen || undefined}
       data-subject-theme={subjectTheme}
       data-unit-tab-section="notes"
-      className="app-surface rounded-sm overflow-hidden group border-l-4 border-l-[var(--subj-accent,var(--accent-color))]"
+      className="app-surface rounded-sm overflow-hidden group"
     >
       <summary className="diagram-summary flex items-center justify-between gap-2 px-3 sm:px-3.5 py-2 min-h-[44px] cursor-pointer list-none hover:bg-[var(--surface-subtle)] transition-colors select-none">
         <span className="flex items-center gap-2 min-w-0">
@@ -94,11 +94,11 @@ export const UnitAssumptionsCard: React.FC<UnitAssumptionsCardProps> = ({
         </span>
       </summary>
 
-      <div className="border-t border-[var(--border-subtle)] px-3 sm:px-4 py-3 text-xs sm:text-[13px] leading-relaxed">
+      <div className="border-t border-[var(--border-subtle)] px-3 sm:px-4 py-3.5 text-xs sm:text-[13px] leading-relaxed">
         {localized ? (
-          <div className="space-y-2.5">
+          <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-semibold app-surface-subtle border border-[var(--border-subtle)]">
+              <span className="text-[11px] font-semibold text-[var(--text-primary)]">
                 {t('規約：', 'Convention: ')}
                 {localized.convention}
               </span>
@@ -107,9 +107,9 @@ export const UnitAssumptionsCard: React.FC<UnitAssumptionsCardProps> = ({
             {localized.pitfallTip && (
               <div
                 data-pitfall-tip={unitId}
-                className="rounded-md border border-[var(--border-subtle)] border-l-4 border-l-[var(--diagram-amber)] bg-[var(--surface-page)] px-3 py-2 text-xs sm:text-[13px] leading-relaxed"
+                className="border-t border-[var(--border-subtle)] pt-2.5 text-xs sm:text-[13px] leading-relaxed"
               >
-                <p className="font-bold text-[var(--text-primary)] inline-flex items-center gap-1.5 mr-2">
+                <p className="font-semibold text-[var(--text-primary)] inline-flex items-center gap-1.5 mr-2">
                   <Lightbulb
                     className="h-3.5 w-3.5 shrink-0 text-[var(--diagram-amber)]"
                     aria-hidden="true"
@@ -120,9 +120,9 @@ export const UnitAssumptionsCard: React.FC<UnitAssumptionsCardProps> = ({
               </div>
             )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-              <div className="app-surface-subtle rounded-lg p-2.5 sm:p-3 space-y-1.5 min-w-0">
-                <p className="text-xs font-bold flex items-center gap-1.5">
+            <div className="border-t border-[var(--border-subtle)] pt-3 grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-1.5 min-w-0">
+                <p className="text-xs font-semibold flex items-center gap-1.5 text-[var(--text-primary)]">
                   <Scale
                     className="h-3.5 w-3.5 shrink-0 text-[var(--subj-text,var(--accent-color))]"
                     aria-hidden="true"
@@ -136,8 +136,8 @@ export const UnitAssumptionsCard: React.FC<UnitAssumptionsCardProps> = ({
                 </ul>
               </div>
 
-              <div className="app-surface-subtle rounded-lg p-2.5 sm:p-3 space-y-1.5 min-w-0 border border-[var(--border-subtle)]">
-                <p className="text-xs font-bold flex items-center gap-1.5">
+              <div className="pt-3 md:pt-0 md:pl-4 border-t md:border-t-0 md:border-l border-[var(--border-subtle)] space-y-1.5 min-w-0">
+                <p className="text-xs font-semibold flex items-center gap-1.5 text-[var(--text-primary)]">
                   <ShieldAlert
                     className="h-3.5 w-3.5 shrink-0 text-amber-700 dark:text-amber-300"
                     aria-hidden="true"

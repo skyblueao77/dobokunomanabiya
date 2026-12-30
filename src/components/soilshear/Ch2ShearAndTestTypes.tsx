@@ -68,7 +68,7 @@ export const Ch2ShearAndTestTypes: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解 */}
-      <section data-unit-tab-section="notes" className="app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section data-unit-tab-section="notes" className="app-surface rounded-xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
@@ -290,7 +290,7 @@ export const Ch2ShearAndTestTypes: React.FC<StandardChapterProps> = ({
 
       {/* 2. 想像 */}
       <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
+        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
             <MathText
               text={t(
@@ -398,7 +398,7 @@ export const Ch2ShearAndTestTypes: React.FC<StandardChapterProps> = ({
             onChange={setProgressPct}
           />
 
-          <div className="app-surface-subtle rounded-lg p-3 text-xs space-y-1 font-mono-num">
+          <div className="app-surface-subtle rounded-lg p-3 text-xs space-y-1 font-num">
             <div>
               <MathText text={`$\\sigma'_a = ${res.sigmaA}$ kPa, $\\sigma'_r = ${res.sigmaR}$ kPa`} />
             </div>
@@ -439,7 +439,7 @@ export const Ch2ShearAndTestTypes: React.FC<StandardChapterProps> = ({
         <div className="@container lg:col-span-7 space-y-4">
           <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4">
             {/* p'-q 応力経路 SVG */}
-            <div className="app-surface rounded-xl overflow-hidden shadow-sm">
+            <div className="app-surface rounded-xl overflow-hidden">
               <div className="app-surface-subtle border-x-0 border-t-0 px-3 py-2 text-xs font-semibold">
                 <MathText
                   text={t(
@@ -507,7 +507,7 @@ export const Ch2ShearAndTestTypes: React.FC<StandardChapterProps> = ({
             </div>
 
             {/* モールの応力円 SVG */}
-            <div className="app-surface rounded-xl overflow-hidden shadow-sm">
+            <div className="app-surface rounded-xl overflow-hidden">
               <div className="app-surface-subtle border-x-0 border-t-0 px-3 py-2 text-xs font-semibold">
                 <MathText
                   text={t(
@@ -562,7 +562,7 @@ export const Ch2ShearAndTestTypes: React.FC<StandardChapterProps> = ({
           </div>
 
           {/* 粒子構造とダイレイタンシー模式図 */}
-          <div className="app-surface rounded-xl p-4 shadow-sm flex flex-col sm:flex-row items-center gap-4">
+          <div className="app-surface rounded-xl p-4 flex flex-col sm:flex-row items-center gap-4">
             <svg
               viewBox="0 0 190 95"
               className="w-48 shrink-0 h-auto select-none"

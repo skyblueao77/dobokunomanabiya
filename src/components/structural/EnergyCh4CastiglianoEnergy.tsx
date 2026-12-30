@@ -104,7 +104,7 @@ export const EnergyCh4CastiglianoEnergy: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解パート */}
-      <section data-unit-tab-section="notes" className="@container app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section data-unit-tab-section="notes" className="@container app-surface rounded-xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
@@ -240,7 +240,7 @@ export const EnergyCh4CastiglianoEnergy: React.FC<StandardChapterProps> = ({
       </section>
 
       {/* 2. 想像パート */}
-      <section className="app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section className="app-surface rounded-xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
           <div>
             <h2 className="text-base sm:text-lg font-bold">
@@ -357,7 +357,7 @@ export const EnergyCh4CastiglianoEnergy: React.FC<StandardChapterProps> = ({
                 step={1}
                 onChange={setSpringU}
               />
-              <div className="text-xs app-text-muted font-mono-num">
+              <div className="text-xs app-text-muted font-num">
                 <MathFormula
                   math={`\\Pi = ${round2(pot1d.totalPotentialJ)}\\text{ J}\\; (\\text{min } ${round2(pot1d.minTotalPotentialJ)}\\text{ J @ } u^*=${round2(pot1d.uExactMm)}\\text{ mm})`}
                 />
@@ -552,7 +552,7 @@ export const EnergyCh4CastiglianoEnergy: React.FC<StandardChapterProps> = ({
                 <div className="app-text-muted">
                   <MathText text={t('最小仕事の厳密解 $R_B^*$', 'Exact Redundant $R_B^*$')} />
                 </div>
-                <div className="text-base font-bold font-mono-num text-emerald-700 dark:text-emerald-400 mt-0.5">
+                <div className="text-base font-bold font-num text-emerald-700 dark:text-emerald-400 mt-0.5">
                   <MathFormula math={`R_B^* = ${round2(res.exactRb)}\\text{ kN}`} />
                 </div>
               </div>
@@ -560,7 +560,7 @@ export const EnergyCh4CastiglianoEnergy: React.FC<StandardChapterProps> = ({
                 <div className="app-text-muted">
                   <MathText text={t('固定端反力 $R_A^*$ と $M_A^*$', 'Fixed Reactions $R_A^*, M_A^*$')} />
                 </div>
-                <div className="text-sm font-bold font-mono-num text-blue-700 dark:text-blue-400 mt-0.5">
+                <div className="text-sm font-bold font-num text-blue-700 dark:text-blue-400 mt-0.5">
                   <MathFormula math={`R_A^*=${round2(res.exactRa)}\\text{ kN},\\; M_A^*=${round2(res.exactMa)}\\text{ kN}\\cdot\\text{m}`} />
                 </div>
               </div>
@@ -568,7 +568,7 @@ export const EnergyCh4CastiglianoEnergy: React.FC<StandardChapterProps> = ({
                 <div className="app-text-muted">
                   <MathText text={t('試行反力での適合誤差 $\\delta_B$', 'Compatibility Error $\\delta_B$')} />
                 </div>
-                <div className="text-base font-bold font-mono-num text-amber-700 dark:text-amber-400 mt-0.5">
+                <div className="text-base font-bold font-num text-amber-700 dark:text-amber-400 mt-0.5">
                   <MathFormula math={`\\delta_B = ${round2(res.trialDeltaBMm)}\\text{ mm}`} />
                 </div>
               </div>

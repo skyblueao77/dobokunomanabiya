@@ -75,7 +75,7 @@ export const NlpCh1Optimality: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解パート */}
-      <section data-unit-tab-section="notes" className="@container app-surface rounded-xl p-3.5 sm:p-5 space-y-4 shadow-sm">
+      <section data-unit-tab-section="notes" className="@container app-surface rounded-xl p-3.5 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
@@ -144,7 +144,7 @@ export const NlpCh1Optimality: React.FC<StandardChapterProps> = ({
 
       {/* 2. 想像パート */}
       <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-3.5 sm:p-4 space-y-4 shadow-sm">
+        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-3.5 sm:p-4 space-y-4">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
             {t(
               '等高線とヘッセ行列の定値性探索',
@@ -223,7 +223,7 @@ export const NlpCh1Optimality: React.FC<StandardChapterProps> = ({
         </aside>
 
         <div className="lg:col-span-7 space-y-4">
-          <div className="app-surface rounded-xl overflow-hidden shadow-sm">
+          <div className="app-surface rounded-xl overflow-hidden">
             <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm font-semibold">
                 <MathText
@@ -233,7 +233,7 @@ export const NlpCh1Optimality: React.FC<StandardChapterProps> = ({
                   )}
                 />
               </span>
-              <span className="text-xs font-mono-num font-bold">
+              <span className="text-xs font-num font-bold">
                 <MathFormula math={`f(${round2(x1)}, ${round2(x2)}) = ${round3(ev.value)}`} />
               </span>
             </div>
@@ -252,7 +252,7 @@ export const NlpCh1Optimality: React.FC<StandardChapterProps> = ({
           </div>
 
           {/* 勾配・ヘッセ行列詳細パネル */}
-          <div className="@container app-surface rounded-xl p-3.5 sm:p-4 shadow-sm space-y-3">
+          <div className="@container app-surface rounded-xl p-3.5 sm:p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-xs font-bold app-text-muted">
                 {t(
@@ -288,7 +288,7 @@ export const NlpCh1Optimality: React.FC<StandardChapterProps> = ({
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-4 text-xs font-mono-num app-text-muted">
+            <div className="flex flex-wrap gap-4 text-xs font-num app-text-muted">
               <span>
                 {t('主座小行列式:', 'Leading minors:')}{' '}
                 <MathFormula math={`D_1 = ${round3(ev.d1)},\\; D_2 = \\det(H) = ${round3(ev.d2)}`} />

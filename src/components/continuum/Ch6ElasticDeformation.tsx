@@ -104,7 +104,7 @@ export const Ch6ElasticDeformation: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解 */}
-      <section data-unit-tab-section="notes" className="@container app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section data-unit-tab-section="notes" className="@container app-surface rounded-xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
@@ -223,7 +223,7 @@ export const Ch6ElasticDeformation: React.FC<StandardChapterProps> = ({
 
       {/* 2. 想像 */}
       <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
+        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
             {t(
               '構成則・境界拘束・弾性沈下シミュレーター',
@@ -287,7 +287,7 @@ export const Ch6ElasticDeformation: React.FC<StandardChapterProps> = ({
         <div className="lg:col-span-7 space-y-4">
           {/* 弾性定数ライブ変換 & 変形要素SVG */}
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
-            <div className="md:col-span-5 app-surface rounded-xl overflow-hidden shadow-sm flex flex-col">
+            <div className="md:col-span-5 app-surface rounded-xl overflow-hidden flex flex-col">
               <div className="app-surface-subtle border-x-0 border-t-0 px-3 py-2 text-xs font-semibold">
                 {t('微小要素の変形イメージ（拡大表示）', 'Element Deformation Preview (Magnified)')}
               </div>
@@ -324,14 +324,14 @@ export const Ch6ElasticDeformation: React.FC<StandardChapterProps> = ({
                     x="140"
                     y="205"
                     textAnchor="middle"
-                    className="text-xs font-mono-num fill-current"
+                    className="text-xs font-num fill-current"
                     text={`ε_z=${round4(def.epsZ * 100)}% / ε_x=${round4(def.epsX * 100)}%`}
                   />
                   <SvgMathText
                     x="140"
                     y="220"
                     textAnchor="middle"
-                    className="text-xs font-mono-num fill-[var(--diagram-teal)] font-bold"
+                    className="text-xs font-num fill-[var(--diagram-teal)] font-bold"
                     text={t(
                       `体積ひずみ ε_v=${round4(def.epsVol * 100)}%・γ_{xz}=${round4(def.gammaXZ * 100)}%`,
                       `Vol. ε_v=${round4(def.epsVol * 100)}% · γ_{xz}=${round4(def.gammaXZ * 100)}%`
@@ -341,11 +341,11 @@ export const Ch6ElasticDeformation: React.FC<StandardChapterProps> = ({
               </div>
             </div>
 
-            <div className="md:col-span-7 app-surface rounded-xl p-4 shadow-sm space-y-3">
+            <div className="md:col-span-7 app-surface rounded-xl p-4 space-y-3">
               <h3 className="text-xs font-bold border-b border-[var(--border-subtle)] pb-1.5">
                 {t('弾性定数変換 & 体積／せん断ひずみの分離結果', 'Elastic Constants & Volumetric/Shear Decomposition')}
               </h3>
-              <div className="grid grid-cols-2 gap-2 text-xs font-mono-num">
+              <div className="grid grid-cols-2 gap-2 text-xs font-num">
                 <div className="app-surface-subtle rounded p-2">
                   <span className="app-text-muted font-sans">
                     <MathText text={t('せん断弾性係数 $G$:', 'Shear modulus $G$:')} />
@@ -376,12 +376,12 @@ export const Ch6ElasticDeformation: React.FC<StandardChapterProps> = ({
                 <div className="font-semibold">
                   {t('有効応力増分と体積・せん断応答', 'Effective Stress Increments & Vol./Shear Response')}
                 </div>
-                <div className="font-mono-num">
+                <div className="font-num">
                   <MathText
                     text={`$\\Delta\\sigma_x = ${round2(def.effectiveStresses.dSigmaX)}$ kPa, $\\Delta\\sigma_y = ${round2(def.effectiveStresses.dSigmaY)}$ kPa, $\\Delta\\sigma_z = ${round2(def.effectiveStresses.dSigmaZ)}$ kPa`}
                   />
                 </div>
-                <div className="font-mono-num text-blue-700 dark:text-blue-300">
+                <div className="font-num text-blue-700 dark:text-blue-300">
                   <MathText
                     text={t(
                       `体積応答: $\\Delta p = ${round2(def.deltaP)}$ kPa → $\\varepsilon_v = \\Delta p/K = ${round2(def.epsVol * 1e6)}\\ \\mu\\varepsilon$`,
@@ -389,7 +389,7 @@ export const Ch6ElasticDeformation: React.FC<StandardChapterProps> = ({
                     )}
                   />
                 </div>
-                <div className="font-mono-num text-teal-700 dark:text-teal-300">
+                <div className="font-num text-teal-700 dark:text-teal-300">
                   <MathText
                     text={t(
                       `せん断応答: $\\Delta q = ${round2(def.deltaQ)}$ kPa → $\\varepsilon_s = ${round2(def.epsShear * 1e6)}\\ \\mu\\varepsilon$`,
@@ -402,12 +402,12 @@ export const Ch6ElasticDeformation: React.FC<StandardChapterProps> = ({
           </div>
 
           {/* Boussinesq表面沈下曲線 & 層別弾性沈下 */}
-          <div className="@container app-surface rounded-xl p-4 shadow-sm space-y-3">
+          <div className="@container app-surface rounded-xl p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-bold">
                 {t('地表面載荷による弾性変位・即時沈下', 'Elastic Displacement & Immediate Settlement under Surface Loading')}
               </h3>
-              <span className="text-xs font-mono-num font-bold text-blue-700 dark:text-blue-300">
+              <span className="text-xs font-num font-bold text-blue-700 dark:text-blue-300">
                 <MathText
                   text={t(
                     `帯荷重下の層別合計沈下 $S_e = ${settlement.totalSettlementMm}$ mm`,
@@ -471,7 +471,7 @@ export const Ch6ElasticDeformation: React.FC<StandardChapterProps> = ({
                 </div>
                 <div className="space-y-1">
                   {settlement.layerBreakdown.map((row, idx) => (
-                    <div key={idx} className="flex items-center justify-between gap-2 font-mono-num app-surface-subtle rounded px-2.5 py-1">
+                    <div key={idx} className="flex items-center justify-between gap-2 font-num app-surface-subtle rounded px-2.5 py-1">
                       <span><MathText text={`$z=${row.depthMid}$ m`} /></span>
                       <span><MathText text={`$\\Delta\\sigma_z=${row.deltaSigmaZ}$ kPa`} /></span>
                       <span className="font-bold text-blue-700 dark:text-blue-300">

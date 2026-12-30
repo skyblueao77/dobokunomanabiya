@@ -22,7 +22,7 @@ export const SimulatorStageCard: React.FC<SimulatorStageCardProps> = ({
 
   return (
     <div
-      className={`simulator-stage app-surface rounded-xl overflow-hidden shadow-sm ${
+      className={`simulator-stage app-surface rounded-xl overflow-hidden ${
         pinned ? '' : 'is-unpinned'
       } ${className}`.trim()}
     >

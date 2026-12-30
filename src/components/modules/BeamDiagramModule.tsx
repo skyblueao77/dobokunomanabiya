@@ -221,7 +221,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
             </h2>
           }
           statusBadge={
-            <span className="text-[11px] sm:text-xs font-mono-num font-bold text-blue-700 dark:text-blue-300">
+            <span className="text-[11px] sm:text-xs font-num font-bold text-blue-700 dark:text-blue-300">
               <MathText text={`$M_{\\max} = ${res.maxMoment}$ kN·m ($x = ${res.maxMomentPos}$ m)`} />
             </span>
           }
@@ -332,7 +332,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
                     x={xEnd - 4}
                     y={beamY - 26}
                     textAnchor="end"
-                    className="text-[11px] font-bold fill-[var(--diagram-amber)] font-mono-num"
+                    className="text-[11px] font-bold fill-[var(--diagram-amber)] font-num"
                   >
                     w = {inputs.udl} kN/m
                   </text>
@@ -355,7 +355,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
                     x={Math.max(xStart + 36, Math.min(xEnd - 36, loadX))}
                     y="14"
                     textAnchor="middle"
-                    className="text-xs font-bold fill-[var(--diagram-red)] font-mono-num"
+                    className="text-xs font-bold fill-[var(--diagram-red)] font-num"
                   >
                     P = {inputs.pointLoad} kN (a = {inputs.loadPos} m)
                   </text>
@@ -413,7 +413,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
                 x={xStart}
                 y={beamY + 50}
                 textAnchor="middle"
-                className="text-[11px] font-bold fill-[var(--diagram-emerald)] font-mono-num"
+                className="text-[11px] font-bold fill-[var(--diagram-emerald)] font-num"
                 text={`R_A = ${res.ra} kN`}
               />
 
@@ -430,7 +430,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
                 x={xEnd}
                 y={beamY + 50}
                 textAnchor="middle"
-                className="text-[11px] font-bold fill-[var(--diagram-emerald)] font-mono-num"
+                className="text-[11px] font-bold fill-[var(--diagram-emerald)] font-num"
                 text={`R_B = ${res.rb} kN`}
               />
 
@@ -438,7 +438,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
                 x={(xStart + xEnd) / 2}
                 y={beamY + 20}
                 textAnchor="middle"
-                className="text-[11px] font-semibold fill-[var(--diagram-muted)] font-mono-num"
+                className="text-[11px] font-semibold fill-[var(--diagram-muted)] font-num"
               >
                 L = {inputs.span} m
               </text>
@@ -462,14 +462,14 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
               <text x="12" y={sfdZeroY - 2} className="text-xs font-bold fill-[var(--diagram-teal)]">
                 SFD
               </text>
-              <text x="12" y={sfdZeroY + 12} className="text-[11px] fill-[var(--text-muted)] font-mono-num">
+              <text x="12" y={sfdZeroY + 12} className="text-[11px] fill-[var(--text-muted)] font-num">
                 V / kN
               </text>
               {res.ra > 0 && (
                 <text
                   x={xStart + 4}
                   y={sfdZeroY - res.ra * sfdScale - 5}
-                  className="text-[11px] font-bold fill-[var(--diagram-teal)] font-mono-num"
+                  className="text-[11px] font-bold fill-[var(--diagram-teal)] font-num"
                 >
                   +{res.ra}
                 </text>
@@ -479,7 +479,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
                   x={xEnd - 4}
                   y={sfdZeroY + res.rb * sfdScale + 13}
                   textAnchor="end"
-                  className="text-[11px] font-bold fill-[var(--diagram-teal)] font-mono-num"
+                  className="text-[11px] font-bold fill-[var(--diagram-teal)] font-num"
                 >
                   −{res.rb}
                 </text>
@@ -504,7 +504,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
               <text x="12" y={bmdZeroY - 2} className="text-xs font-bold fill-[var(--diagram-blue)]">
                 BMD
               </text>
-              <text x="12" y={bmdZeroY + 12} className="text-[11px] fill-[var(--text-muted)] font-mono-num">
+              <text x="12" y={bmdZeroY + 12} className="text-[11px] fill-[var(--text-muted)] font-num">
                 M / kN·m
               </text>
               {res.maxMoment > 0 && (
@@ -514,7 +514,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
                     x={Math.max(xStart + 72, Math.min(xEnd - 72, maxMomentX))}
                     y={maxMomentY + 17}
                     textAnchor="middle"
-                    className="text-[11px] font-bold fill-[var(--diagram-blue)] font-mono-num"
+                    className="text-[11px] font-bold fill-[var(--diagram-blue)] font-num"
                     text={`M_{max} = ${res.maxMoment} kN·m (x = ${res.maxMomentPos} m)`}
                   />
                 </g>
@@ -615,7 +615,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
               </span>
               <ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
             </summary>
-            <dl className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 pb-1 font-mono-num">
+            <dl className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 pb-1 font-num">
               <div><dt className="app-text-muted"><MathText text={t('左支点反力 $R_A$', 'Left Reaction $R_A$')} /></dt><dd className="font-bold">{res.ra} kN</dd></div>
               <div><dt className="app-text-muted"><MathText text={t('右支点反力 $R_B$', 'Right Reaction $R_B$')} /></dt><dd className="font-bold">{res.rb} kN</dd></div>
               <div><dt className="app-text-muted"><MathText text={t('最大せん断力 $|V|_{\\max}$', 'Max Shear $|V|_{\\max}$')} /></dt><dd className="font-bold">{res.maxShear} kN</dd></div>

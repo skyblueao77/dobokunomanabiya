@@ -146,7 +146,7 @@ export const EnergyCh3ReciprocalInfluence: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解パート */}
-      <section data-unit-tab-section="notes" className="@container app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section data-unit-tab-section="notes" className="@container app-surface rounded-xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
@@ -217,7 +217,7 @@ export const EnergyCh3ReciprocalInfluence: React.FC<StandardChapterProps> = ({
       </section>
 
       {/* 2. 想像パート */}
-      <section className="app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section className="app-surface rounded-xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
           <div>
             <h2 className="text-base sm:text-lg font-bold">
@@ -664,19 +664,19 @@ export const EnergyCh3ReciprocalInfluence: React.FC<StandardChapterProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div className="app-surface-subtle rounded-lg p-3 min-w-0">
                 <div className="app-text-muted">{t('現在位置の断面力', 'Current Response')}</div>
-                <div className="text-base font-bold font-mono-num text-blue-700 dark:text-blue-400 mt-0.5">
+                <div className="text-base font-bold font-num text-blue-700 dark:text-blue-400 mt-0.5">
                   <MathFormula math={`${targetSymbol} = ${round2(inf.totalResponse)}\\text{ ${targetUnit}}`} />
                 </div>
               </div>
               <div className="app-surface-subtle rounded-lg p-3 min-w-0">
                 <div className="app-text-muted">{t('移動荷重包絡 最大値', 'Envelope Max')}</div>
-                <div className="text-base font-bold font-mono-num text-emerald-700 dark:text-emerald-400 mt-0.5">
+                <div className="text-base font-bold font-num text-emerald-700 dark:text-emerald-400 mt-0.5">
                   <MathFormula math={`\\max = ${round2(inf.maxTotalResponse)}\\text{ ${targetUnit}}`} />
                 </div>
               </div>
               <div className="app-surface-subtle rounded-lg p-3 min-w-0">
                 <div className="app-text-muted">{t('移動荷重包絡 最小値', 'Envelope Min')}</div>
-                <div className="text-base font-bold font-mono-num text-amber-700 dark:text-amber-400 mt-0.5">
+                <div className="text-base font-bold font-num text-amber-700 dark:text-amber-400 mt-0.5">
                   <MathFormula math={`\\min = ${round2(inf.minTotalResponse)}\\text{ ${targetUnit}}`} />
                 </div>
               </div>

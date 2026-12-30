@@ -107,7 +107,7 @@ export const EnergyCh1RigidVirtualWork: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解パート */}
-      <section data-unit-tab-section="notes" className="@container app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section data-unit-tab-section="notes" className="@container app-surface rounded-xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
@@ -182,7 +182,7 @@ export const EnergyCh1RigidVirtualWork: React.FC<StandardChapterProps> = ({
       </section>
 
       {/* 2. 想像（インタラクティブ図解シミュレーター） */}
-      <section className="app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section className="app-surface rounded-xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
           <div>
             <h2 className="text-base sm:text-lg font-bold">
@@ -490,19 +490,19 @@ export const EnergyCh1RigidVirtualWork: React.FC<StandardChapterProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div className="app-surface-subtle rounded-lg p-3 min-w-0">
                 <div className="app-text-muted">{t('荷重点の仮想仕事', 'External Load Work')}</div>
-                <div className="text-base font-bold font-mono-num text-red-700 dark:text-red-400 mt-0.5">
+                <div className="text-base font-bold font-num text-red-700 dark:text-red-400 mt-0.5">
                   <MathFormula math={`\\delta W_P = ${round2(res.externalWorkP)}`} />
                 </div>
               </div>
               <div className="app-surface-subtle rounded-lg p-3 min-w-0">
                 <div className="app-text-muted">{t('解放力の仮想仕事', 'Released Force Work')}</div>
-                <div className="text-base font-bold font-mono-num text-blue-700 dark:text-blue-400 mt-0.5">
+                <div className="text-base font-bold font-num text-blue-700 dark:text-blue-400 mt-0.5">
                   <MathFormula math={`\\delta W_Q = ${round2(res.unknownForceWork)}`} />
                 </div>
               </div>
               <div className="app-surface-subtle rounded-lg p-3 min-w-0">
                 <div className="app-text-muted">{t('算定された力 / モーメント', 'Solved Force / Moment')}</div>
-                <div className="text-base font-bold font-mono-num text-emerald-700 dark:text-emerald-400 mt-0.5">
+                <div className="text-base font-bold font-num text-emerald-700 dark:text-emerald-400 mt-0.5">
                   {res.atShearDiscontinuity ? (
                     <MathFormula
                       math={`V_C^- = ${round2(res.shearLeftOfLoad)},\\; V_C^+ = ${round2(res.shearRightOfLoad)}`}

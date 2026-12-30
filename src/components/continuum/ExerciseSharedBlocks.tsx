@@ -62,7 +62,7 @@ export const ExerciseNumericInput: React.FC<ExerciseNumericInputProps> = ({
               .filter(Boolean)
               .join(' ') || undefined
           }
-          className="app-surface rounded-sm px-3 py-1.5 text-base sm:text-sm font-mono-num w-36 sm:w-44 max-w-full min-h-9"
+          className="app-surface rounded-sm px-3 py-1.5 text-base sm:text-sm font-num w-36 sm:w-44 max-w-full min-h-9"
         />
         {unit && <span className="text-xs font-semibold app-text-muted">{unit}</span>}
         <button

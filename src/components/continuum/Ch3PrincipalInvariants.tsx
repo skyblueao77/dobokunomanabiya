@@ -71,7 +71,7 @@ export const Ch3PrincipalInvariants: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解 */}
-      <section data-unit-tab-section="notes" className="@container app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section data-unit-tab-section="notes" className="@container app-surface rounded-xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
@@ -134,7 +134,7 @@ export const Ch3PrincipalInvariants: React.FC<StandardChapterProps> = ({
 
       {/* 2. 想像 */}
       <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
+        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
             {t('応力成分と「座標回転不変性」実験', 'Stress Components & Rotation Invariance')}
           </h2>
@@ -159,7 +159,7 @@ export const Ch3PrincipalInvariants: React.FC<StandardChapterProps> = ({
 
         <div className="lg:col-span-7 space-y-4">
           {/* 主応力・八面体応力カード */}
-          <div className="app-surface rounded-xl p-4 shadow-sm space-y-4">
+          <div className="app-surface rounded-xl p-4 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
               <h3 className="text-sm font-bold">
                 <MathText
@@ -169,7 +169,7 @@ export const Ch3PrincipalInvariants: React.FC<StandardChapterProps> = ({
                   )}
                 />
               </h3>
-              <span className="text-xs font-mono-num app-text-muted">
+              <span className="text-xs font-num app-text-muted">
                 <MathText
                   text={t(
                     `最大せん断応力 $\\tau_{\\max} = ${round2(orig.tauMax)}$ kPa`,
@@ -193,9 +193,9 @@ export const Ch3PrincipalInvariants: React.FC<StandardChapterProps> = ({
                   <div key={label} className="space-y-1 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-bold">
-                        <MathText text={label} /> = <span className="font-mono-num">{round2(val)} kPa</span>
+                        <MathText text={label} /> = <span className="font-num">{round2(val)} kPa</span>
                       </span>
-                      <span className="font-mono-num app-text-muted">
+                      <span className="font-num app-text-muted">
                         <MathText
                           text={t(
                             `主方向 $\\mathbf{v}_{${idx + 1}} = (${round4(dir[0])},\\ ${round4(dir[1])},\\ ${round4(dir[2])})$`,
@@ -205,7 +205,7 @@ export const Ch3PrincipalInvariants: React.FC<StandardChapterProps> = ({
                       </span>
                     </div>
                     <div className="h-2.5 w-full rounded-full bg-[var(--surface-subtle)] border border-[var(--border-subtle)] overflow-hidden">
-                      <div className={`h-full rounded-full ${colors[idx]}`} style={{ width: `${pct}%` }} />
+                      <div className={`h-full rounded-sm ${colors[idx]}`} style={{ width: `${pct}%` }} />
                     </div>
                   </div>
                 );
@@ -217,31 +217,31 @@ export const Ch3PrincipalInvariants: React.FC<StandardChapterProps> = ({
                 <div className="app-text-muted">
                   <MathText text={t('平均応力 $p = \\sigma_{\\mathrm{oct}}$', 'Mean Stress $p = \\sigma_{\\mathrm{oct}}$')} />
                 </div>
-                <div className="font-bold font-mono-num text-sm">{round2(orig.meanStressP)} kPa</div>
+                <div className="font-bold font-num text-sm">{round2(orig.meanStressP)} kPa</div>
               </div>
               <div className="app-surface-subtle rounded-lg p-2.5">
                 <div className="app-text-muted">
                   <MathText text={t('偏差応力 $q = \\sqrt{3J_2}$', 'Deviatoric $q = \\sqrt{3J_2}$')} />
                 </div>
-                <div className="font-bold font-mono-num text-sm">{round2(orig.vonMisesQ)} kPa</div>
+                <div className="font-bold font-num text-sm">{round2(orig.vonMisesQ)} kPa</div>
               </div>
               <div className="app-surface-subtle rounded-lg p-2.5">
                 <div className="app-text-muted">
                   <MathText text={t('八面体せん断 $\\tau_{\\mathrm{oct}}$', 'Octahedral Shear $\\tau_{\\mathrm{oct}}$')} />
                 </div>
-                <div className="font-bold font-mono-num text-sm">{round2(orig.tauOct)} kPa</div>
+                <div className="font-bold font-num text-sm">{round2(orig.tauOct)} kPa</div>
               </div>
               <div className="app-surface-subtle rounded-lg p-2.5">
                 <div className="app-text-muted">
                   <MathText text={t('第2偏差不変量 $J_2$', '2nd Dev. Invariant $J_2$')} />
                 </div>
-                <div className="font-bold font-mono-num text-sm">{round2(orig.j2)} kPa²</div>
+                <div className="font-bold font-num text-sm">{round2(orig.j2)} kPa²</div>
               </div>
             </div>
           </div>
 
           {/* 回転前後での行列変化 vs 不変量の一致比較 */}
-          <div className="@container app-surface rounded-xl p-4 shadow-sm space-y-3">
+          <div className="@container app-surface rounded-xl p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-sm font-bold">
                 <MathText
@@ -251,7 +251,7 @@ export const Ch3PrincipalInvariants: React.FC<StandardChapterProps> = ({
                   )}
                 />
               </h3>
-              <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+              <span className="rounded-sm bg-emerald-500/15 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
                 <MathText
                   text={t(
                     '全成分が変化しても $I_1, I_2, I_3, J_2$ は不変！',
@@ -277,7 +277,7 @@ export const Ch3PrincipalInvariants: React.FC<StandardChapterProps> = ({
                 />
               </div>
 
-              <div className="app-surface-subtle rounded-lg p-3 space-y-1.5 font-mono-num min-w-0">
+              <div className="app-surface-subtle rounded-lg p-3 space-y-1.5 font-num min-w-0">
                 <div className="font-semibold font-sans mb-1">
                   {t('不変量の照合（回転前 vs 回転後）', 'Invariant Check (Original vs. Rotated)')}
                 </div>

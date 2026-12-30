@@ -116,7 +116,7 @@ export const Ch6StressPathDilatancy: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解 */}
-      <section data-unit-tab-section="notes" className="@container app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section data-unit-tab-section="notes" className="@container app-surface rounded-xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
@@ -271,7 +271,7 @@ export const Ch6StressPathDilatancy: React.FC<StandardChapterProps> = ({
 
       {/* 2. 想像 */}
       <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
+        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
             {t(
               'TSP / ESP 応力経路＆ダイレイタンシー連動シミュレーター',
@@ -396,7 +396,7 @@ export const Ch6StressPathDilatancy: React.FC<StandardChapterProps> = ({
             onChange={setProgressPct}
           />
 
-          <div className="app-surface-subtle rounded-lg p-3 text-xs space-y-1 font-mono-num">
+          <div className="app-surface-subtle rounded-lg p-3 text-xs space-y-1 font-num">
             <div>
               <MathText
                 text={t(
@@ -447,13 +447,13 @@ export const Ch6StressPathDilatancy: React.FC<StandardChapterProps> = ({
         <div className="@container lg:col-span-7 space-y-4">
           <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4">
             {/* SVG 1: p'-q Stress Path */}
-            <div className="app-surface rounded-xl overflow-hidden shadow-sm">
+            <div className="app-surface rounded-xl overflow-hidden">
               <div className="app-surface-subtle border-x-0 border-t-0 px-3 py-2 text-xs font-semibold flex items-center justify-between gap-2">
                 <MathText
                   className="min-w-0"
                   text={t("$p'-q$ 応力経路（TSP / ESP）", "$p'-q$ Stress Paths (TSP / ESP)")}
                 />
-                <span className="font-mono-num app-text-muted shrink-0 whitespace-nowrap">M={res.criticalRatioM.toFixed(2)}</span>
+                <span className="font-num app-text-muted shrink-0 whitespace-nowrap">M={res.criticalRatioM.toFixed(2)}</span>
               </div>
               <div className="p-3 space-y-2">
                 <svg
@@ -474,9 +474,9 @@ export const Ch6StressPathDilatancy: React.FC<StandardChapterProps> = ({
                   <line x1={pqOx} y1="28" x2={pqOx} y2={pqOy} stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.3" />
                   <text x={pqOx + pqW + 6} y={pqOy + 18} textAnchor="end" className="text-[10px] fill-current">p, p′ (kPa)</text>
                   <text x={pqOx + 4} y="24" className="text-[10px] fill-current">q (kPa)</text>
-                  <text x={pqOx - 6} y={pqOy + 14} textAnchor="end" className="text-[9.5px] font-mono-num fill-[var(--diagram-muted)]">0</text>
-                  <text x={mapP(pTickMid)} y={pqOy + 14} textAnchor="middle" className="text-[9.5px] font-mono-num fill-[var(--diagram-muted)]">{pTickMid}</text>
-                  <text x={pqOx - 6} y={mapQ(qTickMid) + 3} textAnchor="end" className="text-[9.5px] font-mono-num fill-[var(--diagram-muted)]">{qTickMid}</text>
+                  <text x={pqOx - 6} y={pqOy + 14} textAnchor="end" className="text-[9.5px] font-num fill-[var(--diagram-muted)]">0</text>
+                  <text x={mapP(pTickMid)} y={pqOy + 14} textAnchor="middle" className="text-[9.5px] font-num fill-[var(--diagram-muted)]">{pTickMid}</text>
+                  <text x={pqOx - 6} y={mapQ(qTickMid) + 3} textAnchor="end" className="text-[9.5px] font-num fill-[var(--diagram-muted)]">{qTickMid}</text>
 
                   {/* CSL: q = M p' */}
                   <line
@@ -551,7 +551,7 @@ export const Ch6StressPathDilatancy: React.FC<StandardChapterProps> = ({
                     strokeWidth="1.2"
                   />
 
-                  <text x={pqOx + pqW} y="24" textAnchor="end" className="text-[10px] font-mono-num fill-[var(--diagram-amber)] font-bold">
+                  <text x={pqOx + pqW} y="24" textAnchor="end" className="text-[10px] font-num fill-[var(--diagram-amber)] font-bold">
                     {`u = p − p′ = ${round2(res.current.uTotal)} kPa`}
                   </text>
                 </svg>
@@ -584,7 +584,7 @@ export const Ch6StressPathDilatancy: React.FC<StandardChapterProps> = ({
             </div>
 
             {/* SVG 2: Δu or ε_v evolution */}
-            <div className="app-surface rounded-xl overflow-hidden shadow-sm">
+            <div className="app-surface rounded-xl overflow-hidden">
               <div className="app-surface-subtle border-x-0 border-t-0 px-3 py-2 text-xs font-semibold flex items-center justify-between gap-2">
                 <MathText
                   className="min-w-0"
@@ -594,7 +594,7 @@ export const Ch6StressPathDilatancy: React.FC<StandardChapterProps> = ({
                       : t('体積ひずみ $\\varepsilon_v$ の推移（圧縮正）', 'Volumetric Strain $\\varepsilon_v$ (Comp. +)')
                   }
                 />
-                <span className="font-mono-num app-text-muted shrink-0 whitespace-nowrap">
+                <span className="font-num app-text-muted shrink-0 whitespace-nowrap">
                   <MathFormula math={`\\varepsilon_a = ${res.current.axialStrainPct}\\%`} />
                 </span>
               </div>
@@ -611,7 +611,7 @@ export const Ch6StressPathDilatancy: React.FC<StandardChapterProps> = ({
                 >
                   {/* Zero baseline */}
                   <line x1={gOx} y1={yZero} x2={gOx + gW} y2={yZero} stroke="currentColor" strokeOpacity="0.4" strokeWidth="1.2" strokeDasharray="4 3" />
-                  <text x={gOx - 6} y={yZero + 3} textAnchor="end" className="text-[9.5px] font-mono-num fill-[var(--diagram-muted)]">0</text>
+                  <text x={gOx - 6} y={yZero + 3} textAnchor="end" className="text-[9.5px] font-num fill-[var(--diagram-muted)]">0</text>
 
                   {/* Outer axes */}
                   <line x1={gOx} y1={gOyBot} x2={gOx + gW + 4} y2={gOyBot} stroke="currentColor" strokeOpacity="0.55" strokeWidth="1.3" />
@@ -630,12 +630,12 @@ export const Ch6StressPathDilatancy: React.FC<StandardChapterProps> = ({
                     className="text-[10px] fill-current"
                     text={isUndrained ? 'Δu (kPa)' : 'ε_v (%)'}
                   />
-                  <text x={mapEpsA(7.5)} y={gOyBot + 14} textAnchor="middle" className="text-[9.5px] font-mono-num fill-[var(--diagram-muted)]">7.5</text>
-                  <text x={mapEpsA(15)} y={gOyBot + 14} textAnchor="end" className="text-[9.5px] font-mono-num fill-[var(--diagram-muted)]">15</text>
-                  <text x={gOx - 6} y={mapY(yMaxRaw) + 8} textAnchor="end" className="text-[9px] font-mono-num fill-[var(--diagram-muted)]">
+                  <text x={mapEpsA(7.5)} y={gOyBot + 14} textAnchor="middle" className="text-[9.5px] font-num fill-[var(--diagram-muted)]">7.5</text>
+                  <text x={mapEpsA(15)} y={gOyBot + 14} textAnchor="end" className="text-[9.5px] font-num fill-[var(--diagram-muted)]">15</text>
+                  <text x={gOx - 6} y={mapY(yMaxRaw) + 8} textAnchor="end" className="text-[9px] font-num fill-[var(--diagram-muted)]">
                     {Math.round(yMaxRaw)}
                   </text>
-                  <text x={gOx - 6} y={mapY(yMinRaw) - 2} textAnchor="end" className="text-[9px] font-mono-num fill-[var(--diagram-muted)]">
+                  <text x={gOx - 6} y={mapY(yMinRaw) - 2} textAnchor="end" className="text-[9px] font-num fill-[var(--diagram-muted)]">
                     {Math.round(yMinRaw)}
                   </text>
 
@@ -667,7 +667,7 @@ export const Ch6StressPathDilatancy: React.FC<StandardChapterProps> = ({
                     x={gOx + gW}
                     y={24}
                     textAnchor="end"
-                    className="text-[10px] font-mono-num font-bold fill-current"
+                    className="text-[10px] font-num font-bold fill-current"
                     text={
                       isUndrained
                         ? `Δu = ${curRespVal > 0 ? `+${curRespVal}` : curRespVal} kPa`

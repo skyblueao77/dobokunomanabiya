@@ -257,7 +257,7 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
             </button>
           );
         })}
-        <span className="ml-auto text-xs font-mono-num app-text-muted">
+        <span className="ml-auto text-xs font-num app-text-muted">
           {t('演習達成', 'Exercises')}: {solvedCount} / {exercises.length}
         </span>
       </div>
@@ -270,7 +270,7 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
             </h2>
           }
           statusBadge={
-            <span className="text-[11px] sm:text-xs app-text-muted font-mono-num">
+            <span className="text-[11px] sm:text-xs app-text-muted font-num">
               <MathText text={`$q = ${res.unitDischarge}$ m²/s`} />
             </span>
           }
@@ -355,7 +355,7 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
                   paintOrder="stroke"
                   stroke="var(--diagram-halo)"
                   strokeWidth={3.5}
-                  className="text-[11px] font-semibold fill-[var(--diagram-amber)] font-mono-num"
+                  className="text-[11px] font-semibold fill-[var(--diagram-amber)] font-num"
                   text={`h_c = ${res.criticalDepth} m`}
                 />
                 {hcY < ehH - padB - 22 && (
@@ -434,7 +434,7 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
                         paintOrder="stroke"
                         stroke="var(--diagram-halo)"
                         strokeWidth={3.5}
-                        className="text-[11px] font-bold fill-[var(--diagram-teal)] font-mono-num"
+                        className="text-[11px] font-bold fill-[var(--diagram-teal)] font-num"
                         text={t(
                           `跳水後 (h_2 = ${res.sequentDepth})`,
                           `Post-jump (h_2 = ${res.sequentDepth})`
@@ -460,7 +460,7 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
                   paintOrder="stroke"
                   stroke="var(--diagram-halo)"
                   strokeWidth={3.5}
-                  className="text-[11px] font-bold fill-[var(--diagram-red)] font-mono-num"
+                  className="text-[11px] font-bold fill-[var(--diagram-red)] font-num"
                   text={t(
                     `状態1 (h_1 = ${inputs.depth1})`,
                     `State 1 (h_1 = ${inputs.depth1})`
@@ -492,7 +492,7 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
         {/* 左：入力＆サマリー */}
         <section
           aria-label={t('比エネルギー・跳水パラメータ設定', 'Specific energy and hydraulic jump parameters')}
-          className="simulator-controls app-surface rounded-xl p-3 sm:p-4 shadow-sm space-y-2.5 sm:space-y-4"
+          className="simulator-controls app-surface rounded-xl p-3 sm:p-4 space-y-2.5 sm:space-y-4"
         >
           <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2.5">
             <h2 className="text-sm font-bold">
@@ -544,12 +544,12 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
 
           <div className="pt-1 flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs app-text-muted">{t('上流の流況', 'Upstream Regime')}</span>
-            <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold border ${regimeBadgeClass}`}>
+            <span className={`rounded-sm px-2.5 py-0.5 text-xs font-bold border ${regimeBadgeClass}`}>
               <MathText text={`${regimeLabel} ($Fr_1 = ${res.froude1}$)`} />
             </span>
           </div>
 
-          <div className="app-surface-subtle rounded-lg p-3 text-xs space-y-1.5 font-mono-num">
+          <div className="app-surface-subtle rounded-lg p-3 text-xs space-y-1.5 font-num">
             <div className="flex justify-between gap-2">
               <span className="app-text-muted">
                 <MathText text={t('単位幅流量 $q = Q/B$:', 'Unit Discharge $q = Q/B$:')} />

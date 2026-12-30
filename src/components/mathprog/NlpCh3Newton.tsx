@@ -70,7 +70,7 @@ export const NlpCh3Newton: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解パート */}
-      <section data-unit-tab-section="notes" className="@container app-surface rounded-xl p-3.5 sm:p-5 space-y-4 shadow-sm">
+      <section data-unit-tab-section="notes" className="@container app-surface rounded-xl p-3.5 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
@@ -134,7 +134,7 @@ export const NlpCh3Newton: React.FC<StandardChapterProps> = ({
 
       {/* 2. 想像パート */}
       <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-3.5 sm:p-4 space-y-4 shadow-sm">
+        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-3.5 sm:p-4 space-y-4">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
             {t(
               'ニュートン反復と最急降下法の軌跡比較',
@@ -251,7 +251,7 @@ export const NlpCh3Newton: React.FC<StandardChapterProps> = ({
         </aside>
 
         <div className="lg:col-span-7 space-y-4">
-          <div className="app-surface rounded-xl overflow-hidden shadow-sm">
+          <div className="app-surface rounded-xl overflow-hidden">
             <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm font-semibold">
                 {t(
@@ -259,7 +259,7 @@ export const NlpCh3Newton: React.FC<StandardChapterProps> = ({
                   "Contour Trajectories (Amber: Newton's Method / Teal Dashed: Gradient Descent)"
                 )}
               </span>
-              <span className="text-xs font-mono-num font-bold">
+              <span className="text-xs font-num font-bold">
                 {t('表示ステップ', 'Showing step')}{' '}
                 <MathFormula math={`k = ${safeIdx} / ${newtonRecords.length - 1}`} />
               </span>
@@ -282,7 +282,7 @@ export const NlpCh3Newton: React.FC<StandardChapterProps> = ({
 
           {/* ステップkの詳細数式 */}
           {curRec && (
-            <div className="app-surface rounded-xl p-3.5 sm:p-4 shadow-sm space-y-3">
+            <div className="app-surface rounded-xl p-3.5 sm:p-4 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-xs font-bold app-text-muted">
                   {t('反復ステップ', 'Iteration')} <MathFormula math={`k = ${curRec.k}`} />{' '}
@@ -320,7 +320,7 @@ export const NlpCh3Newton: React.FC<StandardChapterProps> = ({
                 aria-label={t('反復履歴テーブル', 'Iteration history table')}
                 className="matrix-table-scroll rounded-lg border border-[var(--border-subtle)]"
               >
-                <table className="w-full border-separate border-spacing-0 text-xs font-mono-num">
+                <table className="w-full border-separate border-spacing-0 text-xs font-num">
                   <thead>
                     <tr className="app-surface-subtle [&_th]:border-b [&_th]:border-[var(--border-subtle)]">
                       <th scope="col" className="px-2 py-1.5 sm:px-2.5 text-left whitespace-nowrap">

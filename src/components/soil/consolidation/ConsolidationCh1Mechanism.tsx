@@ -208,7 +208,7 @@ export const ConsolidationCh1Mechanism: React.FC<StandardChapterProps> = ({
                     }`}
                   >
                     {t(p.labelJa, p.labelEn)}{' '}
-                    <span className="font-mono-num app-text-muted">
+                    <span className="font-num app-text-muted">
                       (<em>T</em><sub>v</sub>={p.sub})
                     </span>
                   </button>
@@ -286,8 +286,8 @@ export const ConsolidationCh1Mechanism: React.FC<StandardChapterProps> = ({
               <div className="text-[11px] app-text-muted">
                 <MathText text={t('時間係数 $T_v$', 'Time factor $T_v$')} />
               </div>
-              <div className="text-lg font-bold font-mono-num mt-0.5">{tv.toFixed(3)}</div>
-              <div className="text-[11px] app-text-muted font-mono-num">
+              <div className="text-lg font-bold font-num mt-0.5">{tv.toFixed(3)}</div>
+              <div className="text-[11px] app-text-muted font-num">
                 {t(`t = ${input.timeDays.toFixed(1)} 日`, `t = ${input.timeDays.toFixed(1)} d`)}
               </div>
             </div>
@@ -295,7 +295,7 @@ export const ConsolidationCh1Mechanism: React.FC<StandardChapterProps> = ({
               <div className="text-[11px] app-text-muted">
                 <MathText text={t('排水距離 $H_d$', 'Drainage path $H_d$')} />
               </div>
-              <div className="text-lg font-bold font-mono-num mt-0.5" style={{ color: 'var(--diagram-indigo)' }}>
+              <div className="text-lg font-bold font-num mt-0.5" style={{ color: 'var(--diagram-indigo)' }}>
                 {hdM.toFixed(2)} m
               </div>
               <div className="text-[11px] app-text-muted">
@@ -316,10 +316,10 @@ export const ConsolidationCh1Mechanism: React.FC<StandardChapterProps> = ({
                   </>
                 )}
               </div>
-              <div className="text-lg font-bold font-mono-num mt-0.5" style={{ color: 'var(--diagram-red)' }}>
+              <div className="text-lg font-bold font-num mt-0.5" style={{ color: 'var(--diagram-red)' }}>
                 {maxPoreRatio.toFixed(3)}
               </div>
-              <div className="text-[11px] app-text-muted font-mono-num">
+              <div className="text-[11px] app-text-muted font-num">
                 {(maxPoreRatio * input.initialExcessPorePressureKpa).toFixed(1)} kPa
               </div>
             </div>
@@ -327,10 +327,10 @@ export const ConsolidationCh1Mechanism: React.FC<StandardChapterProps> = ({
               <div className="text-[11px] app-text-muted">
                 <MathText text={t('平均圧密度 $U$', 'Avg. degree $U$')} />
               </div>
-              <div className="text-lg font-bold font-mono-num mt-0.5" style={{ color: 'var(--diagram-teal)' }}>
+              <div className="text-lg font-bold font-num mt-0.5" style={{ color: 'var(--diagram-teal)' }}>
                 {(avgU * 100).toFixed(1)}%
               </div>
-              <div className="text-[11px] app-text-muted font-mono-num">
+              <div className="text-[11px] app-text-muted font-num">
                 <MathText text={`$\\Delta\\sigma′_{\\text{avg}} = ${avgEffStressInc.toFixed(1)}\\text{ kPa}$`} />
               </div>
             </div>
@@ -342,7 +342,7 @@ export const ConsolidationCh1Mechanism: React.FC<StandardChapterProps> = ({
               <h2 className="text-sm font-semibold">
                 {t('過剰間隙水圧の等時曲線（Isochrone）', 'Excess Pore Pressure Isochrone')}
               </h2>
-              <span className="text-xs font-mono-num app-text-muted">
+              <span className="text-xs font-num app-text-muted">
                 <MathText text={`$T_v = ${tv.toFixed(3)} / U = ${(avgU * 100).toFixed(1)}\\%$`} />
               </span>
             </div>
@@ -364,7 +364,7 @@ export const ConsolidationCh1Mechanism: React.FC<StandardChapterProps> = ({
                 <ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
               </summary>
               <div className="overflow-x-auto pb-2 pt-1">
-                <table className="w-full text-left font-mono-num border-collapse">
+                <table className="w-full text-left font-num border-collapse">
                   <caption className="visually-hidden">
                     {t('深さごとの過剰間隙水圧と有効応力増分', 'Excess pore pressure and effective stress increment by depth')}
                   </caption>

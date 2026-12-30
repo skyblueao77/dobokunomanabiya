@@ -188,7 +188,7 @@ export const PipeCh1Reynolds: React.FC<StandardChapterProps> = ({
               <h2 className="text-sm font-semibold">
                 {t('レイノルズ分解の時系列イメージ u(t)', 'Reynolds Decomposition Time Series u(t)')}
               </h2>
-              <span className="text-xs font-mono-num app-text-muted">
+              <span className="text-xs font-num app-text-muted">
                 <MathText text={`$I = ${roundTo(res.turbulenceIntensity * 100, 1)}\\%$`} />
               </span>
             </div>
@@ -213,7 +213,7 @@ export const PipeCh1Reynolds: React.FC<StandardChapterProps> = ({
                   paintOrder="stroke"
                   stroke="var(--diagram-halo)"
                   strokeWidth={3.5}
-                  className="text-[11px] font-mono-num font-bold fill-[var(--diagram-amber)]"
+                  className="text-[11px] font-num font-bold fill-[var(--diagram-amber)]"
                   text={`u_{mean} = ${inputs.meanVelocity} m/s`}
                 />
                 <text x={padL + plotW / 2} y={svgH - 10} textAnchor="middle" className="text-xs font-semibold fill-current">
@@ -229,7 +229,7 @@ export const PipeCh1Reynolds: React.FC<StandardChapterProps> = ({
                 <span>{t('せん断応力の数値一覧', 'Shear stress table')}</span>
                 <ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
               </summary>
-              <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 pb-1 font-mono-num">
+              <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 pb-1 font-num">
                 <div><dt className="app-text-muted"><MathText text={t('粘性応力 $\\tau_v$', 'Viscous $\\tau_v$')} /></dt><dd className="font-bold">{roundTo(res.viscousStress, 3)} Pa</dd></div>
                 <div><dt className="app-text-muted"><MathText text={t('レイノルズ応力 $\\tau_t$', 'Reynolds $\\tau_t$')} /></dt><dd className="font-bold">{roundTo(res.reynoldsStress, 3)} Pa</dd></div>
                 <div><dt className="app-text-muted"><MathText text={t('全せん断 $\\tau$', 'Total $\\tau$')} /></dt><dd className="font-bold">{roundTo(res.totalStress, 3)} Pa</dd></div>
@@ -242,7 +242,7 @@ export const PipeCh1Reynolds: React.FC<StandardChapterProps> = ({
               {t('粘性応力とレイノルズ応力の比較', 'Viscous vs. Reynolds Shear Stress')}
             </h2>
             <div className="space-y-2 text-xs">
-              <div className="flex justify-between font-mono-num">
+              <div className="flex justify-between font-num">
                 <span><MathText text={t('レイノルズ応力 $\\tau_t$ 比率', 'Reynolds Stress $\\tau_t$ Share')} /></span>
                 <span className="font-bold">{roundTo(res.turbulentSharePercent, 1)}%</span>
               </div>

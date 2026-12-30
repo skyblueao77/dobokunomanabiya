@@ -58,7 +58,7 @@ export const SliderInput: React.FC<SliderInputProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs">
         <label htmlFor={numId} className="font-medium min-w-0">
           {label}{' '}
-          <span className="font-mono-num app-text-muted">
+          <span className="font-num app-text-muted">
             ({symbolTex ? <MathFormula math={symbolTex} /> : symbol})
           </span>
         </label>
@@ -93,7 +93,7 @@ export const SliderInput: React.FC<SliderInputProps> = ({
                 setDraft(String(value));
               }
             }}
-            className="app-surface w-20 rounded px-2 py-1 min-h-[36px] sm:min-h-0 text-right text-base sm:text-xs font-semibold font-mono-num"
+            className="app-surface w-20 rounded px-2 py-1 min-h-[36px] sm:min-h-0 text-right text-base sm:text-xs font-semibold font-num"
           />
           <span className="app-text-muted min-w-8">{unit}</span>
         </div>

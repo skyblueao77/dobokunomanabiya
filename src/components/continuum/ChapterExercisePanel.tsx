@@ -426,7 +426,7 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
             )}
           </p>
         </div>
-        <span className="text-xs font-semibold font-mono-num app-surface rounded-md px-2.5 py-1">
+        <span className="text-xs font-semibold font-num app-surface rounded-md px-2.5 py-1">
           {resolvedProgressLabel}: {solvedCount} / {exercises.length}
         </span>
       </div>
@@ -559,7 +559,7 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
             </div>
           </div>
 
-          <span className="text-xs app-text-muted font-mono-num">
+          <span className="text-xs app-text-muted font-num">
             {t(
               `表示中: ${visibleExercises.length} / ${exercises.length}問`,
               `Showing ${visibleExercises.length} of ${exercises.length}`

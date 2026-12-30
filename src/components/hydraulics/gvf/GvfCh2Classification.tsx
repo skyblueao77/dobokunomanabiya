@@ -176,7 +176,7 @@ export const GvfCh2Classification: React.FC<StandardChapterProps> = ({
                 <SvgMathText
                   x={x1 + 6}
                   y={bedYRight - dPx(res.criticalDepth) + 4}
-                  className="text-[11px] font-mono-num font-bold fill-[var(--diagram-red)]"
+                  className="text-[11px] font-num font-bold fill-[var(--diagram-red)]"
                   text="h_c"
                 />
                 {/* Normal line */}
@@ -194,7 +194,7 @@ export const GvfCh2Classification: React.FC<StandardChapterProps> = ({
                     <SvgMathText
                       x={x1 + 6}
                       y={bedYRight - dPx(res.normalDepth) + 4}
-                      className="text-[11px] font-mono-num font-bold fill-[var(--diagram-teal)]"
+                      className="text-[11px] font-num font-bold fill-[var(--diagram-teal)]"
                       text="h_0"
                     />
                   </>

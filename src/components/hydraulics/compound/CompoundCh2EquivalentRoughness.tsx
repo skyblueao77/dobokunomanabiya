@@ -97,7 +97,7 @@ export const CompoundCh2EquivalentRoughness: React.FC<StandardChapterProps> = ({
           <div className="app-surface rounded-xl overflow-hidden">
             <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-semibold">{t('抵抗寄与率バー（Horton–Einstein）', 'Resistance Share (Horton–Einstein)')}</h2>
-              <span className="text-xs font-mono-num font-bold">
+              <span className="text-xs font-num font-bold">
                 <MathText text={`$n_e = ${roundTo(res.equivalentRoughness, 4)}$`} />
               </span>
             </div>
@@ -125,7 +125,7 @@ export const CompoundCh2EquivalentRoughness: React.FC<StandardChapterProps> = ({
                       <SvgMathText
                         x="388"
                         y={y + 16}
-                        className="text-xs font-mono-num font-bold fill-current"
+                        className="text-xs font-num font-bold fill-current"
                         text={`${roundTo(share, 1)}%`}
                       />
                     </g>
@@ -135,7 +135,7 @@ export const CompoundCh2EquivalentRoughness: React.FC<StandardChapterProps> = ({
                   x="230"
                   y="146"
                   textAnchor="middle"
-                  className="text-xs font-mono-num font-semibold fill-[var(--diagram-muted)]"
+                  className="text-xs font-num font-semibold fill-[var(--diagram-muted)]"
                   text={`n_e = ${roundTo(res.equivalentRoughness, 4)} >= n_{arith} = ${roundTo(res.arithmeticRoughness, 4)}`}
                 />
               </svg>
@@ -145,7 +145,7 @@ export const CompoundCh2EquivalentRoughness: React.FC<StandardChapterProps> = ({
                 <span>{t('換算水理数値一覧', 'Hydraulic summary')}</span>
                 <ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
               </summary>
-              <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 pb-1 font-mono-num">
+              <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 pb-1 font-num">
                 <div><dt className="app-text-muted"><MathText text="$n_e$" /></dt><dd className="font-bold">{roundTo(res.equivalentRoughness, 4)}</dd></div>
                 <div><dt className="app-text-muted"><MathText text={t('算術平均 $\\bar{n}$', 'Arithmetic $\\bar{n}$')} /></dt><dd className="font-bold">{roundTo(res.arithmeticRoughness, 4)}</dd></div>
                 <div><dt className="app-text-muted"><MathText text={t('径深 $R$', 'Radius $R$')} /></dt><dd className="font-bold">{roundTo(res.hydraulicRadius, 3)} m</dd></div>

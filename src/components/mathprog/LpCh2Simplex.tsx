@@ -168,7 +168,7 @@ export const LpCh2Simplex: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解パート */}
-      <section data-unit-tab-section="notes" className="app-surface rounded-xl p-3.5 sm:p-5 space-y-4 shadow-sm">
+      <section data-unit-tab-section="notes" className="app-surface rounded-xl p-3.5 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
@@ -247,7 +247,7 @@ export const LpCh2Simplex: React.FC<StandardChapterProps> = ({
       </section>
 
       {/* 2A. ピボット掃き出し法ステッパー */}
-      <section className="app-surface rounded-xl p-3.5 sm:p-5 space-y-4 shadow-sm">
+      <section className="app-surface rounded-xl p-3.5 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <div>
             <h2 className="text-sm sm:text-base font-bold">
@@ -312,7 +312,7 @@ export const LpCh2Simplex: React.FC<StandardChapterProps> = ({
             aria-label={t('ガウス・ジョルダン法 拡大係数行列', 'Gauss-Jordan Augmented Matrix')}
             className="lg:col-span-8 min-w-0 matrix-table-scroll rounded-lg border border-[var(--border-subtle)]"
           >
-            <table className="w-full border-separate border-spacing-0 text-xs font-mono-num">
+            <table className="w-full border-separate border-spacing-0 text-xs font-num">
               <thead>
                 <tr className="app-surface-subtle [&_th]:border-b [&_th]:border-[var(--border-subtle)]">
                   <th scope="col" className="px-2 py-1.5 sm:px-3 sm:py-2 text-left whitespace-nowrap">
@@ -381,12 +381,12 @@ export const LpCh2Simplex: React.FC<StandardChapterProps> = ({
       </section>
 
       {/* 2B. インタラクティブ・シンプレックスタブロー */}
-      <section className="app-surface rounded-xl p-3.5 sm:p-5 space-y-4 shadow-sm">
+      <section className="app-surface rounded-xl p-3.5 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-sm sm:text-base font-bold">
             {t('2B. 想像：シンプレックスタブロー・ステップ実行器', '2B. Imagine: Simplex Tableau Stepper')}
           </h2>
-          <span className="text-xs font-mono-num app-surface-subtle rounded px-2.5 py-1 font-semibold">
+          <span className="text-xs font-num app-surface-subtle rounded px-2.5 py-1 font-semibold">
             {t('ステップ', 'Step')} {safeSimIdx + 1} / {simRes.steps.length}
             {currentSim.phase === 1
               ? t('（第1段階：人為変数消去）', ' (Phase I: Eliminate Artificial Vars)')
@@ -474,7 +474,7 @@ export const LpCh2Simplex: React.FC<StandardChapterProps> = ({
           </div>
 
           {currentSim.status === 'optimal' && simRes.optimalObjective !== null && (
-            <span className="rounded-lg bg-emerald-500/15 border border-emerald-500/35 px-3 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300 font-mono-num">
+            <span className="rounded-lg bg-emerald-500/15 border border-emerald-500/35 px-3 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300 font-num">
               {t('最適解', 'Optimum')}: ({simRes.primalSolution.map((v) => formatRational(v)).join(', ')}) {t('／', '/')}{' '}
               {t('最適値', 'Obj')}: {formatRational(simRes.optimalObjective)}
             </span>

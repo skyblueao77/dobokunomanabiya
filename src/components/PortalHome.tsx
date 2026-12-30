@@ -432,7 +432,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 font-mono-num app-text-muted">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 font-num app-text-muted">
             {hasSearchOrFilter && (
               <span role="status" aria-live="polite">
                 {isEn ? (
@@ -621,11 +621,11 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                         id={headingId}
                         className="text-base sm:text-xl font-bold inline-flex items-baseline gap-2 text-[var(--text-primary)]"
                       >
-                        <span aria-hidden="true" className="font-mono-num text-xs sm:text-sm app-text-muted font-semibold">
+                        <span aria-hidden="true" className="font-num text-xs sm:text-sm app-text-muted font-semibold">
                           {String(subjectIdx + 1).padStart(2, '0')}
                         </span>
                         <span>{getSubjectName(subject, locale)}</span>
-                        <span className="text-xs font-mono-num font-normal app-text-muted">
+                        <span className="text-xs font-num font-normal app-text-muted">
                           {isEn
                             ? `${pubCount} live / ${subjectItems.length} ch`
                             : `公開 ${pubCount} / 全 ${subjectItems.length} 章`}

@@ -233,7 +233,7 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
             </h2>
           }
           statusBadge={
-            <span className="text-[11px] sm:text-xs font-mono-num font-bold text-blue-700 dark:text-blue-300">
+            <span className="text-[11px] sm:text-xs font-num font-bold text-blue-700 dark:text-blue-300">
               <MathText
                 text={t(
                   `合力 $${isActive ? 'P_a' : 'P_p'} = ${resultantForce}$ kN/m${resultantHeight !== null ? ` ($y = ${resultantHeight}$ m)` : ''}`,
@@ -336,7 +336,7 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
                   x="300"
                   y="19"
                   textAnchor="middle"
-                  className="text-xs font-semibold fill-[var(--diagram-amber)] font-mono-num"
+                  className="text-xs font-semibold fill-[var(--diagram-amber)] font-num"
                 >
                   {t(`上載荷重 q = ${inputs.q} kPa`, `Surcharge q = ${inputs.q} kPa`)}
                 </text>
@@ -374,7 +374,7 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
                           : wallTopY + z0Px + 12
                     }
                     textAnchor="start"
-                    className="text-xs font-semibold fill-[var(--diagram-red)] font-mono-num"
+                    className="text-xs font-semibold fill-[var(--diagram-red)] font-num"
                     text={
                       res.isFullHeightTension
                         ? t(
@@ -405,7 +405,7 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
                     <SvgMathText
                       x={158 + topWidth}
                       y={wallTopY + z0Px + 14}
-                      className="text-xs font-semibold font-mono-num"
+                      className="text-xs font-semibold font-num"
                       style={{ fill: diagramStroke }}
                       text={`${isActive ? 'p_a(0)' : 'p_p(0)'} = ${isActive ? res.paTop : res.ppTop} kPa`}
                     />
@@ -413,7 +413,7 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
                   <SvgMathText
                     x={154 + botWidth}
                     y={wallBotY + 18}
-                    className="text-xs font-bold font-mono-num"
+                    className="text-xs font-bold font-num"
                     style={{ fill: diagramStroke }}
                     text={`${isActive ? 'p_a(H)' : 'p_p(H)'} = ${isActive ? res.paBottom : res.ppBottom} kPa`}
                   />
@@ -446,7 +446,7 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
                   <SvgMathText
                     x={Math.max(250, 150 + botWidth + 46)}
                     y={resultantY + 4}
-                    className="text-xs font-bold fill-[var(--diagram-red)] font-mono-num"
+                    className="text-xs font-bold fill-[var(--diagram-red)] font-num"
                     text={`${isActive ? 'P_a' : 'P_p'} = ${resultantForce} kN/m`}
                   />
                   <line
@@ -479,7 +479,7 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
                     x="74"
                     y={(resultantY + wallBotY) / 2 + 4}
                     textAnchor="end"
-                    className="text-[11px] font-bold fill-[var(--diagram-red)] font-mono-num"
+                    className="text-[11px] font-bold fill-[var(--diagram-red)] font-num"
                     text={`${isActive ? 'y_a' : 'y_p'} = ${resultantHeight} m`}
                   />
                 </g>
@@ -490,7 +490,7 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
                 x="56"
                 y={wallTopY + 26}
                 textAnchor="middle"
-                className="text-xs font-semibold fill-current font-mono-num"
+                className="text-xs font-semibold fill-current font-num"
               >
                 H = {inputs.height} m
               </text>
@@ -600,7 +600,7 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
                 </span>
                 <ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
               </summary>
-              <dl className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 pb-1 font-mono-num">
+              <dl className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 pb-1 font-num">
                 <div><dt className="app-text-muted"><MathText text={t('土圧係数 $K_a / K_p$', 'Coeff. $K_a / K_p$')} /></dt><dd className="font-bold">{res.ka} / {res.kp}</dd></div>
                 <div><dt className="app-text-muted"><MathText text={t('主働土圧強度 $p_a(0) / p_a(H)$', 'Active $p_a(0) / p_a(H)$')} /></dt><dd className="font-bold">{res.paTop} / {res.paBottom} kPa</dd></div>
                 <div><dt className="app-text-muted"><MathText text={t('引張亀裂深さ $z_0$', 'Tension Crack $z_0$')} /></dt><dd className="font-bold">{res.tensionCrackDepth} m ({t('理論', 'theor.')} {res.theoreticalTensionCrackDepth} m)</dd></div>

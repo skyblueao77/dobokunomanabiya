@@ -218,7 +218,7 @@ export const OpenChannelModule: React.FC<StandardUnitModuleProps> = ({
           }
           statusBadge={
             <span
-              className={`inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-full border ${regimeBadgeClass}`}
+              className={`inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-sm border ${regimeBadgeClass}`}
             >
               <span
                 className="h-2 w-2 rounded-full shrink-0"
@@ -278,7 +278,7 @@ export const OpenChannelModule: React.FC<StandardUnitModuleProps> = ({
                 paintOrder="stroke"
                 stroke="var(--diagram-halo)"
                 strokeWidth={3.5}
-                className="text-xs font-semibold fill-[var(--diagram-muted)] font-mono-num"
+                className="text-xs font-semibold fill-[var(--diagram-muted)] font-num"
               >
                 {t(
                   `水面幅 T = ${res.topWidth} m${inputs.sideSlope > 0 ? `（法面 1:${inputs.sideSlope}）` : '（長方形）'}`,
@@ -290,7 +290,7 @@ export const OpenChannelModule: React.FC<StandardUnitModuleProps> = ({
                 x={cx}
                 y={bottomY + 22}
                 textAnchor="middle"
-                className="text-xs font-bold fill-current font-mono-num"
+                className="text-xs font-bold fill-current font-num"
               >
                 {t(
                   `底幅 B = ${inputs.bottomWidth} m ／ 潤辺 P = ${res.wettedPerimeter} m`,
@@ -305,7 +305,7 @@ export const OpenChannelModule: React.FC<StandardUnitModuleProps> = ({
                 paintOrder="stroke"
                 stroke="var(--diagram-halo)"
                 strokeWidth={3.5}
-                className="text-xs font-bold fill-[var(--diagram-blue)] font-mono-num"
+                className="text-xs font-bold fill-[var(--diagram-blue)] font-num"
               >
                 h = {inputs.depth} m (A = {res.area} m²)
               </text>
@@ -411,7 +411,7 @@ export const OpenChannelModule: React.FC<StandardUnitModuleProps> = ({
                 </span>
                 <ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
               </summary>
-              <dl className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 pb-1 font-mono-num">
+              <dl className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 pb-1 font-num">
                 <div><dt className="app-text-muted"><MathText text={t('通水断面積 $A$', 'Flow Area $A$')} /></dt><dd className="font-bold">{res.area} m²</dd></div>
                 <div><dt className="app-text-muted"><MathText text={t('潤辺 $P$', 'Wetted Perimeter $P$')} /></dt><dd className="font-bold">{res.wettedPerimeter} m</dd></div>
                 <div><dt className="app-text-muted"><MathText text={t('径深 $R = A/P$', 'Hydraulic Radius $R$')} /></dt><dd className="font-bold">{res.hydraulicRadius} m</dd></div>

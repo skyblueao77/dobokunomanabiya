@@ -356,7 +356,7 @@ export const FluidCh1Equations: React.FC<StandardChapterProps> = ({
               <h2 className="text-sm font-semibold">
                 {t('各項のオーダー比較（対数スケール, m/s²）', 'Force-Term Order Comparison (Log Scale, m/s²)')}
               </h2>
-              <span className={`inline-flex items-center text-xs font-bold px-2.5 py-0.5 rounded-full border ${regimeBadgeClass}`}>
+              <span className={`inline-flex items-center text-xs font-bold px-2.5 py-0.5 rounded-sm border ${regimeBadgeClass}`}>
                 {regimeLabel}
               </span>
             </div>
@@ -402,7 +402,7 @@ export const FluidCh1Equations: React.FC<StandardChapterProps> = ({
                       <text
                         x="370"
                         y={y + 16}
-                        className="text-xs font-mono-num font-bold fill-current"
+                        className="text-xs font-num font-bold fill-current"
                       >
                         {item.val >= 0.01 && item.val < 1000
                           ? item.val.toFixed(2)
@@ -421,7 +421,7 @@ export const FluidCh1Equations: React.FC<StandardChapterProps> = ({
                         x={gx}
                         y="182"
                         textAnchor="middle"
-                        className="text-[11px] font-mono-num fill-[var(--diagram-muted)]"
+                        className="text-[11px] font-num fill-[var(--diagram-muted)]"
                         text={`10^{${exp}}`}
                       />
                     </g>
@@ -437,7 +437,7 @@ export const FluidCh1Equations: React.FC<StandardChapterProps> = ({
                 </span>
                 <ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
               </summary>
-              <dl className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 pb-1 font-mono-num">
+              <dl className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 pb-1 font-num">
                 <div><dt className="app-text-muted"><MathText text="$Re = UL/\nu$" /></dt><dd className="font-bold">{Math.round(scales.reynoldsNumber).toLocaleString()}</dd></div>
                 <div><dt className="app-text-muted"><MathText text="$Fr = U/\sqrt{gL}$" /></dt><dd className="font-bold">{roundTo(scales.froudeNumber, 3)}</dd></div>
                 <div><dt className="app-text-muted"><MathText text="$Eu = \Delta p/(\rho U^2)$" /></dt><dd className="font-bold">{roundTo(scales.eulerNumber, 3)}</dd></div>
@@ -454,7 +454,7 @@ export const FluidCh1Equations: React.FC<StandardChapterProps> = ({
               <h2 className="text-sm font-semibold">
                 {t('連続の式・水平オイラー流れ（縮径／拡径管）', '1D Continuity & Horizontal Euler Flow')}
               </h2>
-              <span className="text-xs font-mono-num app-text-muted">
+              <span className="text-xs font-num app-text-muted">
                 Q = {(continuity.discharge * 1000).toFixed(2)} L/s
               </span>
             </div>
@@ -493,21 +493,21 @@ export const FluidCh1Equations: React.FC<StandardChapterProps> = ({
                   x="105"
                   y="18"
                   textAnchor="middle"
-                  className="text-xs font-mono-num font-bold fill-current"
+                  className="text-xs font-num font-bold fill-current"
                   text={`D_1 = ${state.diameter1} m, v_1 = ${state.pipeVel1} m/s`}
                 />
                 <SvgMathText
                   x="355"
                   y="18"
                   textAnchor="middle"
-                  className="text-xs font-mono-num font-bold fill-[var(--diagram-red)]"
+                  className="text-xs font-num font-bold fill-[var(--diagram-red)]"
                   text={`D_2 = ${state.diameter2} m, v_2 = ${roundTo(continuity.velocity2, 2)} m/s`}
                 />
                 <SvgMathText
                   x="230"
                   y="132"
                   textAnchor="middle"
-                  className="text-xs font-mono-num font-semibold fill-[var(--diagram-muted)]"
+                  className="text-xs font-num font-semibold fill-[var(--diagram-muted)]"
                   text={t(
                     `圧力変化 p_1 − p_2 = ${roundTo(continuity.dynamicPressureDelta / 1000, 2)} kPa（非粘性水平）`,
                     `Pressure drop p_1 − p_2 = ${roundTo(continuity.dynamicPressureDelta / 1000, 2)} kPa (inviscid horizontal)`

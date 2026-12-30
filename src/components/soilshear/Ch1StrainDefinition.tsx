@@ -103,7 +103,7 @@ export const Ch1StrainDefinition: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解 */}
-      <section data-unit-tab-section="notes" className="@container app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section data-unit-tab-section="notes" className="@container app-surface rounded-xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t('ひずみの定義と分野間の符号規約', 'Strain Definitions & Field Sign Conventions')}
@@ -314,7 +314,7 @@ export const Ch1StrainDefinition: React.FC<StandardChapterProps> = ({
 
       {/* 2. 想像 */}
       <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
+        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
             {t('符号規約反転＆ひずみ成分シミュレーター', 'Sign Convention & Strain Component Simulator')}
           </h2>
@@ -427,7 +427,7 @@ export const Ch1StrainDefinition: React.FC<StandardChapterProps> = ({
         <div className="@container lg:col-span-7 space-y-4">
           <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4">
             {/* 供試体変形 SVG */}
-            <div className="app-surface rounded-xl overflow-hidden shadow-sm">
+            <div className="app-surface rounded-xl overflow-hidden">
               <div className="app-surface-subtle border-x-0 border-t-0 px-3 py-2 text-xs font-semibold">
                 <MathText
                   text={t(
@@ -479,21 +479,21 @@ export const Ch1StrainDefinition: React.FC<StandardChapterProps> = ({
                     x={cx}
                     y="23"
                     textAnchor="middle"
-                    className="text-[11px] font-mono-num fill-[var(--diagram-amber)] font-bold"
+                    className="text-[11px] font-num fill-[var(--diagram-amber)] font-bold"
                   >
                     {t(
                       `工学せん断ひずみ γ = ${round2(res.gammaXYPct)}%（角度変化）`,
                       `Shear strain γ = ${round2(res.gammaXYPct)}% (angle Δ)`
                     )}
                   </text>
-                  <text x={cx} y="202" textAnchor="middle" className="text-[11px] font-mono-num fill-current">
+                  <text x={cx} y="202" textAnchor="middle" className="text-[11px] font-num fill-current">
                     H = {round2(h0Mm + deltaHMm)} mm (ΔH = {deltaHMm} mm)
                   </text>
                   <SvgMathText
                     x={cx}
                     y={220}
                     textAnchor="middle"
-                    className="text-[11px] font-mono-num fill-[var(--diagram-blue)] font-bold"
+                    className="text-[11px] font-num fill-[var(--diagram-blue)] font-bold"
                     text={`ε_a = ${res.epsAxialPct > 0 ? '+' : ''}${res.epsAxialPct}% / ε_v = ${res.epsVolPct > 0 ? '+' : ''}${res.epsVolPct}%`}
                   />
                 </svg>
@@ -501,7 +501,7 @@ export const Ch1StrainDefinition: React.FC<StandardChapterProps> = ({
             </div>
 
             {/* モールのひずみ円 SVG */}
-            <div className="app-surface rounded-xl overflow-hidden shadow-sm">
+            <div className="app-surface rounded-xl overflow-hidden">
               <div className="app-surface-subtle border-x-0 border-t-0 px-3 py-2 text-xs font-semibold">
                 <MathText
                   text={t(
@@ -558,7 +558,7 @@ export const Ch1StrainDefinition: React.FC<StandardChapterProps> = ({
                     x={140}
                     y={208}
                     textAnchor="middle"
-                    className="text-[11px] font-mono-num fill-current"
+                    className="text-[11px] font-num fill-current"
                     text={t(
                       `中心 C_ε = ${res.mohrStrainCenterPct}% / 半径 R_ε = ${res.mohrStrainRadiusPct}%`,
                       `Center C_ε = ${res.mohrStrainCenterPct}% / R_ε = ${res.mohrStrainRadiusPct}%`
@@ -568,7 +568,7 @@ export const Ch1StrainDefinition: React.FC<StandardChapterProps> = ({
                     x={140}
                     y={224}
                     textAnchor="middle"
-                    className="text-[11px] font-mono-num fill-[var(--diagram-teal)] font-bold"
+                    className="text-[11px] font-num fill-[var(--diagram-teal)] font-bold"
                     text={`ε_1 = ${res.epsPrincipal1Pct}%, ε_3 = ${res.epsPrincipal3Pct}%`}
                   />
                 </svg>
@@ -577,11 +577,11 @@ export const Ch1StrainDefinition: React.FC<StandardChapterProps> = ({
           </div>
 
           {/* ライブ計算結果グリッド */}
-          <div className="app-surface rounded-xl p-4 shadow-sm space-y-3">
+          <div className="app-surface rounded-xl p-4 space-y-3">
             <h3 className="text-xs font-bold border-b border-[var(--border-subtle)] pb-1.5">
               {t('各種ひずみ指標のリアルタイム算出結果', 'Real-Time Calculated Strain Indicators')}
             </h3>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs font-mono-num">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs font-num">
               <div className="app-surface-subtle rounded-lg p-2.5">
                 <span className="app-text-muted font-sans">
                   <MathText text={t('軸ひずみ $\\varepsilon_a$:', 'Axial strain $\\varepsilon_a$:')} />
@@ -633,7 +633,7 @@ export const Ch1StrainDefinition: React.FC<StandardChapterProps> = ({
               {convention === 'compression'
                 ? t('三軸最大せん断ひずみ（圧縮正）: ', 'Triaxial max shear strain (comp. +): ')
                 : t('三軸最大せん断ひずみ（引張正）: ', 'Triaxial max shear strain (tens. +): ')}
-              <strong className="font-mono-num">
+              <strong className="font-num">
                 <MathFormula
                   math={`\\gamma_{\\max} = \\varepsilon_a - \\varepsilon_r = ${(() => {
                     const v = round3((convention === 'compression' ? 1 : -1) * res.gammaMaxCompPct);
@@ -644,7 +644,7 @@ export const Ch1StrainDefinition: React.FC<StandardChapterProps> = ({
               {t('（非排水飽和土 ', ' (for undrained saturated soil ')}
               <MathFormula math="\nu = 0.5" />
               {t(' 換算なら ', ', this equals ')}
-              <strong className="font-mono-num">
+              <strong className="font-num">
                 <MathFormula
                   math={`1.5\\varepsilon_a = ${(() => {
                     const v = round3((convention === 'compression' ? 1 : -1) * res.undrainedGammaEquivPct);
@@ -657,7 +657,7 @@ export const Ch1StrainDefinition: React.FC<StandardChapterProps> = ({
           </div>
 
           {/* 物理的解釈・現場との接続サマリー（2カラム高さバランス） */}
-          <div className="app-surface rounded-xl p-4 shadow-sm space-y-2 border-l-4 border-l-[var(--subj-accent,var(--accent-color))]">
+          <div className="app-surface rounded-xl p-4 space-y-2 border-l-4 border-l-[var(--subj-accent,var(--accent-color))]">
             <h3 className="text-xs font-bold">
               {t('現在の変形状態の物理的解釈', 'Physical Interpretation of Current Deformation')}
             </h3>

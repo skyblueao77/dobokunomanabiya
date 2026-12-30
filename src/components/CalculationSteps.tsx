@@ -55,7 +55,7 @@ export const CalculationSteps: React.FC<CalculationStepsProps> = ({ inputs, resu
       />
 
       <div className="p-4 grid grid-cols-1 @2xl:grid-cols-2 gap-4 text-sm">
-        <div className="app-surface-subtle rounded-lg p-3.5 min-w-0">
+        <div className="min-w-0">
           <h3 className="text-xs font-semibold app-text-muted mb-1.5">
             {t('1. モール円の中心と半径', "1. Mohr's Circle Center and Radius")}
           </h3>
@@ -81,7 +81,7 @@ export const CalculationSteps: React.FC<CalculationStepsProps> = ({ inputs, resu
           />
         </div>
 
-        <div className="app-surface-subtle rounded-lg p-3.5 min-w-0">
+        <div className="pt-3 @2xl:pt-0 @2xl:pl-4 border-t @2xl:border-t-0 @2xl:border-l border-[var(--border-subtle)] min-w-0">
           <h3 className="text-xs font-semibold app-text-muted mb-1.5">
             {t('2. 任意角', '2. Stress on Plane')}{' '}
             <MathFormula math={`\\theta = ${inputs.theta}^\\circ`} />{' '}
@@ -98,10 +98,10 @@ export const CalculationSteps: React.FC<CalculationStepsProps> = ({ inputs, resu
         </div>
 
         <div
-          className={`@2xl:col-span-2 rounded-lg p-3.5 min-w-0 border ${
+          className={`@2xl:col-span-2 pt-3 border-t min-w-0 ${
             result.isFailure
-              ? 'bg-red-500/10 border-red-500/35'
-              : 'bg-emerald-500/10 border-emerald-500/30'
+              ? 'border-[var(--diagram-red)]'
+              : 'border-[var(--border-subtle)]'
           }`}
         >
           <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">

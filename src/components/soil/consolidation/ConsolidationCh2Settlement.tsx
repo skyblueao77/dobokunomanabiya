@@ -202,7 +202,7 @@ export const ConsolidationCh2Settlement: React.FC<StandardChapterProps> = ({
                   onClick={() =>
                     setState((p) => ({ ...p, timeDays: Number(m.val.toFixed(1)) }))
                   }
-                  className="interactive-btn app-surface-subtle rounded-lg border px-2 py-1.5 text-xs font-semibold font-mono-num cursor-pointer"
+                  className="interactive-btn app-surface-subtle rounded-lg border px-2 py-1.5 text-xs font-semibold font-num cursor-pointer"
                 >
                   <div>
                     <em>t</em><sub>{m.sub}</sub>
@@ -363,8 +363,8 @@ export const ConsolidationCh2Settlement: React.FC<StandardChapterProps> = ({
               <div className="text-[11px] app-text-muted">
                 <MathText text={t('時間係数 $T_v$', 'Time factor $T_v$')} />
               </div>
-              <div className="text-lg font-bold font-mono-num mt-0.5">{tv.toFixed(3)}</div>
-              <div className="text-[11px] app-text-muted font-mono-num">
+              <div className="text-lg font-bold font-num mt-0.5">{tv.toFixed(3)}</div>
+              <div className="text-[11px] app-text-muted font-num">
                 <em>H</em><sub>d</sub> = {hdM.toFixed(2)} m
               </div>
             </div>
@@ -372,10 +372,10 @@ export const ConsolidationCh2Settlement: React.FC<StandardChapterProps> = ({
               <div className="text-[11px] app-text-muted">
                 <em>U</em>(<em>T</em><sub>v</sub>){t(' 厳密 / 近似', ' Exact / Approx.')}
               </div>
-              <div className="text-lg font-bold font-mono-num mt-0.5" style={{ color: 'var(--diagram-blue)' }}>
+              <div className="text-lg font-bold font-num mt-0.5" style={{ color: 'var(--diagram-blue)' }}>
                 {(uExact * 100).toFixed(1)}%
               </div>
-              <div className="text-[11px] app-text-muted font-mono-num">
+              <div className="text-[11px] app-text-muted font-num">
                 {t('近似: ', 'Approx: ')}{(uApprox * 100).toFixed(1)}%
               </div>
             </div>
@@ -383,10 +383,10 @@ export const ConsolidationCh2Settlement: React.FC<StandardChapterProps> = ({
               <div className="text-[11px] app-text-muted">
                 <MathText text={t('最終沈下量 $S_\\infty$', 'Ultimate $S_\\infty$')} />
               </div>
-              <div className="text-lg font-bold font-mono-num mt-0.5">
+              <div className="text-lg font-bold font-num mt-0.5">
                 {(ultimateSettlementM * 100).toFixed(1)} cm
               </div>
-              <div className="text-[11px] app-text-muted font-mono-num">
+              <div className="text-[11px] app-text-muted font-num">
                 {ultimateSettlementM.toFixed(3)} m
               </div>
             </div>
@@ -394,10 +394,10 @@ export const ConsolidationCh2Settlement: React.FC<StandardChapterProps> = ({
               <div className="text-[11px] app-text-muted">
                 <MathText text={t('現在沈下量 $S(t)$', 'Settled $S(t)$')} />
               </div>
-              <div className="text-lg font-bold font-mono-num mt-0.5" style={{ color: 'var(--diagram-teal)' }}>
+              <div className="text-lg font-bold font-num mt-0.5" style={{ color: 'var(--diagram-teal)' }}>
                 {(settlementAtTM * 100).toFixed(1)} cm
               </div>
-              <div className="text-[11px] app-text-muted font-mono-num">
+              <div className="text-[11px] app-text-muted font-num">
                 {settlementAtTM.toFixed(3)} m
               </div>
             </div>
@@ -405,10 +405,10 @@ export const ConsolidationCh2Settlement: React.FC<StandardChapterProps> = ({
               <div className="text-[11px] app-text-muted">
                 <MathText text={t('残留沈下量 $S_\\infty - S(t)$', 'Residual $S_\\infty - S(t)$')} />
               </div>
-              <div className="text-lg font-bold font-mono-num mt-0.5" style={{ color: 'var(--diagram-amber)' }}>
+              <div className="text-lg font-bold font-num mt-0.5" style={{ color: 'var(--diagram-amber)' }}>
                 {(residualM * 100).toFixed(1)} cm
               </div>
-              <div className="text-[11px] app-text-muted font-mono-num">
+              <div className="text-[11px] app-text-muted font-num">
                 {((1 - uExact) * 100).toFixed(1)}% {t('残り', 'remaining')}
               </div>
             </div>
@@ -417,7 +417,7 @@ export const ConsolidationCh2Settlement: React.FC<StandardChapterProps> = ({
                 {t('代表時間 ', 'Milestones ')}
                 <em>t</em><sub>50</sub> / <em>t</em><sub>90</sub>
               </div>
-              <div className="text-xs font-bold font-mono-num mt-1 space-y-0.5">
+              <div className="text-xs font-bold font-num mt-1 space-y-0.5">
                 <div>
                   <em>t</em><sub>50</sub>: {formatDaysAndYears(milestones.t50Days, t)}
                 </div>
@@ -432,7 +432,7 @@ export const ConsolidationCh2Settlement: React.FC<StandardChapterProps> = ({
           <div className="app-surface rounded-xl p-4 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
               <span>{t('圧密沈下の進行度', 'Consolidation Settlement Progress')}</span>
-              <span className="font-mono-num app-text-muted">
+              <span className="font-num app-text-muted">
                 {(settlementAtTM * 100).toFixed(1)} / {(ultimateSettlementM * 100).toFixed(1)} cm ({(uExact * 100).toFixed(1)}%)
               </span>
             </div>
@@ -440,9 +440,9 @@ export const ConsolidationCh2Settlement: React.FC<StandardChapterProps> = ({
               value={uExact * 100}
               max={100}
               aria-label={t('最終沈下量に対する現在の圧密沈下進捗', 'Current settlement progress relative to ultimate settlement')}
-              className="w-full h-3 rounded-full"
+              className="w-full h-3 rounded-sm"
             />
-            <div className="flex flex-wrap justify-between text-[11px] app-text-muted font-mono-num">
+            <div className="flex flex-wrap justify-between text-[11px] app-text-muted font-num">
               <span>{t(`経過時間: ${state.timeDays.toFixed(1)} 日`, `Elapsed: ${state.timeDays.toFixed(1)} days`)}</span>
               <span>
                 {t('95%完了目安 ', '95% mark ')}
@@ -457,7 +457,7 @@ export const ConsolidationCh2Settlement: React.FC<StandardChapterProps> = ({
               <h2 className="text-sm font-semibold">
                 {t('圧密度曲線（厳密解 vs Casagrande 近似式）', 'Degree of Consolidation Curve (Exact vs. Casagrande)')}
               </h2>
-              <span className="text-xs font-mono-num app-text-muted">
+              <span className="text-xs font-num app-text-muted">
                 <MathText text={`$T_v = ${tv.toFixed(3)} / U = ${(uExact * 100).toFixed(1)}\\%$`} />
               </span>
             </div>
@@ -479,7 +479,7 @@ export const ConsolidationCh2Settlement: React.FC<StandardChapterProps> = ({
                 <ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
               </summary>
               <div className="overflow-x-auto pb-2 pt-1">
-                <table className="w-full text-left font-mono-num border-collapse">
+                <table className="w-full text-left font-num border-collapse">
                   <caption className="visually-hidden">
                     {t('排水条件ごとの代表圧密時間', 'Milestone consolidation times by drainage condition')}
                   </caption>
