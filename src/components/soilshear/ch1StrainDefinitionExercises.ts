@@ -87,8 +87,8 @@ export function buildSoilShearCh1Exercises(
         {
           id: 'a',
           label: t(
-            'フックの法則には工学せん断ひずみ $\\gamma$、モールのひずみ円縦軸には $\\gamma/2$（$= \\varepsilon_{xy}$）を用いる',
-            "Use engineering shear strain $\\gamma$ in Hooke's law and $\\gamma/2$ ($= \\varepsilon_{xy}$) on Mohr's circle vertical axis"
+            'フックの法則・モールのひずみ円ともに必ず $2\\gamma$ を用いる',
+            "Use $2\\gamma$ in both Hooke's law and Mohr's strain circle"
           ),
         },
         {
@@ -101,8 +101,8 @@ export function buildSoilShearCh1Exercises(
         {
           id: 'c',
           label: t(
-            'フックの法則・モールのひずみ円ともに必ず $2\\gamma$ を用いる',
-            "Use $2\\gamma$ in both Hooke's law and Mohr's strain circle"
+            'フックの法則には工学せん断ひずみ $\\gamma$、モールのひずみ円縦軸には $\\gamma/2$（$= \\varepsilon_{xy}$）を用いる',
+            "Use engineering shear strain $\\gamma$ in Hooke's law and $\\gamma/2$ ($= \\varepsilon_{xy}$) on Mohr's circle vertical axis"
           ),
         },
         {
@@ -113,7 +113,7 @@ export function buildSoilShearCh1Exercises(
           ),
         },
       ],
-      correctChoiceId: 'a',
+      correctChoiceId: 'c',
       hint: t(
         '2階対称テンソルとしての座標変換規則を応力テンソルと一致させるため、モール円の縦軸はテンソル成分 $\\varepsilon_{xy} = \\gamma/2$ をとります。',
         "To match the second-order tensor transformation rules of stress, Mohr's strain circle uses $\\varepsilon_{xy} = \\gamma/2$ on the vertical axis."
@@ -234,17 +234,17 @@ export function buildSoilShearCh1Exercises(
       kind: 'choice',
       choices: [
         {
-          id: 'comp-positive-delta-e',
-          label: t(
-            '土質力学では $\\varepsilon_a = -\\Delta H/H_0 > 0,\\; \\varepsilon_v = -\\Delta V/V_0 > 0$（$\\Delta e = -(1+e_0)\\varepsilon_v < 0$）、一方引張正 FEM では同じ縮みが負値として出力される',
-            'Geotechnical mechanics gives $\\varepsilon_a = -\\Delta H/H_0 > 0$ and $\\varepsilon_v = -\\Delta V/V_0 > 0$ ($\\Delta e = -(1+e_0)\\varepsilon_v < 0$), whereas tension-positive FEM outputs negative values for shortening'
-          ),
-        },
-        {
           id: 'tension-positive-geotech',
           label: t(
             '土質力学の圧密試験でも常に伸びを正（$\\varepsilon_v = +\\Delta V/V_0$）と定義するため、沈下時の体積ひずみは負値にする決まりである',
             'Soil consolidation tests always define elongation positive ($\\varepsilon_v = +\\Delta V/V_0$), so settlement gives negative strain'
+          ),
+        },
+        {
+          id: 'comp-positive-delta-e',
+          label: t(
+            '土質力学では $\\varepsilon_a = -\\Delta H/H_0 > 0,\\; \\varepsilon_v = -\\Delta V/V_0 > 0$（$\\Delta e = -(1+e_0)\\varepsilon_v < 0$）、一方引張正 FEM では同じ縮みが負値として出力される',
+            'Geotechnical mechanics gives $\\varepsilon_a = -\\Delta H/H_0 > 0$ and $\\varepsilon_v = -\\Delta V/V_0 > 0$ ($\\Delta e = -(1+e_0)\\varepsilon_v < 0$), whereas tension-positive FEM outputs negative values for shortening'
           ),
         },
         {

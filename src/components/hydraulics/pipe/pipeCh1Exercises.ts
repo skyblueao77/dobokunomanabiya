@@ -154,12 +154,12 @@ export function buildPipeCh1Exercises(
       ),
       kind: 'choice',
       choices: [
-        { id: 'a', label: t('$2100 < Re < 4000$', '$2100 < Re < 4000$') },
-        { id: 'b', label: t('$1 < Re < 10$', '$1 < Re < 10$') },
+        { id: 'a', label: t('$1 < Re < 10$', '$1 < Re < 10$') },
+        { id: 'b', label: t('$2100 < Re < 4000$', '$2100 < Re < 4000$') },
         { id: 'c', label: t('$100 < Re < 500$', '$100 < Re < 500$') },
         { id: 'd', label: t('$Re > 10^6$', '$Re > 10^6$') },
       ],
-      correctChoiceId: 'a',
+      correctChoiceId: 'b',
       hint: t(
         '層流の臨界上限はおおよそ $Re \\approx 2100$、完全発達した乱流の開始目安は $Re \\approx 4000$ です。',
         'Laminar flow typically holds up to $Re \\approx 2100$, while turbulent formulas apply for $Re \\ge 4000$.'
@@ -171,8 +171,8 @@ export function buildPipeCh1Exercises(
         },
       ],
       answerSummary: t(
-        '正解: a（$2100 < Re < 4000$）',
-        'Correct: a ($2100 < Re < 4000$)'
+        '正解: b（$2100 < Re < 4000$）',
+        'Correct: b ($2100 < Re < 4000$)'
       ),
     },
   ];

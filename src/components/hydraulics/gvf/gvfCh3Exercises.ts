@@ -47,12 +47,12 @@ export function buildGvfCh3Exercises(
       ),
       kind: 'choice',
       choices: [
-        { id: 'a', label: t('常流は下流から上流へ、射流は上流から下流へ追跡する', 'Subcritical upstream from downstream control; supercritical downstream from upstream control') },
+        { id: 'a', label: t('常流は上流から下流へ、射流は下流から上流へ追跡する', 'Subcritical downstream; supercritical upstream') },
         { id: 'b', label: t('常流・射流ともに必ず上流から下流へ追跡する', 'Both always march downstream from upstream') },
-        { id: 'c', label: t('常流は上流から下流へ、射流は下流から上流へ追跡する', 'Subcritical downstream; supercritical upstream') },
+        { id: 'c', label: t('常流は下流から上流へ、射流は上流から下流へ追跡する', 'Subcritical upstream from downstream control; supercritical downstream from upstream control') },
         { id: 'd', label: t('常流・射流ともに必ず下流から上流へ追跡する', 'Both always march upstream from downstream') },
       ],
-      correctChoiceId: 'a',
+      correctChoiceId: 'c',
       hint: t(
         '長波の伝播方向（支配断面の位置）に沿って追跡しないと、数値誤差が指数関数的に増幅します。',
         'Marching opposite to the hydraulic control causes numerical errors to amplify exponentially.'
@@ -64,8 +64,8 @@ export function buildGvfCh3Exercises(
         },
       ],
       answerSummary: t(
-        '正解: a（常流=下流→上流、射流=上流→下流）',
-        'Correct: a (subcritical upstream, supercritical downstream)'
+        '正解: c（常流=下流→上流、射流=上流→下流）',
+        'Correct: c (subcritical upstream, supercritical downstream)'
       ),
       onApplyPreset: () => applyPreset(m1),
     },
@@ -116,12 +116,12 @@ export function buildGvfCh3Exercises(
       ),
       kind: 'choice',
       choices: [
-        { id: 'a', label: t('各断面の $E(h)$ と $I_e(h)$ が既知となり、反復計算なしで $\\Delta x$ を直接算出できるため', '$E(h)$ and $I_e(h)$ are known explicitly so $\\Delta x$ is solved without iteration') },
+        { id: 'a', label: t('非定常洪水追跡をそのまま解けるため', 'It directly solves unsteady flood routing') },
         { id: 'b', label: t('限界水深を跳び越えて跳水を自動計算できるため', 'It automatically jumps across critical depth to compute hydraulic jumps') },
         { id: 'c', label: t('粗度係数 $n$ を入力する必要がないため', 'It eliminates Manning roughness $n$') },
-        { id: 'd', label: t('非定常洪水追跡をそのまま解けるため', 'It directly solves unsteady flood routing') },
+        { id: 'd', label: t('各断面の $E(h)$ と $I_e(h)$ が既知となり、反復計算なしで $\\Delta x$ を直接算出できるため', '$E(h)$ and $I_e(h)$ are known explicitly so $\\Delta x$ is solved without iteration') },
       ],
-      correctChoiceId: 'a',
+      correctChoiceId: 'd',
       hint: t(
         '標準逐次計算法は位置 $x$ を固定して未知水深 $h$ を反復探索するのに対し、直接ステップ法は $h$ を先に指定します。',
         'Standard step iterates to solve unknown depth $h$ at fixed $x$; direct step prescribes $h$ explicitly.'
@@ -133,8 +133,8 @@ export function buildGvfCh3Exercises(
         },
       ],
       answerSummary: t(
-        '正解: a（反復計算なしで陽に $\\Delta x$ を算定可能）',
-        'Correct: a (explicit non-iterative calculation of $\\Delta x$)'
+        '正解: d（反復計算なしで陽に $\\Delta x$ を算定可能）',
+        'Correct: d (explicit non-iterative calculation of $\\Delta x$)'
       ),
     },
   ];

@@ -1,7 +1,16 @@
 import type { Exercise } from '../../utils/exerciseUtils';
 import type { TranslateFn } from '../../utils/i18n';
 
-export function buildFemCh3Exercises(t: TranslateFn): Exercise[] {
+export interface FemCh3Preset {
+  bcDemo?: 'unconstrained' | 'isostatic-3dof' | 'symmetry-half';
+  length?: number;
+  height?: number;
+}
+
+export function buildFemCh3Exercises(
+  t: TranslateFn,
+  applyPreset?: (preset: FemCh3Preset) => void
+): Exercise[] {
   return [
     {
       id: 'fem-ch3-q1',
@@ -19,17 +28,17 @@ export function buildFemCh3Exercises(t: TranslateFn): Exercise[] {
       ),
       choices: [
         {
-          id: 'stiffer-lower-bound',
-          label: t(
-            'モデルが実際より硬く（変位が小さく）評価される下界解となり、細分化につれて下側から厳密解へ収束する',
-            'Discrete FEM overestimates stiffness (smaller displacement / lower bound on strain energy) and converges monotonically from below toward the exact solution'
-          ),
-        },
-        {
           id: 'softer-upper-bound',
           label: t(
             'モデルが実際より柔らかく（変位が大きく）評価されるため、細分化すると変位が減少して厳密解へ収束する',
             'Discrete FEM always underestimates stiffness (larger displacement) and converges from above'
+          ),
+        },
+        {
+          id: 'stiffer-lower-bound',
+          label: t(
+            'モデルが実際より硬く（変位が小さく）評価される下界解となり、細分化につれて下側から厳密解へ収束する',
+            'Discrete FEM overestimates stiffness (smaller displacement / lower bound on strain energy) and converges monotonically from below toward the exact solution'
           ),
         },
         {
@@ -72,10 +81,10 @@ export function buildFemCh3Exercises(t: TranslateFn): Exercise[] {
       ),
       choices: [
         {
-          id: 'three-dof',
+          id: 'six-dof',
           label: t(
-            '3自由度（x並進、y並進、面内回転の3つの剛体運動を止めるピン＋ローラー拘束など）',
-            '3 DOFs (blocking x-translation, y-translation, and in-plane rotation — e.g., pin u=v=0 at one node plus v=0 at a distinct node)'
+            '6自由度（3次元と同様に6つの剛体自由度が存在するため）',
+            '6 DOFs (identical to 3D solid mechanics)'
           ),
         },
         {
@@ -86,10 +95,10 @@ export function buildFemCh3Exercises(t: TranslateFn): Exercise[] {
           ),
         },
         {
-          id: 'six-dof',
+          id: 'three-dof',
           label: t(
-            '6自由度（3次元と同様に6つの剛体自由度が存在するため）',
-            '6 DOFs (identical to 3D solid mechanics)'
+            '3自由度（x並進、y並進、面内回転の3つの剛体運動を止めるピン＋ローラー拘束など）',
+            '3 DOFs (blocking x-translation, y-translation, and in-plane rotation — e.g., pin u=v=0 at one node plus v=0 at a distinct node)'
           ),
         },
       ],
@@ -108,6 +117,7 @@ export function buildFemCh3Exercises(t: TranslateFn): Exercise[] {
         '最小 3 自由度（ピン 2 成分 ＋ 離れた節点のローラー 1 成分）',
         'Minimum 3 DOFs (one pin u=v=0 plus one non-collinear roller support)'
       ),
+      onApplyPreset: applyPreset ? () => applyPreset({ bcDemo: 'isostatic-3dof' }) : undefined,
     },
     {
       id: 'fem-ch3-q3',
@@ -129,8 +139,8 @@ export function buildFemCh3Exercises(t: TranslateFn): Exercise[] {
       unit: 'mm',
       inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
-        '断面二次モーメント $I = 0.05 \\times 0.4^3 / 12 = 2.667\\times 10^{-4}\\text{ m}^4$、$EI = 53{,}333.3\\text{ kN}\\cdot\\text{m}^2$ より $\\delta_{\\text{beam}}$ を計算します（$1\\times 1$ CST では約 1/3 程度しかたわまずロッキングが生じます）。',
-        'Compute $I = 0.05 \\times 0.4^3 / 12$ and $EI = 53{,}333.3$ kN·m² (a $1\\times 1$ CST mesh recovers only ~30% of this deflection due to locking).'
+        'まず長方形断面の $I = tH^3/12$ を求め、単位（$E$ は GPa → kPa、$P$ は kN、最後に m → mm）を揃えて $PL^3/(3EI)$ へ代入します。',
+        'Compute $I = tH^3/12$ first, convert units consistently ($E$ from GPa to kPa, output m to mm), and evaluate $PL^3/(3EI)$.'
       ),
       steps: [
         {
@@ -143,6 +153,7 @@ export function buildFemCh3Exercises(t: TranslateFn): Exercise[] {
         },
       ],
       answerSummary: '$\\delta_{\\text{beam}} = 5.00$ mm',
+      onApplyPreset: applyPreset ? () => applyPreset({ length: 2.0, height: 0.4 }) : undefined,
     },
     {
       id: 'fem-ch3-q4',
@@ -213,17 +224,17 @@ export function buildFemCh3Exercises(t: TranslateFn): Exercise[] {
       kind: 'choice',
       choices: [
         {
-          id: 'exact-2n-minus-1',
-          label: t(
-            '1次元 n 点ガウス積分は 2n - 1 次以下の多項式を厳密に積分でき、Q4 要素で1点低減積分のみを行うとせん断ロッキングは消えるがゼロエネルギー変形（アワーグラスモード）を生じる恐れがある',
-            'An n-point 1D Gauss rule integrates polynomials up to degree 2n - 1 exactly; using 1-point reduced integration on Q4 removes locking but can trigger zero-energy hourglass modes'
-          ),
-        },
-        {
           id: 'one-point-always-best',
           label: t(
             'どのような高次要素（8節点 Q8 や2次三角形 T6）でも1点ガウス積分で常に完全厳密解が得られ、特異モードは絶対に出ない',
             '1-point Gauss integration is exact for Q8 and T6 elements and never exhibits spurious zero-energy modes'
+          ),
+        },
+        {
+          id: 'exact-2n-minus-1',
+          label: t(
+            '1次元 n 点ガウス積分は 2n - 1 次以下の多項式を厳密に積分でき、Q4 要素で1点低減積分のみを行うとせん断ロッキングは消えるがゼロエネルギー変形（アワーグラスモード）を生じる恐れがある',
+            'An n-point 1D Gauss rule integrates polynomials up to degree 2n - 1 exactly; using 1-point reduced integration on Q4 removes locking but can trigger zero-energy hourglass modes'
           ),
         },
         {

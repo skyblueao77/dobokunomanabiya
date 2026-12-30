@@ -36,8 +36,8 @@ export function buildLpCh1Exercises(
       unit: t('百万円', 'M JPY'),
       inputHint: t('例: 42', 'e.g. 42'),
       hint: t(
-        '$2x_1 + x_2 = 18$ と $x_1 + 2x_2 = 18$ の交点は $(x_1, x_2) = (6, 6)$ であり、$x_1 \\le 7$ も満たします。',
-        'Intersecting $2x_1 + x_2 = 18$ and $x_1 + 2x_2 = 18$ yields $(x_1, x_2) = (6, 6)$, which also satisfies $x_1 \\le 7$.'
+        '3本の制約境界線どうしおよび軸との交点から実行可能領域の頂点を洗い出し、目的関数の傾きと比べて最大になりそうな端点を確認します。',
+        'List the corner points where the constraint boundaries and axes intersect inside the feasible region, then compare their objective values.'
       ),
       steps: [
         {
@@ -76,8 +76,8 @@ export function buildLpCh1Exercises(
       unit: t('万円', '10k JPY'),
       inputHint: t('例: 29', 'e.g. 29'),
       hint: t(
-        '$3x_1 + x_2 = 9$ と $x_1 + 2x_2 = 8$ を連立させると $(x_1, x_2) = (2, 3)$ が得られます。',
-        'Solving $3x_1 + x_2 = 9$ and $x_1 + 2x_2 = 8$ gives $(x_1, x_2) = (2, 3)$.'
+        '非有界な実行可能領域の下側境界を折れ線で追い、角（端点）を連立方程式で求めて費用を比べます。',
+        'Trace the lower boundary of the unbounded feasible region and solve for its corner intersections to compare costs.'
       ),
       steps: [
         {
@@ -118,8 +118,8 @@ export function buildLpCh1Exercises(
       unit: '',
       inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
-        '2直線の交点 $x_1 + x_2 = 10$ と $2x_1 + x_2 = 14$ より $(x_1, x_2) = (4, 6)$ が求まり、他の端点 $(7, 0)$・$(0, 10)$ と目的値を比較します。',
-        'Intersecting $x_1 + x_2 = 10$ and $2x_1 + x_2 = 14$ yields $(4, 6)$; compare against $(7, 0)$ and $(0, 10)$.'
+        '2本の制約直線の交点と軸上の切片をすべて求め、実行可能領域の端点で目的関数を比較します。',
+        'Find the intersection of the two constraints along with the axis intercepts, then evaluate the objective at each feasible corner.'
       ),
       steps: [
         {
@@ -178,10 +178,10 @@ export function buildLpCh1Exercises(
       kind: 'choice',
       choices: [
         {
-          id: 'corner-and-parallel',
+          id: 'disjoint-feasible',
           label: t(
-            '有限の最適値が存在すれば必ず実行可能領域の端点（基底解）の少なくとも1つで達成され、目的関数等値線が活性制約と平行な場合はその辺全体が無数の代替最適解になる',
-            'Whenever a finite optimum exists, it is attained at least at one extreme point (basic feasible solution); if the objective parallels a binding constraint, the entire edge yields alternate optima'
+            '線形不等式制約で囲まれた実行可能領域は、互いに離れた複数の独立な島に分裂することがある',
+            'A feasible region defined by linear inequalities can split into multiple disconnected islands'
           ),
         },
         {
@@ -192,10 +192,10 @@ export function buildLpCh1Exercises(
           ),
         },
         {
-          id: 'disjoint-feasible',
+          id: 'corner-and-parallel',
           label: t(
-            '線形不等式制約で囲まれた実行可能領域は、互いに離れた複数の独立な島に分裂することがある',
-            'A feasible region defined by linear inequalities can split into multiple disconnected islands'
+            '有限の最適値が存在すれば必ず実行可能領域の端点（基底解）の少なくとも1つで達成され、目的関数等値線が活性制約と平行な場合はその辺全体が無数の代替最適解になる',
+            'Whenever a finite optimum exists, it is attained at least at one extreme point (basic feasible solution); if the objective parallels a binding constraint, the entire edge yields alternate optima'
           ),
         },
       ],

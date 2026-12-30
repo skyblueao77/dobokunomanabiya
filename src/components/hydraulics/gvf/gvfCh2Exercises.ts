@@ -40,15 +40,15 @@ export function buildGvfCh2Exercises(
       ),
       kind: 'choice',
       choices: [
-        { id: 'a', label: t('M1（せき上げ曲線・背水曲線）', 'M1 (backwater curve)') },
+        { id: 'a', label: t('S1（急勾配のせき上げ曲線）', 'S1 (steep backwater curve)') },
         { id: 'b', label: t('M2（低下曲線・低下背水）', 'M2 (drawdown curve)') },
         { id: 'c', label: t('M3（射流のせき上げ曲線）', 'M3 (supercritical rising curve)') },
-        { id: 'd', label: t('S1（急勾配のせき上げ曲線）', 'S1 (steep backwater curve)') },
+        { id: 'd', label: t('M1（せき上げ曲線・背水曲線）', 'M1 (backwater curve)') },
       ],
-      correctChoiceId: 'a',
+      correctChoiceId: 'd',
       hint: t(
-        '緩勾配（Mild = M）で最も深い第1領域（$h > h_0 > h_c$）です。',
-        'Mild slope (M), deepest Zone 1 ($h > h_0 > h_c$).'
+        'まず $h_0$ と $h_c$ の大小関係から勾配分類（M/S/C）を決め、次に $h$ が 2 つの基準水深の上・間・下のどの領域にあるかを確認します。',
+        'First classify the bed slope by comparing $h_0$ and $h_c$, then identify whether $h$ lies above, between, or below those two reference depths.'
       ),
       steps: [
         {
@@ -57,8 +57,8 @@ export function buildGvfCh2Exercises(
         },
       ],
       answerSummary: t(
-        `正解: a（M1 曲線、例：$h_0 \\approx ${roundTo(m1Cls.normalDepth!, 2)}$ m）`,
-        `Correct: a (M1 profile, e.g. $h_0 \\approx ${roundTo(m1Cls.normalDepth!, 2)}$ m)`
+        `正解: d（M1 曲線、例：$h_0 \\approx ${roundTo(m1Cls.normalDepth!, 2)}$ m）`,
+        `Correct: d (M1 profile, e.g. $h_0 \\approx ${roundTo(m1Cls.normalDepth!, 2)}$ m)`
       ),
       onApplyPreset: () => applyPreset(m1Input),
     },
@@ -84,8 +84,8 @@ export function buildGvfCh2Exercises(
       ],
       correctChoiceId: 'a',
       hint: t(
-        'M（緩勾配）かつ $h_0$ と $h_c$ の間（第2領域）です。',
-        'Mild slope (M), Zone 2 between $h_0$ and $h_c$.'
+        '勾配分類の文字と、$h$ が $h_0$・$h_c$ の間にあるときに割り当てられる領域番号を組み合わせて考えます。',
+        'Combine the slope-class letter with the zone number assigned to depths falling between $h_0$ and $h_c$.'
       ),
       steps: [
         {
@@ -111,15 +111,15 @@ export function buildGvfCh2Exercises(
       ),
       kind: 'choice',
       choices: [
-        { id: 'a', label: t('第1領域（H1・A1 は存在しない）', 'Zone 1 (H1 and A1 do not exist)') },
-        { id: 'b', label: t('第2領域（H2・A2 は存在しない）', 'Zone 2 (H2 and A2 do not exist)') },
+        { id: 'a', label: t('第2領域（H2・A2 は存在しない）', 'Zone 2 (H2 and A2 do not exist)') },
+        { id: 'b', label: t('第1領域（H1・A1 は存在しない）', 'Zone 1 (H1 and A1 do not exist)') },
         { id: 'c', label: t('第3領域（H3・A3 は存在しない）', 'Zone 3 (H3 and A3 do not exist)') },
         { id: 'd', label: t('すべて存在する', 'All three zones exist') },
       ],
-      correctChoiceId: 'a',
+      correctChoiceId: 'b',
       hint: t(
-        '第1領域は $h > \\max(h_0, h_c)$ で定義されますが、$h_0 \\to \\infty$ のため有限水深では存在しません。',
-        'Zone 1 requires $h > h_0$, which cannot be met when $h_0 \\to \\infty$.'
+        '等流水深 $h_0$ が無限大へ発散したとき、3つの水深領域（$h > \\max$, 中間, $h < \\min$）のうちどれが有限水深で成り立たなくなるかを確認します。',
+        'Check which of the three depth zones cannot be satisfied by any finite depth when normal depth diverges ($h_0 \\to \\infty$).'
       ),
       steps: [
         {
@@ -128,8 +128,8 @@ export function buildGvfCh2Exercises(
         },
       ],
       answerSummary: t(
-        '正解: a（H1・A1 は存在しない）',
-        'Correct: a (H1 and A1 do not exist)'
+        '正解: b（H1・A1 は存在しない）',
+        'Correct: b (H1 and A1 do not exist)'
       ),
     },
   ];

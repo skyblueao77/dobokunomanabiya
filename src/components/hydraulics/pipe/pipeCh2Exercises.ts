@@ -129,12 +129,12 @@ export function buildPipeCh2Exercises(
       ),
       kind: 'choice',
       choices: [
-        { id: 'a', label: t('$Re$ にほぼ依存せず、相対粗度 $\\varepsilon / D$ のみで決まる一定値に漸近する', 'Approaches a constant depending only on $\\varepsilon / D$, independent of $Re$') },
+        { id: 'a', label: t('$Re$ の2乗に比例して発散する', 'Increases proportionally to $Re^2$') },
         { id: 'b', label: t('$f = 64 / Re$ に従ってゼロへ近づく', 'Decreases toward zero following $f = 64 / Re$') },
-        { id: 'c', label: t('$Re$ の2乗に比例して発散する', 'Increases proportionally to $Re^2$') },
+        { id: 'c', label: t('$Re$ にほぼ依存せず、相対粗度 $\\varepsilon / D$ のみで決まる一定値に漸近する', 'Approaches a constant depending only on $\\varepsilon / D$, independent of $Re$') },
         { id: 'd', label: t('粗度に関係なく常に $f = 0.02$ に収束する', 'Always converges to $f = 0.02$ regardless of roughness') },
       ],
-      correctChoiceId: 'a',
+      correctChoiceId: 'c',
       hint: t(
         'コールブルック・ホワイト式で $Re \\to \\infty$ の極限を取ると第2項が消えます。',
         'Take the limit $Re \\to \\infty$ in the Colebrook–White equation.'
@@ -146,8 +146,8 @@ export function buildPipeCh2Exercises(
         },
       ],
       answerSummary: t(
-        '正解: a（$\\varepsilon / D$ のみに依存して水平に漸近）',
-        'Correct: a (asymptotes horizontally depending only on $\\varepsilon / D$)'
+        '正解: c（$\\varepsilon / D$ のみに依存して水平に漸近）',
+        'Correct: c (asymptotes horizontally depending only on $\\varepsilon / D$)'
       ),
     },
     {
@@ -165,12 +165,12 @@ export function buildPipeCh2Exercises(
       ),
       kind: 'choice',
       choices: [
-        { id: 'a', label: t('速度水頭 $\\frac{v^2}{2g}$', 'Velocity head $\\frac{v^2}{2g}$') },
+        { id: 'a', label: t('摩擦損失水頭 $h_f$', 'Friction head loss $h_f$') },
         { id: 'b', label: t('圧力水頭 $\\frac{p}{\\rho g}$', 'Pressure head $\\frac{p}{\\rho g}$') },
         { id: 'c', label: t('位置水頭 $z$', 'Elevation head $z$') },
-        { id: 'd', label: t('摩擦損失水頭 $h_f$', 'Friction head loss $h_f$') },
+        { id: 'd', label: t('速度水頭 $\\frac{v^2}{2g}$', 'Velocity head $\\frac{v^2}{2g}$') },
       ],
-      correctChoiceId: 'a',
+      correctChoiceId: 'd',
       hint: t(
         '全水頭 $H = z + p/(\\rho g) + v^2/(2g)$ とピエゾ水頭 $z + p/(\\rho g)$ の差を取ります。',
         'Subtract piezometric head $z + p/(\\rho g)$ from total head $H$.'
@@ -182,8 +182,8 @@ export function buildPipeCh2Exercises(
         },
       ],
       answerSummary: t(
-        '正解: a（速度水頭 $v^2 / (2g)$）',
-        'Correct: a (velocity head $v^2 / (2g)$)'
+        '正解: d（速度水頭 $v^2 / (2g)$）',
+        'Correct: d (velocity head $v^2 / (2g)$)'
       ),
     },
     {

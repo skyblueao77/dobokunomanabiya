@@ -103,15 +103,15 @@ export function buildSoilShearCh2Exercises(
         {
           id: 'a',
           label: t(
-            '密な砂は正のダイレイタンシー（体積膨張・吸水）、緩い砂は負のダイレイタンシー（体積収縮・排水）を示す',
-            'Dense sand shows positive dilatancy (dilation & water intake); loose sand shows negative dilatancy (contraction & drainage)'
+            '密な砂は負のダイレイタンシー（体積収縮・排水）、緩い砂は正のダイレイタンシー（体積膨張・吸水）を示す',
+            'Dense sand shows negative dilatancy (contraction & drainage); loose sand shows positive dilatancy (dilation & water intake)'
           ),
         },
         {
           id: 'b',
           label: t(
-            '密な砂は負のダイレイタンシー（体積収縮・排水）、緩い砂は正のダイレイタンシー（体積膨張・吸水）を示す',
-            'Dense sand shows negative dilatancy (contraction & drainage); loose sand shows positive dilatancy (dilation & water intake)'
+            '密な砂は正のダイレイタンシー（体積膨張・吸水）、緩い砂は負のダイレイタンシー（体積収縮・排水）を示す',
+            'Dense sand shows positive dilatancy (dilation & water intake); loose sand shows negative dilatancy (contraction & drainage)'
           ),
         },
         {
@@ -129,7 +129,7 @@ export function buildSoilShearCh2Exercises(
           ),
         },
       ],
-      correctChoiceId: 'a',
+      correctChoiceId: 'b',
       hint: t(
         '密に詰まった粒子は乗り越え合うために隙間が広がって（膨張して）周囲から水を吸い込みます。',
         'Tightly packed grains climb over one another during shear, expanding the voids and drawing water inward.'
@@ -255,17 +255,17 @@ export function buildSoilShearCh2Exercises(
       kind: 'choice',
       choices: [
         {
-          id: 'slope-3-vs-k0',
-          label: t(
-            '等方圧密は $q = 0$ の横軸上を右進し、$K_0$ 圧密は $\\eta_0 < M$ の直線に沿って破壊線と交わらずに密実化し、側圧一定の排水三軸圧縮は勾配 $\\Delta q / \\Delta p\' = 3$ の直線で破壊線 $q = Mp\'$ に向かう',
-            'Isotropic consolidation moves right along $q = 0$; $K_0$ consolidation follows $\\eta_0 < M$ without hitting failure; constant-$\\sigma\'_3$ drained compression climbs at slope $\\Delta q / \\Delta p\' = 3$ toward $q = Mp\'$'
-          ),
-        },
-        {
           id: 'k0-slope-3',
           label: t(
             '$K_0$ 圧密は常に $\\Delta q / \\Delta p\' = 3$ で破壊線に突き当たってせん断破壊を起こす',
             '$K_0$ consolidation always climbs at slope $\\Delta q / \\Delta p\' = 3$ and reaches shear failure'
+          ),
+        },
+        {
+          id: 'slope-3-vs-k0',
+          label: t(
+            '等方圧密は $q = 0$ の横軸上を右進し、$K_0$ 圧密は $\\eta_0 < M$ の直線に沿って破壊線と交わらずに密実化し、側圧一定の排水三軸圧縮は勾配 $\\Delta q / \\Delta p\' = 3$ の直線で破壊線 $q = Mp\'$ に向かう',
+            'Isotropic consolidation moves right along $q = 0$; $K_0$ consolidation follows $\\eta_0 < M$ without hitting failure; constant-$\\sigma\'_3$ drained compression climbs at slope $\\Delta q / \\Delta p\' = 3$ toward $q = Mp\'$'
           ),
         },
         {

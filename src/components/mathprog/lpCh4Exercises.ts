@@ -211,10 +211,10 @@ export function buildLpCh4Exercises(
       kind: 'choice',
       choices: [
         {
-          id: 'nonbasic-reduced-cost-limit',
+          id: 'nonbasic-enters-at-any-plus',
           label: t(
-            '最大化問題では $\\Delta c_2 \\le \\bar{c}_2 = 1$ を満たす限り $(x_1, x_3) = (3, 9)$ と $z^* = 78$ は一切変わらず、$\\Delta c_2 > 1$ を超えて初めて $x_2$ の生産を始めるのが有利になる',
-            'As long as $\\Delta c_2 \\le \\bar{c}_2 = 1$, $(x_1, x_3) = (3, 9)$ and $z^* = 78$ stay unchanged; $x_2$ enters production only when $\\Delta c_2 > 1$'
+            '少しでも $c_2$ を増やす（例えば $\\Delta c_2 = 0.2$）と直ちに最適基底が切り替わり $x_2 > 0$ となる',
+            'Any positive boost such as $\\Delta c_2 = 0.2$ immediately brings $x_2$ into the optimal basis'
           ),
         },
         {
@@ -225,10 +225,10 @@ export function buildLpCh4Exercises(
           ),
         },
         {
-          id: 'nonbasic-enters-at-any-plus',
+          id: 'nonbasic-reduced-cost-limit',
           label: t(
-            '少しでも $c_2$ を増やす（例えば $\\Delta c_2 = 0.2$）と直ちに最適基底が切り替わり $x_2 > 0$ となる',
-            'Any positive boost such as $\\Delta c_2 = 0.2$ immediately brings $x_2$ into the optimal basis'
+            '最大化問題では $\\Delta c_2 \\le \\bar{c}_2 = 1$ を満たす限り $(x_1, x_3) = (3, 9)$ と $z^* = 78$ は一切変わらず、$\\Delta c_2 > 1$ を超えて初めて $x_2$ の生産を始めるのが有利になる',
+            'As long as $\\Delta c_2 \\le \\bar{c}_2 = 1$, $(x_1, x_3) = (3, 9)$ and $z^* = 78$ stay unchanged; $x_2$ enters production only when $\\Delta c_2 > 1$'
           ),
         },
       ],

@@ -389,17 +389,17 @@ export function buildCantileverExercises(
       kind: 'choice',
       choices: [
         {
-          id: 'top-tension-l3',
-          label: t(
-            '固定端付近で上側が引張となるため BMD は全スパン負（基準線より上側）に描かれ、自由端たわみはスパン長 L の3乗に比例する',
-            'Top fibers experience tension near the fixed support so BMD is negative (plotted upward above the baseline), and tip deflection scales with L cubed'
-          ),
-        },
-        {
           id: 'bottom-tension-l2',
           label: t(
             '固定端では下側が引張になるため BMD は基準線の下側に正値で描かれ、たわみは L の2乗に比例する',
             'Bottom fibers experience tension at the fixed end so BMD is positive downward, and tip deflection scales with L squared'
+          ),
+        },
+        {
+          id: 'top-tension-l3',
+          label: t(
+            '固定端付近で上側が引張となるため BMD は全スパン負（基準線より上側）に描かれ、自由端たわみはスパン長 L の3乗に比例する',
+            'Top fibers experience tension near the fixed support so BMD is negative (plotted upward above the baseline), and tip deflection scales with L cubed'
           ),
         },
         {

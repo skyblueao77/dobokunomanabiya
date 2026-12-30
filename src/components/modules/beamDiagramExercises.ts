@@ -218,8 +218,8 @@ export function buildBeamExercises(
       unit: 'kN·m',
       inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
-        'まず左反力 $R_A = 40(6/8) + 10(8/2) = 70$ kN を求めます。$x = 2^+$ で $V(2^+) = 70 - 20 - 40 = +10$ kN $> 0$ なので、最大点は $x > 2$ 区間にあり $10 - 10(x-2) = 0$ より $x_0 = 3$ m となります。',
-        'First compute $R_A = 40(6/8) + 10(4) = 70$ kN. At $x = 2^+$, $V(2^+) = 70 - 20 - 40 = +10$ kN $> 0$, so $V(x) = 0$ occurs at $x_0 = 3.0$ m in the right segment.'
+        'まず左反力 $R_A$ を求め、集中荷重の直前・直後で $V(x)$ の符号が変わるかを確認して、$V(x_0) = 0$ となる区間と位置 $x_0$ を特定します。',
+        'Find the left reaction $R_A$ first, check the sign of $V$ just left and right of the point load, and locate $V(x_0) = 0$ before evaluating $M(x_0)$.'
       ),
       steps: [
         {
@@ -254,8 +254,8 @@ export function buildBeamExercises(
       unit: 'kN',
       inputHint: t('負号を含めて入力', 'Include sign'),
       hint: t(
-        '左反力 $R_A = 30 \\times (6 - 2) / 6 = 20$ kN です。$x > a$ の区間では下向き荷重 $P = 30$ kN が差し引かれ、$V = 20 - 30$ となります。',
-        'Left reaction is $R_A = 30(6 - 2)/6 = 20$ kN. Past $x = a$, subtracting downward load $P = 30$ kN yields $V = 20 - 30$.'
+        '左反力 $R_A$ をモーメントつり合いで求め、集中荷重を越えた区間では下向き荷重 $P$ を差し引いた符号付きせん断力を考えます。',
+        'Find $R_A$ from equilibrium first; past $x = a$, subtract the downward load $P$ and keep the resulting sign.'
       ),
       steps: [
         {

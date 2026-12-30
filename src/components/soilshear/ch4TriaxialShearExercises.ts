@@ -97,15 +97,15 @@ export function buildSoilShearCh4Exercises(
         {
           id: 'a',
           label: t(
-            '体積収縮が拘束されて正の過剰間隙水圧（$\\Delta u > 0$）が発生し、有効平均応力 $p\'$ が減少して有効応力経路が左上方へ曲がる',
-            'Prevented contraction generates positive excess pore pressure ($\\Delta u > 0$), reducing $p\'$ and bending the effective stress path up and to the left'
+            '負の過剰間隙水圧（$\\Delta u < 0$）が発生し、有効応力経路が右側へ大きく張り出す',
+            'Negative excess pore pressure ($\\Delta u < 0$) develops, bending the effective stress path far to the right'
           ),
         },
         {
           id: 'b',
           label: t(
-            '負の過剰間隙水圧（$\\Delta u < 0$）が発生し、有効応力経路が右側へ大きく張り出す',
-            'Negative excess pore pressure ($\\Delta u < 0$) develops, bending the effective stress path far to the right'
+            '体積収縮が拘束されて正の過剰間隙水圧（$\\Delta u > 0$）が発生し、有効平均応力 $p\'$ が減少して有効応力経路が左上方へ曲がる',
+            'Prevented contraction generates positive excess pore pressure ($\\Delta u > 0$), reducing $p\'$ and bending the effective stress path up and to the left'
           ),
         },
         {
@@ -123,7 +123,7 @@ export function buildSoilShearCh4Exercises(
           ),
         },
       ],
-      correctChoiceId: 'a',
+      correctChoiceId: 'b',
       hint: t(
         '排水できない状態で粒子が隙間に落ち込もうとするため、間隙水が押し出されて水圧が上昇（$\\Delta u > 0$）し、有効応力が減少します。これが液状化の素因です。',
         'Because water cannot drain as grains try to collapse into voids, pore water pressure rises ($\\Delta u > 0$) and effective stress drops—the key mechanism behind liquefaction.'
@@ -254,10 +254,10 @@ export function buildSoilShearCh4Exercises(
       kind: 'choice',
       choices: [
         {
-          id: 'uu-phi-zero',
+          id: 'cd-high-pore-pressure',
           label: t(
-            'CD と CŪ（間隙水圧測定あり）からは有効応力強度定数 $c\', \\phi\'$ が得られ、完全飽和土の UU 試験では圧密しないため拘束圧を変えても有効応力が不変となり $\\phi_u = 0$（$q_f = 2c_u$ 一定）を示す',
-            'CD and CŪ (with pore pressure) yield effective parameters $c\', \\phi\'$, whereas saturated UU allows no consolidation so effective stress stays constant across cell pressures, yielding $\\phi_u = 0$ ($q_f = 2c_u$ constant)'
+            'CD 試験ではせん断中の排水コックを完全に閉じるため、大きな過剰間隙水圧 $\\Delta u$ が蓄積する',
+            'In a CD test, the drainage valve stays tightly closed during shear, accumulating large excess pore pressure $\\Delta u$'
           ),
         },
         {
@@ -268,10 +268,10 @@ export function buildSoilShearCh4Exercises(
           ),
         },
         {
-          id: 'cd-high-pore-pressure',
+          id: 'uu-phi-zero',
           label: t(
-            'CD 試験ではせん断中の排水コックを完全に閉じるため、大きな過剰間隙水圧 $\\Delta u$ が蓄積する',
-            'In a CD test, the drainage valve stays tightly closed during shear, accumulating large excess pore pressure $\\Delta u$'
+            'CD と CŪ（間隙水圧測定あり）からは有効応力強度定数 $c\', \\phi\'$ が得られ、完全飽和土の UU 試験では圧密しないため拘束圧を変えても有効応力が不変となり $\\phi_u = 0$（$q_f = 2c_u$ 一定）を示す',
+            'CD and CŪ (with pore pressure) yield effective parameters $c\', \\phi\'$, whereas saturated UU allows no consolidation so effective stress stays constant across cell pressures, yielding $\\phi_u = 0$ ($q_f = 2c_u$ constant)'
           ),
         },
       ],

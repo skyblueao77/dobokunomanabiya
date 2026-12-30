@@ -213,17 +213,17 @@ export function buildCh4MohrPoleExercises(
       kind: 'choice',
       choices: [
         {
-          id: 'pole-parallel-ray',
-          label: t(
-            '既知の水平面点 H から水平面と平行（水平線）を引くと交点 $P = (\\sigma_x, +\\tau_H)$ が極となり、その $P$ から対象面に平行な直線を描いた円との交点がその面の応力点になる',
-            'Draw a line parallel to the horizontal plane through $H$ to locate pole $P = (\\sigma_x, +\\tau_H)$; any ray from $P$ parallel to the target plane intersects the circle at that plane’s stress point'
-          ),
-        },
-        {
           id: 'pole-always-center',
           label: t(
             '極 $P$ はせん断応力 $\\tau$ の有無にかかわらず常にモール応力円の中心 $(C, 0)$ に一致する',
             'Pole $P$ always lies at the Mohr circle center $(C, 0)$ regardless of shear stress $\\tau_H$'
+          ),
+        },
+        {
+          id: 'pole-parallel-ray',
+          label: t(
+            '既知の水平面点 H から水平面と平行（水平線）を引くと交点 $P = (\\sigma_x, +\\tau_H)$ が極となり、その $P$ から対象面に平行な直線を描いた円との交点がその面の応力点になる',
+            'Draw a line parallel to the horizontal plane through $H$ to locate pole $P = (\\sigma_x, +\\tau_H)$; any ray from $P$ parallel to the target plane intersects the circle at that plane’s stress point'
           ),
         },
         {

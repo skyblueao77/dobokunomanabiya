@@ -208,17 +208,17 @@ export function buildEnergyCh1Exercises(
       kind: 'choice',
       choices: [
         {
-          id: 'orthogonal-constraints',
-          label: t(
-            '滑らかな支点反力は仮想変位と直交する（または固定支点の仮想変位がゼロであり、連続領域の内力は剛体変形で相殺する）ため仮想仕事が 0 となるから',
-            'Ideal constraint reactions do zero virtual work because fixed supports undergo zero displacement (or smooth supports act perpendicular to allowed motion) and internal forces cancel across rigid links'
-          ),
-        },
-        {
           id: 'small-load',
           label: t(
             '残りの支点反力と内力の大きさは常に外力 P に比べて無視できるほど小さいため',
             'Because remaining reactions and internal stresses are numerically negligible compared with P'
+          ),
+        },
+        {
+          id: 'orthogonal-constraints',
+          label: t(
+            '滑らかな支点反力は仮想変位と直交する（または固定支点の仮想変位がゼロであり、連続領域の内力は剛体変形で相殺する）ため仮想仕事が 0 となるから',
+            'Ideal constraint reactions do zero virtual work because fixed supports undergo zero displacement (or smooth supports act perpendicular to allowed motion) and internal forces cancel across rigid links'
           ),
         },
         {

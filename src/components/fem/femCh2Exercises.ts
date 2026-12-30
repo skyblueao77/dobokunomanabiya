@@ -77,10 +77,10 @@ export function buildFemCh2Exercises(
       ),
       choices: [
         {
-          id: 'singular-bc',
+          id: 'negative-diag',
           label: t(
-            '支点拘束がない全体剛性行列 K は剛体並進モード（u = const）を含み行列式が 0（特異行列）で逆行列が存在しないため',
-            'Unrestrained K allows rigid-body translation (det K = 0, singular matrix) so no matrix inverse exists until fixed DOFs are partitioned out'
+            'ばね剛性の非対角項が負の数値を含むと逆行列が定義できないため',
+            'Negative off-diagonal stiffness entries make matrix inversion undefined'
           ),
         },
         {
@@ -91,10 +91,10 @@ export function buildFemCh2Exercises(
           ),
         },
         {
-          id: 'negative-diag',
+          id: 'singular-bc',
           label: t(
-            'ばね剛性の非対角項が負の数値を含むと逆行列が定義できないため',
-            'Negative off-diagonal stiffness entries make matrix inversion undefined'
+            '支点拘束がない全体剛性行列 K は剛体並進モード（u = const）を含み行列式が 0（特異行列）で逆行列が存在しないため',
+            'Unrestrained K allows rigid-body translation (det K = 0, singular matrix) so no matrix inverse exists until fixed DOFs are partitioned out'
           ),
         },
       ],

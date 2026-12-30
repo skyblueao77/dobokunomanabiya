@@ -1,7 +1,11 @@
 import type { Exercise } from '../../../utils/exerciseUtils';
 import type { TranslateFn } from '../../../utils/i18n';
+import type { ConsolidationInput } from '../../../utils/soilConsolidationPhysics';
 
-export function buildConsolidationCh1Exercises(t: TranslateFn): Exercise[] {
+export function buildConsolidationCh1Exercises(
+  t: TranslateFn,
+  applyPreset?: (patch: Partial<ConsolidationInput>) => void
+): Exercise[] {
   return [
     {
       id: 'consol-ch1-q1',
@@ -37,6 +41,7 @@ export function buildConsolidationCh1Exercises(t: TranslateFn): Exercise[] {
         },
       ],
       answerSummary: '$\\Delta\\sigma^{\\prime} = 50\\text{ kPa}$',
+      onApplyPreset: applyPreset ? () => applyPreset({ initialExcessPorePressureKpa: 80 }) : undefined,
     },
     {
       id: 'consol-ch1-q2',
@@ -73,6 +78,7 @@ export function buildConsolidationCh1Exercises(t: TranslateFn): Exercise[] {
         },
       ],
       answerSummary: '$H_d = 4.0\\text{ m}$',
+      onApplyPreset: applyPreset ? () => applyPreset({ layerThicknessM: 8, drainage: 'double' }) : undefined,
     },
     {
       id: 'consol-ch1-q3',
@@ -95,8 +101,8 @@ export function buildConsolidationCh1Exercises(t: TranslateFn): Exercise[] {
       unit: '',
       inputHint: t('例: 0.77', 'e.g. 0.77'),
       hint: t(
-        '$Z = 1$ では $\\sin(\\pi/2) = 1$ です。まず $m = 0$ 項（$M_0 = \\pi/2 \\approx 1.5708$, $M_0^2 = \\pi^2/4 \\approx 2.4674$）を計算し、必要なら $m = 1$ 項（$-0.005$）を加えてみてください。',
-        'At $Z = 1$, $\\sin(\\pi/2) = 1$. Evaluate the dominant $m = 0$ term ($M_0 = \\pi/2 \\approx 1.5708$, $M_0^2 = \\pi^2/4 \\approx 2.4674$), then optionally add the small $m = 1$ correction ($-0.005$).'
+        '$Z = 1$ で $\\sin(M_m Z)$ がどう変化するか確認し、まず $m = 0$ の第1項（$M_0 = \\pi/2$）を評価します。第2項以降が急激に減衰する点にも着目します。',
+        'Check $\\sin(M_m Z)$ at $Z = 1$ and evaluate the dominant $m = 0$ term ($M_0 = \\pi/2$). Notice how rapidly higher terms decay.'
       ),
       steps: [
         {
@@ -112,6 +118,7 @@ export function buildConsolidationCh1Exercises(t: TranslateFn): Exercise[] {
         '$u / u_0 \\approx 0.772$（$m=0$ 近似では $0.777$）',
         '$u / u_0 \\approx 0.772$ ($0.777$ using $m=0$ only)'
       ),
+      onApplyPreset: applyPreset ? () => applyPreset({ layerThicknessM: 6, drainage: 'double', cvM2PerDay: 0.05, timeDays: 36, initialExcessPorePressureKpa: 100 }) : undefined,
     },
     {
       id: 'consol-ch1-q4',
@@ -130,7 +137,7 @@ export function buildConsolidationCh1Exercises(t: TranslateFn): Exercise[] {
       choices: [
         {
           id: 'a',
-          label: t('$u = \\Delta\\sigma,\\; \\Delta\\sigma^{\\prime} = 0$', '$u = \\Delta\\sigma,\\; \\Delta\\sigma^{\\prime} = 0$'),
+          label: t('$u = -\\Delta\\sigma,\\; \\Delta\\sigma^{\\prime} = 2\\Delta\\sigma$', '$u = -\\Delta\\sigma,\\; \\Delta\\sigma^{\\prime} = 2\\Delta\\sigma$'),
         },
         {
           id: 'b',
@@ -142,10 +149,10 @@ export function buildConsolidationCh1Exercises(t: TranslateFn): Exercise[] {
         },
         {
           id: 'd',
-          label: t('$u = -\\Delta\\sigma,\\; \\Delta\\sigma^{\\prime} = 2\\Delta\\sigma$', '$u = -\\Delta\\sigma,\\; \\Delta\\sigma^{\\prime} = 2\\Delta\\sigma$'),
+          label: t('$u = \\Delta\\sigma,\\; \\Delta\\sigma^{\\prime} = 0$', '$u = \\Delta\\sigma,\\; \\Delta\\sigma^{\\prime} = 0$'),
         },
       ],
-      correctChoiceId: 'a',
+      correctChoiceId: 'd',
       hint: t(
         '瞬間載荷直後は間隙水が抜けられず体積変化がゼロのため、土骨格の有効応力はまだ増加できません。',
         'Before pore water escapes, volumetric strain is zero in saturated clay, so the soil skeleton cannot yet take the extra compressive load.'
@@ -161,9 +168,10 @@ export function buildConsolidationCh1Exercises(t: TranslateFn): Exercise[] {
         },
       ],
       answerSummary: t(
-        '正解: a（載荷直後は全増分が過剰間隙水圧 $u_0 = \\Delta\\sigma$ として発生）',
-        'Correct: a (initially all surcharge becomes excess pore water pressure $u_0 = \\Delta\\sigma$)'
+        '正解: d（載荷直後は全増分が過剰間隙水圧 $u_0 = \\Delta\\sigma$ として発生）',
+        'Correct: d (initially all surcharge becomes excess pore water pressure $u_0 = \\Delta\\sigma$)'
       ),
+      onApplyPreset: applyPreset ? () => applyPreset({ timeDays: 0 }) : undefined,
     },
     {
       id: 'consol-ch1-q5',
@@ -232,6 +240,7 @@ export function buildConsolidationCh1Exercises(t: TranslateFn): Exercise[] {
         '正解: a（上面で $u=0$、下面で勾配 $\\partial u/\\partial z = 0$ かつ最大値）',
         'Correct: a ($u=0$ at top, $\\partial u/\\partial z = 0$ and peak $u$ at bottom)'
       ),
+      onApplyPreset: applyPreset ? () => applyPreset({ drainage: 'single', timeDays: 36 }) : undefined,
     },
     {
       id: 'consol-ch1-q6',
@@ -254,8 +263,8 @@ export function buildConsolidationCh1Exercises(t: TranslateFn): Exercise[] {
       unit: 'kPa',
       inputHint: t('例: 63', 'e.g. 63'),
       hint: t(
-        'まず $u/u_0 \\approx (4/\\pi)e^{-(\\pi^2/4)\\times 0.50} \\approx 0.371$ を求め、残りの $1 - u/u_0$ に $u_0 = 100$ kPa を掛けます。',
-        'First compute $u/u_0 \\approx (4/\\pi)e^{-(\\pi^2/4)\\times 0.50} \\approx 0.371$, then multiply $(1 - u/u_0)$ by $u_0 = 100$ kPa.'
+        '第1項で層中央の過剰間隙水圧比 $u/u_0$ を求め、消散した割合（$1 - u/u_0$）を初期水圧 $u_0$ に掛けて有効応力増分へ換算します。',
+        'Use the leading term to find the remaining pore pressure ratio $u/u_0$, then multiply the dissipated fraction $(1 - u/u_0)$ by $u_0$.'
       ),
       steps: [
         {
@@ -268,6 +277,7 @@ export function buildConsolidationCh1Exercises(t: TranslateFn): Exercise[] {
         },
       ],
       answerSummary: '$\\Delta\\sigma^{\\prime} \\approx 62.9\\text{ kPa}$',
+      onApplyPreset: applyPreset ? () => applyPreset({ layerThicknessM: 6, drainage: 'double', cvM2PerDay: 0.05, timeDays: 90, initialExcessPorePressureKpa: 100 }) : undefined,
     },
   ];
 }

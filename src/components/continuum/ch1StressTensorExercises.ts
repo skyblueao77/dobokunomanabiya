@@ -220,17 +220,17 @@ export function buildCh1StressTensorExercises(
       kind: 'choice',
       choices: [
         {
-          id: 'orthogonal-sum',
-          label: t(
-            '垂直応力 $\\sigma_n = \\mathbf{t}\\cdot\\mathbf{n}$ と面内せん断応力ベクトル $\\boldsymbol{\\tau}_n = \\mathbf{t} - \\sigma_n\\mathbf{n}$ は直交するため、ピタゴラスの定理 $|\\mathbf{t}|^2 = \\sigma_n^2 + \\tau_n^2$ が常に成り立つ',
-            'Because normal stress $\\sigma_n = \\mathbf{t}\\cdot\\mathbf{n}$ and in-plane shear traction $\\boldsymbol{\\tau}_n = \\mathbf{t} - \\sigma_n\\mathbf{n}$ are orthogonal, $|\\mathbf{t}|^2 = \\sigma_n^2 + \\tau_n^2$ always holds'
-          ),
-        },
-        {
           id: 'sum-direct',
           label: t(
             '応力ベクトルの大きさ $|\\mathbf{t}|$ は常に単純和 $\\sigma_n + \\tau_n$ に等しい',
             'The traction magnitude $|\\mathbf{t}|$ always equals the algebraic sum $\\sigma_n + \\tau_n$'
+          ),
+        },
+        {
+          id: 'orthogonal-sum',
+          label: t(
+            '垂直応力 $\\sigma_n = \\mathbf{t}\\cdot\\mathbf{n}$ と面内せん断応力ベクトル $\\boldsymbol{\\tau}_n = \\mathbf{t} - \\sigma_n\\mathbf{n}$ は直交するため、ピタゴラスの定理 $|\\mathbf{t}|^2 = \\sigma_n^2 + \\tau_n^2$ が常に成り立つ',
+            'Because normal stress $\\sigma_n = \\mathbf{t}\\cdot\\mathbf{n}$ and in-plane shear traction $\\boldsymbol{\\tau}_n = \\mathbf{t} - \\sigma_n\\mathbf{n}$ are orthogonal, $|\\mathbf{t}|^2 = \\sigma_n^2 + \\tau_n^2$ always holds'
           ),
         },
         {

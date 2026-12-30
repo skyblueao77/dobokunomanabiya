@@ -213,17 +213,17 @@ export function buildLpCh3Exercises(
       kind: 'choice',
       choices: [
         {
-          id: 'weak-strong-cs',
-          label: t(
-            '任意の実行可能解対では常に $\\mathbf{c}^T\\mathbf{x} \\le \\mathbf{b}^T\\mathbf{y}$（弱双対）、最適解対では $\\mathbf{c}^T\\mathbf{x}^* = \\mathbf{b}^T\\mathbf{y}^*$（強双対）が成り立ち、スラックが残る（$s_i^* > 0$）資源のシャドー・プライス $y_i^*$ は必ず $0$ になる',
-            'Any feasible pair satisfies $\\mathbf{c}^T\\mathbf{x} \\le \\mathbf{b}^T\\mathbf{y}$ (weak duality), optimal pairs achieve $\\mathbf{c}^T\\mathbf{x}^* = \\mathbf{b}^T\\mathbf{y}^*$ (strong duality), and any slack constraint ($s_i^* > 0$) has zero shadow price ($y_i^* = 0$)'
-          ),
-        },
-        {
           id: 'primal-exceeds-dual',
           label: t(
             '主問題の最適値は常に双対問題の最小値より厳密に大きくなる（$\\mathbf{c}^T\\mathbf{x}^* > \\mathbf{b}^T\\mathbf{y}^*$）',
             'For bounded LPs, primal optimal profit strictly exceeds the dual optimal value ($\\mathbf{c}^T\\mathbf{x}^* > \\mathbf{b}^T\\mathbf{y}^*$)'
+          ),
+        },
+        {
+          id: 'weak-strong-cs',
+          label: t(
+            '任意の実行可能解対では常に $\\mathbf{c}^T\\mathbf{x} \\le \\mathbf{b}^T\\mathbf{y}$（弱双対）、最適解対では $\\mathbf{c}^T\\mathbf{x}^* = \\mathbf{b}^T\\mathbf{y}^*$（強双対）が成り立ち、スラックが残る（$s_i^* > 0$）資源のシャドー・プライス $y_i^*$ は必ず $0$ になる',
+            'Any feasible pair satisfies $\\mathbf{c}^T\\mathbf{x} \\le \\mathbf{b}^T\\mathbf{y}$ (weak duality), optimal pairs achieve $\\mathbf{c}^T\\mathbf{x}^* = \\mathbf{b}^T\\mathbf{y}^*$ (strong duality), and any slack constraint ($s_i^* > 0$) has zero shadow price ($y_i^* = 0$)'
           ),
         },
         {

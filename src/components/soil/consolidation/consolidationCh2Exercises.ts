@@ -1,7 +1,24 @@
 import type { Exercise } from '../../../utils/exerciseUtils';
 import type { TranslateFn } from '../../../utils/i18n';
+import type { DrainageCondition, SettlementMethod } from '../../../utils/soilConsolidationPhysics';
 
-export function buildConsolidationCh2Exercises(t: TranslateFn): Exercise[] {
+export interface ConsolidationCh2Preset {
+  layerThicknessM?: number;
+  drainage?: DrainageCondition;
+  cvM2PerDay?: number;
+  timeDays?: number;
+  method?: SettlementMethod;
+  mvM2PerKn?: number;
+  initialVoidRatio?: number;
+  compressionIndex?: number;
+  sigmaV0PrimeKpa?: number;
+  deltaSigmaKpa?: number;
+}
+
+export function buildConsolidationCh2Exercises(
+  t: TranslateFn,
+  applyPreset?: (patch: ConsolidationCh2Preset) => void
+): Exercise[] {
   return [
     {
       id: 'consol-ch2-q1',
@@ -37,6 +54,7 @@ export function buildConsolidationCh2Exercises(t: TranslateFn): Exercise[] {
         },
       ],
       answerSummary: '$T_v = 0.20$',
+      onApplyPreset: applyPreset ? () => applyPreset({ layerThicknessM: 6, drainage: 'double', cvM2PerDay: 0.05, timeDays: 36 }) : undefined,
     },
     {
       id: 'consol-ch2-q2',
@@ -76,6 +94,7 @@ export function buildConsolidationCh2Exercises(t: TranslateFn): Exercise[] {
         '$U \\approx 35.7\\%$（厳密値 $35.68\\%$）',
         '$U \\approx 35.7\\%$ (exact series: $35.68\\%$)'
       ),
+      onApplyPreset: applyPreset ? () => applyPreset({ layerThicknessM: 6, drainage: 'double', cvM2PerDay: 0.05, timeDays: 18 }) : undefined,
     },
     {
       id: 'consol-ch2-q3',
@@ -97,8 +116,8 @@ export function buildConsolidationCh2Exercises(t: TranslateFn): Exercise[] {
       unit: t('日', 'days'),
       inputHint: t('例: 35.5', 'e.g. 35.5'),
       hint: t(
-        '$H_d = 3.0$ m より $H_d^2 = 9.0$ m² です。$T_{v50} = 0.197$ を使うと $35.5$ 日、厳密値 $0.1967$ を使うと $35.4$ 日になります。',
-        'With $H_d = 3.0$ m ($H_d^2 = 9.0$ m²), $T_{v50} = 0.197$ gives $35.5$ days and exact $0.1967$ gives $35.4$ days.'
+        '両面排水なので $H_d$ の取り方に注意し、$t_{50} = T_{v50} H_d^2 / c_v$ へ単位を揃えて代入します。',
+        'For double drainage, determine $H_d$ first and substitute into $t_{50} = T_{v50} H_d^2 / c_v$ with consistent units.'
       ),
       steps: [
         {
@@ -114,6 +133,7 @@ export function buildConsolidationCh2Exercises(t: TranslateFn): Exercise[] {
         '$t_{50} \\approx 35.4$ 日（$T_{v50}=0.197$ 使用時 $35.5$ 日）',
         '$t_{50} \\approx 35.4$ days ($35.5$ days with $T_{v50}=0.197$)'
       ),
+      onApplyPreset: applyPreset ? () => applyPreset({ layerThicknessM: 6, drainage: 'double', cvM2PerDay: 0.05, timeDays: 35.4 }) : undefined,
     },
     {
       id: 'consol-ch2-q4',
@@ -131,11 +151,11 @@ export function buildConsolidationCh2Exercises(t: TranslateFn): Exercise[] {
       kind: 'choice',
       choices: [
         { id: 'a', label: t('約 152.7 日（変わらない）', 'Approx. 152.7 days (unchanged)') },
-        { id: 'b', label: t('約 305.3 日（2 倍）', 'Approx. 305.3 days (2×)') },
-        { id: 'c', label: t('約 610.6 日（4 倍）', 'Approx. 610.6 days (4×)') },
+        { id: 'b', label: t('約 610.6 日（4 倍）', 'Approx. 610.6 days (4×)') },
+        { id: 'c', label: t('約 305.3 日（2 倍）', 'Approx. 305.3 days (2×)') },
         { id: 'd', label: t('約 38.2 日（1/4 倍）', 'Approx. 38.2 days (1/4×)') },
       ],
-      correctChoiceId: 'c',
+      correctChoiceId: 'b',
       hint: t(
         '圧密時間 $t = T_v H_d^2 / c_v$ は最大排水距離の 2 乗に比例します。両面（$H/2$）から片面（$H$）になると $H_d$ が 2 倍になります。',
         'Because $t = T_v H_d^2 / c_v$, time scales with the square of the drainage path length. Switching from $H/2$ to $H$ doubles $H_d$.'
@@ -151,9 +171,10 @@ export function buildConsolidationCh2Exercises(t: TranslateFn): Exercise[] {
         },
       ],
       answerSummary: t(
-        '正解: c（約 610.6 日：排水距離が 2 倍のため所要時間は 4 倍）',
-        'Correct: c (approx. 610.6 days: 2× drainage path means 4× time)'
+        '正解: b（約 610.6 日：排水距離が 2 倍のため所要時間は 4 倍）',
+        'Correct: b (approx. 610.6 days: 2× drainage path means 4× time)'
       ),
+      onApplyPreset: applyPreset ? () => applyPreset({ layerThicknessM: 6, drainage: 'single', cvM2PerDay: 0.05, timeDays: 610.6 }) : undefined,
     },
     {
       id: 'consol-ch2-q5',
@@ -189,6 +210,7 @@ export function buildConsolidationCh2Exercises(t: TranslateFn): Exercise[] {
         },
       ],
       answerSummary: '$S_{\\infty} = 30.0\\text{ cm}$ ($0.30\\text{ m}$)',
+      onApplyPreset: applyPreset ? () => applyPreset({ method: 'mv', layerThicknessM: 6, mvM2PerKn: 0.0005, deltaSigmaKpa: 100 }) : undefined,
     },
     {
       id: 'consol-ch2-q6',
@@ -211,8 +233,8 @@ export function buildConsolidationCh2Exercises(t: TranslateFn): Exercise[] {
       unit: 'cm',
       inputHint: t('例: 23.0', 'e.g. 23.0'),
       hint: t(
-        '最初に $S_{\\infty} = 5.0 \\times (0.40 / 2.0) \\times \\log_{10} 2 \\approx 0.301$ m（$30.1$ cm）を求め、次に大時間係数域の近似式で $U(0.50) \\approx 76.4\\%$ を掛けてください。',
-        'First compute $S_{\\infty} = 5.0 \\times (0.40 / 2.0) \\times \\log_{10} 2 \\approx 0.301$ m ($30.1$ cm). Next evaluate $U(0.50) \\approx 76.4\\%$ with the large-$T_v$ formula and multiply $U \\cdot S_{\\infty}$.'
+        'まず $C_c$・$e_0$ 法で最終沈下量 $S_{\\infty}$ を求め（単位換算 m → cm に注意）、次に大時間係数域の近似式から $U(T_v)$ を出して掛け合わせます。',
+        'Compute ultimate settlement $S_{\\infty}$ using the $C_c$–$e_0$ formula (watching m → cm), then evaluate $U(T_v)$ in the large-$T_v$ range and multiply.'
       ),
       steps: [
         {
@@ -232,6 +254,7 @@ export function buildConsolidationCh2Exercises(t: TranslateFn): Exercise[] {
         '$S(t) \\approx 23.0\\text{ cm}$（$S_{\\infty} = 30.1\\text{ cm}$, $U \\approx 76.4\\%$）',
         '$S(t) \\approx 23.0\\text{ cm}$ ($S_{\\infty} = 30.1\\text{ cm}$, $U \\approx 76.4\\%$)'
       ),
+      onApplyPreset: applyPreset ? () => applyPreset({ method: 'cc', layerThicknessM: 5, drainage: 'double', cvM2PerDay: 0.05, timeDays: 62.5, initialVoidRatio: 1.0, compressionIndex: 0.4, sigmaV0PrimeKpa: 100, deltaSigmaKpa: 100 }) : undefined,
     },
   ];
 }

@@ -33,8 +33,8 @@ export function buildMohrExercises(
       unit: 'kPa',
       inputHint: t('例: 150', 'e.g. 150'),
       hint: t(
-        '中心 $C = (\\sigma_1 + \\sigma_3)/2 = 160$ kPa、半径 $R = (\\sigma_1 - \\sigma_3)/2 = 60$ kPa、円上の角度は $2\\theta = 60^\\circ$ です。',
-        'Circle center $C = (\\sigma_1 + \\sigma_3)/2 = 160$ kPa, radius $R = (\\sigma_1 - \\sigma_3)/2 = 60$ kPa, and the angle on Mohr’s circle is $2\\theta = 60^\\circ$.'
+        'まず主応力から円の中心 $C = (\\sigma_1 + \\sigma_3)/2$ と半径 $R = (\\sigma_1 - \\sigma_3)/2$ を求めます。モール円上では実空間角 $\\theta$ が $2\\theta$ になる点に注意します。',
+        'Start from the circle center $C = (\\sigma_1 + \\sigma_3)/2$ and radius $R = (\\sigma_1 - \\sigma_3)/2$, then double the physical angle $\\theta$ to $2\\theta$ on the circle.'
       ),
       steps: [
         {
@@ -197,8 +197,8 @@ export function buildMohrExercises(
       unit: 'kPa',
       inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
-        'モール円の半径 $R = (\\sigma_1 - \\sigma_3)/2 = 80$ kPa、円上の角度 $2\\theta = 30^\\circ$ より $\\tau_\\theta = R\\sin(2\\theta)$ で求まります。',
-        'Radius is $R = (\\sigma_1 - \\sigma_3)/2 = 80$ kPa and circle angle is $2\\theta = 30^\\circ$, giving $\\tau_\\theta = R\\sin(2\\theta)$.'
+        '半径 $R = (\\sigma_1 - \\sigma_3)/2$ と円上の回転角 $2\\theta$ から、$\\tau_\\theta = R\\sin(2\\theta)$ で計算します。',
+        'Find radius $R = (\\sigma_1 - \\sigma_3)/2$ and circle angle $2\\theta$, then evaluate $\\tau_\\theta = R\\sin(2\\theta)$.'
       ),
       steps: [
         {
@@ -241,8 +241,8 @@ export function buildMohrExercises(
       unit: 'kPa',
       inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
-        '全応力円の中心 $C = 240$ kPa・半径 $R = 60$ kPa であり、$u$ が増えても $R$ は変わりません。接線条件 $R = (C - u_f)\\sin\\phi\'$ を解きます。',
-        'Total center is $C = 240$ kPa and radius $R = 60$ kPa (invariant with $u$). Solve the tangency condition $R = (C - u_f)\\sin\\phi\'$.'
+        '間隙水圧 $u$ が増えても円の半径 $R$ は変わらず、中心だけが左へ移動します。破壊包絡線との接線条件 $R = (C - u_f)\\sin\\phi\'$ を立てて解きます。',
+        'Pore water pressure $u$ shifts the circle center left without changing radius $R$. Write the tangency condition $R = (C - u_f)\\sin\\phi\'$ and solve for $u_f$.'
       ),
       steps: [
         {
@@ -285,8 +285,8 @@ export function buildMohrExercises(
       unit: 'kPa',
       inputHint: t('負号を含めて入力', 'Include sign'),
       hint: t(
-        '中心 $C = (80 + (-40))/2 = 20$ kPa、半径 $R = (80 - (-40))/2 = 60$ kPa、$\\cos(120^\\circ) = -0.5$ を用います。',
-        'Center is $C = (80 - 40)/2 = 20$ kPa, radius is $R = (80 - (-40))/2 = 60$ kPa, and $\\cos(120^\\circ) = -0.5$.'
+        '引張を負（圧縮正）のまま $C = (\\sigma_1 + \\sigma_3)/2$ と $R = (\\sigma_1 - \\sigma_3)/2$ を求め、円上の角度 $2\\theta$ での $\\cos 2\\theta$ の符号を確認します。',
+        'Keep tension negative when computing $C = (\\sigma_1 + \\sigma_3)/2$ and $R = (\\sigma_1 - \\sigma_3)/2$, then check the sign of $\\cos 2\\theta$.'
       ),
       steps: [
         {
@@ -329,8 +329,8 @@ export function buildMohrExercises(
       unit: '',
       inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
-        "$C' = (280 + 120)/2 = 200$ kPa、$R = (280 - 120)/2 = 80$ kPa です。限界半径 $R_f = C'\\sin\\phi' + c'\\cos\\phi'$ を求め、$R_f / R$ を計算します。",
-        "$C' = 200$ kPa and $R = 80$ kPa. Evaluate $R_f = C'\\sin\\phi' + c'\\cos\\phi'$ and divide by $R$."
+        "有効応力の中心 $C'$ と半径 $R$ を求め、破壊包絡線に接するときの限界半径 $R_f = C'\\sin\\phi' + c'\\cos\\phi'$ と比較して $R_f / R$ を出します。",
+        "Find the effective center $C'$ and radius $R$, then compare with the limiting radius at tangency $R_f = C'\\sin\\phi' + c'\\cos\\phi'$."
       ),
       steps: [
         {
@@ -370,17 +370,17 @@ export function buildMohrExercises(
       kind: 'choice',
       choices: [
         {
-          id: 'comp-pos-shift',
-          label: t(
-            '垂直応力は圧縮正（＋）・引張負（−）とし、代表点 $X = (\\sigma_x, -\\tau_{xy})$・$Y = (\\sigma_y, +\\tau_{xy})$ から極（ポール）$P = (\\sigma_x, +\\tau_{xy})$ を定め、間隙水圧 $u$ は半径 $R$ を変えず中心を $C - u$ へ左移動させる',
-            'Normal stress takes compression (+) and tension (-); state points $X = (\\sigma_x, -\\tau_{xy})$ and $Y = (\\sigma_y, +\\tau_{xy})$ define pole $P = (\\sigma_x, +\\tau_{xy})$; pore pressure $u$ shifts center leftward to $C - u$ with unchanged radius $R$'
-          ),
-        },
-        {
           id: 'tension-pos-radius',
           label: t(
             '一般機械工学と同様に引張を正として円を描き、正の間隙水圧 $u$ が増えると円の半径 $R$ も $u$ だけ拡大する',
             'Normal stress takes tension (+) as in general solid mechanics, and positive pore pressure $u$ enlarges circle radius $R$ by $u$'
+          ),
+        },
+        {
+          id: 'comp-pos-shift',
+          label: t(
+            '垂直応力は圧縮正（＋）・引張負（−）とし、代表点 $X = (\\sigma_x, -\\tau_{xy})$・$Y = (\\sigma_y, +\\tau_{xy})$ から極（ポール）$P = (\\sigma_x, +\\tau_{xy})$ を定め、間隙水圧 $u$ は半径 $R$ を変えず中心を $C - u$ へ左移動させる',
+            'Normal stress takes compression (+) and tension (-); state points $X = (\\sigma_x, -\\tau_{xy})$ and $Y = (\\sigma_y, +\\tau_{xy})$ define pole $P = (\\sigma_x, +\\tau_{xy})$; pore pressure $u$ shifts center leftward to $C - u$ with unchanged radius $R$'
           ),
         },
         {
@@ -457,8 +457,8 @@ export function buildMohrParametricTemplates(
           unit: 'kPa',
           inputHint: t('数値を入力', 'Enter a number'),
           hint: t(
-            `中心 $C = ${roundTo(res.centerTotal, 1)}$ kPa、半径 $R = ${roundTo(res.radius, 1)}$ kPa に対し $2\\theta = ${2 * theta}^\\circ$ を代入します。`,
-            `Substitute circle center $C = ${roundTo(res.centerTotal, 1)}$ kPa, radius $R = ${roundTo(res.radius, 1)}$ kPa, and $2\\theta = ${2 * theta}^\\circ$.`
+            `まず主応力から円の中心 $C$ と半径 $R$ を求め、実空間角 $\\theta = ${theta}^\\circ$ を 2 倍した $2\\theta$ で $\\sigma_\\theta = C + R\\cos 2\\theta$ を計算します。`,
+            `Compute center $C$ and radius $R$ from the principal stresses, then substitute $2\\theta$ (twice $\\theta = ${theta}^\\circ$) into $\\sigma_\\theta = C + R\\cos 2\\theta$.`
           ),
           steps: [
             {
@@ -517,8 +517,8 @@ export function buildMohrParametricTemplates(
           unit: 'kPa',
           inputHint: t('数値を入力', 'Enter a number'),
           hint: t(
-            `間隙水圧 $u = ${u}$ kPa により全応力モール円全体が左向きに $u$ だけ平行移動します（半径 $R = ${roundTo(res.radius, 1)}$ kPa は不変）。`,
-            `Pore pressure $u = ${u}$ kPa shifts the entire Mohr circle left by $u$ while keeping radius $R = ${roundTo(res.radius, 1)}$ kPa unchanged.`
+            `間隙水圧 $u$ による有効応力円は、全応力円を半径 $R$ のまま左へ $u$ だけ平行移動したものです。`,
+            `Subtracting pore pressure $u$ shifts the entire Mohr circle left by $u$ while leaving its radius $R$ unchanged.`
           ),
           steps: [
             {

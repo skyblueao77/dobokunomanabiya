@@ -158,12 +158,12 @@ export function buildFluidCh3Exercises(
       mathContext: 'Q = \\frac{\\pi D^4 \\Delta p}{128 \\mu L}',
       kind: 'choice',
       choices: [
-        { id: 'a', label: t('4倍', '4×') },
+        { id: 'a', label: t('16倍', '16×') },
         { id: 'b', label: t('8倍', '8×') },
-        { id: 'c', label: t('16倍', '16×') },
+        { id: 'c', label: t('4倍', '4×') },
         { id: 'd', label: t('32倍', '32×') },
       ],
-      correctChoiceId: 'c',
+      correctChoiceId: 'a',
       hint: t(
         '断面積が $D^2$、平均流速が $D^2$ に比例するため、積の流量 $Q$ は $D^4$ に比例します。',
         'Both cross-sectional area and mean velocity scale with $D^2$, so $Q = A v$ scales with $D^4$.'
@@ -174,7 +174,7 @@ export function buildFluidCh3Exercises(
           math: '\\frac{Q(2D)}{Q(D)} = \\left(\\frac{2D}{D}\\right)^4 = 2^4 = 16',
         },
       ],
-      answerSummary: t('正解: c（16倍）', 'Correct: c (16×)'),
+      answerSummary: t('正解: a（16倍）', 'Correct: a (16×)'),
     },
   ];
 }

@@ -189,17 +189,17 @@ export function buildEnergyCh4Exercises(
       kind: 'choice',
       choices: [
         {
-          id: 'disp-vs-force',
-          label: t(
-            '第1定理は変位 $u_i$ でひずみエネルギーを偏微分して節点力（つり合い）を与え、第2定理は荷重 $P_i$ で偏微分して変位（適合条件）を与え、支点移動ゼロの不静定余力で $\\partial U/\\partial X = 0$ とするのが最小仕事の原理である',
-            'The 1st Theorem differentiates $U$ wrt displacement $u_i$ to give equilibrium force $P_i$; the 2nd differentiates $U$ wrt load $P_i$ to give displacement $\\delta_i$; setting $\\partial U/\\partial X = 0$ at a rigid support yields Least Work'
-          ),
-        },
-        {
           id: 'always-rigid',
           label: t(
             'カステリアーノの第2定理は塑性域で降伏した非線形トラスにも何の修正もなく適用できる',
             "Castigliano's 2nd Theorem using strain energy U directly applies unmodified to yielding elastoplastic structures"
+          ),
+        },
+        {
+          id: 'disp-vs-force',
+          label: t(
+            '第1定理は変位 $u_i$ でひずみエネルギーを偏微分して節点力（つり合い）を与え、第2定理は荷重 $P_i$ で偏微分して変位（適合条件）を与え、支点移動ゼロの不静定余力で $\\partial U/\\partial X = 0$ とするのが最小仕事の原理である',
+            'The 1st Theorem differentiates $U$ wrt displacement $u_i$ to give equilibrium force $P_i$; the 2nd differentiates $U$ wrt load $P_i$ to give displacement $\\delta_i$; setting $\\partial U/\\partial X = 0$ at a rigid support yields Least Work'
           ),
         },
         {

@@ -111,12 +111,12 @@ export function buildCompoundCh1Exercises(
       ),
       kind: 'choice',
       choices: [
-        { id: 'a', label: t('常に $\\alpha \\ge 1$ であり、流速差が大きいほど 1 より大きくなる', 'Always $\\alpha \\ge 1$, increasing further with larger velocity contrast') },
+        { id: 'a', label: t('高水敷が広いほど負の値になる', 'Becomes negative for wide floodplains') },
         { id: 'b', label: t('常に $\\alpha < 1$', 'Always $\\alpha < 1$') },
         { id: 'c', label: t('常に $\\alpha = 1$', 'Always $\\alpha = 1$') },
-        { id: 'd', label: t('高水敷が広いほど負の値になる', 'Becomes negative for wide floodplains') },
+        { id: 'd', label: t('常に $\\alpha \\ge 1$ であり、流速差が大きいほど 1 より大きくなる', 'Always $\\alpha \\ge 1$, increasing further with larger velocity contrast') },
       ],
-      correctChoiceId: 'a',
+      correctChoiceId: 'd',
       hint: t(
         '3乗平均は平均の3乗以上（イェンセンの不等式）になるためです。',
         'By Jensen/Hölder inequality, mean of $v^3$ is always at least $(\\bar{v})^3$.'
@@ -128,8 +128,8 @@ export function buildCompoundCh1Exercises(
         },
       ],
       answerSummary: t(
-        '正解: a（常に $\\alpha \\ge 1$）',
-        'Correct: a (always $\\alpha \\ge 1$)'
+        '正解: d（常に $\\alpha \\ge 1$）',
+        'Correct: d (always $\\alpha \\ge 1$)'
       ),
     },
     {

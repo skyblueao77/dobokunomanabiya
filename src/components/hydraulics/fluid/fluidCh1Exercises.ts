@@ -121,12 +121,12 @@ export function buildFluidCh1Exercises(
       ),
       kind: 'choice',
       choices: [
-        { id: 'a', label: t('粘性力項 $\\nu \\nabla^2 \\mathbf{u}$', 'Viscous diffusion term $\\nu \\nabla^2 \\mathbf{u}$') },
+        { id: 'a', label: t('移流加速度項 $(\\mathbf{u}\\cdot\\nabla)\\mathbf{u}$', 'Convective acceleration term $(\\mathbf{u}\\cdot\\nabla)\\mathbf{u}$') },
         { id: 'b', label: t('圧力勾配項 $-\\frac{1}{\\rho}\\nabla p$', 'Pressure gradient term $-\\frac{1}{\\rho}\\nabla p$') },
-        { id: 'c', label: t('移流加速度項 $(\\mathbf{u}\\cdot\\nabla)\\mathbf{u}$', 'Convective acceleration term $(\\mathbf{u}\\cdot\\nabla)\\mathbf{u}$') },
+        { id: 'c', label: t('粘性力項 $\\nu \\nabla^2 \\mathbf{u}$', 'Viscous diffusion term $\\nu \\nabla^2 \\mathbf{u}$') },
         { id: 'd', label: t('重力などの体積力項 $\\mathbf{g}$', 'Body-force (gravity) term $\\mathbf{g}$') },
       ],
-      correctChoiceId: 'a',
+      correctChoiceId: 'c',
       hint: t(
         'オイラー方程式は完全流体（非粘性流体）の運動方程式です。',
         'The Euler equation describes an inviscid (frictionless) ideal fluid.'
@@ -142,8 +142,8 @@ export function buildFluidCh1Exercises(
         },
       ],
       answerSummary: t(
-        '正解: a（粘性力項 $\\nu \\nabla^2 \\mathbf{u}$）',
-        'Correct: a (viscous diffusion term $\\nu \\nabla^2 \\mathbf{u}$)'
+        '正解: c（粘性力項 $\\nu \\nabla^2 \\mathbf{u}$）',
+        'Correct: c (viscous diffusion term $\\nu \\nabla^2 \\mathbf{u}$)'
       ),
     },
     {

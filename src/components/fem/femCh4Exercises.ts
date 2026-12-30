@@ -204,10 +204,10 @@ export function buildFemCh4Exercises(
       kind: 'choice',
       choices: [
         {
-          id: 'linear-disp-const-strain',
+          id: 'fail-patch',
           label: t(
-            '要素内の変位場 u, v は座標 x, y の1次関数で補間されるため、B 行列および要素内のひずみ・応力は常に要素内で一定値となる',
-            'Because displacements u and v are linear in (x, y), the strain-displacement matrix B, strains, and stresses are strictly constant within each triangle'
+            'CST 要素は一様引張応力さえ再現できないため、パッチテストに合格しない',
+            'CST elements fail the constant-stress patch test under uniform uniaxial tension'
           ),
         },
         {
@@ -218,10 +218,10 @@ export function buildFemCh4Exercises(
           ),
         },
         {
-          id: 'fail-patch',
+          id: 'linear-disp-const-strain',
           label: t(
-            'CST 要素は一様引張応力さえ再現できないため、パッチテストに合格しない',
-            'CST elements fail the constant-stress patch test under uniform uniaxial tension'
+            '要素内の変位場 u, v は座標 x, y の1次関数で補間されるため、B 行列および要素内のひずみ・応力は常に要素内で一定値となる',
+            'Because displacements u and v are linear in (x, y), the strain-displacement matrix B, strains, and stresses are strictly constant within each triangle'
           ),
         },
       ],

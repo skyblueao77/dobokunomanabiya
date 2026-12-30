@@ -84,15 +84,15 @@ export function buildNlpCh1Exercises(
         {
           id: 'a',
           label: t(
-            '固有値が $-6$ と $+2$ となり不定値であるため、鞍点（最小点でも最大点でもない）である',
-            'Its eigenvalues are $-6$ and $+2$ (indefinite), so it is a saddle point (neither a minimum nor a maximum).'
+            '一階の最適性条件 $\\nabla f = \\mathbf{0}$ を満たすため、必ず局所的最小点になる',
+            'Because it satisfies $\\nabla f = \\mathbf{0}$, it must be a local minimum.'
           ),
         },
         {
           id: 'b',
           label: t(
-            '一階の最適性条件 $\\nabla f = \\mathbf{0}$ を満たすため、必ず局所的最小点になる',
-            'Because it satisfies $\\nabla f = \\mathbf{0}$, it must be a local minimum.'
+            '固有値が $-6$ と $+2$ となり不定値であるため、鞍点（最小点でも最大点でもない）である',
+            'Its eigenvalues are $-6$ and $+2$ (indefinite), so it is a saddle point (neither a minimum nor a maximum).'
           ),
         },
         {
@@ -110,7 +110,7 @@ export function buildNlpCh1Exercises(
           ),
         },
       ],
-      correctChoiceId: 'a',
+      correctChoiceId: 'b',
       hint: t(
         '$x_1 = -1$ をヘッセ行列へ代入すると $\\operatorname{diag}(-6, 2)$ になります。$x_1$ 方向には上に凸（減少）、$x_2$ 方向には下に凸（増加）です。',
         'Substituting $x_1 = -1$ gives $H = \\operatorname{diag}(-6, 2)$: concave (curving down) along $x_1$ and convex (curving up) along $x_2$.'
@@ -223,10 +223,10 @@ export function buildNlpCh1Exercises(
       kind: 'choice',
       choices: [
         {
-          id: 'syllvester-criterion',
+          id: 'd2-pos-only-min',
           label: t(
-            '$\\nabla f = \\mathbf{0}$ だけでは極小・極大・鞍点を区別できず、$D_1 = f_{11} > 0$ かつ $D_2 = \\det H > 0$ なら正定値で厳密極小点、$D_2 < 0$ なら不定値で鞍点と確定する',
-            '$\\nabla f = \\mathbf{0}$ cannot separate minima, maxima, or saddles alone; $D_1 > 0$ and $D_2 > 0$ proves positive definiteness (strict local minimum), while $D_2 < 0$ proves an indefinite saddle point'
+            '行列式 $D_2 = \\det H > 0$ かつ $D_1 = f_{11} < 0$ のときは、正の固有値が2つあるため局所最小点となる',
+            'If $D_2 = \\det H > 0$ and $D_1 = f_{11} < 0$, both eigenvalues are positive so the point is a local minimum'
           ),
         },
         {
@@ -237,10 +237,10 @@ export function buildNlpCh1Exercises(
           ),
         },
         {
-          id: 'd2-pos-only-min',
+          id: 'syllvester-criterion',
           label: t(
-            '行列式 $D_2 = \\det H > 0$ かつ $D_1 = f_{11} < 0$ のときは、正の固有値が2つあるため局所最小点となる',
-            'If $D_2 = \\det H > 0$ and $D_1 = f_{11} < 0$, both eigenvalues are positive so the point is a local minimum'
+            '$\\nabla f = \\mathbf{0}$ だけでは極小・極大・鞍点を区別できず、$D_1 = f_{11} > 0$ かつ $D_2 = \\det H > 0$ なら正定値で厳密極小点、$D_2 < 0$ なら不定値で鞍点と確定する',
+            '$\\nabla f = \\mathbf{0}$ cannot separate minima, maxima, or saddles alone; $D_1 > 0$ and $D_2 > 0$ proves positive definiteness (strict local minimum), while $D_2 < 0$ proves an indefinite saddle point'
           ),
         },
       ],
