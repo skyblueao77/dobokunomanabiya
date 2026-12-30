@@ -5,7 +5,7 @@
 - **公開URL（日本語版）**: https://dobokunomanabiya.skyblueao77.workers.dev/
 - **English Edition**: https://dobokunomanabiya.skyblueao77.workers.dev/en
 - **公式チートシート・単位換算**: https://dobokunomanabiya.skyblueao77.workers.dev/reference
-- **更新履歴（GitHub Releases）**: https://github.com/skyblueao77/dobokunomanabiya/releases
+- **更新履歴**: [CHANGELOG.md](./CHANGELOG.md) ／ [GitHub Releases](https://github.com/skyblueao77/dobokunomanabiya/releases)
 - **誤り報告・改善提案**: https://github.com/skyblueao77/dobokunomanabiya/issues
 
 > **利用上の注意**: 学習用の計算ノートです。実務の設計・施工・安全照査・試験解答等への利用はできません。符号や数値は教科書・公的基準と照合してください（詳細はサイト内の `/legal` を参照）。
@@ -14,11 +14,11 @@
 
 ## スクリーンショット
 
-![土木の学び舎 ポータル一覧](docs/screenshots/portal-home.png)
+![土木の学び舎 ポータル一覧（白地・製図ノート調テーマ、4科目・18単元シラバス目次）](docs/screenshots/portal-home.png)
 
 | 構造力学｜単純梁の SFD・BMD 解析 | 土質力学｜モールの応力円・破壊規準 |
 | :---: | :---: |
-| ![単純梁の SFD・BMD 解析](docs/screenshots/beam-sfd-bmd.png) | ![モールの応力円・破壊規準](docs/screenshots/mohr-circle.png) |
+| ![単純梁の SFD・BMD 解析（3タブ構成・JIS風SVG製図・下側引張正）](docs/screenshots/beam-sfd-bmd.png) | ![モールの応力円・破壊規準（3タブ構成・圧縮正規約・JIS風SVG製図）](docs/screenshots/mohr-circle.png) |
 
 ---
 
