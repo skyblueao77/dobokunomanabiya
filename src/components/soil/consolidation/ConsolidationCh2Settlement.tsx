@@ -114,7 +114,13 @@ export const ConsolidationCh2Settlement: React.FC<StandardChapterProps> = ({
   const residualM = Math.max(0, ultimateSettlementM - settlementAtTM);
   const maxSliderDays = Math.max(200, Math.ceil(milestones.t95Days * 1.5));
 
-  const exercises = useMemo(() => buildConsolidationCh2Exercises(t), [t]);
+  const exercises = useMemo(
+    () =>
+      buildConsolidationCh2Exercises(t, (patch) => {
+        setState((prev) => ({ ...prev, ...patch }));
+      }),
+    [t]
+  );
 
   return (
     <div className="space-y-6">

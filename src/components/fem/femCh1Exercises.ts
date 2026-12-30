@@ -213,17 +213,17 @@ export function buildFemCh1Exercises(
       kind: 'choice',
       choices: [
         {
-          id: 'exact-nodes-stepped-stress',
-          label: t(
-            '節点位置での変位 $u_h$ は厳密解と完全に一致（超収束）する一方、各要素内の軸応力は一定値（階段状）で近似される',
-            'Nodal displacements $u_h$ match the exact continuous solution identically, whereas element stresses are piecewise constant (stepped) across elements'
-          ),
-        },
-        {
           id: 'linear-stress-exact',
           label: t(
             '1次形状関数を微分すると線形関数になるため、軸応力 $\\sigma_h$ も2要素だけで厳密な1次直線に完全一致する',
             'Differentiating linear shape functions yields linear stress, matching exact linear stress with 2 elements'
+          ),
+        },
+        {
+          id: 'exact-nodes-stepped-stress',
+          label: t(
+            '節点位置での変位 $u_h$ は厳密解と完全に一致（超収束）する一方、各要素内の軸応力は一定値（階段状）で近似される',
+            'Nodal displacements $u_h$ match the exact continuous solution identically, whereas element stresses are piecewise constant (stepped) across elements'
           ),
         },
         {

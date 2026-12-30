@@ -142,8 +142,8 @@ export function buildOpenChannelExercises(
       ],
       correctChoiceId: 'super',
       hint: t(
-        '$R = 0.9 / 2.7 = 1/3$ m より $v \\approx 4.53$ m/s、波速 $\\sqrt{gh} \\approx 2.43$ m/s なので $Fr$ を比較してみましょう。',
-        '$R = 0.9 / 2.7 = 1/3$ m yields $v \\approx 4.53$ m/s, while gravity wave speed $\\sqrt{gh} \\approx 2.43$ m/s; compare the ratio $Fr$.'
+        'マニング式から平均流速 $v$、重力波の伝播速度 $\\sqrt{gh}$ をそれぞれ求め、フルード数 $Fr = v/\\sqrt{gh}$ が 1 より大きいか小さいか判定します。',
+        'Compute mean velocity $v$ from Manning’s formula and wave speed $\\sqrt{gh}$, then compare the ratio $Fr = v/\\sqrt{gh}$ against 1.'
       ),
       steps: [
         {
@@ -191,8 +191,8 @@ export function buildOpenChannelExercises(
       unit: '',
       inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
-        '径深 $R = 4/6 = 0.6667$ m、平均流速 $v = (1/0.015)(2/3)^{2/3}\\sqrt{0.002} \\approx 2.275$ m/s を求め、$\\sqrt{9.80665 \\times 1.0} \\approx 3.132$ m/s で割ります。',
-        'Compute hydraulic radius $R = 4/6$ m and velocity $v \\approx 2.275$ m/s, then divide by $\\sqrt{9.80665 \\times 1.0} \\approx 3.132$ m/s.'
+        'まず $A, P, R$ からマニング式で平均流速 $v$ を求め、長方形断面なので $D = h$ として $Fr = v / \\sqrt{gh}$ を計算します。',
+        'Compute $A, P, R$ and mean velocity $v$ from Manning’s formula, then divide by $\\sqrt{gh}$ using $g = 9.80665$ m/s².'
       ),
       steps: [
         {
@@ -273,8 +273,8 @@ export function buildOpenChannelExercises(
       unit: 'm³/s',
       inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
-        '面積 $A = (2.0 + 1.5\\times 1.2)\\times 1.2 = 4.56$ m²、潤辺 $P = 2.0 + 2.4\\sqrt{3.25} \\approx 6.327$ m より $R \\approx 0.721$ m となります。',
-        'Area $A = 4.56$ m² and perimeter $P = 2.0 + 2.4\\sqrt{3.25} \\approx 6.327$ m yield $R \\approx 0.721$ m.'
+        '台形断面の断面積 $A = (B + mh)h$ と潤辺 $P = B + 2h\\sqrt{1 + m^2}$ を求め、径深 $R = A/P$ と流量 $Q = Av$ を順に計算します。',
+        'Evaluate trapezoidal area $A = (B + mh)h$ and wetted perimeter $P = B + 2h\\sqrt{1 + m^2}$ first, then compute $R = A/P$ and $Q = Av$.'
       ),
       steps: [
         {
@@ -316,8 +316,8 @@ export function buildOpenChannelExercises(
       unit: '',
       inputHint: t('小数で入力', 'Enter as decimal'),
       hint: t(
-        '$R = 8/8 = 1.0$ m なので $R^{2/3} = 1.0$ です。$I = (n v)^2 = (0.015 \\times 2.0)^2$ を計算します。',
-        'Since $R = 8/8 = 1.0$ m, $R^{2/3} = 1.0$ and $I = (n v)^2 = (0.015 \\times 2.0)^2$.'
+        'まず径深 $R = A/P$ を求め、マニング式 $v = (1/n) R^{2/3} I^{1/2}$ を両辺 2 乗して $I$ について解きます。',
+        'Find hydraulic radius $R = A/P$ first, then square Manning’s equation to solve for slope $I$.'
       ),
       steps: [
         {
@@ -439,8 +439,8 @@ export function buildOpenChannelParametricTemplates(
           unit: 'm',
           inputHint: t('数値を入力', 'Enter a number'),
           hint: t(
-            `通水断面積 $A = ${roundTo(res.area, 3)}$ m²、潤辺 $P = ${roundTo(res.wettedPerimeter, 3)}$ m をそれぞれ求めて割ります。`,
-            `Compute flow area $A = ${roundTo(res.area, 3)}$ m² and wetted perimeter $P = ${roundTo(res.wettedPerimeter, 3)}$ m, then divide.`
+            `通水断面積 $A$ と潤辺 $P$（台形なら側壁斜面長 $\\sqrt{1+m^2}h$ を含める）を別々に計算し、$R = A/P$ を出します。`,
+            `Evaluate flow area $A$ and wetted perimeter $P$ (including side-slope length $\\sqrt{1+m^2}h$ for trapezoids), then compute $R = A/P$.`
           ),
           steps: [
             {
@@ -499,8 +499,8 @@ export function buildOpenChannelParametricTemplates(
           unit: 'm³/s',
           inputHint: t('数値を入力', 'Enter a number'),
           hint: t(
-            `断面積 $A = ${roundTo(res.area, 3)}$ m²、径深 $R = ${roundTo(res.hydraulicRadius, 3)}$ m、平均流速 $v = ${roundTo(res.velocity, 3)}$ m/s を順に算出します。`,
-            `Find area $A = ${roundTo(res.area, 3)}$ m², hydraulic radius $R = ${roundTo(res.hydraulicRadius, 3)}$ m, and velocity $v = ${roundTo(res.velocity, 3)}$ m/s.`
+            `断面積 $A$ と潤辺 $P$ から径深 $R = A/P$ を求め、マニング式で $v$ を出してから $Q = Av$ を掛けます。`,
+            `Calculate area $A$, wetted perimeter $P$, hydraulic radius $R = A/P$, velocity $v$ via Manning’s formula, and finally $Q = Av$.`
           ),
           steps: [
             {

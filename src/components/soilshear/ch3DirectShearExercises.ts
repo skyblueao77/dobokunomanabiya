@@ -45,8 +45,8 @@ export function buildSoilShearCh3Exercises(
         {
           id: 'a',
           label: t(
-            '定圧条件では膨張（$\\Delta V > 0$）し、等体積条件では膨張が拘束されて垂直応力が増加（$\\Delta\\sigma > 0$）する',
-            'Under constant pressure it dilates ($\\Delta V > 0$); under constant volume dilation is suppressed, increasing normal stress ($\\Delta\\sigma > 0$)'
+            'どちらの条件でも体積・垂直応力ともに一切変化しない',
+            'Neither volume nor normal stress changes under either boundary condition'
           ),
         },
         {
@@ -66,12 +66,12 @@ export function buildSoilShearCh3Exercises(
         {
           id: 'd',
           label: t(
-            'どちらの条件でも体積・垂直応力ともに一切変化しない',
-            'Neither volume nor normal stress changes under either boundary condition'
+            '定圧条件では膨張（$\\Delta V > 0$）し、等体積条件では膨張が拘束されて垂直応力が増加（$\\Delta\\sigma > 0$）する',
+            'Under constant pressure it dilates ($\\Delta V > 0$); under constant volume dilation is suppressed, increasing normal stress ($\\Delta\\sigma > 0$)'
           ),
         },
       ],
-      correctChoiceId: 'a',
+      correctChoiceId: 'd',
       hint: t(
         '密な砂はせん断されると膨張したい（正のダイレイタンシー）性質を持ちます。等体積条件で高さを固定すると、膨張しようとする力を抑え込むために垂直荷重が増加します。',
         'Dense sand tends to dilate upon shearing. Locking specimen height in constant-volume mode forces the vertical load cell reaction to rise to hold the volume fixed.'

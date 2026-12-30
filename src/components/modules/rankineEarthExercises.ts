@@ -300,17 +300,17 @@ export function buildRankineExercises(
       kind: 'choice',
       choices: [
         {
-          id: 'wall-movement-ka-kp',
-          label: t(
-            '主働状態は壁が前面側へ逃げて土が水平方向に伸びるときに生じ（$K_a < 1$、粘着力 $-2c\\sqrt{K_a}$ が土圧を低減）、受働状態は壁が土を押し込むときに生じる（$K_p > 1$、粘着力 $+2c\\sqrt{K_p}$ が抵抗を増加）',
-            'Active state occurs as the wall moves away from backfill ($K_a < 1$, cohesion $-2c\\sqrt{K_a}$ reduces pressure); passive occurs as the wall pushes into backfill ($K_p > 1$, $+2c\\sqrt{K_p}$ adds resistance)'
-          ),
-        },
-        {
           id: 'always-ka-gt-kp',
           label: t(
             '内部摩擦角 $\\phi$ が大きいほど主働土圧係数 $K_a$ は大きくなり、常に $K_a > K_p$ が成り立つ',
             'Larger friction angle increases $K_a$, so $K_a > K_p$ holds for all granular soils'
+          ),
+        },
+        {
+          id: 'wall-movement-ka-kp',
+          label: t(
+            '主働状態は壁が前面側へ逃げて土が水平方向に伸びるときに生じ（$K_a < 1$、粘着力 $-2c\\sqrt{K_a}$ が土圧を低減）、受働状態は壁が土を押し込むときに生じる（$K_p > 1$、粘着力 $+2c\\sqrt{K_p}$ が抵抗を増加）',
+            'Active state occurs as the wall moves away from backfill ($K_a < 1$, cohesion $-2c\\sqrt{K_a}$ reduces pressure); passive occurs as the wall pushes into backfill ($K_p > 1$, $+2c\\sqrt{K_p}$ adds resistance)'
           ),
         },
         {

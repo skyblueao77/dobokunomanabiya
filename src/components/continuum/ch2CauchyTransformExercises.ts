@@ -221,10 +221,10 @@ export function buildCh2CauchyTransformExercises(
       kind: 'choice',
       choices: [
         {
-          id: 'trace-unchanged',
+          id: 'sum-doubles',
           label: t(
-            '垂直応力の和 $\\sigma_{x\'} + \\sigma_{y\'} = \\sigma_x + \\sigma_y$ は回転角 $\\theta$ によらず一定であり、$|\\sigma_x - \\sigma_y|$ だけが異なる回転角で増減しても合計は不変である',
-            'The sum $\\sigma_{x\'} + \\sigma_{y\'} = \\sigma_x + \\sigma_y$ remains invariant across all $\\theta$, even as individual components redistribute into shear'
+            '$\\theta = 45^\\circ$ で回転すると垂直応力の和 $\\sigma_{x\'} + \\sigma_{y\'}$ は $\\sqrt{2}$ 倍に増加する',
+            'Rotating by $\\theta = 45^\\circ$ increases the normal stress trace $\\sigma_{x\'} + \\sigma_{y\'}$ by $\\sqrt{2}$'
           ),
         },
         {
@@ -235,10 +235,10 @@ export function buildCh2CauchyTransformExercises(
           ),
         },
         {
-          id: 'sum-doubles',
+          id: 'trace-unchanged',
           label: t(
-            '$\\theta = 45^\\circ$ で回転すると垂直応力の和 $\\sigma_{x\'} + \\sigma_{y\'}$ は $\\sqrt{2}$ 倍に増加する',
-            'Rotating by $\\theta = 45^\\circ$ increases the normal stress trace $\\sigma_{x\'} + \\sigma_{y\'}$ by $\\sqrt{2}$'
+            '垂直応力の和 $\\sigma_{x\'} + \\sigma_{y\'} = \\sigma_x + \\sigma_y$ は回転角 $\\theta$ によらず一定であり、$|\\sigma_x - \\sigma_y|$ だけが異なる回転角で増減しても合計は不変である',
+            'The sum $\\sigma_{x\'} + \\sigma_{y\'} = \\sigma_x + \\sigma_y$ remains invariant across all $\\theta$, even as individual components redistribute into shear'
           ),
         },
       ],

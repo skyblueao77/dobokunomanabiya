@@ -80,18 +80,17 @@ describe('UNIT_ASSUMPTIONS catalog', () => {
     }
   });
 
-  it('includes bilingual pitfallTip for the 5 key units', () => {
-    const keyIds = [
-      'beam-sfd-bmd',
-      'mohr-circle',
-      'open-channel-flow',
-      'lp-optimization',
-      'structural-energy-influence',
-    ] as const;
-    for (const id of keyIds) {
-      expect(UNIT_ASSUMPTIONS[id].ja.pitfallTip?.trim().length, `${id}.ja.pitfallTip`).toBeGreaterThan(0);
-      expect(UNIT_ASSUMPTIONS[id].en.pitfallTip?.trim().length, `${id}.en.pitfallTip`).toBeGreaterThan(0);
+  it('includes bilingual TA-style pitfallTip for all 18 units without CTA boilerplate', () => {
+    const countPairs = new Set<string>();
+    for (const meta of UNIT_METADATA_LIST) {
+      const ja = UNIT_ASSUMPTIONS[meta.id].ja;
+      const en = UNIT_ASSUMPTIONS[meta.id].en;
+      expect(ja.pitfallTip.trim().length, `${meta.id}.ja.pitfallTip`).toBeGreaterThan(0);
+      expect(en.pitfallTip.trim().length, `${meta.id}.en.pitfallTip`).toBeGreaterThan(0);
+      expect(ja.pitfallTip, `${meta.id}.ja.pitfallTip should avoid CTA`).not.toMatch(/してみてください|てみてください/);
+      countPairs.add(`${ja.assumptions.length}:${ja.limitations.length}`);
     }
+    expect(countPairs.size).toBeGreaterThanOrEqual(4);
   });
 
   it('matches required civil engineering sign and constant conventions', () => {

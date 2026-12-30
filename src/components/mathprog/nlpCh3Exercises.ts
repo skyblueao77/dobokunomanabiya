@@ -214,10 +214,10 @@ export function buildNlpCh3Exercises(
       kind: 'choice',
       choices: [
         {
-          id: 'zigzag-vs-overshoot',
+          id: 'newton-never-leaves-domain',
           label: t(
-            '最急降下法はヘッセ行列の条件数が大きい細長い谷でジグザグ運動により線形収束へ停滞しやすく、純ニュートン法は解近傍で2次収束するものの、直線探索なしでは正値定義域（$x_i > 0$）を越える過大ステップを踏む危険がある',
-            'Steepest descent zig-zags slowly (linear convergence) along ill-conditioned valleys; pure Newton converges quadratically near optima, yet without line search it can overshoot past $x_i > 0$ domain boundaries'
+            '逆数や対数項で発散障壁がある場合でも、純ニュートンステップ $\\mathbf{x} - H^{-1}\\nabla f$ は絶対に $x_i \\le 0$ へ飛び出すことはない',
+            'Even near reciprocal/log barriers, an undamped Newton step $\\mathbf{x} - H^{-1}\\nabla f$ can never jump across $x_i \\le 0$'
           ),
         },
         {
@@ -228,10 +228,10 @@ export function buildNlpCh3Exercises(
           ),
         },
         {
-          id: 'newton-never-leaves-domain',
+          id: 'zigzag-vs-overshoot',
           label: t(
-            '逆数や対数項で発散障壁がある場合でも、純ニュートンステップ $\\mathbf{x} - H^{-1}\\nabla f$ は絶対に $x_i \\le 0$ へ飛び出すことはない',
-            'Even near reciprocal/log barriers, an undamped Newton step $\\mathbf{x} - H^{-1}\\nabla f$ can never jump across $x_i \\le 0$'
+            '最急降下法はヘッセ行列の条件数が大きい細長い谷でジグザグ運動により線形収束へ停滞しやすく、純ニュートン法は解近傍で2次収束するものの、直線探索なしでは正値定義域（$x_i > 0$）を越える過大ステップを踏む危険がある',
+            'Steepest descent zig-zags slowly (linear convergence) along ill-conditioned valleys; pure Newton converges quadratically near optima, yet without line search it can overshoot past $x_i > 0$ domain boundaries'
           ),
         },
       ],

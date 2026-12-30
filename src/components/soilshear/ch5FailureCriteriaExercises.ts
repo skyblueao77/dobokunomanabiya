@@ -140,8 +140,8 @@ export function buildSoilShearCh5Exercises(
         {
           id: 'a',
           label: t(
-            '密な砂では粒子の噛み合いと正のダイレイタンシーが加わるため $\\phi\'_p > \\phi\'_{cv}$ となり、大変形後は体積変化が止まって $\\phi\'_{cv}$ に近づく',
-            'Interlocking and positive dilatancy yield $\\phi\'_p > \\phi\'_{cv}$; at large strain, volume change ceases and strength settles toward $\\phi\'_{cv}$'
+            '非排水条件の $\\phi_u$ は有効応力定数 $\\phi\'_{cv}$ と常に同じ値をとる',
+            'The undrained parameter $\\phi_u$ always equals the effective constant-volume angle $\\phi\'_{cv}$'
           ),
         },
         {
@@ -161,12 +161,12 @@ export function buildSoilShearCh5Exercises(
         {
           id: 'd',
           label: t(
-            '非排水条件の $\\phi_u$ は有効応力定数 $\\phi\'_{cv}$ と常に同じ値をとる',
-            'The undrained parameter $\\phi_u$ always equals the effective constant-volume angle $\\phi\'_{cv}$'
+            '密な砂では粒子の噛み合いと正のダイレイタンシーが加わるため $\\phi\'_p > \\phi\'_{cv}$ となり、大変形後は体積変化が止まって $\\phi\'_{cv}$ に近づく',
+            'Interlocking and positive dilatancy yield $\\phi\'_p > \\phi\'_{cv}$; at large strain, volume change ceases and strength settles toward $\\phi\'_{cv}$'
           ),
         },
       ],
-      correctChoiceId: 'a',
+      correctChoiceId: 'd',
       hint: t(
         '密に詰まった粒子がすべるには互いを乗り越える（膨張する）仕事が必要であり、その上乗せ分が $\\phi\'_p - \\phi\'_{cv}$ として現れます。',
         'Dense grains must ride over each other (dilate) to shear; the extra work appears as the difference $\\phi\'_p - \\phi\'_{cv}$.'

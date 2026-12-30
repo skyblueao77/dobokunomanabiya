@@ -210,10 +210,10 @@ export function buildCh5ElasticGroundStressExercises(
       kind: 'choice',
       choices: [
         {
-          id: 'linear-superposition-bulb',
+          id: 'strip-faster-decay',
           label: t(
-            '線形弾性の重ね合わせの原理が成り立つため、帯状等分布荷重は微小線荷重 (Flamant 解) の積分に一致し、直下の応力増分 $\\Delta\\sigma_z$ は集中荷重（$\\propto 1/z^2$）より帯荷重（遠方で $\\propto 1/z$）のほうが深部まで伝わりやすい',
-            'By linearity, strip loads equal the integral of Flamant line loads; $\\Delta\\sigma_z$ beneath a strip attenuates slower with depth ($\\propto 1/z$ far field) than beneath a point load ($\\propto 1/z^2$)'
+            '帯状等分布荷重の幅 $B$ が大きくなるほど、同じ深さ $z$ における中心軸直下の応力比 $\\Delta\\sigma_z / q$ は小さくなる',
+            'Widening strip width $B$ at fixed depth $z$ reduces the centerline stress ratio $\\Delta\\sigma_z / q$'
           ),
         },
         {
@@ -224,10 +224,10 @@ export function buildCh5ElasticGroundStressExercises(
           ),
         },
         {
-          id: 'strip-faster-decay',
+          id: 'linear-superposition-bulb',
           label: t(
-            '帯状等分布荷重の幅 $B$ が大きくなるほど、同じ深さ $z$ における中心軸直下の応力比 $\\Delta\\sigma_z / q$ は小さくなる',
-            'Widening strip width $B$ at fixed depth $z$ reduces the centerline stress ratio $\\Delta\\sigma_z / q$'
+            '線形弾性の重ね合わせの原理が成り立つため、帯状等分布荷重は微小線荷重 (Flamant 解) の積分に一致し、直下の応力増分 $\\Delta\\sigma_z$ は集中荷重（$\\propto 1/z^2$）より帯荷重（遠方で $\\propto 1/z$）のほうが深部まで伝わりやすい',
+            'By linearity, strip loads equal the integral of Flamant line loads; $\\Delta\\sigma_z$ beneath a strip attenuates slower with depth ($\\propto 1/z$ far field) than beneath a point load ($\\propto 1/z^2$)'
           ),
         },
       ],

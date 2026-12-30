@@ -141,15 +141,15 @@ export function buildSoilShearCh6Exercises(
         {
           id: 'a',
           label: t(
-            'ダイレイタンシー傾向が収縮から膨張へ反転し、過剰間隙水圧の増分 $d(\\Delta u)$ が負となって ESP が右上方（$p\'$ 増大側）へ曲がる',
-            'Tendency reverses from contraction to dilation, $d(\\Delta u)$ turns negative, and the ESP bends up and to the right (increasing $p\'$)'
+            '正の過剰間隙水圧が急増し続け、ESP は原点 $(p\' = 0, q = 0)$ へ向かって左へ倒れ込む',
+            'Positive excess pore pressure keeps surging and the ESP collapses leftward toward the origin ($p\' = 0, q = 0$)'
           ),
         },
         {
           id: 'b',
           label: t(
-            '正の過剰間隙水圧が急増し続け、ESP は原点 $(p\' = 0, q = 0)$ へ向かって左へ倒れ込む',
-            'Positive excess pore pressure keeps surging and the ESP collapses leftward toward the origin ($p\' = 0, q = 0$)'
+            'ダイレイタンシー傾向が収縮から膨張へ反転し、過剰間隙水圧の増分 $d(\\Delta u)$ が負となって ESP が右上方（$p\'$ 増大側）へ曲がる',
+            'Tendency reverses from contraction to dilation, $d(\\Delta u)$ turns negative, and the ESP bends up and to the right (increasing $p\'$)'
           ),
         },
         {
@@ -167,7 +167,7 @@ export function buildSoilShearCh6Exercises(
           ),
         },
       ],
-      correctChoiceId: 'a',
+      correctChoiceId: 'b',
       hint: t(
         '変相線（PTL）は $dp\' = 0$（水圧上昇から低下への転換点）であり、そこを越えると負の水圧増分により有効拘束圧が回復して強度が増加します。',
         'PTL marks $dp\' = 0$ where pore pressure switches from rising to falling; beyond it, negative increments restore $p\'$ and raise shear resistance.'
@@ -269,8 +269,8 @@ export function buildSoilShearCh6Exercises(
         {
           id: 'a',
           label: t(
-            '負のダイレイタンシー（収縮傾向）が非排水条件で拘束される → 正の過剰間隙水圧 $\\Delta u$ が蓄積 → 有効応力 $p\' = p - u$ がゼロに近づきせん断抵抗を失う',
-            'Contractive (negative dilatancy) tendency is blocked undrained → positive excess pore pressure $\\Delta u$ builds up → effective stress $p\' = p - u$ approaches zero and shear resistance collapses'
+            '透水係数が極端に大きいため間隙水が一瞬で抜け、骨格粒子が浮遊する',
+            'Extremely high permeability drains all water instantly, suspending the soil grains'
           ),
         },
         {
@@ -283,8 +283,8 @@ export function buildSoilShearCh6Exercises(
         {
           id: 'c',
           label: t(
-            '透水係数が極端に大きいため間隙水が一瞬で抜け、骨格粒子が浮遊する',
-            'Extremely high permeability drains all water instantly, suspending the soil grains'
+            '負のダイレイタンシー（収縮傾向）が非排水条件で拘束される → 正の過剰間隙水圧 $\\Delta u$ が蓄積 → 有効応力 $p\' = p - u$ がゼロに近づきせん断抵抗を失う',
+            'Contractive (negative dilatancy) tendency is blocked undrained → positive excess pore pressure $\\Delta u$ builds up → effective stress $p\' = p - u$ approaches zero and shear resistance collapses'
           ),
         },
         {
@@ -295,7 +295,7 @@ export function buildSoilShearCh6Exercises(
           ),
         },
       ],
-      correctChoiceId: 'a',
+      correctChoiceId: 'c',
       hint: t(
         '砂のせん断強さは有効応力 $p\'$ に比例します（$q_f = M p\'$）。$u$ が上載圧 $p$ に近づくと $p\' \\to 0$ となり液状化します。',
         'Frictional sand resistance scales with $p\'$ ($q_f = M p\'$); when $u$ approaches total mean stress $p$, $p\' \\to 0$ and liquefaction occurs.'

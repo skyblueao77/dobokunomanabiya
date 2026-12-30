@@ -311,10 +311,10 @@ export function buildEnergyExercises(
       kind: 'choice',
       choices: [
         {
-          id: 'energy-vs-momentum',
+          id: 'both-supercritical',
           label: t(
-            '交代水深は比エネルギー E が等しい（摩擦なし理想遷移）ペアであるのに対し、跳水の共役水深は比力（運動量＋静水圧）M が保存しエネルギーは損失 ΔE > 0 を伴うペアである',
-            'Alternate depths share equal specific energy E (ideal frictionless transition), whereas sequent depths conserve momentum/specific force M across a jump while dissipating energy (ΔE > 0)'
+            '跳水は常流から射流への急激な遷移であり、h2 < h1 となる',
+            'A hydraulic jump transitions abruptly from subcritical to supercritical flow with h2 < h1'
           ),
         },
         {
@@ -325,10 +325,10 @@ export function buildEnergyExercises(
           ),
         },
         {
-          id: 'both-supercritical',
+          id: 'energy-vs-momentum',
           label: t(
-            '跳水は常流から射流への急激な遷移であり、h2 < h1 となる',
-            'A hydraulic jump transitions abruptly from subcritical to supercritical flow with h2 < h1'
+            '交代水深は比エネルギー E が等しい（摩擦なし理想遷移）ペアであるのに対し、跳水の共役水深は比力（運動量＋静水圧）M が保存しエネルギーは損失 ΔE > 0 を伴うペアである',
+            'Alternate depths share equal specific energy E (ideal frictionless transition), whereas sequent depths conserve momentum/specific force M across a jump while dissipating energy (ΔE > 0)'
           ),
         },
       ],

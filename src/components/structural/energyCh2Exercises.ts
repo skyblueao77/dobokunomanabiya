@@ -209,10 +209,10 @@ export function buildEnergyCh2Exercises(
       kind: 'choice',
       choices: [
         {
-          id: 'couple-and-pair',
+          id: 'divide-by-p-real',
           label: t(
-            'たわみ角には単位集中モーメント（偶力）Mbar = 1 を載荷し、2点間の相対変位には両点を結ぶ線上に互いに向き合う一対の単位集中力 Pbar = 1 を載荷する',
-            'Apply a unit couple moment for slope rotation, and a self-equilibrating pair of opposite unit forces along the joining line for relative displacement'
+            '実荷重による曲げモーメントをそのまま EI で割り、仮想モーメント Mbar は常に 1 としてよい',
+            'Simply integrate M / EI directly with Mbar = 1 for all deflection and truss problems'
           ),
         },
         {
@@ -223,10 +223,10 @@ export function buildEnergyCh2Exercises(
           ),
         },
         {
-          id: 'divide-by-p-real',
+          id: 'couple-and-pair',
           label: t(
-            '実荷重による曲げモーメントをそのまま EI で割り、仮想モーメント Mbar は常に 1 としてよい',
-            'Simply integrate M / EI directly with Mbar = 1 for all deflection and truss problems'
+            'たわみ角には単位集中モーメント（偶力）Mbar = 1 を載荷し、2点間の相対変位には両点を結ぶ線上に互いに向き合う一対の単位集中力 Pbar = 1 を載荷する',
+            'Apply a unit couple moment for slope rotation, and a self-equilibrating pair of opposite unit forces along the joining line for relative displacement'
           ),
         },
       ],

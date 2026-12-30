@@ -118,12 +118,12 @@ export function buildFluidCh2Exercises(
       ),
       kind: 'choice',
       choices: [
-        { id: 'a', label: t('$dp/dx > 0$（逆圧力勾配）が十分大きいとき', 'Sufficiently strong adverse gradient $dp/dx > 0$') },
+        { id: 'a', label: t('層流ではいかなる圧力勾配でも逆流しない', 'Backflow never occurs in laminar flow') },
         { id: 'b', label: t('$dp/dx < 0$（順圧力勾配）が十分大きいとき', 'Sufficiently strong favorable gradient $dp/dx < 0$') },
         { id: 'c', label: t('$dp/dx = 0$（圧力勾配なし）のとき', 'Zero pressure gradient $dp/dx = 0$') },
-        { id: 'd', label: t('層流ではいかなる圧力勾配でも逆流しない', 'Backflow never occurs in laminar flow') },
+        { id: 'd', label: t('$dp/dx > 0$（逆圧力勾配）が十分大きいとき', 'Sufficiently strong adverse gradient $dp/dx > 0$') },
       ],
-      correctChoiceId: 'a',
+      correctChoiceId: 'd',
       hint: t(
         '下流側の圧力が高い（$dp/dx > 0$）と、流体は上板に引かれつつも逆方向へ押し戻されます。',
         'When downstream pressure is higher ($dp/dx > 0$), pressure forces oppose the $+x$ motion.'
@@ -135,8 +135,8 @@ export function buildFluidCh2Exercises(
         },
       ],
       answerSummary: t(
-        '正解: a（$dp/dx > 2\\mu U / h^2$ のとき逆流発生）',
-        'Correct: a (backflow occurs when $dp/dx > 2\\mu U / h^2$)'
+        '正解: d（$dp/dx > 2\\mu U / h^2$ のとき逆流発生）',
+        'Correct: d (backflow occurs when $dp/dx > 2\\mu U / h^2$)'
       ),
       onApplyPreset: () =>
         applyPreset({

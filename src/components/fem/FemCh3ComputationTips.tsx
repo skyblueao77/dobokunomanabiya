@@ -71,7 +71,15 @@ export const FemCh3ComputationTips: React.FC<StandardChapterProps> = ({
     .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${xDof(pt.dofs).toFixed(1)} ${yRatio(pt.ratioToBeamTheory).toFixed(1)}`)
     .join(' ');
 
-  const exercises = useMemo(() => buildFemCh3Exercises(t), [t]);
+  const exercises = useMemo(
+    () =>
+      buildFemCh3Exercises(t, (preset) => {
+        if (preset.bcDemo) setBcDemo(preset.bcDemo);
+        if (preset.length !== undefined) setAspectBeamLength(preset.length);
+        if (preset.height !== undefined) setBeamHeight(preset.height);
+      }),
+    [t]
+  );
 
   return (
     <div className="space-y-6">

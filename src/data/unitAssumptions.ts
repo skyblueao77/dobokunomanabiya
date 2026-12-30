@@ -3,12 +3,12 @@ import type { UnitId } from './unitRegistry';
 export interface LocalizedUnitAssumptions {
   /** Short sign or modeling convention badge (e.g., 圧縮正・引張負). */
   readonly convention: string;
-  /** 3 concise core modeling assumptions. */
+  /** Concise core modeling assumptions (naturally sized by topic complexity, 2–5 items). */
   readonly assumptions: readonly string[];
-  /** 2–3 concise applicability boundaries / out-of-scope effects. */
+  /** Concise applicability boundaries / out-of-scope effects (1–5 items). */
   readonly limitations: readonly string[];
-  /** Optional 1–2 sentence hands-on pitfall note for key units. */
-  readonly pitfallTip?: string;
+  /** 1–2 sentence hands-on TA/editor pitfall note. */
+  readonly pitfallTip: string;
 }
 
 export interface UnitAssumptionSpec {
@@ -17,7 +17,7 @@ export interface UnitAssumptionSpec {
 }
 
 /**
- * Bilingual basic assumptions & limitations for all 18 units.
+ * Bilingual basic assumptions, limitations & pitfall notes for all 18 units.
  * Loaded dynamically by UnitAssumptionsCard so this catalog stays out of
  * initial entry JS, SW precache, and CourseModuleShell chunks.
  *
@@ -41,7 +41,7 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
         '引張領域（σ′ < 0）でのひび割れ発生や非線形の破壊包絡線、異方性・ひずみ軟化は対象外。',
       ],
       pitfallTip:
-        '土質力学は圧縮が正（＋）なので、機械工学のテキストとは σ と τ の向きが逆になります。間隙水圧 u を上げていくと、円の半径は変わらないまま左へ平行移動して破壊線に近づく様子を試してみてください。',
+        '直応力 σ は機械工学（引張正）と逆の圧縮正です。一方、せん断応力 τ の正の向き（時計回り／反時計回り）は土質力学の教科書同士でも流儀が分かれるため、モール円の上下に点をプロットする前に本単元の符号定義を確認しておくと取り違えを防げます。',
     },
     en: {
       convention: 'Compression (+) / Tension (−)',
@@ -55,59 +55,71 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
         'Tension cracking (σ′ < 0), curved failure envelopes, anisotropy, and strain softening are excluded.',
       ],
       pitfallTip:
-        'Soil mechanics treats compression as positive (+), opposite to most mechanical engineering texts. Increase pore water pressure u and watch the circle slide left at constant radius until it touches the failure envelope.',
+        'Normal stress σ is compression-positive here, opposite to mechanical engineering texts. Shear stress τ sign (clockwise vs. counterclockwise positive) varies even among soil mechanics textbooks, so confirm the diagram convention before plotting points.',
     },
   },
   'rankine-earth-pressure': {
     ja: {
       convention: '圧縮正（＋）・水平面基準',
       assumptions: [
-        '背面は水平で、壁背面は鉛直かつ平滑（壁面摩擦角 δ = 0°）と仮定する。',
-        '均質・等方な半無限地盤が全体に塑性平衡（主働または受働状態）に達した状態を対象とする。',
-        '土圧係数 Ka・Kp および引張亀裂深さ z0 はモール・クーロン規準から算定する。',
+        '背面は水平、壁背面は鉛直かつ平滑（壁面摩擦角 δ = 0°）で、均質・等方な半無限地盤を仮定する。',
+        '主働・受働とも地盤全体がモール・クーロン規準による塑性平衡に達した極限状態を対象とする。',
       ],
       limitations: [
-        '壁面摩擦 δ ≠ 0°、背面傾斜、擁壁の傾斜・曲面（クーロン土圧等）は表現しない。',
-        '地震時土圧（物部・岡部式）、地下水浸透流、上載荷重分布、壁変位量の違いは対象外。',
+        '壁面摩擦 δ ≠ 0°、背面や壁背面の傾斜（クーロン土圧・試行くさび法）は表現しない。',
+        '地震時土圧（物部・岡部式）や浸透流力は対象外。',
+        '主働／受働の極限値が出るまでに必要な壁変位量の違い（受働は主働より桁違いに大きい変位が必要）は計算に反映しない。',
       ],
+      pitfallTip:
+        '粘着力 c があると地表面付近で主働土圧が負（引張）になり、合力式では負の三角形を引いてしまうミスが頻出します。実務・標準解答では引張亀裂深さ z0 より浅い部分を 0 とみなし、圧縮側だけ積分するのが基本です。',
     },
     en: {
       convention: 'Compression (+) / Level Backfill',
       assumptions: [
-        'Horizontal backfill with a vertical, frictionless wall back (wall friction angle δ = 0°).',
-        'Homogeneous, isotropic semi-infinite soil fully mobilized in active or passive plastic equilibrium.',
-        'Coefficients Ka, Kp and tension-crack depth z0 are derived from the Mohr–Coulomb criterion.',
+        'Horizontal backfill, vertical frictionless wall back (δ = 0°), and homogeneous isotropic semi-infinite soil.',
+        'Assumes full active or passive plastic equilibrium governed by the Mohr–Coulomb criterion.',
       ],
       limitations: [
-        'Wall friction (δ ≠ 0°), sloped backfill, and battered walls (Coulomb earth pressure) are excluded.',
-        'Seismic earth pressure, seepage forces, surcharge loads, and displacement-dependent mobilization are omitted.',
+        'Wall friction (δ ≠ 0°), sloped backfill, and battered walls (Coulomb theory) are excluded.',
+        'Seismic earth pressure and seepage forces are omitted.',
+        'The far larger wall displacement required to mobilize passive resistance compared with active pressure is not modeled.',
       ],
+      pitfallTip:
+        'With cohesion c > 0, active pressure turns negative (tensile) near the surface. A common slip is subtracting that negative triangle from the resultant force; standard solutions ignore tension above z0 and integrate only the compressive zone.',
     },
   },
   'soil-strain-shear': {
     ja: {
       convention: '圧縮正（＋）・有効応力基準',
       assumptions: [
-        '土質力学の圧縮正規約により、収縮ひずみ・体積減少（εv > 0）を正と定義する。',
-        '要素試験（一面せん断・三軸 CD/CU）では供試体内の応力・ひずみ分布を一様とみなす。',
-        '破壊条件と限界状態線（CSL）は等方・均質な連続体要素および飽和条件を基本とする。',
+        '圧縮正規約により、縮みひずみ・体積減少（εv > 0）を正と定義する。',
+        '工学せん断ひずみ γ とテンソルせん断ひずみ εxy = γ/2 を明確に区別して扱う。',
+        '一面せん断・三軸試験（CD/CU）では供試体内の応力・ひずみ分布を一様とみなす。',
+        '3次元破壊条件と限界状態線（CSL）は等方・均質な飽和要素を基本とする。',
       ],
       limitations: [
-        '一面せん断での主応力軸回転や、三軸試験の端面摩擦・供試体内部のせん断帯局所化は無視する。',
-        '不飽和土のサクション効果、異方圧密履歴、高サイクル繰返し載荷の詳細構成式は対象外。',
+        '一面せん断での主応力軸回転や、三軸試験の端面摩擦・せん断帯局所化は無視する。',
+        '不飽和土のサクション効果や異方圧密履歴は対象外。',
+        '繰返し載荷における過剰間隙水圧蓄積は概念モデルの範囲に留め、詳細構成式までは扱わない。',
       ],
+      pitfallTip:
+        'ひずみのモール円では縦軸が γ/2 になるのに対し、フックの法則 τ = Gγ では 2 倍の工学せん断ひずみ γ を使います。密な砂の膨張（正のダイレイタンシー）が圧縮正規約では Δεv < 0 と負で出る点も符号ミスが起きやすい箇所です。',
     },
     en: {
       convention: 'Compression (+) / Effective Stress',
       assumptions: [
-        'Following soil mechanics convention, contractive axial and volumetric strains (εv > 0) are positive.',
-        'Element tests (direct shear and triaxial CD/CU) assume uniform stress and strain inside the specimen.',
-        'Failure criteria and the critical state line (CSL) assume homogeneous, isotropic, saturated elements.',
+        'Under compression-positive conventions, axial shortening and volume contraction (εv > 0) are positive.',
+        'Engineering shear strain γ and tensor shear strain εxy = γ/2 are kept strictly distinct.',
+        'Direct shear and triaxial tests (CD/CU) assume uniform stress and strain throughout the specimen.',
+        '3D failure surfaces and the critical state line (CSL) assume homogeneous, isotropic saturated elements.',
       ],
       limitations: [
-        'Principal-stress rotation in direct shear, end-platen friction, and shear-band localization are neglected.',
-        'Unsaturated suction, anisotropic consolidation history, and detailed cyclic constitutive laws are excluded.',
+        'Principal-stress rotation in direct shear, platen friction, and shear-band localization are neglected.',
+        'Unsaturated suction and anisotropic consolidation history are excluded.',
+        'Cyclic pore-pressure buildup is shown conceptually rather than through an advanced constitutive model.',
       ],
+      pitfallTip:
+        'Mohr strain circles plot γ/2 vertically, whereas Hooke law uses engineering shear strain τ = Gγ. Also watch dilation in dense sand: expansion registers as negative volumetric strain (Δεv < 0) under compression-positive sign rules.',
     },
   },
   'geomechanics-continuum': {
@@ -115,107 +127,123 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
       convention: '圧縮正（＋）・等方線形弾性',
       assumptions: [
         '微小ひずみ・小変位を仮定し、応力テンソルは角運動量つり合いから対称（σij = σji）とする。',
-        '地盤の応力増分（Boussinesq・帯荷重）は均質・等方な半無限線形弾性体（E, ν 一定）として解く。',
-        '複合荷重や即時沈下は線形弾性範囲における重ね合わせの原理を適用する。',
+        'Boussinesq 等の地盤内応力増分は均質・等方な半無限線形弾性体（E, ν 一定）として解く。',
+        '複合荷重や即時沈下には線形弾性範囲での重ね合わせの原理を適用する。',
       ],
       limitations: [
-        '深度による剛性変化、成層地盤、塑性に達した領域の応力再配分は反映しない。',
+        '深度による剛性変化、成層地盤、塑性化に伴う応力再配分は反映しない。',
         '圧密による時間依存沈下や間隙水圧の消散過程、大ひずみ効果は対象外。',
       ],
+      pitfallTip:
+        '用極法（ポール法）で極 P を取るとき、「既知の応力点が表す面と平行な直線を引く」手順を法線ベクトル向きと取り違えると方向が 90° ずれます。主応力面はせん断応力ゼロなので、極 P と円の上下ではなく左右の交点を結ぶのが検算ポイントです。',
     },
     en: {
       convention: 'Compression (+) / Linear Elastic',
       assumptions: [
         'Small strains and displacements with symmetric stress tensors (σij = σji) from moment equilibrium.',
-        'Boussinesq point and strip load solutions treat soil as a homogeneous, isotropic linear elastic half-space.',
+        'Boussinesq ground-stress solutions treat soil as a homogeneous, isotropic linear elastic half-space.',
         'Combined loads and immediate settlement rely on linear elastic superposition (constant E and ν).',
       ],
       limitations: [
         'Depth-varying stiffness, layered profiles, and plastic stress redistribution are not captured.',
         'Time-dependent consolidation settlement, dissipation, and finite-strain effects are excluded.',
       ],
+      pitfallTip:
+        'In Mohr pole construction, lines from the pole run parallel to the physical plane itself, not its normal vector. Mixing those up rotates the answered plane by 90°; checking principal planes against the horizontal axis catches it quickly.',
     },
   },
   'soil-consolidation': {
     ja: {
       convention: '圧縮正（＋）・一次元排水',
       assumptions: [
-        '均質な完全飽和粘土層が鉛直方向のみに圧縮・排水し、土粒子と間隙水は非圧縮とみなす。',
-        '排水はダルシー則に従い、透水係数 k・体積圧縮係数 mv・圧密係数 cv は圧密中一定とする。',
-        '上載荷重は瞬時かつ一様に載荷され、有効応力増分 Δσ′ = u0 − u に従って沈下が進行する。',
+        '粘土層は均質かつ完全飽和（Sr = 100%）で、土粒子と間隙水は非圧縮とする。',
+        '圧縮と水の排水は鉛直一次元のみに生じる。',
+        '排水はダルシー則に従い、透水係数 k は圧密過程を通じて一定とみなす。',
+        '体積圧縮係数 mv・圧密係数 cv は対象応力範囲で一定とする。',
+        '上載荷重は瞬時・一様に載荷され、Δσ′ = u0 − u で有効応力へ移行する。',
       ],
       limitations: [
-        '二次圧密（クリープ）および過圧密・正規圧密をまたぐ段階的履歴（e–log p′ 折れ線）の厳密評価は対象外。',
-        '水平排水を伴う2次元・3次元圧密やバーチカルドレーン、大変形に伴う層厚変化・自重変化は無視する。',
+        '二次圧密（クリープ）および過圧密・正規圧密をまたぐ e–log p′ 折れ線の厳密履歴は対象外。',
+        '水平排水を伴う2次元・3次元圧密やバーチカルドレーンは計算しない。',
+        '大ひずみに伴う層厚変化や土の自重圧密は無視する。',
       ],
+      pitfallTip:
+        '時間係数 Tv = cv t / (Hd · Hd) で最も多い取り違えは、両面排水で層厚 H をそのまま 2 乗してしまうことです（正しくは Hd = H/2 で所要時間が 1/4 になる）。圧密係数 cv の単位（m²/day と cm²/day の 10000 倍差）も要確認です。',
     },
     en: {
       convention: 'Compression (+) / 1D Drainage',
       assumptions: [
-        'Homogeneous, fully saturated clay compresses and drains solely vertically with incompressible solids and pore water.',
-        'Flow obeys Darcy law with constant hydraulic conductivity k, volume compressibility mv, and consolidation coefficient cv.',
-        'Load is applied instantaneously and uniformly, transferring excess pore pressure into effective stress (Δσ′ = u0 − u).',
+        'Clay layer is homogeneous and fully saturated (Sr = 100%) with incompressible grains and water.',
+        'Both compression and pore-water drainage occur strictly vertically (1D).',
+        'Flow obeys Darcy law with constant hydraulic conductivity k during consolidation.',
+        'Volume compressibility mv and consolidation coefficient cv remain constant over the stress increment.',
+        'Load is applied instantaneously and uniformly, transferring as Δσ′ = u0 − u.',
       ],
       limitations: [
-        'Secondary compression (creep) and detailed transitions across preconsolidation stress are excluded.',
-        '2D/3D lateral drainage, vertical drains, finite-strain thickness reduction, and self-weight variations are omitted.',
+        'Secondary compression (creep) and piecewise e–log p′ transitions across preconsolidation stress are excluded.',
+        '2D/3D lateral drainage and vertical drains are omitted.',
+        'Finite-strain thickness reduction and self-weight consolidation are neglected.',
       ],
+      pitfallTip:
+        'The classic slip in Tv = cv t / (Hd · Hd) is squaring full thickness H under double drainage instead of Hd = H/2, making predicted times 4× too long. Also watch the 10000× unit jump between m²/day and cm²/day for cv.',
     },
   },
   'beam-sfd-bmd': {
     ja: {
       convention: 'BMD 下側引張正・たわみ下向き正',
       assumptions: [
-        '静定単純梁（ピン支点・ローラー支点）の微小変形・力のつり合いのみを扱う。',
-        '断面は一様かつ平面保持（オイラー・ベルヌーイ仮定）が成り立ち、軸力は生じない。',
-        '曲げモーメントは梁の下側が引張となる向きを正、せん断力は左上がりを正と定義する。',
+        '静定単純梁（ピン＋ローラー）の微小変形・オイラー・ベルヌーイ仮定（平面保持、軸力ゼロ）に基づく。',
+        '曲げモーメントは下側引張を正、鉛直荷重は下向きを正、せん断力は左上がりを正と定義する。',
       ],
       limitations: [
         '不静定梁、せん断変形（ティモシェンコ梁）、ねじり、幾何非線形は対象外。',
-        '支点沈下・温度変化・材料降伏（塑性ヒンジ）および動的荷重効果は考慮しない。',
+        '支点沈下・温度変化・塑性ヒンジ・動的荷重は考慮しない。',
       ],
       pitfallTip:
-        'BMD は下側が引張のときを正として下に描く規約です。集中荷重 P を左右の支点付近へ寄せると、SFD がゼロを横切る位置と曲げモーメントのピークがどう連動するか動かして確かめてみてください。',
+        'BMD は下側引張を正として下に描くため、等分布荷重を受ける単純梁の図は下向きに凸になります。集中荷重の下では SFD がジャンプし、等分布荷重の区間では SFD のゼロ交差点と BMD の極大位置が一致します。',
     },
     en: {
       convention: 'BMD Tension-Side (+) / Downward (+)',
       assumptions: [
-        'Statically determinate simply supported beam (pin and roller) under small displacements.',
-        'Uniform Euler–Bernoulli cross section with plane sections remaining plane and zero axial force.',
-        'Bending moment is positive when bottom fibers are in tension; shear follows standard equilibrium.',
+        'Statically determinate simply supported Euler–Bernoulli beam under small displacements and zero axial force.',
+        'Bending moment is positive for bottom-fiber tension; downward loads are positive.',
       ],
       limitations: [
         'Indeterminate beams, shear deformation (Timoshenko), torsion, and geometric nonlinearity are excluded.',
-        'Support settlement, thermal loads, yielding (plastic hinges), and dynamic effects are omitted.',
+        'Support settlement, thermal loads, plastic hinges, and dynamics are omitted.',
       ],
       pitfallTip:
-        'In Japanese textbooks, BMD is plotted downward when bottom fibers are in tension (+). Drag the point load P near either support to see how the SFD zero-crossing locks directly onto the bending-moment peak.',
+        'Plotting tension-side positive BMD places positive moments below the beam axis, making a uniformly loaded beam curve downward. Point loads create jumps in SFD, while the zero-shear crossing lines up with the BMD peak.',
     },
   },
   'cantilever-beam': {
     ja: {
       convention: 'BMD 下側引張正・たわみ下向き正',
       assumptions: [
-        '固定端で鉛直変位とたわみ角が完全に拘束された一様断面の線形弾性片持ち梁とする。',
-        'オイラー・ベルヌーイ梁理論に従い、微小たわみ角から曲率を v″ = −M / EI で近似する。',
-        'BMD は下側引張正（下向き荷重で上側描画の負値）、鉛直たわみ v は下向きを正とする。',
+        '固定端で鉛直変位とたわみ角を完全拘束した一様断面の線形弾性片持ち梁とする。',
+        '微小たわみ角のオイラー・ベルヌーイ梁理論（v″ = −M / EI）に従う。',
       ],
       limitations: [
-        'せん断変形、固定端の回転ばね（基礎の柔らかさ）、大変形による軸力連成は無視する。',
-        '変断面・材料非線形（ひび割れ・降伏）・横座屈や動的応答は対象外。',
+        'せん断変形（太短い梁で顕著）や固定端の回転柔軟性は無視する。',
+        '大変形による軸力連成・曲率非線形は扱わない（δ/L が大きい領域は理論前提外）。',
+        '変断面・ひび割れ・降伏・横座屈および動的応答は対象外。',
       ],
+      pitfallTip:
+        '下向き荷重を受ける片持ち梁は上側が引張になるため、下側引張正規約の BMD では値が負になり上側へ描画されます。長方形断面の断面二次モーメント I は高さ h の 3 乗で効くため、b と h を入れ替えるとたわみが桁違いにずれます。',
     },
     en: {
       convention: 'BMD Tension-Side (+) / Downward (+)',
       assumptions: [
-        'Uniform linear elastic cantilever fully fixed (zero deflection and slope) at the support.',
-        'Euler–Bernoulli beam theory with small slopes, approximating curvature by v″ = −M / EI.',
-        'BMD is tension-side positive (hogging plotted on top as negative); deflection v is downward positive.',
+        'Uniform linear elastic cantilever with deflection and slope fully fixed at the support.',
+        'Small-slope Euler–Bernoulli curvature relation v″ = −M / EI.',
       ],
       limitations: [
-        'Shear deformation, flexible support rotation, and large-deflection axial coupling are neglected.',
-        'Non-prismatic sections, material nonlinearity (cracking/yielding), buckling, and dynamics are excluded.',
+        'Shear deformation (important in deep/short beams) and support rotational flexibility are neglected.',
+        'Large-deflection geometric nonlinearity is excluded (large δ/L exceeds linear theory).',
+        'Non-prismatic sections, cracking, yielding, lateral buckling, and dynamics are omitted.',
       ],
+      pitfallTip:
+        'Under downward loads a cantilever bends with top fibers in tension, so BMD is negative and plotted above the axis. Because rectangular I scales with the cube of depth h, swapping width b and depth h dramatically skews tip deflection.',
     },
   },
   'structural-energy-influence': {
@@ -245,7 +273,7 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
         'Dynamic impact, large deflections, and unmodeled shear or torsional deformations are excluded.',
       ],
       pitfallTip:
-        'The most frequent slip in the unit load method is mismatching signs between real and virtual moments. Try reversing your assumed unit load: the magnitude stays identical and only the sign flips, giving a quick directional sanity check.',
+        'The most frequent slip in the unit load method is mismatching signs between real and virtual moments. Reversing your assumed unit load keeps the magnitude identical and flips only the sign, giving a quick directional sanity check.',
     },
   },
   'matrix-structural-analysis': {
@@ -260,6 +288,8 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
         '座屈（幾何剛性行列）、P–Δ 効果、せん断変形、接合部の半剛結や塑性化は考慮しない。',
         '本単元の数値モデルは小規模な教育用要素数に限定され、動的解析や減衰は対象外。',
       ],
+      pitfallTip:
+        '2D トラスの座標変換で始点と終点を逆にすると方向余弦 (c, s) の符号が反転し、部材力が引張と圧縮で逆になります。要素番号と節点順序 i→j を先に固定し、反力和 ΣR + ΣF = 0 がゼロになるか毎回検算すると見落としません。',
     },
     en: {
       convention: 'Direct Stiffness / Linear Elastic',
@@ -272,6 +302,8 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
         'Buckling (geometric stiffness), P–Δ effects, shear deformation, semi-rigid joints, and yielding are omitted.',
         'Examples use small educational meshes; dynamic analysis and damping are out of scope.',
       ],
+      pitfallTip:
+        'Swapping start and end nodes on a 2D truss flips the direction cosines (c, s) and reverses axial tension/compression signs. Lock node ordering i→j first, then verify global equilibrium ΣR + ΣF = 0 after recovering reactions.',
     },
   },
   'finite-element-method': {
@@ -280,24 +312,32 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
       assumptions: [
         '支配方程式を弱形式（ガラーキン法）に離散化し、要素間の変位連続性（適合要素）を満たす。',
         '2次元平面弾性は定ひずみ三角形（CST）要素による平面応力または平面ひずみ状態を仮定する。',
-        '剛性行列の組立には十分な境界条件を与えて剛体変位を完全に拘束する。',
+        '剛性行列を正則化するため、剛体並進・回転をすべて止める境界条件を課す。',
       ],
       limitations: [
         'CST 要素は要素内ひずみ一定のため、曲げ卓越場では過剛性（せん断ロッキング傾向）を生じる。',
-        '大変形・材料非線形・接触・破壊進展・3次元問題・メッシュ自動生成の検証は対象外。',
+        '低次要素では応力が要素境界で不連続になり、節点平均や細分化なしには応力集中を過小評価しやすい。',
+        '平面応力と平面ひずみの D 行列を取り違えるとポアソン比 ν が大きいほど誤差が増える。',
+        '大変形・材料非線形・接触・破壊進展・3次元問題は対象外。',
       ],
+      pitfallTip:
+        '適合変位型の FEM は常に実際より硬く（変位が小さく）評価されるため、1×1 の粗い CST メッシュでは梁理論より大幅に小さいたわみが出ます。これを「計算ミス」と判断する前に、まずは高さ方向の要素分割と最小 3 自由度拘束を確認するのが鉄則です。',
     },
     en: {
       convention: 'Weak Form / Linear Elastic Continuum',
       assumptions: [
         'Governing PDEs are discretized via Galerkin weak form using conforming inter-element displacement fields.',
         '2D plane elasticity uses constant-strain triangle (CST) elements under plane stress or plane strain.',
-        'Essential boundary conditions fully eliminate rigid-body modes before solving the global system.',
+        'Essential boundary conditions fully eliminate all rigid-body modes before solving Kff.',
       ],
       limitations: [
-        'CST elements represent constant strain per element and exhibit overly stiff response in bending.',
-        'Large deformation, plasticity, contact, crack propagation, 3D solids, and adaptive remeshing are excluded.',
+        'CST elements carry constant strain per element and become overly stiff in bending (shear locking).',
+        'Stresses jump across element edges, so coarse meshes underestimate peak stress concentrations.',
+        'Mixing up plane stress and plane strain D matrices causes growing error as Poisson ratio ν rises.',
+        'Large deformation, plasticity, contact, crack propagation, and 3D solids are excluded.',
       ],
+      pitfallTip:
+        'Conforming displacement FEM is always overly stiff, so a coarse 1×1 CST mesh underpredicts bending deflection dramatically. Before suspecting a coding bug, check depth-wise mesh refinement and confirm all 3 rigid-body DOFs are restrained.',
     },
   },
   'fluid-equations-laminar': {
@@ -305,25 +345,31 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
       convention: 'g = 9.80665 m/s²・非圧縮ニュートン流体',
       assumptions: [
         '密度 ρ と粘性係数 μ が一定の非圧縮性ニュートン流体を仮定する。',
-        '平板間・円管層流の解析解は定常・十分発達した1方向層流で、壁面はすべりなし条件を満たす。',
-        '重力加速度は g = 9.80665 m/s²、円管の摩擦損失係数は f = 64 / Re（層流域）を用いる。',
+        '平板間・円管層流の解析解は定常かつ十分に発達した1方向流れとする。',
+        '壁面では相対速度ゼロのすべりなし条件を課す。',
+        '重力加速度は g = 9.80665 m/s²、円管層流の摩擦係数は f = 64 / Re を用いる。',
       ],
       limitations: [
         '非ニュートン流体、圧縮性・キャビテーション、助走区間（未発達流れ）は表現しない。',
         '円管でおおよそ Re > 2300 の遷移・乱流域ではハーゲン・ポアズイユ解が成立しない。',
       ],
+      pitfallTip:
+        'ダルシーの摩擦損失係数 f = 64 / Re とファニングの摩擦係数 Cf = 16 / Re は 4 倍違います。式を引用するときは損失水頭の係数に 4 が入っていないか（hL = f (L/D) vv/(2g) なら f = 64/Re）を最初に確認します。',
     },
     en: {
       convention: 'g = 9.80665 m/s² / Incompressible Laminar',
       assumptions: [
         'Incompressible Newtonian fluid with constant density ρ and dynamic viscosity μ.',
-        'Parallel-plate and pipe solutions assume steady, fully developed 1D laminar flow with no-slip walls.',
-        'Uses standard gravity g = 9.80665 m/s² and Darcy friction factor f = 64 / Re in laminar pipe flow.',
+        'Parallel-plate and pipe solutions assume steady, fully developed 1D flow.',
+        'No-slip boundary condition enforces zero relative fluid velocity at solid walls.',
+        'Uses standard gravity g = 9.80665 m/s² and Darcy friction factor f = 64 / Re.',
       ],
       limitations: [
-        'Non-Newtonian fluids, compressibility, cavitation, and entrance-region development are not modeled.',
-        'Above roughly Re = 2300 in pipes, transitional or turbulent eddies invalidate the Hagen–Poiseuille profile.',
+        'Non-Newtonian fluids, compressibility, cavitation, and entrance regions are not modeled.',
+        'Above roughly Re = 2300 in pipes, transition and turbulence invalidate Hagen–Poiseuille flow.',
       ],
+      pitfallTip:
+        'Darcy friction factor f = 64 / Re is 4× larger than the Fanning factor Cf = 16 / Re. Always check whether the head-loss equation has a factor of 4 before plugging in a friction coefficient from a textbook table.',
     },
   },
   'turbulence-pipe-loss': {
@@ -332,12 +378,15 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
       assumptions: [
         '定常・非圧縮性で断面が完全に満たされた円管流れ（満管）を仮定し、平均流速 v で評価する。',
         '摩擦損失はダルシー・ワイズバッハ式とコールブルック・ホワイト式（ムーディ線図）に従う。',
-        '重力加速度は g = 9.80665 m/s² とし、レイノルズ応力は時間平均操作（RANS）の枠組みで扱う。',
+        '重力加速度は g = 9.80665 m/s² とし、レイノルズ応力は時間平均操作（RANS）で扱う。',
       ],
       limitations: [
-        '分岐・弁・曲管などの局所損失（個別明示時以外）、水撃作用（非定常）、気液二相流は対象外。',
-        '壁面粗さ ε は等価砂粒粗さであり、経年劣化やスライム付着に伴う実測ばらつきは含まない。',
+        '分岐・弁・曲管などの局所損失（個別明示時以外）は含めない。',
+        '水撃作用（非定常圧力波）や気液二相流は対象外。',
+        '壁面粗さ ε は等価砂粒粗さであり、経年劣化やスライム付着に伴うばらつきは自動反映しない。',
       ],
+      pitfallTip:
+        '相対粗さ ε/D の単位揃え（ε が mm、D が m のまま割る 1000 倍ミス）は管路計算で定番の失敗です。動粘性係数 ν も水温 20℃ で約 1.0 mm²/s と単位換算で桁を間違えやすいため、Re が 1万〜100万程度に収まるかオーダー確認が役立ちます。',
     },
     en: {
       convention: 'g = 9.80665 m/s² / Full Steady Pipe',
@@ -347,9 +396,12 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
         'Uses g = 9.80665 m/s²; turbulent momentum flux is framed using Reynolds-averaged equations (RANS).',
       ],
       limitations: [
-        'Minor losses (bends/valves unless added), water hammer transients, and two-phase flows are excluded.',
-        'Equivalent sand roughness ε does not automatically account for aging corrosion or biofouling.',
+        'Minor losses (bends/valves unless added separately) are excluded.',
+        'Water hammer transients and two-phase flows are out of scope.',
+        'Equivalent sand roughness ε does not capture aging corrosion or biofouling scatter.',
       ],
+      pitfallTip:
+        'Dividing roughness ε in mm by diameter D in m introduces a 1000× error in relative roughness ε/D. Also check that Re lands in a physically plausible range (typically 10,000–1,000,000 for water pipes) when entering kinematic viscosity ν.',
     },
   },
   'open-channel-flow': {
@@ -362,10 +414,10 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
       ],
       limitations: [
         '堰・合流部・断面急変部などの不等流・跳水・空気連行や河床変動（掃流砂）は対象外。',
-        '非常に急勾配の水路（cosθ ≈ 1 が崩れる条件）や極端に浅い水深では静水圧・n 一定仮定が破綻する。',
+        '急勾配水路（cosθ ≈ 1 が崩れる条件）や極端に浅い水深では静水圧・n 一定仮定が破綻する。',
       ],
       pitfallTip:
-        '水深 h が増えると断面積 A だけでなく潤辺 P も増えるため、径深 R はそのまま比例しては増えません。勾配 I や粗度係数 n を極端に振って、同じ水深でも常流と射流が入れ替わる境目を確かめてみてください。',
+        '水深 h が増えると断面積 A だけでなく潤辺 P も増えるため、径深 R はそのまま比例しては増えません。台形断面では側壁の斜面長 √(1 + m²) h を P に足し忘れやすく、R が大きめに出るので手計算時に要注意です。',
     },
     en: {
       convention: 'g = 9.80665 m/s² / Downward Slope I > 0',
@@ -379,33 +431,35 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
         'Steep slopes (where cosθ ≈ 1 breaks down) and very shallow flow invalidate constant n assumptions.',
       ],
       pitfallTip:
-        'Raising depth h increases both area A and wetted perimeter P, so hydraulic radius R does not grow linearly. Push slope I or roughness n to extremes to spot where the same depth crosses between subcritical and supercritical flow.',
+        'Raising depth h grows both area A and wetted perimeter P, so hydraulic radius R does not scale linearly. In trapezoidal channels, forgetting the side-slope factor √(1 + m²) h in P inflates R and overpredicts velocity.',
     },
   },
   'compound-channel-roughness': {
     ja: {
       convention: 'g = 9.80665 m/s²・下り勾配 I > 0',
       assumptions: [
-        '低水路と高水敷に鉛直の仮想境界面で分割し、各領域の潤辺 Pi には仮想境界面を含めない。',
-        '全領域で同一の水面・エネルギー勾配 I（下り勾配 I > 0）および静水圧分布を仮定する。',
-        '等価粗度は Horton–Einstein 型の分割等流仮定に基づき、エネルギー補正係数 α は領域合成で求める。',
+        '低水路と高水敷を鉛直の仮想境界面で分割し、各領域の潤辺 Pi に仮想境界面を含めない。',
+        '全領域で同一の水面・エネルギー勾配 I（下り勾配 I > 0）を仮定し、Horton–Einstein 型で合成する。',
       ],
       limitations: [
-        '低水路と高水敷の界面に生じる強い水平渦・運動量交換（せん断混合）は考慮していない。',
-        '植生繁茂・護岸段差・非対称平面蛇行による二次流や土砂堆積を伴う実河川現象は対象外。',
+        '低水路と高水敷の界面に生じる水平渦・運動量交換（せん断混合）は無視する。',
+        '植生抵抗・護岸段差・蛇行による二次流や移動床現象は対象外。',
       ],
+      pitfallTip:
+        '分割法で鉛直の仮想境界面を潤辺 Pi に足してしまうと、実際の底・壁の摩擦より過大に評価されて流量 Q が小さく出ます。水と水が接する境界面は固体壁ではないため Pi から除外するのが定石です。',
     },
     en: {
       convention: 'g = 9.80665 m/s² / Downward Slope I > 0',
       assumptions: [
-        'Vertical imaginary planes divide main channel and floodplains; they are excluded from wetted perimeter Pi.',
-        'All sub-sections share the same downward slope I > 0 under steady uniform flow and hydrostatic pressure.',
-        'Composite roughness follows Horton–Einstein sub-section equality; Coriolis α is synthesized across zones.',
+        'Vertical imaginary planes divide main channel and floodplains and are excluded from wetted perimeter Pi.',
+        'All sub-sections share slope I > 0 under steady uniform flow using Horton–Einstein composite roughness.',
       ],
       limitations: [
-        'Horizontal shear vortices and momentum exchange across the main-channel/floodplain interface are neglected.',
-        'Submerged vegetation drag, meandering secondary currents, and mobile-bed changes are out of scope.',
+        'Horizontal shear vortices and momentum exchange across main-channel/floodplain interfaces are neglected.',
+        'Vegetation drag, bank steps, meandering secondary currents, and mobile beds are out of scope.',
       ],
+      pitfallTip:
+        'Adding the imaginary vertical interface to wetted perimeter Pi double-counts solid-wall friction and underpredicts discharge Q. Water-to-water interfaces carry no wall boundary and stay excluded from Pi.',
     },
   },
   'specific-energy-jump': {
@@ -420,6 +474,8 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
         '長距離の床面摩擦や急勾配水路での底面圧力低下、波状跳水（低フルード数）は厳密には表現しない。',
         '空気連行、局所洗掘、跳水長・乱れ減勢の詳細な3次元流動構造は対象外。',
       ],
+      pitfallTip:
+        '交代水深（比エネルギー E 一定）と共役水深（比力 M 一定）を取り違えるミスが非常に多いです。跳水は乱流でエネルギー ΔE > 0 を失うため、跳水前後の水深は E 曲線ではなく M 曲線（ベランジェ式）で結びます。',
     },
     en: {
       convention: 'g = 9.80665 m/s² / Hydrostatic Flow',
@@ -432,6 +488,8 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
         'Long-reach friction, steep-bed weight components, and undular jumps at low Froude numbers deviate from theory.',
         'Air entrainment, local scour, jump length, and 3D turbulent dissipation structures are excluded.',
       ],
+      pitfallTip:
+        'Mixing up alternate depths (constant E) and sequent depths (constant M) is a classic exam slip. A hydraulic jump dissipates energy (ΔE > 0) through turbulence, so link h1 and h2 with the momentum equation (Belanger), not constant E.',
     },
   },
   'gradually-varied-flow': {
@@ -444,8 +502,11 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
       ],
       limitations: [
         '跳水・落ち口近傍・堰頂などの流線曲率が大きい急変流区間では静水圧仮定が成り立たない。',
-        '合流・分流・横越流による流量変化 Q ≠ const、非定常洪水追跡、大きな Δh 刻み誤差に注意が必要。',
+        '合流・分流・横越流による流量変化 Q ≠ const および非定常洪水追跡は対象外。',
+        '水深刻み Δh が大きい場合や限界水深 hc 近傍（Fr ≈ 1）では数値誤差が急増する。',
       ],
+      pitfallTip:
+        '直接ステップ法で Δx の符号が逆に感じられやすいのは、常流（Fr < 1）を下流の支配断面から上流へ遡って計算するからです。x を下流正ととるなら上流側へ進む Δx は負になるため、絶対値だけでなく流れの向きと照合します。',
     },
     en: {
       convention: 'g = 9.80665 m/s² / Downward Slope I > 0',
@@ -456,38 +517,43 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
       ],
       limitations: [
         'Rapidly varied regions (jumps, free overfalls, weir crests) violate hydrostatic and mild-curvature assumptions.',
-        'Spatially varied discharge (Q ≠ const), unsteady flood routing, and coarse Δh steps are out of scope.',
+        'Spatially varied discharge (Q ≠ const) and unsteady flood routing are out of scope.',
+        'Large Δh steps or depths near critical depth hc (where Fr ≈ 1) amplify numerical error rapidly.',
       ],
+      pitfallTip:
+        'In the direct step method, negative Δx can look wrong at first glance—it simply means marching upstream from the downstream control in subcritical flow (Fr < 1). Check both the sign and the physical flow direction.',
     },
   },
   'lp-optimization': {
     ja: {
       convention: '連続線形計画・確定パラメータ',
       assumptions: [
-        '目的関数とすべての制約条件が線形であり、決定変数は連続値（比例性・加法性・分割性）をとる。',
+        '目的関数とすべての制約条件が線形であり、比例性・加法性が成り立つ。',
+        '決定変数は連続値（分割可能性）をとり、整数制約は課さない。',
         '技術係数・右辺資源量・目的係数はすべて既知の確定値として扱う。',
         '標準形シンプレックス法では非負制約および初期実行可能基底の存在を前提とする。',
       ],
       limitations: [
-        '整数・0-1 制約（離散選択）、規模の経済・混雑効果などの非線形性は標準 LP では表せない。',
-        '退化問題での巡回防止（Bland 規則等）や不確実性（確率計画・ロバスト最適化）は簡易範囲に留まる。',
+        '整数・0-1 制約や、規模の経済・混雑効果などの非線形性は標準 LP では表せない。',
+        '退化問題での巡回防止（Bland 規則等）や確率計画・ロバスト最適化は簡易範囲に留まる。',
       ],
       pitfallTip:
-        '図解法で制約を動かすと、最適解はいつも実行可能領域の角（端点）をジャンプします。目的関数の傾きをギリギリまで変えて、最適点が別の頂点へ切り替わる瞬間やシャドー・プライスが 0 になる条件を見てみてください。',
+        'シンプレックス法の最小比テスト b/a で係数 a ≤ 0 の行まで割ってしまうと非負制約を破る誤った退出行を選んでしまいます。またシャドー・プライスは最適基底が変わらない許容範囲内でのみ有効で、大きく増強すると値自体が切り替わります。',
     },
     en: {
       convention: 'Continuous LP / Deterministic',
       assumptions: [
-        'Objective and all constraints are linear with continuous variables (proportionality, additivity, divisibility).',
-        'All coefficients, resource capacities, and costs are treated as known deterministic constants.',
+        'Objective and constraints are linear, satisfying proportionality and additivity.',
+        'Decision variables are continuous (divisibility) without integer restrictions.',
+        'All coefficients, resource capacities, and costs are known deterministic constants.',
         'Standard simplex assumes non-negative variables and a valid initial basic feasible solution.',
       ],
       limitations: [
-        'Integer or binary decisions and nonlinear effects (economies of scale, congestion) cannot be modeled directly.',
+        'Integer/binary choices and nonlinear effects (economies of scale, congestion) cannot be modeled directly.',
         'Anti-cycling rules for degeneracy and stochastic or robust uncertainty are beyond basic scope.',
       ],
       pitfallTip:
-        'As you tighten or relax constraints graphically, the optimum always jumps between corner points of the feasible region. Tilt the objective slope slightly past a constraint edge to catch the exact vertex switch and when shadow prices drop to zero.',
+        'Including rows with a ≤ 0 in the simplex minimum-ratio test b/a picks an invalid leaving row that breaks non-negativity. Remember too that shadow prices hold only within the current basis allowable range.',
     },
   },
   'nlp-optimization': {
@@ -500,8 +566,11 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
       ],
       limitations: [
         '非凸問題では停留点が局所最適解・鞍点となる可能性があり、大域最適性は保証されない。',
-        '制約付き KKT の活性制約切替え、微分不可能点、大規模ヘッセ行列の計算負荷・直線探索戦略は対象外。',
+        '制約付き KKT の活性制約切替えや微分不可能点は対象外。',
+        '大規模問題でのヘッセ計算コスト・直線探索・信頼領域法などの大域化戦略は扱わない。',
       ],
+      pitfallTip:
+        '勾配 ∇f = 0 だけでは最小点と断定できず、最大点や鞍点が混ざります。2 変数では「det(H) > 0 かつ fxx > 0」の 2 条件セットで確認し、非凸領域では直線探索なしのニュートン法が鞍点や発散側へ飛ぶ点にも注意が必要です。',
     },
     en: {
       convention: 'Smooth C2 / Convexity-Focused',
@@ -512,8 +581,11 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
       ],
       limitations: [
         'In non-convex problems, stationary points may be local optima or saddle points rather than global optima.',
-        'Active-set KKT switching, non-smooth functions, large-scale Hessian cost, and line-search globalization are excluded.',
+        'Active-set KKT switching and non-smooth objectives are excluded.',
+        'Large-scale Hessian cost, line-search damping, and trust-region globalization are omitted.',
       ],
+      pitfallTip:
+        '∇f = 0 alone catches maxima and saddle points as well as minima. In 2D verify both det(H) > 0 and fxx > 0, and note that pure Newton steps without line search can jump toward saddle points or diverge in non-convex regions.',
     },
   },
 };

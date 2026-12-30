@@ -77,7 +77,13 @@ export const ConsolidationCh1Mechanism: React.FC<StandardChapterProps> = ({
     });
   }, [input.layerThicknessM, input.initialExcessPorePressureKpa, input.drainage, tv]);
 
-  const exercises = useMemo(() => buildConsolidationCh1Exercises(t), [t]);
+  const exercises = useMemo(
+    () =>
+      buildConsolidationCh1Exercises(t, (patch) => {
+        setInput((prev) => ({ ...prev, ...patch }));
+      }),
+    [t]
+  );
 
   const setTvDirectly = (nextTv: number) => {
     const clampedTv = Math.max(0, Math.min(2.5, nextTv));

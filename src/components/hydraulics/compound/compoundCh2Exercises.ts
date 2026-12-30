@@ -85,12 +85,12 @@ export function buildCompoundCh2Exercises(
       ),
       kind: 'choice',
       choices: [
-        { id: 'a', label: t('常に $n_e \\ge \\bar{n}$（粗い領域の影響がより強く表れる）', 'Always $n_e \\ge \\bar{n}$ (rougher segments carry greater weight)') },
-        { id: 'b', label: t('常に $n_e \\le \\bar{n}$', 'Always $n_e \\le \\bar{n}$') },
+        { id: 'a', label: t('常に $n_e \\le \\bar{n}$', 'Always $n_e \\le \\bar{n}$') },
+        { id: 'b', label: t('常に $n_e \\ge \\bar{n}$（粗い領域の影響がより強く表れる）', 'Always $n_e \\ge \\bar{n}$ (rougher segments carry greater weight)') },
         { id: 'c', label: t('常に $n_e = \\bar{n}$', 'Always $n_e = \\bar{n}$') },
         { id: 'd', label: t('水路勾配 $I$ の大小によって逆転する', 'Reverses depending on bed slope $I$') },
       ],
-      correctChoiceId: 'a',
+      correctChoiceId: 'b',
       hint: t(
         '$x^{3/2}$ は凸関数であるため、べき平均の不等式（$p=1.5 > 1$）が成り立ちます。',
         'Because $x^{3/2}$ is strictly convex, the power-mean inequality holds for $p = 1.5 > 1$.'
@@ -102,8 +102,8 @@ export function buildCompoundCh2Exercises(
         },
       ],
       answerSummary: t(
-        '正解: a（常に $n_e \\ge \\bar{n}$）',
-        'Correct: a (always $n_e \\ge \\bar{n}$)'
+        '正解: b（常に $n_e \\ge \\bar{n}$）',
+        'Correct: b (always $n_e \\ge \\bar{n}$)'
       ),
     },
     {

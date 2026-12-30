@@ -75,12 +75,12 @@ export function buildGvfCh1Exercises(
       ),
       kind: 'choice',
       choices: [
-        { id: 'a', label: t('等流（$dh/dx = 0$、水深 $h = h_0$ が一定）', 'Uniform flow ($dh/dx = 0$, constant normal depth $h = h_0$)') },
-        { id: 'b', label: t('跳水（不連続な水深急増）', 'Hydraulic jump (discontinuous depth rise)') },
+        { id: 'a', label: t('跳水（不連続な水深急増）', 'Hydraulic jump (discontinuous depth rise)') },
+        { id: 'b', label: t('等流（$dh/dx = 0$、水深 $h = h_0$ が一定）', 'Uniform flow ($dh/dx = 0$, constant normal depth $h = h_0$)') },
         { id: 'c', label: t('必ず射流になる', 'Must always be supercritical') },
         { id: 'd', label: t('逆勾配水路の流れ', 'Flow in an adverse-slope channel') },
       ],
-      correctChoiceId: 'a',
+      correctChoiceId: 'b',
       hint: t(
         '分子 $I_0 - I_e = 0$ ならば水面勾配 $dh/dx = 0$ となります。',
         'When the numerator $I_0 - I_e = 0$, water depth does not vary with $x$.'
@@ -92,8 +92,8 @@ export function buildGvfCh1Exercises(
         },
       ],
       answerSummary: t(
-        `正解: a（等流、この断面では $h_0 \\approx ${h0}$ m）`,
-        `Correct: a (uniform flow, $h_0 \\approx ${h0}$ m for this channel)`
+        `正解: b（等流、この断面では $h_0 \\approx ${h0}$ m）`,
+        `Correct: b (uniform flow, $h_0 \\approx ${h0}$ m for this channel)`
       ),
     },
     {
@@ -111,12 +111,12 @@ export function buildGvfCh1Exercises(
       ),
       kind: 'choice',
       choices: [
-        { id: 'a', label: t('$|dh/dx| \\to \\infty$（水面が鉛直に近づき、静水圧近似が破綻する）', '$|dh/dx| \\to \\infty$ (steep curvature where the hydrostatic GVF assumption breaks down)') },
+        { id: 'a', label: t('$dh/dx = I_0$ に一致する', '$dh/dx$ equals $I_0$') },
         { id: 'b', label: t('$dh/dx \\to 0$（完全に水平な水面になる）', '$dh/dx \\to 0$ (perfectly flat water surface)') },
-        { id: 'c', label: t('$dh/dx = I_0$ に一致する', '$dh/dx$ equals $I_0$') },
+        { id: 'c', label: t('$|dh/dx| \\to \\infty$（水面が鉛直に近づき、静水圧近似が破綻する）', '$|dh/dx| \\to \\infty$ (steep curvature where the hydrostatic GVF assumption breaks down)') },
         { id: 'd', label: t('常に $dh/dx = 1$ になる', 'Always equals $1$') },
       ],
-      correctChoiceId: 'a',
+      correctChoiceId: 'c',
       hint: t(
         '分母がゼロへ近づくため勾配の絶対値が発散します。実際には鉛直加速度が無視できなくなる急変流になります。',
         'The denominator vanishes, causing $|dh/dx|$ to diverge; flow transitions into rapidly varied flow.'
@@ -128,8 +128,8 @@ export function buildGvfCh1Exercises(
         },
       ],
       answerSummary: t(
-        '正解: a（$|dh/dx| \\to \\infty$、静水圧仮定の破綻）',
-        'Correct: a ($|dh/dx| \\to \\infty$, hydrostatic assumption breaks down)'
+        '正解: c（$|dh/dx| \\to \\infty$、静水圧仮定の破綻）',
+        'Correct: c ($|dh/dx| \\to \\infty$, hydrostatic assumption breaks down)'
       ),
     },
   ];
