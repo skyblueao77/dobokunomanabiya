@@ -34,10 +34,7 @@ export function buildLpCh1Exercises(
       expectedValue: 54,
       tolerance: 0.2,
       unit: t('百万円', 'M JPY'),
-      inputHint: t(
-        '制約境界線の交点をすべて求め、実行可能領域の各頂点で目的関数値を評価します。',
-        'Find all boundary intersections and evaluate the objective function at every corner point of the feasible polygon.'
-      ),
+      inputHint: t('例: 42', 'e.g. 42'),
       hint: t(
         '$2x_1 + x_2 = 18$ と $x_1 + 2x_2 = 18$ の交点は $(x_1, x_2) = (6, 6)$ であり、$x_1 \\le 7$ も満たします。',
         'Intersecting $2x_1 + x_2 = 18$ and $x_1 + 2x_2 = 18$ yields $(x_1, x_2) = (6, 6)$, which also satisfies $x_1 \\le 7$.'
@@ -77,10 +74,7 @@ export function buildLpCh1Exercises(
       expectedValue: 23,
       tolerance: 0.2,
       unit: t('万円', '10k JPY'),
-      inputHint: t(
-        '最小化問題なので、実行可能領域の下側境界の端点で目的関数を最小にする点を探します。',
-        'For minimization, inspect the lower boundary vertices of the unbounded feasible region.'
-      ),
+      inputHint: t('例: 29', 'e.g. 29'),
       hint: t(
         '$3x_1 + x_2 = 9$ と $x_1 + 2x_2 = 8$ を連立させると $(x_1, x_2) = (2, 3)$ が得られます。',
         'Solving $3x_1 + x_2 = 9$ and $x_1 + 2x_2 = 8$ gives $(x_1, x_2) = (2, 3)$.'

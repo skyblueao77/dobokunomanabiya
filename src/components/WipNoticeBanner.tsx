@@ -21,8 +21,8 @@ export const WipNoticeBanner: React.FC<WipNoticeBannerProps> = ({
   return (
     <aside
       aria-label={t(
-        '学習補助専用および内容の正確性に関するお知らせ',
-        'Notice on study-aid-only use and content verification'
+        '学習用・実務利用不可に関する注意',
+        'Notice on educational use and verification'
       )}
       className="app-notice-banner rounded-sm px-2.5 sm:px-3 py-0.5 md:py-0 mb-2 md:mb-2.5 text-xs leading-snug"
     >
@@ -31,8 +31,8 @@ export const WipNoticeBanner: React.FC<WipNoticeBannerProps> = ({
           <summary className="wip-summary flex flex-nowrap items-center gap-1.5 min-h-[36px] md:min-h-[30px] cursor-pointer list-none">
             <span className="flex-1 min-w-0 truncate text-[12px]">
               {t(
-                '学習補助専用（実務設計不可・教科書と照合してください）',
-                'Study aid only — not for practical design; verify with textbooks'
+                '学習用の計算ノートです（実務設計には使わず、教科書と照合してください）',
+                'Educational calculation notebook — not for practical design; cross-check with textbooks'
               )}
             </span>
             <span aria-hidden="true" className="text-[var(--border-control)] shrink-0">
@@ -49,8 +49,8 @@ export const WipNoticeBanner: React.FC<WipNoticeBannerProps> = ({
           <div className="py-2 mt-0.5 border-t border-[var(--notice-border)] space-y-2 text-xs sm:text-[13px]">
             <p>
               {t(
-                '本サイトは公開後も継続的に内容の検証・改善を行っています。解説文・数式・計算ロジック・図解・演習問題の解答には誤りやモデルの単純化が含まれる可能性があるため、学習の補助参考としてのみご利用いただき、必ず大学・高専の教科書や公的基準と照合してください。実務設計・施工・試験解答等への利用はできません。',
-                'This site undergoes ongoing verification and improvement. Explanations, formulas, calculation logic, diagrams, and exercise solutions may contain errors or idealized simplifications. Use only as a supplementary study aid and always verify against textbooks and official design standards. Do not use for practical design, construction, or exam submissions.'
+                '解説・数式・図解・演習の解答には誤りやモデルの単純化が残っている場合があります。符号や値は教科書・公的基準で確認のうえ使ってください。実務の設計・施工・試験解答への流用はできません。',
+                'Explanations, formulas, diagrams, and exercise answers may contain errors or idealized simplifications. Check signs and values against textbooks and official standards. Do not use for practical design, construction, or exam submissions.'
               )}
             </p>
             <div className="flex flex-wrap items-center justify-between gap-3">

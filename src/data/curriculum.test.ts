@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import readmeContent from '../../README.md?raw';
+import seoHomeCatalog from './seoHomeCatalog.json';
+import seoHomeCatalogEn from './seoHomeCatalog.en.json';
 import {
   LEARNING_UNITS,
   SUBJECTS,
@@ -178,5 +181,29 @@ describe('curriculum', () => {
       expect(typeof entry.loadModule).toBe('function');
       expect(entry.exerciseIds.length).toBe(entry.exerciseCount);
     }
+  });
+
+  it('keeps README.md counts and seoHomeCatalog timeRequired synchronized with registry', () => {
+    const readme = readmeContent;
+    const totalUnits = LEARNING_UNITS.length;
+    const totalChapters = LEARNING_UNITS.reduce((sum, u) => sum + u.chapterCount, 0);
+    const totalExercises = LEARNING_UNITS.reduce((sum, u) => sum + u.exerciseCount, 0);
+    const totalMinutes = LEARNING_UNITS.reduce((sum, u) => sum + u.estimatedMinutes, 0);
+
+    expect(readme).toContain(`全${SUBJECTS.length}科目・${totalUnits}単元／${totalChapters}章・オリジナル演習${totalExercises}問`);
+    expect(readme).toContain(`全${totalUnits}単元の代表公式集`);
+    expect(readme).toContain(`| **合計** | **${totalUnits}** | **${totalExercises}** | 全${totalChapters}章`);
+
+    for (const subject of SUBJECTS) {
+      const units = getUnitsBySubject(subject.id);
+      const exTotal = units.reduce((sum, u) => sum + u.exerciseCount, 0);
+      const minTotal = units.reduce((sum, u) => sum + u.estimatedMinutes, 0);
+      expect(readme).toContain(`| ${units.length} | ${exTotal} |`);
+      expect(seoHomeCatalog.subjects[subject.id].timeRequired).toBe(`PT${minTotal}M`);
+      expect(seoHomeCatalogEn.subjects[subject.id].timeRequired).toBe(`PT${minTotal}M`);
+    }
+
+    expect(seoHomeCatalog.routes.home.timeRequired).toBe(`PT${totalMinutes}M`);
+    expect(seoHomeCatalogEn.routes.home.timeRequired).toBe(`PT${totalMinutes}M`);
   });
 });
