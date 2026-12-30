@@ -1011,7 +1011,7 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await expect(page.locator('[data-pitfall-tip="beam-sfd-bmd"]')).toBeVisible();
     await page.goto('/en/unit/mohr-circle?tab=notes', { waitUntil: 'load' });
     await waitForPageReady(page, '/en/unit/mohr-circle');
-    await expect(page.locator('[data-pitfall-tip="mohr-circle"]')).toContainText('compression as positive');
+    await expect(page.locator('[data-pitfall-tip="mohr-circle"]')).toContainText('compression-positive');
 
     // 9. Sub-TOC chapter link jumps straight to ?ch=N
     await page.goto('/', { waitUntil: 'load' });
