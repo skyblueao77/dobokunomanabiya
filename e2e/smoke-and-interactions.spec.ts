@@ -635,7 +635,7 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await expect(dialog.getByRole('radio', { name: /使いやすさ改善・単元リクエスト/ })).toBeChecked();
     await dialog.getByLabel(/詳細内容/).fill('コンクリート工学の曲げ強度計算シミュレーターを追加してほしいです。');
     await dialog.getByRole('button', { name: '匿名で送信する' }).click();
-    await expect(dialog.getByText('ご報告ありがとうございました！')).toBeVisible();
+    await expect(dialog.getByText('送っていただきありがとうございます')).toBeVisible();
     await dialog.getByRole('button', { name: '学習画面に戻る' }).click();
     await expect(dialog).toBeHidden();
 
@@ -650,7 +650,7 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await dialog.getByLabel(/該当箇所/).fill('受働土圧係数 Kp');
     await dialog.getByLabel(/詳細内容/).fill('表示されている途中式の符号を確認したいです。');
     await dialog.getByRole('button', { name: '匿名で送信する' }).click();
-    await expect(dialog.getByText('ご報告ありがとうございました！')).toBeVisible();
+    await expect(dialog.getByText('送っていただきありがとうございます')).toBeVisible();
   });
 
   test('English PortalHome search, tabs, and FeedbackDialog submission work', async ({ page }) => {
@@ -667,7 +667,7 @@ test.describe('Core routes & interactive simulators E2E', () => {
       .getByLabel(/Details/)
       .fill('Please consider adding a structural dynamics modal analysis simulator.');
     await dialog.getByRole('button', { name: 'Submit Anonymously' }).click();
-    await expect(dialog.getByText('Thank you for your report!')).toBeVisible();
+    await expect(dialog.getByText('Thanks for the report')).toBeVisible();
     await dialog.getByRole('button', { name: 'Return to Simulator' }).click();
     await expect(dialog).toBeHidden();
   });
