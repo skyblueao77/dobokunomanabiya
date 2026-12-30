@@ -132,7 +132,7 @@ export const FemCh2ExcelFem: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解パート */}
-      <section data-unit-tab-section="notes" className="@container app-surface rounded-xl p-3.5 sm:p-5 space-y-4 shadow-sm">
+      <section data-unit-tab-section="notes" className="@container app-surface rounded-xl p-3.5 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
@@ -192,7 +192,7 @@ export const FemCh2ExcelFem: React.FC<StandardChapterProps> = ({
       </section>
 
       {/* 2. 想像パート（インタラクティブ Excel ワークシート） */}
-      <section className="app-surface rounded-xl p-3.5 sm:p-5 space-y-4 shadow-sm">
+      <section className="app-surface rounded-xl p-3.5 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
           <div>
             <h2 className="text-base sm:text-lg font-bold">

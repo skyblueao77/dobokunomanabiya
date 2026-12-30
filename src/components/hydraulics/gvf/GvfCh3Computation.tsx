@@ -234,11 +234,11 @@ export const GvfCh3Computation: React.FC<StandardChapterProps> = ({
                 )}
                 {/* Y axis */}
                 <line x1={padL} y1={padT} x2={padL} y2={padT + plotH} stroke="currentColor" strokeOpacity="0.4" />
-                <SvgMathText x={padL - 6} y={padT + 8} textAnchor="end" className="text-[10px] font-mono-num fill-[var(--diagram-muted)]" text={`${roundTo(maxZ, 2)}`} />
-                <SvgMathText x={padL - 6} y={padT + plotH} textAnchor="end" className="text-[10px] font-mono-num fill-[var(--diagram-muted)]" text={`${roundTo(minZ, 2)}`} />
+                <SvgMathText x={padL - 6} y={padT + 8} textAnchor="end" className="text-[10px] font-num fill-[var(--diagram-muted)]" text={`${roundTo(maxZ, 2)}`} />
+                <SvgMathText x={padL - 6} y={padT + plotH} textAnchor="end" className="text-[10px] font-num fill-[var(--diagram-muted)]" text={`${roundTo(minZ, 2)}`} />
                 {/* X axis */}
-                <text x={padL} y={svgH - 12} className="text-[11px] font-mono-num fill-[var(--diagram-muted)]">x = 0 m</text>
-                <text x={svgW - padR} y={svgH - 12} textAnchor="end" className="text-[11px] font-mono-num fill-[var(--diagram-muted)]">
+                <text x={padL} y={svgH - 12} className="text-[11px] font-num fill-[var(--diagram-muted)]">x = 0 m</text>
+                <text x={svgW - padR} y={svgH - 12} textAnchor="end" className="text-[11px] font-num fill-[var(--diagram-muted)]">
                   x = {roundTo(res.totalTrackedLength, 1)} m
                 </text>
                 {/* Marching badge */}
@@ -255,7 +255,7 @@ export const GvfCh3Computation: React.FC<StandardChapterProps> = ({
                 <ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
               </summary>
               <div className="overflow-x-auto pt-2 max-h-64 overflow-y-auto">
-                <table className="w-full text-left font-mono-num border-collapse">
+                <table className="w-full text-left font-num border-collapse">
                   <caption className="visually-hidden">{t('直接ステップ法 断面別計算結果', 'Direct-step method station results')}</caption>
                   <thead>
                     <tr className="border-b border-[var(--border-subtle)]">
@@ -285,7 +285,7 @@ export const GvfCh3Computation: React.FC<StandardChapterProps> = ({
           <section className="app-surface rounded-xl p-4 space-y-2.5">
             <h2 className="text-sm font-semibold">{t('直接ステップ法の更新式と基準水深', 'Direct-Step Formula & Reference Depths')}</h2>
             <MathFormula wrap math={`\\Delta x = \\frac{E_2 - E_1}{I_0 - \\bar{I}_e},\\quad \\bar{I}_e = \\frac{I_{e1} + I_{e2}}{2}`} />
-            <p className="text-xs app-text-muted font-mono-num">
+            <p className="text-xs app-text-muted font-num">
               <MathText
                 text={t(
                   `限界水深 $h_c = ${roundTo(res.classification.criticalDepth, 3)}$ m、等流水深 $h_0 = ${res.classification.normalDepth !== null ? `${roundTo(res.classification.normalDepth, 3)}$ m` : '\\text{なし}'}$、追跡距離 $${roundTo(res.totalTrackedLength, 1)}$ m`,

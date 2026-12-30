@@ -352,13 +352,13 @@ export const LongitudinalProfileGraphic: React.FC<LongitudinalProfileGraphicProp
   const staticWaterPath = useMemo(() => buildStaticWaterPath(geom), [geom]);
 
   return (
-    <section className="app-surface rounded-xl shadow-sm overflow-hidden flex flex-col">
+    <section className="app-surface rounded-xl overflow-hidden flex flex-col">
       <div className="app-surface-subtle border-x-0 border-t-0 px-3.5 py-2 flex items-center justify-between gap-2">
         <h2 className="text-xs sm:text-sm font-semibold">
           {t('縦断プロファイル・エネルギー線 (EGL)', 'Longitudinal Profile & EGL')}
         </h2>
         <div className="flex items-center gap-1.5 shrink-0">
-          <span className="text-xs app-text-muted font-mono-num">
+          <span className="text-xs app-text-muted font-num">
             <MathText text={result.canJump ? `$\\Delta E = ${result.energyLoss}$ m` : t('跳水なし', 'No Jump')} />
           </span>
           <button
@@ -461,7 +461,7 @@ export const LongitudinalProfileGraphic: React.FC<LongitudinalProfileGraphicProp
                   paintOrder="stroke"
                   stroke="var(--diagram-halo)"
                   strokeWidth={3.5}
-                  className="text-[11px] font-bold fill-[var(--diagram-red)] font-mono-num"
+                  className="text-[11px] font-bold fill-[var(--diagram-red)] font-num"
                   text={`E_1 = ${result.specificEnergy1} m`}
                 />
                 <SvgMathText
@@ -471,7 +471,7 @@ export const LongitudinalProfileGraphic: React.FC<LongitudinalProfileGraphicProp
                   paintOrder="stroke"
                   stroke="var(--diagram-halo)"
                   strokeWidth={3.5}
-                  className="text-[11px] font-bold fill-[var(--diagram-red)] font-mono-num"
+                  className="text-[11px] font-bold fill-[var(--diagram-red)] font-num"
                   text={`E_2 = ${result.specificEnergy2} m (ΔE = ${result.energyLoss} m)`}
                 />
 
@@ -483,7 +483,7 @@ export const LongitudinalProfileGraphic: React.FC<LongitudinalProfileGraphicProp
                   paintOrder="stroke"
                   stroke="var(--diagram-halo)"
                   strokeWidth={3.5}
-                  className="text-xs font-bold fill-[var(--diagram-blue)] font-mono-num"
+                  className="text-xs font-bold fill-[var(--diagram-blue)] font-num"
                   text={t(
                     `h_1 = ${inputs.depth1} m (射流)`,
                     `h_1 = ${inputs.depth1} m (Super)`
@@ -496,7 +496,7 @@ export const LongitudinalProfileGraphic: React.FC<LongitudinalProfileGraphicProp
                   paintOrder="stroke"
                   stroke="var(--diagram-halo)"
                   strokeWidth={3.5}
-                  className="text-xs font-bold fill-[var(--diagram-teal)] font-mono-num"
+                  className="text-xs font-bold fill-[var(--diagram-teal)] font-num"
                   text={t(
                     `h_2 = ${result.sequentDepth} m (常流)`,
                     `h_2 = ${result.sequentDepth} m (Sub)`
@@ -521,7 +521,7 @@ export const LongitudinalProfileGraphic: React.FC<LongitudinalProfileGraphicProp
                   paintOrder="stroke"
                   stroke="var(--diagram-halo)"
                   strokeWidth={3.5}
-                  className="text-xs font-bold fill-[var(--diagram-red)] font-mono-num"
+                  className="text-xs font-bold fill-[var(--diagram-red)] font-num"
                   text={`EGL: E_1 = ${result.specificEnergy1} m`}
                 />
                 <SvgMathText
@@ -549,7 +549,7 @@ export const LongitudinalProfileGraphic: React.FC<LongitudinalProfileGraphicProp
             </span>
             <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
           </summary>
-          <div className="mt-2 font-mono-num space-y-1">
+          <div className="mt-2 font-num space-y-1">
             <div>
               <MathText
                 text={`$q = ${result.unitDischarge}$ m²/s, $h_c = ${result.criticalDepth}$ m, $E_{\\min} = ${result.minSpecificEnergy}$ m`}

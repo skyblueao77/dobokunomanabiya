@@ -156,7 +156,7 @@ export const FluidCh3HagenPoiseuille: React.FC<StandardChapterProps> = ({
             onChange={(v) => setInputs((p) => ({ ...p, kinematicViscosity: v * 1e-6 }))}
           />
 
-          <div className="app-surface-subtle rounded-lg p-3 text-xs space-y-1 font-mono-num">
+          <div className="app-surface-subtle rounded-lg p-3 text-xs space-y-1 font-num">
             <div className="flex justify-between">
               <span className="app-text-muted"><MathText text={t('最大流速 $u_{\\max}$:', 'Max vel. $u_{\\max}$:')} /></span>
               <span className="font-bold">{roundTo(res.maxVelocity, 3)} m/s</span>
@@ -201,7 +201,7 @@ export const FluidCh3HagenPoiseuille: React.FC<StandardChapterProps> = ({
               <h2 className="text-sm font-semibold">
                 {t('ハーゲン・ポアズイユ放物線速度分布 u(r)', 'Hagen–Poiseuille Parabolic Velocity Profile u(r)')}
               </h2>
-              <span className="text-xs font-mono-num font-bold">
+              <span className="text-xs font-num font-bold">
                 Re = {Math.round(res.reynoldsNumber)} ({res.isLaminarValid ? t('層流', 'Laminar') : t('遷移/乱流', 'Non-laminar')})
               </span>
             </div>
@@ -249,7 +249,7 @@ export const FluidCh3HagenPoiseuille: React.FC<StandardChapterProps> = ({
                   x={avgLineX}
                   y={cy - pipeHalfH - 16}
                   textAnchor="middle"
-                  className="text-[11px] font-mono-num font-bold fill-[var(--diagram-amber)]"
+                  className="text-[11px] font-num font-bold fill-[var(--diagram-amber)]"
                   text={`v_{avg} = ${roundTo(res.meanVelocity, 3)} m/s`}
                 />
                 <SvgMathText
@@ -259,7 +259,7 @@ export const FluidCh3HagenPoiseuille: React.FC<StandardChapterProps> = ({
                   paintOrder="stroke"
                   stroke="var(--diagram-halo)"
                   strokeWidth={3.5}
-                  className="text-[11px] font-mono-num font-bold fill-[var(--diagram-blue)]"
+                  className="text-[11px] font-num font-bold fill-[var(--diagram-blue)]"
                   text={`u_{max} = ${roundTo(res.maxVelocity, 3)}`}
                 />
                 <text x="64" y={cy - 6} textAnchor="middle" className="text-[11px] fill-[var(--diagram-muted)]">
@@ -278,7 +278,7 @@ export const FluidCh3HagenPoiseuille: React.FC<StandardChapterProps> = ({
                 </span>
                 <ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
               </summary>
-              <dl className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 pb-1 font-mono-num">
+              <dl className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 pb-1 font-num">
                 <div><dt className="app-text-muted"><MathText text={t('損失水頭 $h_f$', 'Head loss $h_f$')} /></dt><dd className="font-bold">{roundTo(res.headLoss, 4)} m</dd></div>
                 <div><dt className="app-text-muted"><MathText text={t('DW検算 $h_f$', 'DW check $h_f$')} /></dt><dd className="font-bold">{roundTo(res.darcyCheckHeadLoss, 4)} m</dd></div>
                 <div><dt className="app-text-muted"><MathText text={t('圧力勾配 $\\Delta p/L$', 'Pressure grad. $\\Delta p/L$')} /></dt><dd className="font-bold">{roundTo(res.pressureGradient, 2)} Pa/m</dd></div>

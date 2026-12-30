@@ -114,7 +114,7 @@ export const CompoundCh1Uniform: React.FC<StandardChapterProps> = ({
           <div className="app-surface rounded-xl overflow-hidden">
             <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-sm font-semibold">{t('複断面横断面図（領域分割・境界面破線）', 'Compound Cross Section (Divided Zones)')}</h2>
-              <span className="text-xs font-mono-num font-bold">
+              <span className="text-xs font-num font-bold">
                 Q = {roundTo(res.totalDischarge, 2)} m³/s (<MathText text={`$\\alpha = ${roundTo(res.alpha, 2)}$`} />)
               </span>
             </div>
@@ -157,7 +157,7 @@ export const CompoundCh1Uniform: React.FC<StandardChapterProps> = ({
                   x={(xL2 + xR1) / 2}
                   y={bedY + 20}
                   textAnchor="middle"
-                  className="text-xs font-mono-num font-bold fill-[var(--diagram-blue)]"
+                  className="text-xs font-num font-bold fill-[var(--diagram-blue)]"
                   text={`Main: ${roundTo(res.main.sharePercent, 0)}%`}
                 />
                 {res.isOverbank && inputs.floodWidthLeft > 0 && (
@@ -166,14 +166,14 @@ export const CompoundCh1Uniform: React.FC<StandardChapterProps> = ({
                       x={(xL1 + xL2) / 2}
                       y={bankTopY + 18}
                       textAnchor="middle"
-                      className="text-[11px] font-mono-num font-semibold fill-[var(--diagram-teal)]"
+                      className="text-[11px] font-num font-semibold fill-[var(--diagram-teal)]"
                       text={`L: ${roundTo(res.left.sharePercent, 0)}%`}
                     />
                     <SvgMathText
                       x={(xR1 + xR2) / 2}
                       y={bankTopY + 18}
                       textAnchor="middle"
-                      className="text-[11px] font-mono-num font-semibold fill-[var(--diagram-teal)]"
+                      className="text-[11px] font-num font-semibold fill-[var(--diagram-teal)]"
                       text={`R: ${roundTo(res.right.sharePercent, 0)}%`}
                     />
                   </>
@@ -185,7 +185,7 @@ export const CompoundCh1Uniform: React.FC<StandardChapterProps> = ({
                   paintOrder="stroke"
                   stroke="var(--diagram-halo)"
                   strokeWidth={3.5}
-                  className="text-xs font-mono-num font-bold fill-current"
+                  className="text-xs font-num font-bold fill-current"
                   text={`h = ${inputs.depth} m${res.isOverbank ? ` (h_f = ${roundTo(res.floodDepth, 2)} m)` : ''}`}
                 />
               </svg>
@@ -196,7 +196,7 @@ export const CompoundCh1Uniform: React.FC<StandardChapterProps> = ({
                 <ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
               </summary>
               <div className="overflow-x-auto pt-2">
-                <table className="w-full text-left font-mono-num border-collapse">
+                <table className="w-full text-left font-num border-collapse">
                   <caption className="visually-hidden">{t('複断面領域別計算結果', 'Compound section sub-area results')}</caption>
                   <thead>
                     <tr className="border-b border-[var(--border-subtle)]">

@@ -97,7 +97,7 @@ export const UnitHeaderShell: React.FC<UnitHeaderShellProps> = ({
             {subjectName}
           </span>
           {exerciseSummary && (
-            <span className="hidden md:inline-flex app-surface-subtle rounded-sm px-2 py-0.5 text-[11px] font-semibold font-mono-num shrink-0">
+            <span className="hidden md:inline-flex app-surface-subtle rounded-sm px-2 py-0.5 text-[11px] font-semibold font-num shrink-0">
               {exerciseSummary}
             </span>
           )}

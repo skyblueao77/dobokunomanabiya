@@ -12,13 +12,13 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({ onNavigate }) => {
   const { locale, t } = useI18n();
 
   return (
-    <section className="app-surface rounded-2xl p-6 sm:p-10 max-w-2xl mx-auto my-6 space-y-6 shadow-sm">
+    <section className="app-surface rounded-2xl p-6 sm:p-10 max-w-2xl mx-auto my-6 space-y-6">
       <div className="flex items-start gap-3">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/35">
           <FileQuestion className="h-6 w-6" aria-hidden="true" />
         </span>
         <div className="space-y-1.5">
-          <p className="text-xs font-mono-num font-bold app-text-muted">404 Not Found</p>
+          <p className="text-xs font-num font-bold app-text-muted">404 Not Found</p>
           <h1 id="main-content" tabIndex={-1} className="portal-h1 font-bold">
             {t('お探しのページが見つかりませんでした', 'Page Not Found')}
           </h1>

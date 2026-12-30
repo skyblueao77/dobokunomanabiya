@@ -98,7 +98,7 @@ export const EnergyCh2ElasticVirtualWork: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解パート */}
-      <section data-unit-tab-section="notes" className="@container app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section data-unit-tab-section="notes" className="@container app-surface rounded-xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
@@ -168,7 +168,7 @@ export const EnergyCh2ElasticVirtualWork: React.FC<StandardChapterProps> = ({
       </section>
 
       {/* 2. 想像パート */}
-      <section className="app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section className="app-surface rounded-xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
           <div>
             <h2 className="text-base sm:text-lg font-bold">
@@ -433,13 +433,13 @@ export const EnergyCh2ElasticVirtualWork: React.FC<StandardChapterProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div className="app-surface-subtle rounded-lg p-3 min-w-0">
                 <div className="app-text-muted">{t('解析解（積分合計）', 'Analytical Value')}</div>
-                <div className="text-base font-bold font-mono-num text-blue-700 dark:text-blue-400 mt-0.5">
+                <div className="text-base font-bold font-num text-blue-700 dark:text-blue-400 mt-0.5">
                   <MathFormula math={`${resultSymbol} = ${round2(res.displacementMilli)}\\text{ ${resultUnit}}`} />
                 </div>
               </div>
               <div className="app-surface-subtle rounded-lg p-3 min-w-0">
                 <div className="app-text-muted">{t('集中荷重 P の寄与', 'Point Load Term')}</div>
-                <div className="text-base font-bold font-mono-num mt-0.5">
+                <div className="text-base font-bold font-num mt-0.5">
                   <MathFormula math={`${round2(res.pointLoadContributionMilli)}\\text{ ${resultUnit}}`} />
                 </div>
               </div>
@@ -447,7 +447,7 @@ export const EnergyCh2ElasticVirtualWork: React.FC<StandardChapterProps> = ({
                 <div className="app-text-muted">
                   {isTruss ? t('実軸力 N (圧縮負)', 'Real Axial Force N') : t('Simpson 数値積分検証', 'Simpson Numerical Check')}
                 </div>
-                <div className="text-base font-bold font-mono-num text-emerald-700 dark:text-emerald-400 mt-0.5">
+                <div className="text-base font-bold font-num text-emerald-700 dark:text-emerald-400 mt-0.5">
                   {isTruss ? (
                     <MathFormula math={`N = ${round2(res.trussRealForce)}\\text{ kN}`} />
                   ) : (

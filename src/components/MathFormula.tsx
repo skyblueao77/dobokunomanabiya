@@ -12,7 +12,7 @@ interface MathFormulaProps {
 }
 
 const BLOCK_FORMULA_CLASSES =
-  'math-scroll-region block my-2 py-[3px] min-h-[1.75rem] max-w-full overflow-x-auto overflow-y-hidden rounded-sm text-[clamp(0.8rem,0.75rem+0.25vw,0.95rem)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-color)]';
+  'math-scroll-region block my-2 py-[3px] min-h-[1.75rem] max-w-full overflow-x-auto overflow-y-hidden rounded-sm text-[clamp(0.9rem,0.86rem+0.15vw,1rem)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-color)]';
 
 export const MathFormula: React.FC<MathFormulaProps> = ({
   math,

@@ -171,7 +171,7 @@ export const PipeCh2DarcyMoody: React.FC<StandardChapterProps> = ({
             onChange={(v) => setInputs((p) => ({ ...p, kinematicViscosity: v * 1e-6 }))}
           />
 
-          <div className="app-surface-subtle rounded-lg p-3 text-xs space-y-1 font-mono-num">
+          <div className="app-surface-subtle rounded-lg p-3 text-xs space-y-1 font-num">
             <div className="flex justify-between">
               <span className="app-text-muted">{t('流況:', 'Regime:')}</span>
               <span className="font-bold">{regimeLabel}</span>
@@ -214,7 +214,7 @@ export const PipeCh2DarcyMoody: React.FC<StandardChapterProps> = ({
                 <h2 className="text-xs sm:text-sm font-semibold">
                   {t('ムーディ線図と動作点', 'Moody Diagram & Operating Point')}
                 </h2>
-                <span className="text-xs font-mono-num app-text-muted">
+                <span className="text-xs font-num app-text-muted">
                   <MathText text={res.frictionFactor !== null ? `$f = ${roundTo(res.frictionFactor, 4)}$` : '—'} />
                 </span>
               </div>
@@ -248,7 +248,7 @@ export const PipeCh2DarcyMoody: React.FC<StandardChapterProps> = ({
                         x={toMx(rv)}
                         y={mH - padB + 14}
                         textAnchor="middle"
-                        className="text-[10px] font-mono-num fill-[var(--diagram-muted)]"
+                        className="text-[10px] font-num fill-[var(--diagram-muted)]"
                         text={`10^{${Math.round(Math.log10(rv))}}`}
                       />
                     </g>
@@ -256,7 +256,7 @@ export const PipeCh2DarcyMoody: React.FC<StandardChapterProps> = ({
                   {[0.02, 0.04, 0.06, 0.08, 0.1].map((fv) => (
                     <g key={fv}>
                       <line x1={padL} y1={toMy(fv)} x2={mW - padR} y2={toMy(fv)} stroke="currentColor" strokeOpacity="0.1" />
-                      <text x={padL - 5} y={toMy(fv) + 3} textAnchor="end" className="text-[10px] font-mono-num fill-[var(--diagram-muted)]">
+                      <text x={padL - 5} y={toMy(fv) + 3} textAnchor="end" className="text-[10px] font-num fill-[var(--diagram-muted)]">
                         {fv.toFixed(2)}
                       </text>
                     </g>
@@ -306,7 +306,7 @@ export const PipeCh2DarcyMoody: React.FC<StandardChapterProps> = ({
                 <h2 className="text-xs sm:text-sm font-semibold">
                   {t('管路縦断 EGL / HGL', 'Longitudinal EGL & HGL')}
                 </h2>
-                <span className="text-xs font-mono-num app-text-muted">
+                <span className="text-xs font-num app-text-muted">
                   <MathText text={`$\\Delta p = ${roundTo(res.pressureDropKpa, 1)}$ kPa`} />
                 </span>
               </div>
@@ -332,7 +332,7 @@ export const PipeCh2DarcyMoody: React.FC<StandardChapterProps> = ({
                     paintOrder="stroke"
                     stroke="var(--diagram-halo)"
                     strokeWidth={3.5}
-                    className="text-[11px] font-mono-num font-bold fill-[var(--diagram-red)]"
+                    className="text-[11px] font-num font-bold fill-[var(--diagram-red)]"
                     text={`EGL_1 = ${roundTo(res.egl1, 1)} m`}
                   />
                   <SvgMathText
@@ -342,7 +342,7 @@ export const PipeCh2DarcyMoody: React.FC<StandardChapterProps> = ({
                     paintOrder="stroke"
                     stroke="var(--diagram-halo)"
                     strokeWidth={3.5}
-                    className="text-[11px] font-mono-num font-bold fill-[var(--diagram-red)]"
+                    className="text-[11px] font-num font-bold fill-[var(--diagram-red)]"
                     text={`EGL_2 = ${roundTo(res.egl2, 1)} m`}
                   />
                   <SvgMathText
@@ -351,10 +351,10 @@ export const PipeCh2DarcyMoody: React.FC<StandardChapterProps> = ({
                     paintOrder="stroke"
                     stroke="var(--diagram-halo)"
                     strokeWidth={3.5}
-                    className="text-[11px] font-mono-num font-bold fill-[var(--diagram-blue)]"
+                    className="text-[11px] font-num font-bold fill-[var(--diagram-blue)]"
                     text={`HGL_1 = ${roundTo(res.hgl1, 1)} m`}
                   />
-                  <text x={hW / 2} y={pipeY + 34} textAnchor="middle" className="text-[11px] font-mono-num font-semibold fill-current">
+                  <text x={hW / 2} y={pipeY + 34} textAnchor="middle" className="text-[11px] font-num font-semibold fill-current">
                     L = {inputs.length} m, D = {inputs.diameter} m
                   </text>
                 </svg>
@@ -390,7 +390,7 @@ export const PipeCh2DarcyMoody: React.FC<StandardChapterProps> = ({
                 <span>{t('数値一覧', 'Numerical summary')}</span>
                 <ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
               </summary>
-              <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 font-mono-num">
+              <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 font-num">
                 <div><dt className="app-text-muted"><MathText text="$f$ (Swamee–Jain)" /></dt><dd className="font-bold">{res.swameeJainApprox !== null ? roundTo(res.swameeJainApprox, 4) : '—'}</dd></div>
                 <div><dt className="app-text-muted">{t('反復回数', 'Iterations')}</dt><dd className="font-bold">{res.iterations}</dd></div>
                 <div><dt className="app-text-muted"><MathText text={t('圧力損失 $\\Delta p$', 'Pressure drop $\\Delta p$')} /></dt><dd className="font-bold">{roundTo(res.pressureDropKpa, 2)} kPa</dd></div>

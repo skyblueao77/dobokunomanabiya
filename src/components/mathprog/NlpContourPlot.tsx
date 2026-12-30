@@ -331,7 +331,7 @@ export const NlpContourPlot: React.FC<NlpContourPlotProps> = ({
                     strokeWidth={3}
                     strokeLinejoin="round"
                     style={{ paintOrder: 'stroke' }}
-                    className="text-xs font-bold fill-current font-mono-num"
+                    className="text-xs font-bold fill-current font-num"
                   />
                 )}
               </g>
@@ -383,7 +383,7 @@ export const NlpContourPlot: React.FC<NlpContourPlotProps> = ({
                   strokeWidth={3}
                   strokeLinejoin="round"
                   style={{ paintOrder: 'stroke' }}
-                  className="text-xs font-bold fill-[var(--diagram-emerald)] font-mono-num"
+                  className="text-xs font-bold fill-[var(--diagram-emerald)] font-num"
                 />
               </g>
             );
@@ -440,7 +440,7 @@ export const NlpContourPlot: React.FC<NlpContourPlotProps> = ({
         {xTicks.map((tick) => (
           <g key={`xt-${tick}`}>
             <line x1={toPxX(tick)} y1={padT + plotH} x2={toPxX(tick)} y2={padT + plotH + 4} stroke="currentColor" strokeOpacity="0.6" />
-            <text x={toPxX(tick)} y={padT + plotH + 16} textAnchor="middle" className="text-xs fill-[var(--text-muted)] font-mono-num">
+            <text x={toPxX(tick)} y={padT + plotH + 16} textAnchor="middle" className="text-xs fill-[var(--text-muted)] font-num">
               {tick}
             </text>
           </g>
@@ -449,7 +449,7 @@ export const NlpContourPlot: React.FC<NlpContourPlotProps> = ({
         {yTicks.map((tick) => (
           <g key={`yt-${tick}`}>
             <line x1={padL - 4} y1={toPxY(tick)} x2={padL} y2={toPxY(tick)} stroke="currentColor" strokeOpacity="0.6" />
-            <text x={padL - 7} y={toPxY(tick) + 3} textAnchor="end" className="text-xs fill-[var(--text-muted)] font-mono-num">
+            <text x={padL - 7} y={toPxY(tick) + 3} textAnchor="end" className="text-xs fill-[var(--text-muted)] font-num">
               {tick}
             </text>
           </g>
@@ -471,7 +471,7 @@ export const NlpContourPlot: React.FC<NlpContourPlotProps> = ({
         />
       </svg>
 
-      <div className="flex flex-wrap items-center justify-center gap-3 text-xs app-text-muted pt-1 font-mono-num">
+      <div className="flex flex-wrap items-center justify-center gap-3 text-xs app-text-muted pt-1 font-num">
         <span>
           {t('谷底目安', 'Valley floor approx.')} <MathFormula math={`f_{\\min} \\approx ${round2(minF)}`} />
         </span>

@@ -227,7 +227,7 @@ export const LpCh1Graphical: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解パート */}
-      <section data-unit-tab-section="notes" className="app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section data-unit-tab-section="notes" className="app-surface rounded-xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
@@ -307,7 +307,7 @@ export const LpCh1Graphical: React.FC<StandardChapterProps> = ({
 
       {/* 2. 想像パート */}
       <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
+        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
             {t('2変数 LP インタラクティブ図解', 'Interactive 2-Variable LP Grapher')}
           </h2>
@@ -416,12 +416,12 @@ export const LpCh1Graphical: React.FC<StandardChapterProps> = ({
         </aside>
 
         <div className="lg:col-span-7 space-y-4">
-          <div className="app-surface rounded-xl overflow-hidden shadow-sm">
+          <div className="app-surface rounded-xl overflow-hidden">
             <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm font-semibold">
                 {t('実行可能領域と目的関数等高線（図解法ビュー）', 'Feasible Region & Objective Contours')}
               </span>
-              <span className="text-xs font-mono-num">
+              <span className="text-xs font-num">
                 {!lpRes.feasible ? (
                   <span className="text-red-700 dark:text-red-300 font-bold">
                     {t('実行可能領域なし', 'Infeasible')}
@@ -472,7 +472,7 @@ export const LpCh1Graphical: React.FC<StandardChapterProps> = ({
                       x={toX(tick)}
                       y={padT + plotH + 16}
                       textAnchor="middle"
-                      className="text-xs fill-[var(--text-muted)] font-mono-num"
+                      className="text-xs fill-[var(--text-muted)] font-num"
                     >
                       {tick}
                     </text>
@@ -480,7 +480,7 @@ export const LpCh1Graphical: React.FC<StandardChapterProps> = ({
                       x={padL - 8}
                       y={toY(tick) + 4}
                       textAnchor="end"
-                      className="text-xs fill-[var(--text-muted)] font-mono-num"
+                      className="text-xs fill-[var(--text-muted)] font-num"
                     >
                       {tick}
                     </text>
@@ -578,7 +578,7 @@ export const LpCh1Graphical: React.FC<StandardChapterProps> = ({
                           x={px > padL + plotW - 95 ? px - 10 : px + 10}
                           y={py < padT + 22 ? py + 18 : py - 10}
                           textAnchor={px > padL + plotW - 95 ? 'end' : 'start'}
-                          className="text-xs font-bold fill-[var(--diagram-emerald)] font-mono-num"
+                          className="text-xs font-bold fill-[var(--diagram-emerald)] font-num"
                         >
                           {t(
                             `最適 (${formatRational(v.x1)}, ${formatRational(v.x2)})`,
@@ -614,7 +614,7 @@ export const LpCh1Graphical: React.FC<StandardChapterProps> = ({
           </div>
 
           {/* 端点評価一覧表 */}
-          <div className="app-surface rounded-xl p-4 shadow-sm space-y-2.5">
+          <div className="app-surface rounded-xl p-4 space-y-2.5">
             <h3 className="text-xs font-bold app-text-muted">
               {t('実行可能領域の端点（頂点）一覧と目的関数値', 'Feasible Corner Points & Objective Values')}
             </h3>
@@ -632,7 +632,7 @@ export const LpCh1Graphical: React.FC<StandardChapterProps> = ({
                 aria-label={t('実行可能領域の端点一覧', 'Feasible corner points table')}
                 className="overflow-x-auto overscroll-x-contain"
               >
-                <table className="w-full border-collapse text-xs font-mono-num">
+                <table className="w-full border-collapse text-xs font-num">
                   <thead>
                     <tr className="app-surface-subtle border-b border-[var(--border-subtle)]">
                       <th scope="col" className="px-3 py-1.5 text-left">

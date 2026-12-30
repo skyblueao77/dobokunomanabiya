@@ -187,7 +187,7 @@ export const FluidCh2ParallelPlates: React.FC<StandardChapterProps> = ({
             onChange={(v) => setInputs((p) => ({ ...p, kinematicViscosity: v * 1e-6 }))}
           />
 
-          <div className="app-surface-subtle rounded-lg p-3 text-xs space-y-1 font-mono-num">
+          <div className="app-surface-subtle rounded-lg p-3 text-xs space-y-1 font-num">
             <div className="flex justify-between">
               <span className="app-text-muted">{t('流れのモード:', 'Flow Mode:')}</span>
               <span className="font-bold">{modeLabel}</span>
@@ -226,7 +226,7 @@ export const FluidCh2ParallelPlates: React.FC<StandardChapterProps> = ({
                 <h2 className="text-xs sm:text-sm font-semibold">
                   {t('速度分布 u(y)', 'Velocity Profile u(y)')}
                 </h2>
-                <span className="text-xs font-mono-num app-text-muted">
+                <span className="text-xs font-num app-text-muted">
                   <MathText text={`$u_{\\max} = ${roundTo(res.uMax, 3)}$ m/s`} />
                 </span>
               </div>
@@ -280,7 +280,7 @@ export const FluidCh2ParallelPlates: React.FC<StandardChapterProps> = ({
                 <h2 className="text-xs sm:text-sm font-semibold">
                   {t('せん断応力分布 τ(y)', 'Shear Stress τ(y)')}
                 </h2>
-                <span className="text-xs font-mono-num app-text-muted">
+                <span className="text-xs font-num app-text-muted">
                   <MathText text={`$\\tau_0 = ${roundTo(res.tauBottom, 2)}$ Pa`} />
                 </span>
               </div>
@@ -311,10 +311,10 @@ export const FluidCh2ParallelPlates: React.FC<StandardChapterProps> = ({
                       fill="var(--diagram-amber)"
                     />
                   )}
-                  <text x={tZeroX} y={16} textAnchor="middle" className="text-[11px] font-mono-num font-semibold fill-[var(--diagram-teal)]">
+                  <text x={tZeroX} y={16} textAnchor="middle" className="text-[11px] font-num font-semibold fill-[var(--diagram-teal)]">
                     τ(h) = {roundTo(res.tauTop, 2)} Pa
                   </text>
-                  <text x={tZeroX} y={svgH - 12} textAnchor="middle" className="text-[11px] font-mono-num font-semibold fill-[var(--diagram-teal)]">
+                  <text x={tZeroX} y={svgH - 12} textAnchor="middle" className="text-[11px] font-num font-semibold fill-[var(--diagram-teal)]">
                     τ(0) = {roundTo(res.tauBottom, 2)} Pa
                   </text>
                 </svg>
@@ -357,7 +357,7 @@ export const FluidCh2ParallelPlates: React.FC<StandardChapterProps> = ({
                 </span>
                 <ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
               </summary>
-              <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 font-mono-num">
+              <dl className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 font-num">
                 <div><dt className="app-text-muted"><MathText text="$u_{\max}$" /></dt><dd className="font-bold">{roundTo(res.uMax, 3)} m/s</dd></div>
                 <div><dt className="app-text-muted"><MathText text="$u_{\min}$" /></dt><dd className="font-bold">{roundTo(res.uMin, 3)} m/s</dd></div>
                 <div><dt className="app-text-muted"><MathText text="$y_{\tau=0}$" /></dt><dd className="font-bold">{res.yZeroShear !== null ? `${roundTo(res.yZeroShear * 1000, 2)} mm` : '—'}</dd></div>

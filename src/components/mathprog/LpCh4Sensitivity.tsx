@@ -155,7 +155,7 @@ export const LpCh4Sensitivity: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解パート */}
-      <section data-unit-tab-section="notes" className="app-surface rounded-xl p-3.5 sm:p-5 space-y-4 shadow-sm">
+      <section data-unit-tab-section="notes" className="app-surface rounded-xl p-3.5 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t('条件変化に対する最適解の追跡（感度分析）', 'Tracking Optimal Solutions under Perturbations (Sensitivity Analysis)')}
@@ -227,7 +227,7 @@ export const LpCh4Sensitivity: React.FC<StandardChapterProps> = ({
 
       {/* 2. 想像パート */}
       <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-3.5 sm:p-4 space-y-4 shadow-sm">
+        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-3.5 sm:p-4 space-y-4">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
             {t('パラメータ摂動シミュレーター', 'Parameter Perturbation Simulator')}
           </h2>
@@ -348,7 +348,7 @@ export const LpCh4Sensitivity: React.FC<StandardChapterProps> = ({
           )}
 
           {/* 許容範囲サマリー */}
-          <div className="app-surface-subtle rounded-lg p-3.5 space-y-2 text-xs font-mono-num">
+          <div className="app-surface-subtle rounded-lg p-3.5 space-y-2 text-xs font-num">
             <div className="flex items-center justify-between gap-2">
               <span className="font-bold">
                 {t('最適基底が維持される許容範囲：', 'Allowable range keeping basis:')}
@@ -388,7 +388,7 @@ export const LpCh4Sensitivity: React.FC<StandardChapterProps> = ({
 
         <div className="lg:col-span-7 space-y-4">
           {/* 線形予測 vs 真の最適値チャート */}
-          <div className="app-surface rounded-xl overflow-hidden shadow-sm">
+          <div className="app-surface rounded-xl overflow-hidden">
             <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm font-semibold">
                 {t(
@@ -448,13 +448,13 @@ export const LpCh4Sensitivity: React.FC<StandardChapterProps> = ({
                   x={padL + pW}
                   y={padT + pH + 22}
                   textAnchor="end"
-                  className="text-xs fill-[var(--text-muted)] font-mono-num"
+                  className="text-xs fill-[var(--text-muted)] font-num"
                   text={`${mode === 'rhs' ? `Δb_${conIdx + 1}` : `Δc_${varIdx + 1}`} = ${activeDelta}`}
                 />
                 <SvgMathText
                   x={toCx(0) + 4}
                   y={padT + 12}
-                  className="text-xs fill-[var(--text-muted)] font-mono-num"
+                  className="text-xs fill-[var(--text-muted)] font-num"
                   text="Δ=0 (z^*=78)"
                 />
               </svg>
@@ -477,7 +477,7 @@ export const LpCh4Sensitivity: React.FC<StandardChapterProps> = ({
           </div>
 
           {/* 更新後タブロー */}
-          <div className="app-surface rounded-xl p-3.5 sm:p-4 shadow-sm space-y-2.5">
+          <div className="app-surface rounded-xl p-3.5 sm:p-4 space-y-2.5">
             <h3 className="text-xs font-bold app-text-muted">
               {t(
                 '摂動適用後のタブロー（負になった基底値・被約費用は赤で警告表示）',

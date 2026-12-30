@@ -208,7 +208,7 @@ export const ConsolidationIsochroneSvg: React.FC<ConsolidationIsochroneSvgProps>
                 x={tx}
                 y={plotT - sandH - 8}
                 textAnchor="middle"
-                className="text-[10px] font-mono-num fill-[var(--text-muted)]"
+                className="text-[10px] font-num fill-[var(--text-muted)]"
               >
                 {tick.toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1')}
               </text>
@@ -217,7 +217,7 @@ export const ConsolidationIsochroneSvg: React.FC<ConsolidationIsochroneSvgProps>
                   x={tx}
                   y={plotT - sandH - 20}
                   textAnchor="middle"
-                  className="text-[9px] font-mono-num fill-[var(--diagram-blue)]"
+                  className="text-[9px] font-num fill-[var(--diagram-blue)]"
                 >
                   {`${Math.round(tick * u0)} kPa`}
                 </text>
@@ -324,7 +324,7 @@ export const ConsolidationIsochroneSvg: React.FC<ConsolidationIsochroneSvgProps>
                   paintOrder="stroke"
                   stroke="var(--diagram-halo)"
                   strokeWidth="2.8"
-                  className="text-[8.5px] font-mono-num fill-[var(--text-muted)]"
+                  className="text-[8.5px] font-num fill-[var(--text-muted)]"
                 >
                   {rc.refTv}
                 </text>
@@ -459,7 +459,7 @@ export const ConsolidationIsochroneSvg: React.FC<ConsolidationIsochroneSvgProps>
                 x={padL - 8}
                 y={y + 3.5}
                 textAnchor="end"
-                className="text-[10px] font-mono-num fill-[var(--text-muted)]"
+                className="text-[10px] font-num fill-[var(--text-muted)]"
               >
                 {zVal.toFixed(1).replace(/\.0$/, '')}
               </text>
@@ -509,14 +509,14 @@ export const ConsolidationIsochroneSvg: React.FC<ConsolidationIsochroneSvgProps>
           x={hdArrowX + 10}
           y={(hdArrowTop + hdArrowBottom) / 2 - 4}
           textAnchor="start"
-          className="text-[10px] font-bold font-mono-num fill-[var(--diagram-indigo)]"
+          className="text-[10px] font-bold font-num fill-[var(--diagram-indigo)]"
           text={isDouble ? 'H_d = H/2' : 'H_d = H'}
         />
         <text
           x={hdArrowX + 10}
           y={(hdArrowTop + hdArrowBottom) / 2 + 10}
           textAnchor="start"
-          className="text-[10px] font-mono-num fill-[var(--diagram-indigo)]"
+          className="text-[10px] font-num fill-[var(--diagram-indigo)]"
         >
           {`${hdM.toFixed(1)} m`}
         </text>
@@ -563,7 +563,7 @@ export const ConsolidationIsochroneSvg: React.FC<ConsolidationIsochroneSvgProps>
             className="inline-block w-4 h-0.5 bg-[var(--diagram-blue)]"
             aria-hidden="true"
           />
-          <span className="font-mono-num">
+          <span className="font-num">
             {t('現在 ', 'Current ')}
             <em>T</em><sub>v</sub> = {tv.toFixed(3)}
           </span>

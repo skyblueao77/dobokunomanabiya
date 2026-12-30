@@ -121,7 +121,7 @@ export const LpCh5TransportAssign: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解パート */}
-      <section data-unit-tab-section="notes" className="app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section data-unit-tab-section="notes" className="app-surface rounded-xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
@@ -224,7 +224,7 @@ export const LpCh5TransportAssign: React.FC<StandardChapterProps> = ({
       </section>
 
       {/* 2A. 生コンクリート輸送計画シミュレーター */}
-      <section className="app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section className="app-surface rounded-xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <div>
             <h2 className="text-sm sm:text-base font-bold">
@@ -283,7 +283,7 @@ export const LpCh5TransportAssign: React.FC<StandardChapterProps> = ({
                 step={1}
                 onChange={setExpandC}
               />
-              <div className="text-xs space-y-1 font-mono-num">
+              <div className="text-xs space-y-1 font-num">
                 <div>
                   {t(
                     `シャドー・プライス線形予測（${formatRational(trRes.supplyShadowPrices[2])}×${expandC}）：`,
@@ -321,7 +321,7 @@ export const LpCh5TransportAssign: React.FC<StandardChapterProps> = ({
             <div className="app-surface-subtle rounded-xl p-3 flex flex-col items-center">
               <div className="w-full flex flex-wrap items-center justify-between gap-2 px-1 pb-2 text-xs">
                 <span className="font-bold">{t('最適輸送フロー図', 'Optimal Transport Flow')}</span>
-                <span className="font-mono-num font-bold text-emerald-700 dark:text-emerald-300">
+                <span className="font-num font-bold text-emerald-700 dark:text-emerald-300">
                   {trRes.feasible
                     ? t(
                         `最小総輸送費用: ${formatRational(trRes.totalCost)} 万円`,
@@ -379,7 +379,7 @@ export const LpCh5TransportAssign: React.FC<StandardChapterProps> = ({
                             x={mx}
                             y={my + 4}
                             textAnchor="middle"
-                            className="text-xs font-bold fill-current font-mono-num"
+                            className="text-xs font-bold fill-current font-num"
                           >
                             {round2(flow)}
                           </text>
@@ -408,7 +408,7 @@ export const LpCh5TransportAssign: React.FC<StandardChapterProps> = ({
                       x={70}
                       y={55 + i * 68}
                       textAnchor="middle"
-                      className="text-xs fill-[var(--diagram-teal)] font-mono-num font-semibold"
+                      className="text-xs fill-[var(--diagram-teal)] font-num font-semibold"
                     >
                       {t(
                         `SP: ${formatRational(trRes.supplyShadowPrices[i])} 万円`,
@@ -438,7 +438,7 @@ export const LpCh5TransportAssign: React.FC<StandardChapterProps> = ({
                       x={390}
                       y={55 + j * 68}
                       textAnchor="middle"
-                      className="text-xs fill-[var(--text-muted)] font-mono-num"
+                      className="text-xs fill-[var(--text-muted)] font-num"
                     >
                       {t(`需要 ${DEMAND[j]} 台`, `Demand: ${DEMAND[j]}`)}
                     </text>
@@ -457,7 +457,7 @@ export const LpCh5TransportAssign: React.FC<StandardChapterProps> = ({
               )}
               className="overflow-x-auto overscroll-x-contain rounded-lg border border-[var(--border-subtle)]"
             >
-              <table className="w-full border-collapse text-xs font-mono-num">
+              <table className="w-full border-collapse text-xs font-num">
                 <thead>
                   <tr className="app-surface-subtle border-b border-[var(--border-subtle)]">
                     <th scope="col" className="px-2.5 py-2 text-left">
@@ -512,7 +512,7 @@ export const LpCh5TransportAssign: React.FC<StandardChapterProps> = ({
       </section>
 
       {/* 2B. 緊急パトロール車割当シミュレーター */}
-      <section className="app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section className="app-surface rounded-xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <div>
             <h2 className="text-sm sm:text-base font-bold">
@@ -603,7 +603,7 @@ export const LpCh5TransportAssign: React.FC<StandardChapterProps> = ({
               aria-label={t('マンハッタン距離表', 'Manhattan distance matrix table')}
               className="overflow-x-auto overscroll-x-contain rounded-lg border border-[var(--border-subtle)]"
             >
-              <table className="w-full border-collapse text-xs font-mono-num">
+              <table className="w-full border-collapse text-xs font-num">
                 <thead>
                   <tr className="app-surface-subtle border-b border-[var(--border-subtle)]">
                     <th scope="col" className="px-3 py-1.5 text-left">
@@ -635,7 +635,7 @@ export const LpCh5TransportAssign: React.FC<StandardChapterProps> = ({
 
             {/* 結果比較カード */}
             <div className="@container">
-              <div className="grid grid-cols-1 @sm:grid-cols-2 gap-2.5 text-xs font-mono-num">
+              <div className="grid grid-cols-1 @sm:grid-cols-2 gap-2.5 text-xs font-num">
                 <div className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 p-3 space-y-1">
                   <div className="font-bold text-emerald-800 dark:text-emerald-200">
                     {t('全体最適', 'Global Optimal')}: {assignRes.optimal.totalDistance} km
@@ -698,10 +698,10 @@ export const LpCh5TransportAssign: React.FC<StandardChapterProps> = ({
                         stroke="currentColor"
                         strokeOpacity="0.16"
                       />
-                      <text x={gx(i)} y={gy(0) + 15} textAnchor="middle" className="text-xs fill-[var(--text-muted)] font-mono-num">
+                      <text x={gx(i)} y={gy(0) + 15} textAnchor="middle" className="text-xs fill-[var(--text-muted)] font-num">
                         {i}
                       </text>
-                      <text x={gx(0) - 10} y={gy(i) + 3} textAnchor="end" className="text-xs fill-[var(--text-muted)] font-mono-num">
+                      <text x={gx(0) - 10} y={gy(i) + 3} textAnchor="end" className="text-xs fill-[var(--text-muted)] font-num">
                         {i}
                       </text>
                     </g>

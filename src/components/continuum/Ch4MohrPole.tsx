@@ -115,7 +115,7 @@ export const Ch4MohrPole: React.FC<Ch4Props> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解 */}
-      <section data-unit-tab-section="notes" className="@container app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section data-unit-tab-section="notes" className="@container app-surface rounded-xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
@@ -216,7 +216,7 @@ export const Ch4MohrPole: React.FC<Ch4Props> = ({
 
       {/* 2. 想像 */}
       <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-        <aside className="simulator-controls lg:col-span-4 app-surface rounded-xl p-4 space-y-4 shadow-sm">
+        <aside className="simulator-controls lg:col-span-4 app-surface rounded-xl p-4 space-y-4">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
             {t('用極法インタラクティブ作図', 'Interactive Pole Construction')}
           </h2>
@@ -290,7 +290,7 @@ export const Ch4MohrPole: React.FC<Ch4Props> = ({
         <div className="lg:col-span-8 space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
             {/* 実空間土要素 */}
-            <div className="md:col-span-4 app-surface rounded-xl overflow-hidden shadow-sm flex flex-col">
+            <div className="md:col-span-4 app-surface rounded-xl overflow-hidden flex flex-col">
               <div className="app-surface-subtle border-x-0 border-t-0 px-3 py-2 text-xs font-semibold">
                 <MathText
                   text={t(
@@ -311,7 +311,7 @@ export const Ch4MohrPole: React.FC<Ch4Props> = ({
                     x="105"
                     y="34"
                     textAnchor="middle"
-                    className="text-xs font-bold fill-[var(--diagram-blue)] font-mono-num"
+                    className="text-xs font-bold fill-[var(--diagram-blue)] font-num"
                     text={`σ_z=${sigmaZ}`}
                   />
                   <line x1="105" y1="38" x2="105" y2="53" stroke="var(--diagram-blue)" strokeWidth="2.2" />
@@ -321,7 +321,7 @@ export const Ch4MohrPole: React.FC<Ch4Props> = ({
                     x="4"
                     y="88"
                     textAnchor="start"
-                    className="text-xs font-bold fill-[var(--diagram-indigo)] font-mono-num"
+                    className="text-xs font-bold fill-[var(--diagram-indigo)] font-num"
                     text={`σ_x=${sigmaX}`}
                   />
                   <line x1="36" y1="100" x2="53" y2="100" stroke="var(--diagram-indigo)" strokeWidth="2.2" />
@@ -339,7 +339,7 @@ export const Ch4MohrPole: React.FC<Ch4Props> = ({
                     x="105"
                     y="186"
                     textAnchor="middle"
-                    className="text-xs font-mono-num fill-[var(--diagram-teal)] font-bold"
+                    className="text-xs font-num fill-[var(--diagram-teal)] font-bold"
                     text={t(
                       `実線: θ=${theta}° / 破線: σ_1面 ${round2(res.thetaP1)}°`,
                       `Solid: θ=${theta}° / Dash: σ_1 ${round2(res.thetaP1)}°`
@@ -350,7 +350,7 @@ export const Ch4MohrPole: React.FC<Ch4Props> = ({
             </div>
 
             {/* モール円＋用極法 SVG */}
-            <div className="md:col-span-8 app-surface rounded-xl overflow-hidden shadow-sm">
+            <div className="md:col-span-8 app-surface rounded-xl overflow-hidden">
               <div className="app-surface-subtle border-x-0 border-t-0 px-3 py-2 flex items-center justify-between text-xs font-semibold">
                 <span>
                   {t(
@@ -358,7 +358,7 @@ export const Ch4MohrPole: React.FC<Ch4Props> = ({
                     "Mohr's Circle & Pole Method (1:1 Scale, +Comp., +CCW Shear)"
                   )}
                 </span>
-                <span className="font-mono-num">
+                <span className="font-num">
                   <MathText text={`$P = (${res.pole.sigma},\\ ${res.pole.tau})$`} />
                 </span>
               </div>
@@ -424,7 +424,7 @@ export const Ch4MohrPole: React.FC<Ch4Props> = ({
                       <text
                         x={qX + 8}
                         y={qY - 8}
-                        className="text-xs font-bold fill-[var(--diagram-teal)] font-mono-num"
+                        className="text-xs font-bold fill-[var(--diagram-teal)] font-num"
                         stroke="var(--diagram-halo)"
                         strokeWidth="3.5"
                         strokeLinejoin="round"
@@ -517,28 +517,28 @@ export const Ch4MohrPole: React.FC<Ch4Props> = ({
             </div>
           </div>
 
-          <div className="app-surface rounded-xl p-4 shadow-sm grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          <div className="app-surface rounded-xl p-4 grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
             <div className="app-surface-subtle rounded-lg p-2.5">
               <div className="app-text-muted">
                 <MathText text={t('中心 $C$ / 半径 $R$', 'Center $C$ / Radius $R$')} />
               </div>
-              <div className="font-bold font-mono-num">{round2(res.center)} / {round2(res.radius)} kPa</div>
+              <div className="font-bold font-num">{round2(res.center)} / {round2(res.radius)} kPa</div>
             </div>
             <div className="app-surface-subtle rounded-lg p-2.5">
               <div className="app-text-muted">{t('最大・最小主応力', 'Major / Minor Principal')}</div>
-              <div className="font-bold font-mono-num">{round2(res.sigma1)} / {round2(res.sigma3)} kPa</div>
+              <div className="font-bold font-num">{round2(res.sigma1)} / {round2(res.sigma3)} kPa</div>
             </div>
             <div className="app-surface-subtle rounded-lg p-2.5">
               <div className="app-text-muted">
                 <MathText text={t(`$\\theta=${theta}^\\circ$ 面の応力`, `Plane at $\\theta=${theta}^\\circ$`)} />
               </div>
-              <div className="font-bold font-mono-num text-teal-700 dark:text-teal-300">
+              <div className="font-bold font-num text-teal-700 dark:text-teal-300">
                 ({round2(res.sigmaTheta)}, {round2(res.tauTheta)})
               </div>
             </div>
             <div className="app-surface-subtle rounded-lg p-2.5">
               <div className="app-text-muted">{t('最大主応力面の角度', 'Major Principal Plane')}</div>
-              <div className="font-bold font-mono-num text-amber-700 dark:text-amber-300">
+              <div className="font-bold font-num text-amber-700 dark:text-amber-300">
                 <MathText text={`$\\theta_{p1} = ${round2(res.thetaP1)}^\\circ$`} />
               </div>
             </div>

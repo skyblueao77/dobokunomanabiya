@@ -217,7 +217,7 @@ export const ParametricExerciseSection: React.FC<ParametricExerciseSectionProps>
         </div>
         <span
           data-testid="parametric-session-score"
-          className="text-xs font-semibold font-mono-num app-surface rounded-md px-2.5 py-1"
+          className="text-xs font-semibold font-num app-surface rounded-md px-2.5 py-1"
         >
           {t(
             `セッション正答: ${solvedKeys.size} / ${attemptedKeys.size}`,
@@ -272,7 +272,7 @@ export const ParametricExerciseSection: React.FC<ParametricExerciseSectionProps>
                 {formatExerciseIntentTag(generatedEx.intentTag, locale)}
               </span>
             )}
-            <span className="inline-block app-surface rounded-md px-2 py-0.5 text-xs font-mono-num">
+            <span className="inline-block app-surface rounded-md px-2 py-0.5 text-xs font-num">
               Seed #{seed}
             </span>
           </div>

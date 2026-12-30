@@ -104,7 +104,7 @@ export const NlpCh2ConvexSensitivity: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解パート */}
-      <section data-unit-tab-section="notes" className="app-surface rounded-xl p-3.5 sm:p-5 space-y-4 shadow-sm">
+      <section data-unit-tab-section="notes" className="app-surface rounded-xl p-3.5 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
@@ -197,7 +197,7 @@ export const NlpCh2ConvexSensitivity: React.FC<StandardChapterProps> = ({
 
       {/* 2. 想像パート */}
       <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-3.5 sm:p-4 space-y-4 shadow-sm">
+        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-3.5 sm:p-4 space-y-4">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
             <MathText
               text={t(
@@ -248,7 +248,7 @@ export const NlpCh2ConvexSensitivity: React.FC<StandardChapterProps> = ({
           />
 
           {/* 陰関数定理と包絡線定理の数値パネル */}
-          <div className="app-surface-subtle rounded-lg p-3.5 space-y-2 text-xs font-mono-num">
+          <div className="app-surface-subtle rounded-lg p-3.5 space-y-2 text-xs font-num">
             <div>
               {t('最適解', 'Optimum')}{' '}
               <MathFormula
@@ -281,7 +281,7 @@ export const NlpCh2ConvexSensitivity: React.FC<StandardChapterProps> = ({
 
         <div className="lg:col-span-7 space-y-4">
           {/* 1. 等高線＋最適解軌跡 */}
-          <div className="app-surface rounded-xl overflow-hidden shadow-sm">
+          <div className="app-surface rounded-xl overflow-hidden">
             <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm font-semibold">
                 <MathText
@@ -308,7 +308,7 @@ export const NlpCh2ConvexSensitivity: React.FC<StandardChapterProps> = ({
           </div>
 
           {/* 2. F*(θ) と接線（包絡線定理） */}
-          <div className="app-surface rounded-xl overflow-hidden shadow-sm">
+          <div className="app-surface rounded-xl overflow-hidden">
             <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm font-semibold">
                 <MathText
@@ -349,7 +349,7 @@ export const NlpCh2ConvexSensitivity: React.FC<StandardChapterProps> = ({
                   stroke="var(--diagram-halo)"
                   strokeWidth="2"
                 />
-                <text x={padL + pW} y={padT + pH + 22} textAnchor="end" className="text-xs font-bold fill-current font-mono-num">
+                <text x={padL + pW} y={padT + pH + 22} textAnchor="end" className="text-xs font-bold fill-current font-num">
                   θ = {round2(theta)}
                 </text>
                 <SvgMathText

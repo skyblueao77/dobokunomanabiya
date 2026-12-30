@@ -196,12 +196,12 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
           }
           statusBadge={
             result.isFailure ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-red-500/15 px-2.5 py-0.5 text-[11px] sm:text-xs font-bold text-red-800 dark:text-red-300 border border-red-500/40">
+              <span className="inline-flex items-center gap-1 rounded-sm bg-red-500/15 px-2.5 py-0.5 text-[11px] sm:text-xs font-bold text-red-800 dark:text-red-300 border border-red-500/40">
                 <span className="h-2 w-2 rounded-full bg-[var(--diagram-red)]" aria-hidden="true" />
                 {t('破壊', 'Failure')}
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] sm:text-xs font-semibold text-emerald-800 dark:text-emerald-300 border border-emerald-500/30">
+              <span className="inline-flex items-center gap-1 rounded-sm bg-emerald-500/15 px-2.5 py-0.5 text-[11px] sm:text-xs font-semibold text-emerald-800 dark:text-emerald-300 border border-emerald-500/30">
                 <span className="h-2 w-2 rounded-full bg-[var(--diagram-emerald)]" aria-hidden="true" />
                 {t('安定', 'Safe')}
               </span>
@@ -211,7 +211,7 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
           <MohrCircleSVG inputs={inputs} result={result} />
         </SimulatorStageCard>
 
-        <aside className="simulator-controls app-surface rounded-xl p-3 sm:p-3.5 shadow-sm space-y-2.5 sm:space-y-3">
+        <aside className="simulator-controls app-surface rounded-xl p-3 sm:p-3.5 space-y-2.5 sm:space-y-3">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-1.5">
             {t('応力状態・地盤定数の設定', 'Stress State & Soil Parameters')}
           </h2>
@@ -335,7 +335,7 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
         <div className="simulator-details min-w-0 space-y-4 sm:space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div
-              className={`rounded-xl border p-4 shadow-sm flex flex-col justify-between gap-3 ${
+              className={`rounded-xl border p-4 flex flex-col justify-between gap-3 ${
                 result.isFailure
                   ? 'border-red-500/40 bg-red-500/10'
                   : 'border-emerald-500/35 bg-emerald-500/10'
@@ -392,7 +392,7 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
                             'Margin against failure ($R_f / R$):'
                           )}
                         />{' '}
-                        <span className="font-bold font-mono-num">{result.safetyFactor}</span>
+                        <span className="font-bold font-num">{result.safetyFactor}</span>
                       </p>
                     )
                   )}
@@ -433,7 +433,7 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
                     }
                   />
                 </p>
-                <div className="grid grid-cols-2 gap-2 pt-1 font-mono-num">
+                <div className="grid grid-cols-2 gap-2 pt-1 font-num">
                   <div className="app-surface rounded-lg px-2.5 py-1.5">
                     <span className="block text-[11px] font-sans app-text-muted">
                       {t('作用半径 R', 'Applied R')}

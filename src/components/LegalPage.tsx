@@ -73,7 +73,7 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
             'Background on how Doboku no Manabiya is built and checked, along with its terms, privacy, ethics, and accessibility policies.'
           )}
         </p>
-        <p className="text-xs app-text-muted font-mono-num">
+        <p className="text-xs app-text-muted font-num">
           {t(
             '制定日：2026年11月16日 ／ 最終改定日：2026年12月30日',
             'Established: Nov 16, 2026 / Last Updated: Dec 30, 2026'

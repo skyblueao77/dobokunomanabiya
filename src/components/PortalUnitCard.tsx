@@ -1,5 +1,5 @@
 import React from 'react';
-import { CheckCircle2, ListChecks, SlidersHorizontal } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import {
   getSubjectMeta,
   getUnitExerciseProgress,
@@ -58,7 +58,7 @@ export const PortalUnitCard: React.FC<PortalUnitCardProps> = ({
         <div className="flex flex-col items-start gap-0.5 pt-0.5 md:pt-0">
           <span
             aria-hidden="true"
-            className="font-mono-num text-xs sm:text-sm font-bold text-[var(--subj-text,var(--text-primary))] tracking-tight"
+            className="font-num text-xs sm:text-sm font-semibold text-[var(--subj-text,var(--text-primary))]"
           >
             {formattedNumber}
           </span>
@@ -73,20 +73,20 @@ export const PortalUnitCard: React.FC<PortalUnitCardProps> = ({
           )}
         </div>
 
-        {/* Col 2: Bold title + concise 1-line summary */}
+        {/* Col 2: Bold title (primary link to simulator) + concise 1-line summary */}
         <div className="min-w-0 space-y-0.5">
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <h3 className="text-[15px] sm:text-base font-bold leading-snug text-[var(--text-primary)]">
               <a
                 href={simHref}
                 onClick={(e) => handleSpaLinkClick(e, () => onOpenUnit(unit.id))}
-                className="hover:underline text-[var(--text-primary)]"
+                className="hover:underline hover:text-[var(--subj-text,var(--accent-color))] text-[var(--text-primary)]"
               >
                 <PhraseText text={title} />
               </a>
             </h3>
             {isCourse && (
-              <span className="font-mono-num text-[11px] app-text-muted whitespace-nowrap">
+              <span className="font-num text-[11px] app-text-muted whitespace-nowrap">
                 {isEn ? `(${unit.chapterCount} ch)` : `（全${unit.chapterCount}章）`}
               </span>
             )}
@@ -97,22 +97,8 @@ export const PortalUnitCard: React.FC<PortalUnitCardProps> = ({
           </p>
         </div>
 
-        {/* Col 3: Two explicit action links (Simulator / Exercises) */}
-        <div className="col-start-2 md:col-start-auto flex flex-wrap md:flex-nowrap items-center gap-2 shrink-0">
-          <a
-            href={simHref}
-            onClick={(e) => handleSpaLinkClick(e, () => onOpenUnit(unit.id))}
-            aria-label={
-              isEn
-                ? `Simulate: ${title}`
-                : `${title}を図で試す`
-            }
-            className="interactive-btn inline-flex items-center justify-center gap-1 rounded-md border border-[var(--accent-color)] bg-[var(--accent-color)] text-white dark:text-[#14171a] px-2.5 py-1.5 min-h-[36px] md:min-h-[32px] text-xs font-semibold whitespace-nowrap"
-          >
-            <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            <span>{t('図で試す', 'Simulate')}</span>
-          </a>
-
+        {/* Col 3: Discreet auxiliary exercise link (title itself opens the simulator) */}
+        <div className="col-start-2 md:col-start-auto flex items-center gap-3 shrink-0">
           <a
             href={exerciseHref}
             onClick={(e) => handleSpaLinkClick(e, () => onOpenUnit(unit.id, '?tab=exercise'))}
@@ -121,13 +107,12 @@ export const PortalUnitCard: React.FC<PortalUnitCardProps> = ({
                 ? `Ex. ${unitEx.solved}/${unitEx.total}: ${title}`
                 : `演習 ${unitEx.solved}/${unitEx.total}（${title}）`
             }
-            className={`interactive-btn inline-flex items-center justify-center gap-1 rounded-md border px-2.5 py-1.5 min-h-[36px] md:min-h-[32px] text-xs font-semibold font-mono-num whitespace-nowrap ${
+            className={`inline-flex items-center gap-1 py-1 min-h-[32px] md:min-h-[28px] text-xs font-num whitespace-nowrap underline-offset-4 hover:underline ${
               allExSolved
-                ? 'border-[var(--diagram-emerald)] text-[var(--diagram-emerald)] bg-[var(--surface-card)]'
-                : 'border-[var(--border-control)] text-[var(--text-primary)] bg-[var(--surface-card)]'
+                ? 'font-semibold text-[var(--diagram-emerald)]'
+                : 'font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]'
             }`}
           >
-            <ListChecks className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>
               {t('演習', 'Ex.')} {unitEx.solved}/{unitEx.total}
             </span>
@@ -155,7 +140,7 @@ export const PortalUnitCard: React.FC<PortalUnitCardProps> = ({
                 >
                   <span
                     aria-hidden="true"
-                    className="font-mono-num text-[11px] shrink-0"
+                    className="font-num text-[11px] shrink-0"
                   >
                     {idx + 1}.
                   </span>
@@ -204,7 +189,7 @@ export const PlannedSyllabusRow: React.FC<PlannedSyllabusRowProps> = ({
         {/* Col 1: Dynamic chapter anchor number (muted) */}
         <span
           aria-hidden="true"
-          className="font-mono-num text-xs sm:text-sm font-normal app-text-muted pt-0.5 md:pt-0"
+          className="font-num text-xs sm:text-sm font-normal app-text-muted pt-0.5 md:pt-0"
         >
           {formattedNumber}
         </span>

@@ -102,7 +102,7 @@ export const Ch1StressTensor: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解パート */}
-      <section data-unit-tab-section="notes" className="@container app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section data-unit-tab-section="notes" className="@container app-surface rounded-xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
@@ -168,7 +168,7 @@ export const Ch1StressTensor: React.FC<StandardChapterProps> = ({
 
       {/* 2. 想像パート（シミュレーター） */}
       <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
+        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
             <h2 className="text-sm font-bold">
               {t('3次元応力テンソル操作', '3D Stress Tensor Controls')}
@@ -306,7 +306,7 @@ export const Ch1StressTensor: React.FC<StandardChapterProps> = ({
         </aside>
 
         <div className="lg:col-span-7 space-y-4">
-          <div className="app-surface rounded-xl overflow-hidden shadow-sm">
+          <div className="app-surface rounded-xl overflow-hidden">
             <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex items-center justify-between gap-2 flex-wrap">
               <span className="text-sm font-semibold">
                 {t(
@@ -381,7 +381,7 @@ export const Ch1StressTensor: React.FC<StandardChapterProps> = ({
                   stroke="var(--diagram-halo)"
                   strokeWidth={4}
                   paintOrder="stroke"
-                  className="text-xs font-bold fill-current font-mono-num"
+                  className="text-xs font-bold fill-current font-num"
                   text={`σ_z=${round2(tensor.szz)}`}
                 />
 
@@ -404,7 +404,7 @@ export const Ch1StressTensor: React.FC<StandardChapterProps> = ({
                   stroke="var(--diagram-halo)"
                   strokeWidth={4}
                   paintOrder="stroke"
-                  className="text-xs font-bold fill-current font-mono-num"
+                  className="text-xs font-bold fill-current font-num"
                   text={`σ_x=${round2(tensor.sxx)}`}
                 />
 
@@ -427,7 +427,7 @@ export const Ch1StressTensor: React.FC<StandardChapterProps> = ({
                   stroke="var(--diagram-halo)"
                   strokeWidth={4}
                   paintOrder="stroke"
-                  className="text-xs font-bold fill-current font-mono-num"
+                  className="text-xs font-bold fill-current font-num"
                   text={`σ_y=${round2(tensor.syy)}`}
                 />
 
@@ -484,7 +484,7 @@ export const Ch1StressTensor: React.FC<StandardChapterProps> = ({
             </div>
           </div>
 
-          <div className="app-surface rounded-xl p-4 shadow-sm space-y-2">
+          <div className="app-surface rounded-xl p-4 space-y-2">
             <h3 className="text-xs font-bold app-text-muted">
               {t(
                 `現在の 3×3 対称応力テンソル行列（${convention === 'compression' ? '圧縮正' : '引張正'}・kPa）`,

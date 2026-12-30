@@ -198,7 +198,7 @@ export const ConsolidationCurveSvg: React.FC<ConsolidationCurveSvgProps> = ({
                   x={padL - 8}
                   y={y + 3.5}
                   textAnchor="end"
-                  className="text-[10px] font-mono-num fill-[var(--text-muted)]"
+                  className="text-[10px] font-num fill-[var(--text-muted)]"
                 >
                   {`${Math.round(u * 100)}%`}
                 </text>
@@ -245,7 +245,7 @@ export const ConsolidationCurveSvg: React.FC<ConsolidationCurveSvgProps> = ({
                     x={x}
                     y={padT + plotH + 16}
                     textAnchor="middle"
-                    className="text-[10px] font-mono-num fill-[var(--text-muted)]"
+                    className="text-[10px] font-num fill-[var(--text-muted)]"
                     text={label}
                   />
                 </g>
@@ -269,7 +269,7 @@ export const ConsolidationCurveSvg: React.FC<ConsolidationCurveSvgProps> = ({
                   x={x}
                   y={padT + plotH + 16}
                   textAnchor="middle"
-                  className="text-[10px] font-mono-num fill-[var(--text-muted)]"
+                  className="text-[10px] font-num fill-[var(--text-muted)]"
                 >
                   {sv.toFixed(1)}
                 </text>
@@ -320,7 +320,7 @@ export const ConsolidationCurveSvg: React.FC<ConsolidationCurveSvgProps> = ({
             paintOrder="stroke"
             stroke="var(--diagram-halo)"
             strokeWidth="3"
-            className="text-[9.5px] font-mono-num font-semibold fill-[var(--diagram-teal)]"
+            className="text-[9.5px] font-num font-semibold fill-[var(--diagram-teal)]"
             text={mode === 'log' ? 'U=50% (T_v=0.197)' : 'U=50% (√T_v=0.444)'}
           />
         </g>
@@ -352,7 +352,7 @@ export const ConsolidationCurveSvg: React.FC<ConsolidationCurveSvgProps> = ({
             paintOrder="stroke"
             stroke="var(--diagram-halo)"
             strokeWidth="3"
-            className="text-[9.5px] font-mono-num font-semibold fill-[var(--diagram-indigo)]"
+            className="text-[9.5px] font-num font-semibold fill-[var(--diagram-indigo)]"
             text={mode === 'log' ? 'U=90% (T_v=0.848)' : 'U=90% (√T_v=0.921)'}
           />
         </g>
@@ -422,7 +422,7 @@ export const ConsolidationCurveSvg: React.FC<ConsolidationCurveSvgProps> = ({
           <SvgMathText
             x={badgeX + 8}
             y={badgeY + 13}
-            className="text-[10px] font-mono-num font-bold fill-[var(--diagram-red)]"
+            className="text-[10px] font-num font-bold fill-[var(--diagram-red)]"
             text={
               isOutRight
                 ? `T_v = ${currentTv.toFixed(2)} (>3)`
@@ -434,7 +434,7 @@ export const ConsolidationCurveSvg: React.FC<ConsolidationCurveSvgProps> = ({
           <text
             x={badgeX + 8}
             y={badgeY + 27}
-            className="text-[10px] font-mono-num font-semibold fill-[var(--text-primary)]"
+            className="text-[10px] font-num font-semibold fill-[var(--text-primary)]"
           >
             {`U = ${(currentU * 100).toFixed(1)}%`}
           </text>

@@ -129,7 +129,7 @@ export const Ch5ElasticGroundStress: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解 */}
-      <section data-unit-tab-section="notes" className="app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section data-unit-tab-section="notes" className="app-surface rounded-xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
@@ -247,7 +247,7 @@ export const Ch5ElasticGroundStress: React.FC<StandardChapterProps> = ({
 
         {subMode === 'equilibrium' && (
           <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-            <aside className="simulator-controls lg:col-span-4 app-surface rounded-xl p-4 space-y-3.5 shadow-sm">
+            <aside className="simulator-controls lg:col-span-4 app-surface rounded-xl p-4 space-y-3.5">
               <h3 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
                 {t('地盤パラメータと評価深さ', 'Ground Parameters & Evaluation Depth')}
               </h3>
@@ -261,7 +261,7 @@ export const Ch5ElasticGroundStress: React.FC<StandardChapterProps> = ({
             <div className="@container lg:col-span-8 min-w-0">
               <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4">
               {/* 微分つり合い要素SVG */}
-              <div className="app-surface rounded-xl p-4 space-y-2 shadow-sm min-w-0">
+              <div className="app-surface rounded-xl p-4 space-y-2 min-w-0">
                 <h3 className="text-xs font-bold">
                   {t('微小要素の応力勾配と自重のつり合い', 'Stress Gradient & Self-Weight Equilibrium Element')}
                 </h3>
@@ -321,7 +321,7 @@ export const Ch5ElasticGroundStress: React.FC<StandardChapterProps> = ({
               </div>
 
               {/* 深度分布プロット */}
-              <div className="app-surface rounded-xl p-4 space-y-2 shadow-sm min-w-0">
+              <div className="app-surface rounded-xl p-4 space-y-2 min-w-0">
                 <h3 className="text-xs font-bold">
                   {t('深度別 全応力・水圧・有効応力プロファイル', 'Depth Profile of Total Stress, Pore Pressure & Effective Stress')}
                 </h3>
@@ -404,7 +404,7 @@ export const Ch5ElasticGroundStress: React.FC<StandardChapterProps> = ({
                   />
                 </svg>
 
-                <div className="grid grid-cols-2 gap-2 text-xs font-mono-num">
+                <div className="grid grid-cols-2 gap-2 text-xs font-num">
                   <div className="app-surface-subtle rounded p-2">
                     <MathText text={`$\\sigma_v = ${round2(geoEval.sigmaVTotal)}$ kPa`} /><br />
                     <MathText text={`$u = ${round2(geoEval.poreWaterU)}$ kPa`} />
@@ -422,7 +422,7 @@ export const Ch5ElasticGroundStress: React.FC<StandardChapterProps> = ({
 
         {subMode === 'boussinesq' && (
           <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-            <aside className="simulator-controls lg:col-span-4 app-surface rounded-xl p-4 space-y-3.5 shadow-sm">
+            <aside className="simulator-controls lg:col-span-4 app-surface rounded-xl p-4 space-y-3.5">
               <h3 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
                 {t('集中荷重・観測点パラメータ', 'Point Load & Observation Parameters')}
               </h3>
@@ -433,7 +433,7 @@ export const Ch5ElasticGroundStress: React.FC<StandardChapterProps> = ({
             </aside>
 
             <div className="lg:col-span-8 space-y-4">
-              <div className="app-surface rounded-xl overflow-hidden shadow-sm">
+              <div className="app-surface rounded-xl overflow-hidden">
                 <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2 flex items-center justify-between text-xs font-semibold">
                   <span>
                     <MathText
@@ -443,7 +443,7 @@ export const Ch5ElasticGroundStress: React.FC<StandardChapterProps> = ({
                       )}
                     />
                   </span>
-                  <span className="font-mono-num">
+                  <span className="font-num">
                     <MathText text={`$P = ${loadP}$ kN`} />
                   </span>
                 </div>
@@ -461,7 +461,7 @@ export const Ch5ElasticGroundStress: React.FC<StandardChapterProps> = ({
                   {/* 集中荷重矢印 */}
                   <line x1="260" y1="6" x2="260" y2="33" stroke="var(--diagram-red)" strokeWidth="3" />
                   <polygon points="260,36 254,26 266,26" fill="var(--diagram-red)" />
-                  <text x="272" y="22" className="text-xs font-bold fill-[var(--diagram-red)] font-mono-num">
+                  <text x="272" y="22" className="text-xs font-bold fill-[var(--diagram-red)] font-num">
                     P = {loadP} kN
                   </text>
 
@@ -494,7 +494,7 @@ export const Ch5ElasticGroundStress: React.FC<StandardChapterProps> = ({
                     stroke="var(--diagram-halo)"
                     strokeWidth={4}
                     paintOrder="stroke"
-                    className="text-xs font-bold fill-[var(--diagram-amber)] font-mono-num"
+                    className="text-xs font-bold fill-[var(--diagram-amber)] font-num"
                     text={`(r=${evalR}m, z=${evalZB}m): Δσ_z=${round2(bouss.deltaSigmaZ)} kPa`}
                   />
                 </svg>
@@ -505,25 +505,25 @@ export const Ch5ElasticGroundStress: React.FC<StandardChapterProps> = ({
                   <div className="app-text-muted">
                     <MathText text={t('鉛直増分 $\\Delta\\sigma_z$', 'Vertical $\\Delta\\sigma_z$')} />
                   </div>
-                  <div className="font-bold font-mono-num text-blue-700 dark:text-blue-300 text-sm">{round2(bouss.deltaSigmaZ)} kPa</div>
+                  <div className="font-bold font-num text-blue-700 dark:text-blue-300 text-sm">{round2(bouss.deltaSigmaZ)} kPa</div>
                 </div>
                 <div className="app-surface-subtle rounded-lg p-2.5">
                   <div className="app-text-muted">
                     <MathText text={t('半径方向 $\\Delta\\sigma_r$', 'Radial $\\Delta\\sigma_r$')} />
                   </div>
-                  <div className="font-bold font-mono-num text-sm">{round2(bouss.deltaSigmaR)} kPa</div>
+                  <div className="font-bold font-num text-sm">{round2(bouss.deltaSigmaR)} kPa</div>
                 </div>
                 <div className="app-surface-subtle rounded-lg p-2.5">
                   <div className="app-text-muted">
                     <MathText text={t('円周方向 $\\Delta\\sigma_\\theta$', 'Circumf. $\\Delta\\sigma_\\theta$')} />
                   </div>
-                  <div className="font-bold font-mono-num text-sm">{round2(bouss.deltaSigmaTheta)} kPa</div>
+                  <div className="font-bold font-num text-sm">{round2(bouss.deltaSigmaTheta)} kPa</div>
                 </div>
                 <div className="app-surface-subtle rounded-lg p-2.5">
                   <div className="app-text-muted">
                     <MathText text={t('せん断増分 $\\Delta\\tau_{rz}$', 'Shear $\\Delta\\tau_{rz}$')} />
                   </div>
-                  <div className="font-bold font-mono-num text-teal-700 dark:text-teal-300 text-sm">{round2(bouss.deltaTauRZ)} kPa</div>
+                  <div className="font-bold font-num text-teal-700 dark:text-teal-300 text-sm">{round2(bouss.deltaTauRZ)} kPa</div>
                 </div>
               </div>
             </div>
@@ -532,7 +532,7 @@ export const Ch5ElasticGroundStress: React.FC<StandardChapterProps> = ({
 
         {subMode === 'superposition' && (
           <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-            <aside className="simulator-controls lg:col-span-4 app-surface rounded-xl p-4 space-y-3.5 shadow-sm">
+            <aside className="simulator-controls lg:col-span-4 app-surface rounded-xl p-4 space-y-3.5">
               <h3 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
                 {t('帯荷重・重ね合わせ分割数パラメータ', 'Strip Load & Superposition Division Parameters')}
               </h3>
@@ -568,7 +568,7 @@ export const Ch5ElasticGroundStress: React.FC<StandardChapterProps> = ({
             </aside>
 
             <div className="lg:col-span-8 space-y-4">
-              <div className="app-surface rounded-xl overflow-hidden shadow-sm">
+              <div className="app-surface rounded-xl overflow-hidden">
                 <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
                   <span>
                     <MathText
@@ -578,7 +578,7 @@ export const Ch5ElasticGroundStress: React.FC<StandardChapterProps> = ({
                       )}
                     />
                   </span>
-                  <span className="font-mono-num text-emerald-700 dark:text-emerald-300">
+                  <span className="font-num text-emerald-700 dark:text-emerald-300">
                     {t('相対誤差', 'Rel. error')}: {round2(superRes.relativeErrorPct)}%
                   </span>
                 </div>
@@ -685,7 +685,7 @@ export const Ch5ElasticGroundStress: React.FC<StandardChapterProps> = ({
                   <div className="app-text-muted">
                     <MathText text={t('単一線荷重 (Flamant, $q_L=qB$)', 'Single Line Load (Flamant, $q_L=qB$)')} />
                   </div>
-                  <div className="font-bold font-mono-num text-sm">
+                  <div className="font-bold font-num text-sm">
                     <MathText text={`$\\Delta\\sigma_z = ${round2(flamantEquiv.deltaSigmaZ)}$ kPa`} />
                   </div>
                 </div>
@@ -693,7 +693,7 @@ export const Ch5ElasticGroundStress: React.FC<StandardChapterProps> = ({
                   <div className="app-text-muted">
                     <MathText text={t(`重ね合わせ和 ($N=${divisions}$本)`, `Superposed Sum ($N=${divisions}$)`)} />
                   </div>
-                  <div className="font-bold font-mono-num text-red-700 dark:text-red-300 text-sm">
+                  <div className="font-bold font-num text-red-700 dark:text-red-300 text-sm">
                     <MathText text={`$\\Delta\\sigma_z = ${round2(superRes.superposed.deltaSigmaZ)}$ kPa`} />
                   </div>
                 </div>
@@ -701,7 +701,7 @@ export const Ch5ElasticGroundStress: React.FC<StandardChapterProps> = ({
                   <div className="app-text-muted">
                     {t('帯荷重 厳密積分解', 'Exact Strip Load Integral')}
                   </div>
-                  <div className="font-bold font-mono-num text-blue-700 dark:text-blue-300 text-sm">
+                  <div className="font-bold font-num text-blue-700 dark:text-blue-300 text-sm">
                     <MathText text={`$\\Delta\\sigma_z = ${round2(superRes.analytical.deltaSigmaZ)}$ kPa`} />
                   </div>
                 </div>

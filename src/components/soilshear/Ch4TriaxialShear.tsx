@@ -92,7 +92,7 @@ export const Ch4TriaxialShear: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解 */}
-      <section data-unit-tab-section="notes" className="@container app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section data-unit-tab-section="notes" className="@container app-surface rounded-xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
@@ -297,7 +297,7 @@ export const Ch4TriaxialShear: React.FC<StandardChapterProps> = ({
 
       {/* 2. 想像 */}
       <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
+        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
             {t(
               '三軸試験・有効応力円＆応力経路シミュレーター',
@@ -443,7 +443,7 @@ export const Ch4TriaxialShear: React.FC<StandardChapterProps> = ({
             onChange={setLoadPct}
           />
 
-          <div className="app-surface-subtle rounded-lg p-3 text-xs space-y-1 font-mono-num">
+          <div className="app-surface-subtle rounded-lg p-3 text-xs space-y-1 font-num">
             <div>
               <MathText
                 text={t(
@@ -518,12 +518,12 @@ export const Ch4TriaxialShear: React.FC<StandardChapterProps> = ({
 
         <div className="@container lg:col-span-7 space-y-4">
           {/* 三軸セル模式図 SVG */}
-          <div className="app-surface rounded-xl overflow-hidden shadow-sm">
+          <div className="app-surface rounded-xl overflow-hidden">
             <div className="app-surface-subtle border-x-0 border-t-0 px-3 py-2 text-xs font-semibold flex items-center justify-between">
               <span>
                 {t('三軸セル・バルブ状態＆応力／水圧ライブ表示', 'Triaxial Cell, Valve Status & Live Readout')}
               </span>
-              <span className="font-mono-num">
+              <span className="font-num">
                 {isDrained ? (
                   <MathText text={t('排水バルブ：開 ($\\Delta u = 0$)', 'Valve: Open ($\\Delta u = 0$)')} />
                 ) : (
@@ -571,7 +571,7 @@ export const Ch4TriaxialShear: React.FC<StandardChapterProps> = ({
                 <SvgMathText
                   x={190}
                   y={14}
-                  className="text-[11px] font-mono-num font-bold fill-[var(--diagram-red)]"
+                  className="text-[11px] font-num font-bold fill-[var(--diagram-red)]"
                   text={`σ_a = ${res.sigma1Total} kPa`}
                 />
                 {/* Cell pressure σ_r arrows */}
@@ -581,7 +581,7 @@ export const Ch4TriaxialShear: React.FC<StandardChapterProps> = ({
                   x={108}
                   y={81}
                   textAnchor="end"
-                  className="text-[11px] font-mono-num font-bold fill-[var(--diagram-blue)]"
+                  className="text-[11px] font-num font-bold fill-[var(--diagram-blue)]"
                   text={`σ_r = ${res.sigma3Total}`}
                 />
 
@@ -606,7 +606,7 @@ export const Ch4TriaxialShear: React.FC<StandardChapterProps> = ({
                   x={329}
                   y={132}
                   textAnchor="middle"
-                  className="text-[11px] font-mono-num font-bold fill-[var(--diagram-indigo)]"
+                  className="text-[11px] font-num font-bold fill-[var(--diagram-indigo)]"
                   text={
                     isDrained
                       ? `ε_v = ${res.epsVolPct}%`
@@ -619,7 +619,7 @@ export const Ch4TriaxialShear: React.FC<StandardChapterProps> = ({
 
           {/* 全応力円 vs 有効応力円 & p'-q 有効応力経路 */}
           <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4">
-            <div className="app-surface rounded-xl overflow-hidden shadow-sm">
+            <div className="app-surface rounded-xl overflow-hidden">
               <div className="app-surface-subtle border-x-0 border-t-0 px-3 py-2 text-xs font-semibold">
                 {t('全応力円（破線）vs 有効応力円（実線）', 'Total Circle (Dashed) vs. Effective Circle (Solid)')}
               </div>
@@ -666,14 +666,14 @@ export const Ch4TriaxialShear: React.FC<StandardChapterProps> = ({
                     stroke={res.isAtFailure ? 'var(--diagram-red)' : 'var(--diagram-blue)'}
                     strokeWidth="2.4"
                   />
-                  <text x="244" y="25" textAnchor="end" className="text-[10px] font-mono-num fill-[var(--diagram-blue)] font-bold">
+                  <text x="244" y="25" textAnchor="end" className="text-[10px] font-num fill-[var(--diagram-blue)] font-bold">
                     {t(`ズレ u = ${round2(res.uTotal)} kPa`, `Shift u = ${round2(res.uTotal)} kPa`)}
                   </text>
                 </svg>
               </div>
             </div>
 
-            <div className="app-surface rounded-xl overflow-hidden shadow-sm">
+            <div className="app-surface rounded-xl overflow-hidden">
               <div className="app-surface-subtle border-x-0 border-t-0 px-3 py-2 text-xs font-semibold">
                 <MathText
                   text={t(

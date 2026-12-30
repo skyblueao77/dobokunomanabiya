@@ -110,7 +110,7 @@ export const Ch3DirectShear: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解 */}
-      <section data-unit-tab-section="notes" className="app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section data-unit-tab-section="notes" className="app-surface rounded-xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
@@ -245,7 +245,7 @@ export const Ch3DirectShear: React.FC<StandardChapterProps> = ({
 
       {/* 2. 想像 */}
       <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
+        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
             {t('一面せん断インタラクティブ実験室', 'Interactive Direct Shear Lab')}
           </h2>
@@ -376,7 +376,7 @@ export const Ch3DirectShear: React.FC<StandardChapterProps> = ({
             </span>
           </label>
 
-          <div className="app-surface-subtle rounded-lg p-3 text-xs space-y-1 font-mono-num">
+          <div className="app-surface-subtle rounded-lg p-3 text-xs space-y-1 font-num">
             <div>
               <MathText
                 text={t(
@@ -437,7 +437,7 @@ export const Ch3DirectShear: React.FC<StandardChapterProps> = ({
 
         <div className="@container lg:col-span-7 space-y-4">
           {/* せん断箱断面ライブ図 */}
-          <div className="app-surface rounded-xl overflow-hidden shadow-sm">
+          <div className="app-surface rounded-xl overflow-hidden">
             <div className="app-surface-subtle border-x-0 border-t-0 px-3 py-2 text-xs font-semibold flex items-center justify-between">
               <span>
                 <MathText
@@ -447,7 +447,7 @@ export const Ch3DirectShear: React.FC<StandardChapterProps> = ({
                   )}
                 />
               </span>
-              <span className="font-mono-num">
+              <span className="font-num">
                 <MathFormula math={`\\delta = ${deltaMm}\\text{ mm}`} />
               </span>
             </div>
@@ -505,7 +505,7 @@ export const Ch3DirectShear: React.FC<StandardChapterProps> = ({
                   points={`${165 + shiftPx},${36 + vertPx} ${175 + shiftPx},${36 + vertPx} ${170 + shiftPx},${44 + vertPx}`}
                   fill="var(--diagram-red)"
                 />
-                <text x={182 + shiftPx} y="22" className="text-xs font-mono-num font-bold fill-[var(--diagram-red)]">
+                <text x={182 + shiftPx} y="22" className="text-xs font-num font-bold fill-[var(--diagram-red)]">
                   σ = {res.current.sigmaKpa} kPa
                 </text>
 
@@ -519,7 +519,7 @@ export const Ch3DirectShear: React.FC<StandardChapterProps> = ({
                   x={38 + shiftPx}
                   y={72 + vertPx}
                   textAnchor="end"
-                  className="text-xs font-mono-num font-bold fill-[var(--diagram-indigo)]"
+                  className="text-xs font-num font-bold fill-[var(--diagram-indigo)]"
                 >
                   T (τ)
                 </text>
@@ -529,7 +529,7 @@ export const Ch3DirectShear: React.FC<StandardChapterProps> = ({
                   x={190}
                   y={155}
                   textAnchor="middle"
-                  className="text-[11px] font-mono-num fill-current"
+                  className="text-[11px] font-num fill-current"
                   text={t(
                     `有効接触面積比 A(δ)/A_0 = ${res.areaRatioPct}%（強制水平せん断面）`,
                     `Eff. Area A(δ)/A_0 = ${res.areaRatioPct}% (forced shear plane)`
@@ -541,7 +541,7 @@ export const Ch3DirectShear: React.FC<StandardChapterProps> = ({
 
           {/* τ-δ 曲線 と ΔH/σ-δ 曲線 */}
           <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4">
-            <div className="app-surface rounded-xl overflow-hidden shadow-sm">
+            <div className="app-surface rounded-xl overflow-hidden">
               <div className="app-surface-subtle border-x-0 border-t-0 px-3 py-2 text-xs font-semibold">
                 <MathText
                   text={t(
@@ -607,7 +607,7 @@ export const Ch3DirectShear: React.FC<StandardChapterProps> = ({
                     r="4.2"
                     fill="var(--diagram-blue)"
                   />
-                  <text x="255" y="29" textAnchor="end" className="text-[10px] font-mono-num fill-[var(--diagram-blue)] font-bold">
+                  <text x="255" y="29" textAnchor="end" className="text-[10px] font-num fill-[var(--diagram-blue)] font-bold">
                     {t(
                       `ピーク ${res.tauPeakKpa} / 残留 ${res.tauResidualKpa} kPa`,
                       `Peak ${res.tauPeakKpa} / Resid. ${res.tauResidualKpa} kPa`
@@ -617,7 +617,7 @@ export const Ch3DirectShear: React.FC<StandardChapterProps> = ({
               </div>
             </div>
 
-            <div className="app-surface rounded-xl overflow-hidden shadow-sm">
+            <div className="app-surface rounded-xl overflow-hidden">
               <div className="app-surface-subtle border-x-0 border-t-0 px-3 py-2 text-xs font-semibold">
                 <MathText
                   text={

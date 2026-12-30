@@ -124,7 +124,7 @@ export const Ch5FailureCriteria: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解 */}
-      <section data-unit-tab-section="notes" className="@container app-surface rounded-xl p-5 space-y-4 shadow-sm">
+      <section data-unit-tab-section="notes" className="@container app-surface rounded-xl p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
@@ -306,7 +306,7 @@ export const Ch5FailureCriteria: React.FC<StandardChapterProps> = ({
 
       {/* 2. 想像 */}
       <section className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4 shadow-sm">
+        <aside className="simulator-controls lg:col-span-5 app-surface rounded-xl p-4 space-y-4">
           <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
             {t(
               '3次元破壊曲面（π平面）＆ p′−q 破壊線シミュレーター',
@@ -430,7 +430,7 @@ export const Ch5FailureCriteria: React.FC<StandardChapterProps> = ({
             </label>
           </div>
 
-          <div className="app-surface-subtle rounded-lg p-3 text-xs space-y-1 font-mono-num">
+          <div className="app-surface-subtle rounded-lg p-3 text-xs space-y-1 font-num">
             <div>
               <MathText
                 text={t(
@@ -469,7 +469,7 @@ export const Ch5FailureCriteria: React.FC<StandardChapterProps> = ({
         <div className="@container lg:col-span-7 space-y-4">
           <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4">
             {/* π-plane SVG */}
-            <div className="app-surface rounded-xl overflow-hidden shadow-sm">
+            <div className="app-surface rounded-xl overflow-hidden">
               <div className="app-surface-subtle border-x-0 border-t-0 px-3 py-2 text-xs font-semibold flex items-center justify-between gap-2">
                 <MathText
                   className="min-w-0"
@@ -478,7 +478,7 @@ export const Ch5FailureCriteria: React.FC<StandardChapterProps> = ({
                     'Deviatoric ($\\pi$-Plane) Failure Cross-Sections'
                   )}
                 />
-                <span className="font-mono-num app-text-muted shrink-0 whitespace-nowrap">p′={pPrimeKpa} kPa</span>
+                <span className="font-num app-text-muted shrink-0 whitespace-nowrap">p′={pPrimeKpa} kPa</span>
               </div>
               <div className="p-3 space-y-2">
                 <svg
@@ -628,7 +628,7 @@ export const Ch5FailureCriteria: React.FC<StandardChapterProps> = ({
                   <SvgMathText
                     x={10}
                     y={258}
-                    className="text-[9.5px] font-mono-num fill-[var(--diagram-red)] font-semibold"
+                    className="text-[9.5px] font-num fill-[var(--diagram-red)] font-semibold"
                     text={t(
                       `赤線: b = ${bParam.toFixed(2)} (ρ_{MC} = ${round2(res.rhoMcAtB)} kPa)`,
                       `Red ray: b = ${bParam.toFixed(2)} (ρ_{MC} = ${round2(res.rhoMcAtB)} kPa)`
@@ -662,7 +662,7 @@ export const Ch5FailureCriteria: React.FC<StandardChapterProps> = ({
             </div>
 
             {/* p'-q plane SVG */}
-            <div className="app-surface rounded-xl overflow-hidden shadow-sm">
+            <div className="app-surface rounded-xl overflow-hidden">
               <div className="app-surface-subtle border-x-0 border-t-0 px-3 py-2 text-xs font-semibold flex items-center justify-between gap-2">
                 <MathText
                   className="min-w-0"
@@ -671,7 +671,7 @@ export const Ch5FailureCriteria: React.FC<StandardChapterProps> = ({
                     "$p'-q$ Plane Failure Envelopes"
                   )}
                 />
-                <span className="font-mono-num app-text-muted shrink-0 whitespace-nowrap">φ′={phiPrimeDeg}°</span>
+                <span className="font-num app-text-muted shrink-0 whitespace-nowrap">φ′={phiPrimeDeg}°</span>
               </div>
               <div className="p-3 space-y-2">
                 <svg
@@ -697,9 +697,9 @@ export const Ch5FailureCriteria: React.FC<StandardChapterProps> = ({
                   <text x={pqOx + 4} y="24" className="text-[10px] fill-current">
                     q (kPa)
                   </text>
-                  <text x={pqOx - 6} y={pqOy + 14} textAnchor="end" className="text-[9.5px] font-mono-num fill-[var(--diagram-muted)]">0</text>
-                  <text x={mapP(pTickMid)} y={pqOy + 14} textAnchor="middle" className="text-[9.5px] font-mono-num fill-[var(--diagram-muted)]">{pTickMid}</text>
-                  <text x={pqOx - 6} y={mapQ(qTickMid) + 3} textAnchor="end" className="text-[9.5px] font-mono-num fill-[var(--diagram-muted)]">{qTickMid}</text>
+                  <text x={pqOx - 6} y={pqOy + 14} textAnchor="end" className="text-[9.5px] font-num fill-[var(--diagram-muted)]">0</text>
+                  <text x={mapP(pTickMid)} y={pqOy + 14} textAnchor="middle" className="text-[9.5px] font-num fill-[var(--diagram-muted)]">{pTickMid}</text>
+                  <text x={pqOx - 6} y={mapQ(qTickMid) + 3} textAnchor="end" className="text-[9.5px] font-num fill-[var(--diagram-muted)]">{qTickMid}</text>
 
                   {/* Peak MC envelope */}
                   {peakDeltaPhiDeg > 0 && (
@@ -765,14 +765,14 @@ export const Ch5FailureCriteria: React.FC<StandardChapterProps> = ({
                     x={pqOx + pqW}
                     y={24}
                     textAnchor="end"
-                    className="text-[10px] font-mono-num fill-[var(--diagram-blue)] font-bold"
+                    className="text-[10px] font-num fill-[var(--diagram-blue)] font-bold"
                     text={`M_c = ${res.mc.toFixed(3)} / M_e = ${res.me.toFixed(3)}`}
                   />
                   <SvgMathText
                     x={pqOx + pqW}
                     y={37}
                     textAnchor="end"
-                    className="text-[9.5px] font-mono-num fill-[var(--diagram-muted)]"
+                    className="text-[9.5px] font-num fill-[var(--diagram-muted)]"
                     text={`q_{f,c}=${round2(res.qfCompKpa)} / q_{f,e}=${round2(res.qfExtKpa)}`}
                   />
                 </svg>

@@ -91,7 +91,7 @@ export const SpecificEnergyTransitionCard: React.FC<Props> = ({
   return (
     <section
       aria-label={t('発展解析：比力曲線（M–h 図）と段上がり・縮窄', 'Advanced: Momentum Curve (M–h) and Bed Step / Contraction')}
-      className="app-surface rounded-xl shadow-sm overflow-hidden"
+      className="app-surface rounded-xl overflow-hidden"
     >
       <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-semibold">
@@ -144,7 +144,7 @@ export const SpecificEnergyTransitionCard: React.FC<Props> = ({
               <SvgMathText
                 x={Math.min(svgW - padR - 4, mx(m1) + 8)}
                 y={Math.min(svgH - padB - 6, my(depth1) + 4)}
-                className="text-[11px] font-mono-num font-bold fill-[var(--diagram-red)]"
+                className="text-[11px] font-num font-bold fill-[var(--diagram-red)]"
                 text={`h_1 = ${depth1}`}
               />
               {energyResult.canJump && energyResult.sequentDepth !== null && m2 !== null && (
@@ -162,7 +162,7 @@ export const SpecificEnergyTransitionCard: React.FC<Props> = ({
                   <SvgMathText
                     x={Math.min(svgW - padR - 4, mx(m2) + 8)}
                     y={Math.max(padT + 12, my(energyResult.sequentDepth) - 4)}
-                    className="text-[11px] font-mono-num font-bold fill-[var(--diagram-blue)]"
+                    className="text-[11px] font-num font-bold fill-[var(--diagram-blue)]"
                     text={`h_2 = ${energyResult.sequentDepth}`}
                   />
                 </>
@@ -177,7 +177,7 @@ export const SpecificEnergyTransitionCard: React.FC<Props> = ({
           </div>
           <div className="lg:col-span-5 space-y-3 text-xs">
             <MathFormula wrap math={`M(h) = \\frac{q^2}{gh} + \\frac{h^2}{2}`} />
-            <div className="app-surface-subtle rounded-lg p-3 space-y-1.5 font-mono-num">
+            <div className="app-surface-subtle rounded-lg p-3 space-y-1.5 font-num">
               <div className="flex justify-between gap-2">
                 <span className="app-text-muted"><MathText text="$M(h_1)$:" /></span>
                 <span className="font-bold">{roundTo(m1, 3)} m²</span>
@@ -233,7 +233,7 @@ export const SpecificEnergyTransitionCard: React.FC<Props> = ({
                 ? t('チョーキング発生（上流のせき上げ・水位再形成が必要）', 'Choking detected (upstream energy must rise)')
                 : t('通常通過（上流流況を維持して通過可能）', 'Passes without choking')}
             </div>
-            <dl className="app-surface-subtle rounded-lg p-3 text-xs space-y-1 font-mono-num">
+            <dl className="app-surface-subtle rounded-lg p-3 text-xs space-y-1 font-num">
               <div className="flex justify-between gap-2">
                 <dt className="app-text-muted"><MathText text={t('許容最大段差 $\\Delta z_{\\max}$:', 'Max step $\\Delta z_{\\max}$:')} /></dt>
                 <dd className="font-bold">{transition.maxBedStep} m</dd>
@@ -262,7 +262,7 @@ export const SpecificEnergyTransitionCard: React.FC<Props> = ({
             >
               {/* EGL */}
               <line x1="28" y1={ty(transition.specificEnergy1)} x2={svgW - 28} y2={ty(transition.specificEnergy1)} stroke="var(--diagram-red)" strokeWidth="1.6" strokeDasharray="5 3" />
-              <SvgMathText x="32" y={Math.max(16, ty(transition.specificEnergy1) - 6)} className="text-[11px] font-mono-num font-bold fill-[var(--diagram-red)]" text={`EGL = ${transition.specificEnergy1} m`} />
+              <SvgMathText x="32" y={Math.max(16, ty(transition.specificEnergy1) - 6)} className="text-[11px] font-num font-bold fill-[var(--diagram-red)]" text={`EGL = ${transition.specificEnergy1} m`} />
               {/* Upstream water */}
               <rect x="28" y={ty(depth1)} width="176" height={Math.max(0, trBedBase - ty(depth1))} fill="var(--diagram-blue-fill)" />
               <line x1="28" y1={ty(depth1)} x2="204" y2={ty(depth1)} stroke="var(--diagram-blue)" strokeWidth="2.4" />
@@ -272,7 +272,7 @@ export const SpecificEnergyTransitionCard: React.FC<Props> = ({
                   <rect x="228" y={ty(transition.depth2 + bedStepDz)} width="204" height={Math.max(0, stepY - ty(transition.depth2 + bedStepDz))} fill="var(--diagram-teal)" fillOpacity="0.22" />
                   <line x1="204" y1={ty(depth1)} x2="228" y2={ty(transition.depth2 + bedStepDz)} stroke="var(--diagram-blue)" strokeWidth="2" strokeDasharray="3 2" />
                   <line x1="228" y1={ty(transition.depth2 + bedStepDz)} x2="432" y2={ty(transition.depth2 + bedStepDz)} stroke="var(--diagram-teal)" strokeWidth="2.4" />
-                  <SvgMathText x="330" y={Math.max(20, ty(transition.depth2 + bedStepDz) - 6)} textAnchor="middle" className="text-[11px] font-mono-num font-bold fill-[var(--diagram-teal)]" text={`h_2 = ${transition.depth2} m`} />
+                  <SvgMathText x="330" y={Math.max(20, ty(transition.depth2 + bedStepDz) - 6)} textAnchor="middle" className="text-[11px] font-num font-bold fill-[var(--diagram-teal)]" text={`h_2 = ${transition.depth2} m`} />
                 </>
               ) : (
                 <text x="330" y="102" textAnchor="middle" className="text-xs font-bold fill-[var(--diagram-red)]">
@@ -281,15 +281,15 @@ export const SpecificEnergyTransitionCard: React.FC<Props> = ({
               )}
               {/* Channel bed with step */}
               <polyline points={`28,${trBedBase} 204,${trBedBase} 228,${stepY} 432,${stepY}`} fill="none" stroke="currentColor" strokeWidth="2.8" />
-              <SvgMathText x="116" y={trBedBase + 20} textAnchor="middle" className="text-xs font-mono-num fill-current" text={`h_1 = ${depth1} m, B_1 = ${width} m`} />
-              <SvgMathText x="330" y={Math.min(svgH - 8, stepY + 20)} textAnchor="middle" className="text-xs font-mono-num fill-current" text={`Δz = ${bedStepDz} m, B_2 = ${width2} m`} />
+              <SvgMathText x="116" y={trBedBase + 20} textAnchor="middle" className="text-xs font-num fill-current" text={`h_1 = ${depth1} m, B_1 = ${width} m`} />
+              <SvgMathText x="330" y={Math.min(svgH - 8, stepY + 20)} textAnchor="middle" className="text-xs font-num fill-current" text={`Δz = ${bedStepDz} m, B_2 = ${width2} m`} />
             </svg>
             <details className="app-surface-subtle rounded-lg px-3 py-2 text-xs group">
               <summary className="diagram-summary flex items-center justify-between cursor-pointer font-semibold app-text-muted list-none">
                 <span>{t('チョーキング判定', 'Choking check')}</span>
                 <ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
               </summary>
-              <div className="pt-2 font-mono-num space-y-1">
+              <div className="pt-2 font-num space-y-1">
                 <div><MathText text={`$E_1 - \\Delta z = ${transition.availableEnergy2}$ m vs $E_{\\min,2} = ${transition.minEnergy2}$ m`} /></div>
                 <div><MathText text={`$h_{c1} = ${transition.criticalDepth1}$ m, $h_{c2} = ${transition.criticalDepth2}$ m`} /></div>
               </div>

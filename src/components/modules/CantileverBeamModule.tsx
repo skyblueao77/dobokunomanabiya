@@ -267,7 +267,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
             </button>
           );
         })}
-        <span className="ml-auto text-xs font-mono-num app-text-muted">
+        <span className="ml-auto text-xs font-num app-text-muted">
           {t('演習達成', 'Exercises')}: {solvedCount} / {exercises.length}
         </span>
       </div>
@@ -283,7 +283,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
             </h2>
           }
           statusBadge={
-            <span className="text-[11px] sm:text-xs app-text-muted font-mono-num">
+            <span className="text-[11px] sm:text-xs app-text-muted font-num">
               <MathText text={`$M_A = ${res.reactionMoment}$ kN·m / $\\delta_{\\max} = ${res.tipDeflectionMm}$ mm`} />
             </span>
           }
@@ -425,7 +425,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
                           : 'start'
                         : 'middle'
                     }
-                    className="text-xs font-bold fill-[var(--diagram-amber)] font-mono-num"
+                    className="text-xs font-bold fill-[var(--diagram-amber)] font-num"
                   >
                     w = {inputs.udl} kN/m
                   </text>
@@ -448,7 +448,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
                     x={Math.max(leftX + 60, Math.min(svgW - 64, toX(inputs.loadPos)))}
                     y={modelY - 52}
                     textAnchor="middle"
-                    className="text-xs font-bold fill-[var(--diagram-red)] font-mono-num"
+                    className="text-xs font-bold fill-[var(--diagram-red)] font-num"
                   >
                     P = {inputs.pointLoad} kN (a={inputs.loadPos}m)
                   </text>
@@ -469,7 +469,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
                     x={rightX + 10}
                     y={modelY + 34}
                     textAnchor="end"
-                    className="text-xs font-bold fill-[var(--diagram-violet)] font-mono-num"
+                    className="text-xs font-bold fill-[var(--diagram-violet)] font-num"
                     text={`M_0 = ${inputs.endMoment} kN·m`}
                   />
                 </g>
@@ -488,7 +488,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
               <SvgMathText
                 x={leftX + 20}
                 y={modelY + 34}
-                className="text-xs font-bold fill-[var(--diagram-blue)] font-mono-num"
+                className="text-xs font-bold fill-[var(--diagram-blue)] font-num"
                 text={`R_A = ${res.reactionForce} kN, M_A = ${res.reactionMoment} kN·m`}
               />
 
@@ -496,7 +496,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
               <text x="12" y={sfdZeroY - 26} className="text-xs font-bold fill-[var(--diagram-blue)]">
                 SFD
               </text>
-              <text x="12" y={sfdZeroY - 12} className="text-[11px] fill-[var(--text-muted)] font-mono-num">
+              <text x="12" y={sfdZeroY - 12} className="text-[11px] fill-[var(--text-muted)] font-num">
                 V / kN
               </text>
               <line
@@ -518,7 +518,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
               <text
                 x={leftX + 6}
                 y={sfdZeroY - res.maxShear * vScale - 6}
-                className="text-xs font-bold fill-[var(--diagram-blue)] font-mono-num"
+                className="text-xs font-bold fill-[var(--diagram-blue)] font-num"
               >
                 +{res.reactionForce} kN
               </text>
@@ -527,7 +527,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
               <text x="12" y={bmdZeroY - 26} className="text-xs font-bold fill-[var(--diagram-teal)]">
                 BMD
               </text>
-              <text x="12" y={bmdZeroY - 12} className="text-[11px] fill-[var(--text-muted)] font-mono-num">
+              <text x="12" y={bmdZeroY - 12} className="text-[11px] fill-[var(--text-muted)] font-num">
                 M / kN·m
               </text>
               <line
@@ -549,7 +549,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
               <SvgMathText
                 x={leftX + 6}
                 y={bmdZeroY + res.reactionMoment * mScale - 6}
-                className="text-xs font-bold fill-[var(--diagram-teal)] font-mono-num"
+                className="text-xs font-bold fill-[var(--diagram-teal)] font-num"
                 text={t(
                   `M_A = ${res.reactionMoment} kN·m（上側引張）`,
                   `M_A = ${res.reactionMoment} kN·m (top tension)`
@@ -588,7 +588,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
                 x={rightX - 6}
                 y={deflZeroY + res.tipDeflectionMm * dScale + 18}
                 textAnchor="end"
-                className="text-xs font-bold fill-[var(--diagram-violet)] font-mono-num"
+                className="text-xs font-bold fill-[var(--diagram-violet)] font-num"
                 text={`δ_{max} = ${res.tipDeflectionMm} mm`}
               />
             </svg>
@@ -598,7 +598,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
         {/* 左：荷重＆断面入力 */}
         <section
           aria-label={t('片持ち梁の荷重・断面条件設定', 'Cantilever beam load and section parameters')}
-          className="simulator-controls app-surface rounded-xl p-3 sm:p-4 shadow-sm space-y-2.5 sm:space-y-4"
+          className="simulator-controls app-surface rounded-xl p-3 sm:p-4 space-y-2.5 sm:space-y-4"
         >
           <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2.5">
             <h2 className="text-sm font-bold">
@@ -738,7 +738,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
             />
           </div>
 
-          <div className="app-surface-subtle rounded-lg p-3 text-xs space-y-1.5 font-mono-num">
+          <div className="app-surface-subtle rounded-lg p-3 text-xs space-y-1.5 font-num">
             <div className="flex justify-between">
               <span className="app-text-muted">
                 <MathText text={t('固定端反力 $R_A$:', 'Fixed Reaction $R_A$:')} />
@@ -794,7 +794,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
                 <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
               </summary>
               <div className="mt-2 overflow-x-auto">
-                <table className="w-full text-left border-collapse font-mono-num">
+                <table className="w-full text-left border-collapse font-num">
                   <thead>
                     <tr className="border-b border-[var(--border-subtle)] app-text-muted">
                       <th className="py-1 pr-3">{t('項目', 'Quantity')}</th>

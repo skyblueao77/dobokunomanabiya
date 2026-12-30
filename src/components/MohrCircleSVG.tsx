@@ -239,7 +239,7 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
         </g>
 
         {/* 目盛りラベル（円弧・縦線と重なっても明瞭に判読できるよう最前面＋背景同色フチ） */}
-        <g className="text-xs fill-[var(--text-muted)] font-mono-num">
+        <g className="text-xs fill-[var(--text-muted)] font-num">
           {sigmaTicks.map((s) => (
             <text
               key={`tx-${s}`}
@@ -348,7 +348,7 @@ export const MohrCircleSVG: React.FC<MohrCircleSVGProps> = ({ inputs, result }) 
                 x={labelX}
                 y={labelY}
                 textAnchor={labelAnchorEnd ? 'end' : 'start'}
-                className="text-xs font-bold fill-[var(--diagram-teal)] font-mono-num"
+                className="text-xs font-bold fill-[var(--diagram-teal)] font-num"
                 stroke="var(--diagram-halo)"
                 strokeWidth="3"
                 paintOrder="stroke"

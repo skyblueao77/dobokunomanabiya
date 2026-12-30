@@ -22,7 +22,7 @@ export const SoilElementSVG: React.FC<SoilElementSVGProps> = ({ inputs, result }
     : `σ_3=${result.activeSigma3}`;
 
   return (
-    <div className="app-surface rounded-xl shadow-sm overflow-hidden">
+    <div className="app-surface rounded-xl overflow-hidden">
       <div className="app-surface-subtle border-x-0 border-t-0 px-4 py-2.5 flex items-center justify-between gap-2 flex-wrap">
         <span className="text-sm font-semibold">
           <MathText
@@ -32,7 +32,7 @@ export const SoilElementSVG: React.FC<SoilElementSVGProps> = ({ inputs, result }
             )}
           />
         </span>
-        <span className="text-xs font-medium text-teal-800 dark:text-teal-300 bg-teal-500/15 px-2 py-0.5 rounded border border-teal-500/30 font-mono-num">
+        <span className="text-xs font-medium text-teal-800 dark:text-teal-300 bg-teal-500/15 px-2 py-0.5 rounded border border-teal-500/30 font-num">
           <MathText
             text={t(
               `$\\theta = ${inputs.theta}^\\circ$ ⇔ 円上 $2\\theta = ${2 * inputs.theta}^\\circ$`,
@@ -111,7 +111,7 @@ export const SoilElementSVG: React.FC<SoilElementSVGProps> = ({ inputs, result }
             x="130"
             y="16"
             textAnchor="middle"
-            className="text-xs font-bold fill-[var(--diagram-blue)] font-mono-num"
+            className="text-xs font-bold fill-[var(--diagram-blue)] font-num"
             text={`${s1Label} kPa`}
           />
 
@@ -137,7 +137,7 @@ export const SoilElementSVG: React.FC<SoilElementSVGProps> = ({ inputs, result }
             x="40"
             y="96"
             textAnchor="middle"
-            className="text-[11px] font-bold fill-[var(--diagram-blue)] font-mono-num"
+            className="text-[11px] font-bold fill-[var(--diagram-blue)] font-num"
             text={`${s3Label} kPa`}
           />
 
@@ -187,7 +187,7 @@ export const SoilElementSVG: React.FC<SoilElementSVGProps> = ({ inputs, result }
           <text
             x="170"
             y="102"
-            className="text-xs font-bold fill-[var(--diagram-teal)] font-mono-num"
+            className="text-xs font-bold fill-[var(--diagram-teal)] font-num"
             stroke="var(--diagram-halo)"
             strokeWidth="3"
             paintOrder="stroke"
@@ -199,13 +199,13 @@ export const SoilElementSVG: React.FC<SoilElementSVGProps> = ({ inputs, result }
         <div className="app-surface-subtle mt-1 grid grid-cols-2 gap-2 w-full text-xs rounded-lg p-2.5">
           <div>
             <span className="app-text-muted">{t('垂直応力:', 'Normal Stress:')}</span>{' '}
-            <span className="font-bold text-teal-700 dark:text-teal-300 font-mono-num">
+            <span className="font-bold text-teal-700 dark:text-teal-300 font-num">
               {result.activeSigmaTheta} kPa
             </span>
           </div>
           <div>
             <span className="app-text-muted">{t('せん断応力:', 'Shear Stress:')}</span>{' '}
-            <span className="font-bold text-teal-700 dark:text-teal-300 font-mono-num">
+            <span className="font-bold text-teal-700 dark:text-teal-300 font-num">
               {result.tauTheta} kPa
             </span>
           </div>

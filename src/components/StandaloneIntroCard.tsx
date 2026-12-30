@@ -63,17 +63,17 @@ export const StandaloneIntroCard: React.FC<StandaloneIntroCardProps> = ({
         </div>
       </summary>
 
-      <div className="border-t border-[var(--border-subtle)] p-3 sm:p-4 grid grid-cols-1 md:grid-cols-12 gap-3 text-xs sm:text-[13px] leading-relaxed">
-        <div className="md:col-span-7 app-surface-subtle rounded-lg p-3 space-y-2">
+      <div className="border-t border-[var(--border-subtle)] px-3 sm:px-4 py-3.5 grid grid-cols-1 md:grid-cols-12 gap-4 text-xs sm:text-[13px] leading-relaxed">
+        <div className="md:col-span-7 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-xs font-bold">
+            <h2 className="text-xs font-semibold text-[var(--text-primary)]">
               {t('物理的意味とキーポイント', 'Core Physical Intuition')}
             </h2>
-            <span className="md:hidden rounded px-1.5 py-0.5 text-[11px] font-medium app-surface app-text-muted">
+            <span className="md:hidden text-[11px] font-medium app-text-muted">
               {conventionLabel}
             </span>
           </div>
-          <ul className="list-disc pl-4 space-y-1 app-text-muted">
+          <ul className="list-disc pl-4 space-y-1.5 app-text-muted">
             {points.map((pt, idx) => (
               <li key={idx}>
                 <MathText text={pt} />
@@ -82,8 +82,8 @@ export const StandaloneIntroCard: React.FC<StandaloneIntroCardProps> = ({
           </ul>
         </div>
 
-        <div className="md:col-span-5 rounded-lg p-3 space-y-1.5 app-surface-subtle border-l-4 border-l-[var(--subj-accent,var(--accent-color))]">
-          <h2 className="text-xs font-bold inline-flex items-center gap-1.5">
+        <div className="md:col-span-5 pt-3 md:pt-0 md:pl-4 border-t md:border-t-0 md:border-l border-[var(--border-subtle)] space-y-1.5">
+          <h2 className="text-xs font-semibold inline-flex items-center gap-1.5 text-[var(--text-primary)]">
             <Building2 className="h-3.5 w-3.5 text-[var(--subj-text,var(--accent-color))] shrink-0" aria-hidden="true" />
             <span>{t(`実構造物との接続：${fieldTitle}`, `Real Structure: ${fieldTitle}`)}</span>
           </h2>

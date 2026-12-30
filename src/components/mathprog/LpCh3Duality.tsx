@@ -163,7 +163,7 @@ export const LpCh3Duality: React.FC<StandardChapterProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. 理解パート */}
-      <section data-unit-tab-section="notes" className="app-surface rounded-xl p-3.5 sm:p-5 space-y-4 shadow-sm">
+      <section data-unit-tab-section="notes" className="app-surface rounded-xl p-3.5 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-base sm:text-lg font-bold">
             {t(
@@ -238,12 +238,12 @@ export const LpCh3Duality: React.FC<StandardChapterProps> = ({
       </section>
 
       {/* 2. 想像パート */}
-      <section className="app-surface rounded-xl p-3.5 sm:p-5 space-y-5 shadow-sm">
+      <section className="app-surface rounded-xl p-3.5 sm:p-5 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2.5">
           <h2 className="text-sm sm:text-base font-bold">
             {t('主問題・双対問題・相補性条件の連動検証', 'Primal, Dual & Complementary Slackness Verifier')}
           </h2>
-          <span className="text-xs font-mono-num app-surface-subtle rounded px-2.5 py-1 font-semibold">
+          <span className="text-xs font-num app-surface-subtle rounded px-2.5 py-1 font-semibold">
             {t('最適値一致', 'Strong Duality')}
             {t('：', ': ')}
             {formatRational(baseOpt)} {preset.unitLabel} ={' '}
@@ -316,7 +316,7 @@ export const LpCh3Duality: React.FC<StandardChapterProps> = ({
             aria-label={t('相補性条件テーブル', 'Complementary Slackness Table')}
             className="lg:col-span-7 min-w-0 matrix-table-scroll rounded-lg border border-[var(--border-subtle)]"
           >
-            <table className="w-full border-separate border-spacing-0 text-xs font-mono-num">
+            <table className="w-full border-separate border-spacing-0 text-xs font-num">
               <thead>
                 <tr className="app-surface-subtle [&_th]:border-b [&_th]:border-[var(--border-subtle)]">
                   <th scope="col" className="px-2 py-1.5 sm:px-3 sm:py-2 text-left whitespace-nowrap">
@@ -406,7 +406,7 @@ export const LpCh3Duality: React.FC<StandardChapterProps> = ({
               onChange={setDeltaB}
             />
 
-            <div className="app-surface rounded-md p-3 text-xs space-y-1 font-mono-num">
+            <div className="app-surface rounded-md p-3 text-xs space-y-1 font-num">
               <MathFormula
                 wrap
                 math={`\\Delta ${preset.problem.sense === 'max' ? 'z' : 'w'}^* \\approx y_{${safeConIdx + 1}}^* \\cdot \\Delta b = ${formatRationalLatex(shadowPrice)} \\times (${deltaB}) = ${round3(predictedDeltaOpt)}`}
