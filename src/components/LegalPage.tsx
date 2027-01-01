@@ -75,8 +75,8 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
         </p>
         <p className="text-xs app-text-muted font-num">
           {t(
-            '制定日：2026年11月16日 ／ 最終改定日：2026年12月30日',
-            'Established: Nov 16, 2026 / Last Updated: Dec 30, 2026'
+            '制定日：2026年11月16日 ／ 最終改定日：2027年1月1日',
+            'Established: Nov 16, 2026 / Last Updated: Jan 1, 2027'
           )}
         </p>
       </header>
@@ -92,27 +92,27 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
         <div className="space-y-2.5 text-sm leading-relaxed app-text-muted">
           <p>
             {t(
-              '土木工学の演習で「紙で出した答えの符号が合っているか分からない」「数式だけ見てもパラメータを動かしたときの変化が追えない」という場面を埋めるため、個人（skyblueao77）が手計算検算用のノートとして作っています。',
-              'This started as a personal calculation notebook (maintained by skyblueao77) for checking signs, units, and parameter sensitivity by hand alongside standard civil engineering exercises.'
+              '土木工学の演習で「紙で出した答えの符号が合っているか分からない」「数式だけ見てもパラメータを動かしたときの変化が追えない」という場面を埋めるため、個人（skyblueao77）が学習・復習用の計算ノートとして作っています。',
+              'This started as a personal calculation notebook (maintained by skyblueao77) for studying and reviewing signs, units, and parameter sensitivity alongside standard civil engineering exercises.'
             )}
           </p>
           <ul className="list-disc pl-5 space-y-1.5">
             <li>
               <strong className="text-[var(--text-primary)]">
-                {t('生成AIで下書きした部分：', 'Drafted with generative AI: ')}
+                {t('生成AIの活用範囲：', 'How generative AI is used: ')}
               </strong>
               {t(
-                'UIコードの雛形、解説文・演習問題の初稿、英語版テキストの翻訳には生成AIを使っています。',
-                'UI scaffolding, initial drafts of explanations and exercises, and English translations are drafted with generative AI assistance.'
+                'UIコード、計算ソルバー実装、解説文・演習問題の初稿、英語版テキストの翻訳など、制作全般で生成AIを活用しています。',
+                'Generative AI is used across the project, including UI code, solver implementations, initial drafts of explanations and exercises, and English translations.'
               )}
             </li>
             <li>
               <strong className="text-[var(--text-primary)]">
-                {t('手計算と自動テストで確かめている部分：', 'Checked by hand & automated tests: ')}
+                {t('自動テストと確認範囲：', 'Automated tests & verification scope: ')}
               </strong>
               {t(
-                '主要ソルバーと演習246問の数値・境界条件・符号規約（土質力学＝圧縮正、BMD＝下側引張正）は、手計算および Vitest 単体テスト／Playwright E2E テストで検証しています。',
-                'Core solvers and all 246 exercises—including sign conventions (soil compression+, tension-side BMD) and boundary cases—are checked by hand calculations, Vitest unit tests, and Playwright E2E tests.'
+                '主要ソルバーと演習246問の数値・境界条件・符号規約（土質力学＝圧縮正、BMD＝下側引張正）は、Vitest 単体テストおよび Playwright E2E テストによる自動検証でチェックしています（すべての問を網羅的に手計算で再検算しているわけではないため、誤りがあればお知らせください）。',
+                'Core solvers and all 246 exercises—including sign conventions (soil compression+, tension-side BMD) and boundary cases—are checked through automated verification via Vitest unit tests and Playwright E2E tests (not every problem has been exhaustively re-checked by hand, so please let us know if you find any errors).'
               )}
             </li>
             <li>
