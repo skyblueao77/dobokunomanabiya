@@ -527,7 +527,7 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
               </strong>
               {t(
                 '下書き・翻訳・実装補助に使った範囲と検証方法は、上部の「この計算ノートについて」に記載しています。',
-                'See "About this notebook" above for what was drafted with generative AI versus checked by hand and automated tests.'
+                'See "About this notebook" above for how generative AI is used and what is checked by automated verification via Vitest unit tests and Playwright E2E tests.'
               )}
             </li>
           </ul>
