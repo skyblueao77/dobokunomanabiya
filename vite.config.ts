@@ -117,6 +117,25 @@ function feedbackApiMockPlugin(): Plugin {
           )
           return
         }
+        const rawTurnstileToken =
+          parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+            ? (parsed as Record<string, unknown>)['cf-turnstile-response']
+            : undefined
+        if (
+          typeof rawTurnstileToken !== 'string' ||
+          rawTurnstileToken.length === 0 ||
+          rawTurnstileToken.length > 2048
+        ) {
+          res.statusCode = 403
+          res.end(
+            JSON.stringify({
+              ok: false,
+              field: 'turnstile',
+              error: 'セキュリティ確認に失敗しました。もう一度お試しください。',
+            })
+          )
+          return
+        }
         res.statusCode = 201
         res.end(
           JSON.stringify({

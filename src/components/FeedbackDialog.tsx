@@ -1,4 +1,4 @@
-import React, { useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import {
   AlertCircle,
   Check,
@@ -24,8 +24,84 @@ import {
 import { buildRoutePath } from '../utils/router';
 import { useI18n } from '../utils/i18n';
 import { useClipboardCopy } from '../utils/clipboard';
+import {
+  TURNSTILE_SCRIPT_URL,
+  toTrustedTurnstileScriptUrl,
+} from '../utils/trustedTypes';
 import { closeDialogSafe, useModalDialog } from '../utils/useModalDialog';
 import type { UnitId } from '../data/unitRegistry';
+
+const TURNSTILE_SITE_KEY = '0x4AAAAAAHMGpDd2CN6ZQzjK';
+const TURNSTILE_ACTION = 'feedback';
+const TURNSTILE_SCRIPT_ID = 'cf-turnstile-api-script';
+
+interface TurnstileRenderOptions {
+  sitekey: string;
+  action: string;
+  language?: string;
+  theme?: 'auto' | 'light' | 'dark';
+  callback?: (token: string) => void;
+  'expired-callback'?: () => void;
+  'error-callback'?: (errorCode?: string) => boolean | void;
+}
+
+interface TurnstileApi {
+  render: (container: HTMLElement, options: TurnstileRenderOptions) => string;
+  reset: (widgetId?: string) => void;
+  remove: (widgetId?: string) => void;
+}
+
+let turnstileScriptPromise: Promise<TurnstileApi> | null = null;
+
+function resolveTurnstileTheme(): 'auto' | 'light' | 'dark' {
+  const scheme = document.querySelector('meta[name="color-scheme"]')?.getAttribute('content');
+  if (scheme === 'dark') return 'dark';
+  if (scheme === 'light') return 'light';
+  return 'auto';
+}
+
+function loadTurnstileApi(): Promise<TurnstileApi> {
+  const win = window as Window & { turnstile?: TurnstileApi };
+  if (win.turnstile) {
+    return Promise.resolve(win.turnstile);
+  }
+  if (turnstileScriptPromise) {
+    return turnstileScriptPromise;
+  }
+
+  turnstileScriptPromise = new Promise<TurnstileApi>((resolve, reject) => {
+    const existing = document.getElementById(TURNSTILE_SCRIPT_ID) as HTMLScriptElement | null;
+    const script = existing ?? document.createElement('script');
+
+    const handleLoad = () => {
+      if (win.turnstile) {
+        resolve(win.turnstile);
+      } else {
+        turnstileScriptPromise = null;
+        reject(new Error('Turnstile API unavailable after script load'));
+      }
+    };
+
+    const handleError = () => {
+      turnstileScriptPromise = null;
+      script.remove();
+      reject(new Error('Failed to load Turnstile script'));
+    };
+
+    script.addEventListener('load', handleLoad, { once: true });
+    script.addEventListener('error', handleError, { once: true });
+
+    if (!existing) {
+      script.id = TURNSTILE_SCRIPT_ID;
+      script.async = true;
+      script.defer = true;
+      script.src = toTrustedTurnstileScriptUrl(TURNSTILE_SCRIPT_URL);
+      document.head.appendChild(script);
+    }
+  });
+
+  return turnstileScriptPromise;
+}
 
 interface FeedbackDialogProps {
   open: boolean;
@@ -51,6 +127,9 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
 
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const messageRef = useRef<HTMLTextAreaElement | null>(null);
+  const turnstileContainerRef = useRef<HTMLDivElement | null>(null);
+  const turnstileWidgetIdRef = useRef<string | null>(null);
+  const turnstileApiRef = useRef<TurnstileApi | null>(null);
 
   const [category, setCategory] = useState<FeedbackCategory>(
     initialContext.category ?? 'formula'
@@ -60,6 +139,8 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
   const [includeUrl, setIncludeUrl] = useState(true);
   const [website, setWebsite] = useState('');
   const [messageError, setMessageError] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileError, setTurnstileError] = useState('');
   const [submitState, setSubmitState] = useState<
     | { kind: 'idle' }
     | { kind: 'submitting' }
@@ -77,6 +158,86 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
     onClose,
     allowLightDismiss: !hasDraft,
   });
+
+  const showTurnstile = open && submitState.kind !== 'success';
+
+  useEffect(() => {
+    if (!showTurnstile) return;
+    const container = turnstileContainerRef.current;
+    if (!container) return;
+
+    let cancelled = false;
+    setTurnstileError('');
+
+    loadTurnstileApi()
+      .then((api) => {
+        if (cancelled || !turnstileContainerRef.current) return;
+        turnstileApiRef.current = api;
+        turnstileWidgetIdRef.current = api.render(turnstileContainerRef.current, {
+          sitekey: TURNSTILE_SITE_KEY,
+          action: TURNSTILE_ACTION,
+          language: isEn ? 'en' : 'ja',
+          theme: resolveTurnstileTheme(),
+          callback: (token: string) => {
+            if (cancelled) return;
+            setTurnstileToken(token);
+            setTurnstileError('');
+          },
+          'expired-callback': () => {
+            if (cancelled) return;
+            setTurnstileToken('');
+            setTurnstileError(
+              isEn
+                ? 'Security check expired. Please verify again before submitting.'
+                : 'セキュリティ確認の有効期限が切れました。再度確認を完了してから送信してください。'
+            );
+          },
+          'error-callback': () => {
+            if (cancelled) return true;
+            setTurnstileToken('');
+            setTurnstileError(
+              isEn
+                ? 'Security check could not be completed. Please retry or use GitHub Issues below.'
+                : 'セキュリティ確認を完了できませんでした。再試行するか、下の GitHub Issues をご利用ください。'
+            );
+            return true;
+          },
+        });
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setTurnstileToken('');
+        setTurnstileError(
+          isEn
+            ? 'Failed to load the security check. Please retry later or use GitHub Issues below.'
+            : 'セキュリティ確認を読み込めませんでした。時間をおいて再度お試しいただくか、下の GitHub Issues をご利用ください。'
+        );
+      });
+
+    return () => {
+      cancelled = true;
+      setTurnstileToken('');
+      if (turnstileApiRef.current && turnstileWidgetIdRef.current !== null) {
+        try {
+          turnstileApiRef.current.remove(turnstileWidgetIdRef.current);
+        } catch {
+          // ignore cleanup errors if DOM node was already detached
+        }
+        turnstileWidgetIdRef.current = null;
+      }
+    };
+  }, [showTurnstile, isEn]);
+
+  const resetTurnstileWidget = () => {
+    setTurnstileToken('');
+    if (turnstileApiRef.current && turnstileWidgetIdRef.current !== null) {
+      try {
+        turnstileApiRef.current.reset(turnstileWidgetIdRef.current);
+      } catch {
+        // ignore reset errors if widget was already removed
+      }
+    }
+  };
 
   const defaultHomePath = buildRoutePath('home', 'all', '', locale);
   const effectiveTargetPath = includeUrl
@@ -125,17 +286,33 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
       return;
     }
 
+    if (!turnstileToken) {
+      setTurnstileError(
+        t(
+          'セキュリティ確認の完了をお待ちください。完了しない場合はページを再読み込みするか、下の GitHub Issues をご利用ください。',
+          'Please wait for the security check to complete. If it does not load, reload the page or use GitHub Issues below.'
+        )
+      );
+      return;
+    }
+
     setMessageError('');
+    setTurnstileError('');
     setSubmitState({ kind: 'submitting' });
 
+    let succeeded = false;
     try {
       const res = await fetch('/api/feedback', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          ...payload,
+          'cf-turnstile-response': turnstileToken,
+        }),
       });
       const json = (await res.json().catch(() => ({}))) as {
         ok?: boolean;
+        field?: string;
         reportId?: string;
         error?: string;
       };
@@ -150,7 +327,9 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
             : res.status === 413
               ? 'Submission payload is too large (max 8 KB).'
               : res.status === 403
-                ? 'Request origin is not permitted.'
+                ? json.field === 'turnstile'
+                  ? 'Security verification failed. Please complete the check and try again.'
+                  : 'Request origin is not permitted.'
                 : defaultServerMsg
           : json.error || defaultServerMsg;
         setSubmitState({
@@ -159,9 +338,11 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
         });
         return;
       }
+      succeeded = true;
       setSubmitState({ kind: 'success', reportId: json.reportId ?? 'accepted' });
       setMessage('');
       setLocationHint('');
+      setTurnstileToken('');
     } catch {
       setSubmitState({
         kind: 'error',
@@ -170,6 +351,11 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
           'Network error (you may be offline). Your draft is preserved—copy your text below or submit via GitHub Issues.'
         ),
       });
+    } finally {
+      // Turnstile tokens are single-use; reset after any non-final submission attempt
+      if (!succeeded) {
+        resetTurnstileWidget();
+      }
     }
   };
 
@@ -444,6 +630,20 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                 >
                   <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   <span>{messageError}</span>
+                </p>
+              )}
+            </div>
+
+            {/* Cloudflare Turnstile（ボット対策・ダイアログ表示時のみ遅延読み込み） */}
+            <div className="space-y-1.5">
+              <div ref={turnstileContainerRef} className="min-h-[65px]" />
+              {turnstileError && (
+                <p
+                  role="alert"
+                  className="text-xs font-semibold text-red-700 dark:text-red-400 inline-flex items-center gap-1"
+                >
+                  <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{turnstileError}</span>
                 </p>
               )}
             </div>

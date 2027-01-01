@@ -20,6 +20,9 @@
   // Secret `GITHUB_TOKEN`（対象リポジトリの Issues: Read and write 権限）を登録してください。
   // 対象リポジトリを変更する場合のみ環境変数 `GITHUB_REPO`（デフォルト: skyblueao77/dobokunomanabiya）を設定します。
   // レート制限キーの IP ハッシュを強化する場合は、任意で Secret `IP_HASH_SALT`（ランダムな文字列）を登録してください。
+  // 誤り報告 (/api/feedback) の Cloudflare Turnstile 検証を有効化するため、
+  // Secret `TURNSTILE_SECRET` と環境変数 `TURNSTILE_HOSTNAMES`（本番例: dobokunomanabiya.skyblueao77.workers.dev、localhost 等は含めない）を
+  // Cloudflare Dashboard または `wrangler secret put` で設定してください。
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",

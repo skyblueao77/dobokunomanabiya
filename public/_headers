@@ -7,7 +7,7 @@
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-origin
   Cache-Control: no-cache
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-DbDRPdSN9R/M1+7p8LXor08r9frfG7lDggPcklj/lqU=' https://static.cloudflareinsights.com/beacon.min.js 'report-sample'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; require-trusted-types-for 'script'; trusted-types app-jsonld app-sw;
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-DbDRPdSN9R/M1+7p8LXor08r9frfG7lDggPcklj/lqU=' https://static.cloudflareinsights.com/beacon.min.js https://challenges.cloudflare.com 'report-sample'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; require-trusted-types-for 'script'; trusted-types app-jsonld app-sw app-turnstile;
 
 /assets/*
   ! Cache-Control

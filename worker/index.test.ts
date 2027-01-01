@@ -12,6 +12,43 @@ import {
 
 const PROD_ORIGIN = 'https://dobokunomanabiya.skyblueao77.workers.dev';
 const PROD_FEEDBACK_URL = `${PROD_ORIGIN}/api/feedback`;
+const TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+const TEST_TURNSTILE_SECRET = 'test-turnstile-secret-value';
+const TEST_TURNSTILE_HOSTNAMES = 'dobokunomanabiya.skyblueao77.workers.dev';
+const TEST_TURNSTILE_TOKEN = 'valid-turnstile-token-123';
+
+function createTurnstileEnv(extra: Record<string, unknown> = {}) {
+  return {
+    TURNSTILE_SECRET: TEST_TURNSTILE_SECRET,
+    TURNSTILE_HOSTNAMES: TEST_TURNSTILE_HOSTNAMES,
+    ...extra,
+  };
+}
+
+function installMockTurnstileFetch(
+  otherHandler?: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>
+) {
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    if (String(input) === TURNSTILE_VERIFY_URL) {
+      return new Response(
+        JSON.stringify({
+          success: true,
+          action: 'feedback',
+          hostname: TEST_TURNSTILE_HOSTNAMES,
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+    if (otherHandler) {
+      return otherHandler(input, init);
+    }
+    return new Response('{}', { status: 201 });
+  }) as typeof fetch;
+  return () => {
+    globalThis.fetch = origFetch;
+  };
+}
 
 function createMockRateLimiter(limitPerKey = 5) {
   const counts = new Map<string, number>();
@@ -51,15 +88,18 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     expect(a).not.toBe(b);
   });
 
-  it('builds Strict CSP with nonce, strict-dynamic, report-sample, base-uri none, Cloudflare insights connect-src, and Trusted Types', () => {
+  it('builds Strict CSP with nonce, strict-dynamic, report-sample, base-uri none, Cloudflare insights connect-src, Turnstile frame/script-src, and Trusted Types', () => {
     const csp = buildStrictCsp('TEST_NONCE_123');
-    expect(csp).toContain("script-src 'nonce-TEST_NONCE_123' 'strict-dynamic' 'report-sample' 'self'");
+    expect(csp).toContain(
+      "script-src 'nonce-TEST_NONCE_123' 'strict-dynamic' 'report-sample' 'self' https://challenges.cloudflare.com"
+    );
     expect(csp).toContain("connect-src 'self' https://cloudflareinsights.com");
+    expect(csp).toContain('frame-src https://challenges.cloudflare.com');
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain("base-uri 'none'");
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).toContain("require-trusted-types-for 'script'");
-    expect(csp).toContain('trusted-types app-jsonld app-sw');
+    expect(csp).toContain('trusted-types app-jsonld app-sw app-turnstile');
   });
 
   it('only stamps CSP nonces on known build-time script tags', () => {
@@ -397,6 +437,7 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     console.log = (...args: unknown[]) => {
       logs.push(args.map(String).join(' '));
     };
+    const restoreFetch = installMockTurnstileFetch();
 
     const rateLimiter = createMockRateLimiter(5);
 
@@ -414,14 +455,15 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
           targetPath: '/unit/mohr-circle?s1=250',
           unitId: 'mohr-circle',
           website: '',
+          'cf-turnstile-response': TEST_TURNSTILE_TOKEN,
         }),
       });
       const res = await worker.fetch(
         req,
-        {
+        createTurnstileEnv({
           ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
           FEEDBACK_RATE_LIMITER: rateLimiter.binding,
-        },
+        }),
         undefined
       );
       expect(res.status).toBe(201);
@@ -431,21 +473,28 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
       expect(body.reportId).toMatch(/^[0-9a-f-]{36}$/i);
 
       expect(logs.length).toBe(1);
-      const logged = JSON.parse(logs[0]) as { event: string; message: string; targetPath: string };
+      const logged = JSON.parse(logs[0]) as {
+        event: string;
+        message: string;
+        targetPath: string;
+        'cf-turnstile-response'?: unknown;
+      };
       expect(logged.event).toBe('feedback_report');
       expect(logged.message).toContain('[メール非表示]');
       expect(logged.targetPath).toBe('/unit/mohr-circle?s1=250');
+      expect(logged['cf-turnstile-response']).toBeUndefined();
     } finally {
       console.log = origLog;
+      restoreFetch();
     }
   });
 
   it('enforces method, Content-Type, size limit, validation errors, and honeypot on /api/feedback', async () => {
     const rateLimiter = createMockRateLimiter(20);
-    const dummyEnv = {
+    const dummyEnv = createTurnstileEnv({
       ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
       FEEDBACK_RATE_LIMITER: rateLimiter.binding,
-    };
+    });
 
     const getRes = await worker.fetch(new Request(PROD_FEEDBACK_URL, { method: 'GET' }), dummyEnv);
     expect(getRes.status).toBe(405);
@@ -522,12 +571,13 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     console.log = (...args: unknown[]) => {
       logs.push(args.map(String).join(' '));
     };
+    const restoreFetch = installMockTurnstileFetch();
 
     const rateLimiter = createMockRateLimiter(20);
-    const dummyEnv = {
+    const dummyEnv = createTurnstileEnv({
       ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
       FEEDBACK_RATE_LIMITER: rateLimiter.binding,
-    };
+    });
 
     try {
       const tooLongRes = await worker.fetch(
@@ -538,6 +588,7 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
             category: 'request',
             message: 'あ'.repeat(1001),
             targetPath: '/',
+            'cf-turnstile-response': TEST_TURNSTILE_TOKEN,
           }),
         }),
         dummyEnv
@@ -552,6 +603,7 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
             category: 'request',
             message: 123456,
             targetPath: '/',
+            'cf-turnstile-response': TEST_TURNSTILE_TOKEN,
           }),
         }),
         dummyEnv
@@ -568,6 +620,7 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
             targetPath: '/unit/mohr-circle',
             extraMaliciousField: 'x'.repeat(500),
             isAdmin: true,
+            'cf-turnstile-response': TEST_TURNSTILE_TOKEN,
           }),
         }),
         dummyEnv
@@ -577,8 +630,10 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
       const logged = JSON.parse(logs[0]) as Record<string, unknown>;
       expect(logged.extraMaliciousField).toBeUndefined();
       expect(logged.isAdmin).toBeUndefined();
+      expect(logged['cf-turnstile-response']).toBeUndefined();
     } finally {
       console.log = origLog;
+      restoreFetch();
     }
   });
 
@@ -598,125 +653,164 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     );
     expect(isAllowedFeedbackOrigin('null', PROD_FEEDBACK_URL)).toBe(false);
 
+    const restoreFetch = installMockTurnstileFetch();
     const rateLimiter = createMockRateLimiter(20);
-    const dummyEnv = {
+    const dummyEnv = createTurnstileEnv({
       ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
       FEEDBACK_RATE_LIMITER: rateLimiter.binding,
-    };
+    });
 
-    const evilOriginRes = await worker.fetch(
-      new Request(PROD_FEEDBACK_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Origin: 'https://evil.example',
-        },
-        body: JSON.stringify({
-          category: 'request',
-          message: '不正なオリジンからの送信テスト',
-          targetPath: '/',
+    try {
+      const evilOriginRes = await worker.fetch(
+        new Request(PROD_FEEDBACK_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Origin: 'https://evil.example',
+          },
+          body: JSON.stringify({
+            category: 'request',
+            message: '不正なオリジンからの送信テスト',
+            targetPath: '/',
+            'cf-turnstile-response': TEST_TURNSTILE_TOKEN,
+          }),
         }),
-      }),
-      dummyEnv
-    );
-    expect(evilOriginRes.status).toBe(403);
-    expectBaseSecurityHeaders(evilOriginRes);
+        dummyEnv
+      );
+      expect(evilOriginRes.status).toBe(403);
+      expectBaseSecurityHeaders(evilOriginRes);
 
-    const prodLocalhostOriginRes = await worker.fetch(
-      new Request(PROD_FEEDBACK_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Origin: 'http://localhost:5173',
-        },
-        body: JSON.stringify({
-          category: 'request',
-          message: '本番エンドポイントへのlocalhost拒否テスト',
-          targetPath: '/',
+      const prodLocalhostOriginRes = await worker.fetch(
+        new Request(PROD_FEEDBACK_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Origin: 'http://localhost:5173',
+          },
+          body: JSON.stringify({
+            category: 'request',
+            message: '本番エンドポイントへのlocalhost拒否テスト',
+            targetPath: '/',
+            'cf-turnstile-response': TEST_TURNSTILE_TOKEN,
+          }),
         }),
-      }),
-      dummyEnv
-    );
-    expect(prodLocalhostOriginRes.status).toBe(403);
+        dummyEnv
+      );
+      expect(prodLocalhostOriginRes.status).toBe(403);
 
-    const missingOriginRefererRes = await worker.fetch(
-      new Request(PROD_FEEDBACK_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          category: 'request',
-          message: 'OriginとRefererの両方が欠如したリクエストは拒否されるべきです',
-          targetPath: '/',
+      const missingOriginRefererRes = await worker.fetch(
+        new Request(PROD_FEEDBACK_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            category: 'request',
+            message: 'OriginとRefererの両方が欠如したリクエストは拒否されるべきです',
+            targetPath: '/',
+            'cf-turnstile-response': TEST_TURNSTILE_TOKEN,
+          }),
         }),
-      }),
-      dummyEnv
-    );
-    expect(missingOriginRefererRes.status).toBe(403);
+        dummyEnv
+      );
+      expect(missingOriginRefererRes.status).toBe(403);
 
-    const crossSiteRes = await worker.fetch(
-      new Request(PROD_FEEDBACK_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Sec-Fetch-Site': 'cross-site',
-          Referer: `${PROD_ORIGIN}/`,
-        },
-        body: JSON.stringify({
-          category: 'request',
-          message: 'cross-site ヘッダ経由の送信テスト',
-          targetPath: '/',
+      const crossSiteRes = await worker.fetch(
+        new Request(PROD_FEEDBACK_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Sec-Fetch-Site': 'cross-site',
+            Referer: `${PROD_ORIGIN}/`,
+          },
+          body: JSON.stringify({
+            category: 'request',
+            message: 'cross-site ヘッダ経由の送信テスト',
+            targetPath: '/',
+            'cf-turnstile-response': TEST_TURNSTILE_TOKEN,
+          }),
         }),
-      }),
-      dummyEnv
-    );
-    expect(crossSiteRes.status).toBe(403);
+        dummyEnv
+      );
+      expect(crossSiteRes.status).toBe(403);
 
-    const refererOnlyRes = await worker.fetch(
-      new Request(PROD_FEEDBACK_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Referer: `${PROD_ORIGIN}/unit/mohr-circle`,
-        },
-        body: JSON.stringify({
-          category: 'request',
-          message: '許可されたRefererのみの正常送信テスト',
-          targetPath: '/unit/mohr-circle',
+      const refererOnlyRes = await worker.fetch(
+        new Request(PROD_FEEDBACK_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Referer: `${PROD_ORIGIN}/unit/mohr-circle`,
+          },
+          body: JSON.stringify({
+            category: 'request',
+            message: '許可されたRefererのみの正常送信テスト',
+            targetPath: '/unit/mohr-circle',
+            'cf-turnstile-response': TEST_TURNSTILE_TOKEN,
+          }),
         }),
-      }),
-      dummyEnv
-    );
-    expect(refererOnlyRes.status).toBe(201);
+        dummyEnv
+      );
+      expect(refererOnlyRes.status).toBe(201);
 
-    const localOriginRes = await worker.fetch(
-      new Request('http://localhost:8787/api/feedback', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Origin: 'http://localhost:5173',
-        },
-        body: JSON.stringify({
-          category: 'request',
-          message: 'ローカル開発環境からの正常送信テスト',
-          targetPath: '/',
+      const localOriginRes = await worker.fetch(
+        new Request('http://localhost:8787/api/feedback', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Origin: 'http://localhost:5173',
+          },
+          body: JSON.stringify({
+            category: 'request',
+            message: 'ローカル開発環境からの正常送信テスト',
+            targetPath: '/',
+            'cf-turnstile-response': TEST_TURNSTILE_TOKEN,
+          }),
         }),
-      }),
-      dummyEnv
-    );
-    expect(localOriginRes.status).toBe(201);
+        dummyEnv
+      );
+      expect(localOriginRes.status).toBe(201);
+    } finally {
+      restoreFetch();
+    }
   });
 
   it('rate-limits repeated submissions via Rate Limiting Binding with HTTP 429', async () => {
+    const restoreFetch = installMockTurnstileFetch();
     const rateLimiter = createMockRateLimiter(5);
-    const dummyEnv = {
+    const dummyEnv = createTurnstileEnv({
       ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
       FEEDBACK_RATE_LIMITER: rateLimiter.binding,
+    });
+
+    const errors: string[] = [];
+    const origError = console.error;
+    console.error = (...args: unknown[]) => {
+      errors.push(args.map(String).join(' '));
     };
 
-    for (let i = 0; i < 5; i += 1) {
-      const res = await worker.fetch(
+    try {
+      for (let i = 0; i < 5; i += 1) {
+        const res = await worker.fetch(
+          new Request(PROD_FEEDBACK_URL, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Origin: PROD_ORIGIN,
+              'CF-Connecting-IP': '203.0.113.10',
+            },
+            body: JSON.stringify({
+              category: 'request',
+              message: `連続送信テスト ${i + 1} 回目です`,
+              targetPath: '/',
+              'cf-turnstile-response': TEST_TURNSTILE_TOKEN,
+            }),
+          }),
+          dummyEnv
+        );
+        expect(res.status).toBe(201);
+      }
+
+      const blockedRes = await worker.fetch(
         new Request(PROD_FEEDBACK_URL, {
           method: 'POST',
           headers: {
@@ -726,74 +820,51 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
           },
           body: JSON.stringify({
             category: 'request',
-            message: `連続送信テスト ${i + 1} 回目です`,
+            message: '連続送信テスト 6 回目で制限されるはずです',
             targetPath: '/',
+            'cf-turnstile-response': TEST_TURNSTILE_TOKEN,
           }),
         }),
         dummyEnv
       );
-      expect(res.status).toBe(201);
-    }
+      expect(blockedRes.status).toBe(429);
+      expect(blockedRes.headers.get('Retry-After')).toBe('60');
+      expectBaseSecurityHeaders(blockedRes);
 
-    const blockedRes = await worker.fetch(
-      new Request(PROD_FEEDBACK_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Origin: PROD_ORIGIN,
-          'CF-Connecting-IP': '203.0.113.10',
-        },
-        body: JSON.stringify({
-          category: 'request',
-          message: '連続送信テスト 6 回目で制限されるはずです',
-          targetPath: '/',
+      // Raw IP must never be passed directly to rate limiter key
+      expect(rateLimiter.seenKeys[0]).toMatch(/^feedback:[0-9a-f]{32}$/);
+      expect(rateLimiter.seenKeys[0]).not.toContain('203.0.113.10');
+
+      // Different IP is unaffected
+      const otherIpRes = await worker.fetch(
+        new Request(PROD_FEEDBACK_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Origin: PROD_ORIGIN,
+            'CF-Connecting-IP': '203.0.113.99',
+          },
+          body: JSON.stringify({
+            category: 'request',
+            message: '別IPからの送信は通常通り受け付けられます',
+            targetPath: '/',
+            'cf-turnstile-response': TEST_TURNSTILE_TOKEN,
+          }),
         }),
-      }),
-      dummyEnv
-    );
-    expect(blockedRes.status).toBe(429);
-    expect(blockedRes.headers.get('Retry-After')).toBe('60');
-    expectBaseSecurityHeaders(blockedRes);
+        dummyEnv
+      );
+      expect(otherIpRes.status).toBe(201);
 
-    // Raw IP must never be passed directly to rate limiter key
-    expect(rateLimiter.seenKeys[0]).toMatch(/^feedback:[0-9a-f]{32}$/);
-    expect(rateLimiter.seenKeys[0]).not.toContain('203.0.113.10');
-
-    // Different IP is unaffected
-    const otherIpRes = await worker.fetch(
-      new Request(PROD_FEEDBACK_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Origin: PROD_ORIGIN,
-          'CF-Connecting-IP': '203.0.113.99',
-        },
-        body: JSON.stringify({
-          category: 'request',
-          message: '別IPからの送信は通常通り受け付けられます',
-          targetPath: '/',
-        }),
-      }),
-      dummyEnv
-    );
-    expect(otherIpRes.status).toBe(201);
-
-    // Rate Limiting Binding failure fails open rather than blocking legitimate submissions,
-    // and emits a structured error log for observability.
-    const errors: string[] = [];
-    const origError = console.error;
-    console.error = (...args: unknown[]) => {
-      errors.push(args.map(String).join(' '));
-    };
-    try {
-      const failingLimiterEnv = {
+      // Rate Limiting Binding failure fails open rather than blocking legitimate submissions,
+      // and emits a structured error log for observability.
+      const failingLimiterEnv = createTurnstileEnv({
         ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
         FEEDBACK_RATE_LIMITER: {
           limit: async () => {
             throw new Error('binding unavailable');
           },
         },
-      };
+      });
       const failOpenRes = await worker.fetch(
         new Request(PROD_FEEDBACK_URL, {
           method: 'POST',
@@ -806,6 +877,7 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
             category: 'request',
             message: 'レート制限バインディング障害時のフェイルオープンテスト',
             targetPath: '/',
+            'cf-turnstile-response': TEST_TURNSTILE_TOKEN,
           }),
         }),
         failingLimiterEnv
@@ -818,6 +890,7 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
       expect(errors[0]).not.toContain('203.0.113.55');
     } finally {
       console.error = origError;
+      restoreFetch();
     }
   });
 
@@ -849,7 +922,7 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
       expect(saltedA).not.toBe(unsaltedA);
       expect(saltedA).not.toBe(saltedOther);
 
-      // 2. Honeypot spam returns 202 without logging feedback_report or calling external APIs
+      // 2. Honeypot spam returns 202 without logging feedback_report or calling external APIs (including siteverify)
       const spamRes = await worker.fetch(
         new Request(PROD_FEEDBACK_URL, {
           method: 'POST',
@@ -859,13 +932,14 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
             message: 'スパムボットによる自動送信テストです',
             targetPath: '/',
             website: 'https://spam.example',
+            'cf-turnstile-response': TEST_TURNSTILE_TOKEN,
           }),
         }),
-        {
+        createTurnstileEnv({
           ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
           FEEDBACK_RATE_LIMITER: createMockRateLimiter(10).binding,
           GITHUB_TOKEN: 'ghp_should_not_be_called',
-        }
+        })
       );
       expect(spamRes.status).toBe(202);
       expect(logs).toHaveLength(0);
@@ -876,10 +950,9 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     }
   });
 
-  it('skips GitHub Issues API when GITHUB_TOKEN is unset and keeps 201 response and feedback_report log', async () => {
+  it('enforces Turnstile fail-closed config, token validation, action/hostname matching, replay rejection, and upstream failures', async () => {
     const logs: string[] = [];
     const errors: string[] = [];
-    const fetchCalls: string[] = [];
     const origLog = console.log;
     const origError = console.error;
     const origFetch = globalThis.fetch;
@@ -889,10 +962,157 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     console.error = (...args: unknown[]) => {
       errors.push(args.map(String).join(' '));
     };
-    globalThis.fetch = (async (input: RequestInfo | URL) => {
+
+    const makeReq = (token?: unknown, ip = '203.0.113.42') =>
+      new Request(PROD_FEEDBACK_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Origin: PROD_ORIGIN,
+          'CF-Connecting-IP': ip,
+        },
+        body: JSON.stringify({
+          category: 'formula',
+          message: 'Turnstile 検証テスト用の本文です',
+          targetPath: '/unit/mohr-circle',
+          ...(token === undefined ? {} : { 'cf-turnstile-response': token }),
+        }),
+      });
+
+    try {
+      let fetchCalls: Array<{ url: string; body: string }> = [];
+      globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+        fetchCalls.push({ url: String(input), body: String(init?.body ?? '') });
+        return new Response(
+          JSON.stringify({
+            success: true,
+            action: 'feedback',
+            hostname: TEST_TURNSTILE_HOSTNAMES,
+          }),
+          { status: 200 }
+        );
+      }) as typeof fetch;
+
+      // 1. Missing TURNSTILE_SECRET -> fail closed 403 without calling siteverify
+      const noSecretRes = await worker.fetch(makeReq(TEST_TURNSTILE_TOKEN), {
+        ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
+        FEEDBACK_RATE_LIMITER: createMockRateLimiter(20).binding,
+        TURNSTILE_HOSTNAMES: TEST_TURNSTILE_HOSTNAMES,
+      });
+      expect(noSecretRes.status).toBe(403);
+      expect((await noSecretRes.json()) as { field?: string }).toMatchObject({ field: 'turnstile' });
+      expect(fetchCalls).toHaveLength(0);
+
+      // 2. Missing TURNSTILE_HOSTNAMES -> fail closed 403 without calling siteverify
+      const noHostnamesRes = await worker.fetch(makeReq(TEST_TURNSTILE_TOKEN), {
+        ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
+        FEEDBACK_RATE_LIMITER: createMockRateLimiter(20).binding,
+        TURNSTILE_SECRET: TEST_TURNSTILE_SECRET,
+      });
+      expect(noHostnamesRes.status).toBe(403);
+      expect(fetchCalls).toHaveLength(0);
+
+      const configuredEnv = createTurnstileEnv({
+        ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
+        FEEDBACK_RATE_LIMITER: createMockRateLimiter(20).binding,
+      });
+
+      // 3. Missing, empty, non-string, or oversized token -> 403 without calling siteverify
+      for (const badToken of [undefined, '', 12345, 't'.repeat(2049)]) {
+        const res = await worker.fetch(makeReq(badToken), configuredEnv);
+        expect(res.status).toBe(403);
+      }
+      expect(fetchCalls).toHaveLength(0);
+
+      // 4. Valid verification sends secret, response, and remoteip and returns 201
+      const okRes = await worker.fetch(makeReq(TEST_TURNSTILE_TOKEN), configuredEnv);
+      expect(okRes.status).toBe(201);
+      expect(fetchCalls).toHaveLength(1);
+      expect(fetchCalls[0].url).toBe(TURNSTILE_VERIFY_URL);
+      const sent = new URLSearchParams(fetchCalls[0].body);
+      expect(sent.get('secret')).toBe(TEST_TURNSTILE_SECRET);
+      expect(sent.get('response')).toBe(TEST_TURNSTILE_TOKEN);
+      expect(sent.get('remoteip')).toBe('203.0.113.42');
+
+      // 5. Invalid/replayed token, action mismatch, hostname mismatch (incl. localhost), upstream HTTP error, network error -> 403
+      const rejectedResponses: Array<() => Promise<Response>> = [
+        async () =>
+          new Response(
+            JSON.stringify({
+              success: false,
+              'error-codes': ['timeout-or-duplicate'],
+            }),
+            { status: 200 }
+          ),
+        async () =>
+          new Response(
+            JSON.stringify({
+              success: true,
+              action: 'other-action',
+              hostname: TEST_TURNSTILE_HOSTNAMES,
+            }),
+            { status: 200 }
+          ),
+        async () =>
+          new Response(
+            JSON.stringify({
+              success: true,
+              action: 'feedback',
+              hostname: 'localhost',
+            }),
+            { status: 200 }
+          ),
+        async () =>
+          new Response(
+            JSON.stringify({
+              success: true,
+              action: 'feedback',
+              hostname: 'evil.example',
+            }),
+            { status: 200 }
+          ),
+        async () => new Response('upstream error', { status: 502 }),
+        async () => {
+          throw new Error('siteverify unreachable');
+        },
+      ];
+
+      for (const responder of rejectedResponses) {
+        globalThis.fetch = responder as typeof fetch;
+        const res = await worker.fetch(makeReq(TEST_TURNSTILE_TOKEN), configuredEnv);
+        expect(res.status).toBe(403);
+        expect((await res.json()) as { field?: string }).toMatchObject({ field: 'turnstile' });
+      }
+
+      // Only the single valid submission emitted feedback_report, and no secret/token leaked into logs
+      expect(logs).toHaveLength(1);
+      expect(JSON.parse(logs[0]).event).toBe('feedback_report');
+      expect(logs.join('\n')).not.toContain(TEST_TURNSTILE_SECRET);
+      expect(errors.join('\n')).not.toContain(TEST_TURNSTILE_SECRET);
+      expect(errors.join('\n')).not.toContain(TEST_TURNSTILE_TOKEN);
+    } finally {
+      console.log = origLog;
+      console.error = origError;
+      globalThis.fetch = origFetch;
+    }
+  });
+
+  it('skips GitHub Issues API when GITHUB_TOKEN is unset and keeps 201 response and feedback_report log', async () => {
+    const logs: string[] = [];
+    const errors: string[] = [];
+    const fetchCalls: string[] = [];
+    const origLog = console.log;
+    const origError = console.error;
+    console.log = (...args: unknown[]) => {
+      logs.push(args.map(String).join(' '));
+    };
+    console.error = (...args: unknown[]) => {
+      errors.push(args.map(String).join(' '));
+    };
+    const restoreFetch = installMockTurnstileFetch(async (input: RequestInfo | URL) => {
       fetchCalls.push(String(input));
       return new Response('{}', { status: 201 });
-    }) as typeof fetch;
+    });
 
     try {
       const res = await worker.fetch(
@@ -904,12 +1124,13 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
             message: 'トークン未設定時は GitHub API を呼ばないこと',
             locationHint: '第2章',
             targetPath: '/unit/mohr-circle',
+            'cf-turnstile-response': TEST_TURNSTILE_TOKEN,
           }),
         }),
-        {
+        createTurnstileEnv({
           ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
           FEEDBACK_RATE_LIMITER: createMockRateLimiter(10).binding,
-        }
+        })
       );
 
       expect(res.status).toBe(201);
@@ -920,7 +1141,7 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     } finally {
       console.log = origLog;
       console.error = origError;
-      globalThis.fetch = origFetch;
+      restoreFetch();
     }
   });
 
@@ -931,17 +1152,18 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     const waitUntilPromises: Promise<unknown>[] = [];
     const origLog = console.log;
     const origError = console.error;
-    const origFetch = globalThis.fetch;
     console.log = (...args: unknown[]) => {
       logs.push(args.map(String).join(' '));
     };
     console.error = (...args: unknown[]) => {
       errors.push(args.map(String).join(' '));
     };
-    globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
-      calls.push({ url: String(input), init });
-      return new Response(JSON.stringify({ number: 42 }), { status: 201 });
-    }) as typeof fetch;
+    const restoreFetch = installMockTurnstileFetch(
+      async (input: RequestInfo | URL, init?: RequestInit) => {
+        calls.push({ url: String(input), init });
+        return new Response(JSON.stringify({ number: 42 }), { status: 201 });
+      }
+    );
 
     try {
       const longPath = `/unit/${'a'.repeat(290)}`;
@@ -954,13 +1176,14 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
             message: '符号が逆では？ ```\n@octocat <b>html</b>\n```',
             locationHint: '計算フォーム `x`',
             targetPath: longPath,
+            'cf-turnstile-response': TEST_TURNSTILE_TOKEN,
           }),
         }),
-        {
+        createTurnstileEnv({
           ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
           FEEDBACK_RATE_LIMITER: createMockRateLimiter(10).binding,
           GITHUB_TOKEN: 'ghp_test_token_123456',
-        },
+        }),
         {
           waitUntil: (p: Promise<unknown>) => {
             waitUntilPromises.push(p);
@@ -1013,7 +1236,7 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     } finally {
       console.log = origLog;
       console.error = origError;
-      globalThis.fetch = origFetch;
+      restoreFetch();
     }
   });
 
@@ -1034,10 +1257,10 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
     try {
       // 1. Non-2xx response with custom GITHUB_REPO and echoed token in body
       let seenUrl = '';
-      globalThis.fetch = (async (input: RequestInfo | URL) => {
+      installMockTurnstileFetch(async (input: RequestInfo | URL) => {
         seenUrl = String(input);
         return new Response(`Bad credentials: ${secretToken}`, { status: 401 });
-      }) as typeof fetch;
+      });
 
       const res401 = await worker.fetch(
         new Request(PROD_FEEDBACK_URL, {
@@ -1047,14 +1270,15 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
             category: 'formula',
             message: 'GitHub API 401 エラーのフォールバック確認',
             targetPath: '/unit/mohr-circle',
+            'cf-turnstile-response': TEST_TURNSTILE_TOKEN,
           }),
         }),
-        {
+        createTurnstileEnv({
           ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
           FEEDBACK_RATE_LIMITER: createMockRateLimiter(10).binding,
           GITHUB_TOKEN: secretToken,
           GITHUB_REPO: 'example-org/custom-repo',
-        }
+        })
       );
       expect(res401.status).toBe(201);
       expect(seenUrl).toBe('https://api.github.com/repos/example-org/custom-repo/issues');
@@ -1072,10 +1296,11 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
 
       // 2. Invalid GITHUB_REPO values (including dot segments) are rejected before calling fetch
       let invalidRepoFetched = false;
-      globalThis.fetch = (async () => {
+      globalThis.fetch = origFetch;
+      installMockTurnstileFetch(async () => {
         invalidRepoFetched = true;
         return new Response('{}', { status: 201 });
-      }) as typeof fetch;
+      });
 
       for (const badRepo of ['invalid/repo/extra', 'owner/..', '../repo', 'owner/.']) {
         const resBadRepo = await worker.fetch(
@@ -1086,14 +1311,15 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
               category: 'request',
               message: `不正な GITHUB_REPO 形式 (${badRepo}) の拒否確認です`,
               targetPath: '/',
+              'cf-turnstile-response': TEST_TURNSTILE_TOKEN,
             }),
           }),
-          {
+          createTurnstileEnv({
             ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
             FEEDBACK_RATE_LIMITER: createMockRateLimiter(10).binding,
             GITHUB_TOKEN: secretToken,
             GITHUB_REPO: badRepo,
-          }
+          })
         );
         expect(resBadRepo.status).toBe(201);
       }
@@ -1104,9 +1330,10 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
       }
 
       // 3. Network failure is caught and logged without throwing
-      globalThis.fetch = (async () => {
+      globalThis.fetch = origFetch;
+      installMockTurnstileFetch(async () => {
         throw new Error(`network down for ${secretToken}`);
-      }) as typeof fetch;
+      });
 
       const resNetErr = await worker.fetch(
         new Request(PROD_FEEDBACK_URL, {
@@ -1116,13 +1343,14 @@ describe('Cloudflare Worker Strict CSP, Nonce, Redirects & 404', () => {
             category: 'request',
             message: 'ネットワーク例外時のフォールバック確認です',
             targetPath: '/',
+            'cf-turnstile-response': TEST_TURNSTILE_TOKEN,
           }),
         }),
-        {
+        createTurnstileEnv({
           ASSETS: { fetch: async () => new Response('unused', { status: 500 }) },
           FEEDBACK_RATE_LIMITER: createMockRateLimiter(10).binding,
           GITHUB_TOKEN: secretToken,
-        }
+        })
       );
       expect(resNetErr.status).toBe(201);
       expect(errors).toHaveLength(6);
