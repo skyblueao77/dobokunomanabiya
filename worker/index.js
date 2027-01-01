@@ -19,11 +19,12 @@ export function generateNonce() {
 export function buildStrictCsp(nonce) {
   return [
     "default-src 'self'",
-    `script-src 'nonce-${nonce}' 'strict-dynamic' 'report-sample' 'self'`,
+    `script-src 'nonce-${nonce}' 'strict-dynamic' 'report-sample' 'self' https://challenges.cloudflare.com`,
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self' data:",
     "img-src 'self' data:",
     "connect-src 'self' https://cloudflareinsights.com",
+    'frame-src https://challenges.cloudflare.com',
     "worker-src 'self'",
     "manifest-src 'self'",
     "object-src 'none'",
@@ -31,7 +32,7 @@ export function buildStrictCsp(nonce) {
     "frame-ancestors 'none'",
     "form-action 'self'",
     "require-trusted-types-for 'script'",
-    'trusted-types app-jsonld app-sw',
+    'trusted-types app-jsonld app-sw app-turnstile',
   ].join('; ');
 }
 
@@ -146,6 +147,8 @@ const GITHUB_ERROR_BODY_MAX_LENGTH = 500;
  * @property {string} [IP_HASH_SALT]
  * @property {string} [GITHUB_TOKEN]
  * @property {string} [GITHUB_REPO]
+ * @property {string} [TURNSTILE_SECRET]
+ * @property {string} [TURNSTILE_HOSTNAMES]
  */
 
 function resolveGitHubRepo(env) {
@@ -376,6 +379,102 @@ async function checkIpRateLimit(request, env) {
   return { allowed: true };
 }
 
+const TURNSTILE_VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+const TURNSTILE_EXPECTED_ACTION = 'feedback';
+const TURNSTILE_MAX_TOKEN_LENGTH = 2048;
+
+function getExpectedTurnstileHostnames(env) {
+  const raw = env && typeof env.TURNSTILE_HOSTNAMES === 'string' ? env.TURNSTILE_HOSTNAMES : '';
+  return new Set(
+    raw
+      .split(',')
+      .map((hostname) => hostname.trim().toLowerCase())
+      .filter(Boolean)
+  );
+}
+
+/**
+ * Cloudflare Turnstile トークンをサーバー側 siteverify で検証する（フェイルクローズ）。
+ * @param {unknown} token
+ * @param {Request} request
+ * @param {Env} env
+ */
+async function verifyTurnstileToken(token, request, env) {
+  const secret =
+    env && typeof env.TURNSTILE_SECRET === 'string' ? env.TURNSTILE_SECRET.trim() : '';
+  const expectedHostnames = getExpectedTurnstileHostnames(env);
+  if (!secret || expectedHostnames.size === 0) {
+    console.error(
+      JSON.stringify({
+        event: 'feedback_turnstile_misconfigured',
+        hasSecret: Boolean(secret),
+        hostnameCount: expectedHostnames.size,
+      })
+    );
+    return { ok: false, reason: 'misconfigured' };
+  }
+
+  if (
+    typeof token !== 'string' ||
+    token.length === 0 ||
+    token.length > TURNSTILE_MAX_TOKEN_LENGTH
+  ) {
+    return { ok: false, reason: 'missing_or_invalid_token' };
+  }
+
+  const clientIp =
+    request.headers.get('CF-Connecting-IP')?.trim() ||
+    request.headers.get('X-Forwarded-For')?.split(',')[0]?.trim() ||
+    '';
+
+  const bodyParams = new URLSearchParams({
+    secret,
+    response: token,
+  });
+  if (clientIp) {
+    bodyParams.set('remoteip', clientIp);
+  }
+
+  let result;
+  try {
+    const res = await fetch(TURNSTILE_VERIFY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      signal: AbortSignal.timeout(10_000),
+      body: bodyParams,
+    });
+    if (!res.ok) {
+      return { ok: false, reason: 'upstream_error', status: res.status };
+    }
+    result = await res.json();
+  } catch (err) {
+    console.error(
+      JSON.stringify({
+        event: 'feedback_turnstile_error',
+        error: err instanceof Error ? err.message : String(err),
+      })
+    );
+    return { ok: false, reason: 'network_error' };
+  }
+
+  const returnedHostname =
+    typeof result?.hostname === 'string' ? result.hostname.trim().toLowerCase() : '';
+  if (
+    !result ||
+    result.success !== true ||
+    result.action !== TURNSTILE_EXPECTED_ACTION ||
+    !expectedHostnames.has(returnedHostname)
+  ) {
+    return {
+      ok: false,
+      reason: 'verification_failed',
+      errorCodes: Array.isArray(result?.['error-codes']) ? result['error-codes'] : undefined,
+    };
+  }
+
+  return { ok: true };
+}
+
 /**
  * @param {Request} request
  * @param {Env} env
@@ -435,7 +534,7 @@ async function handleFeedbackSubmission(request, env, ctx) {
     );
   }
 
-  // ハニーポット・バリデーションをログ出力・Issue 起票より先に評価し、スパムで不要な処理を走らせない
+  // ハニーポット・バリデーションを Turnstile 消費・ログ出力・Issue 起票より先に評価する
   const validation = validateFeedbackPayload(parsedBody);
   if (!validation.ok) {
     if (validation.spam) {
@@ -444,6 +543,22 @@ async function handleFeedbackSubmission(request, env, ctx) {
     return jsonResponse(
       { ok: false, field: validation.field, error: validation.error },
       400
+    );
+  }
+
+  const turnstileToken =
+    parsedBody && typeof parsedBody === 'object' && !Array.isArray(parsedBody)
+      ? parsedBody['cf-turnstile-response']
+      : undefined;
+  const turnstileCheck = await verifyTurnstileToken(turnstileToken, request, env);
+  if (!turnstileCheck.ok) {
+    return jsonResponse(
+      {
+        ok: false,
+        field: 'turnstile',
+        error: 'セキュリティ確認に失敗しました。もう一度お試しください。',
+      },
+      403
     );
   }
 

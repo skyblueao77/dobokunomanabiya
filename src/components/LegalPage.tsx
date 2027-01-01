@@ -419,6 +419,33 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
           </li>
           <li>
             <strong className="text-[var(--text-primary)]">
+              {t(
+                'スパム・ボット対策（Cloudflare Turnstile）：',
+                'Bot protection (Cloudflare Turnstile): '
+              )}
+            </strong>
+            {isEn ? (
+              <>
+                Only when you open the &ldquo;Report Error / Feedback&rdquo; dialog, this site loads
+                Cloudflare Turnstile (
+                <code className="px-1 py-0.5 rounded bg-[var(--surface-subtle)] text-xs">
+                  https://challenges.cloudflare.com
+                </code>
+                ) to prevent automated spam submissions. Verification tokens are validated server-side
+                by our Cloudflare Worker before accepting a report.
+              </>
+            ) : (
+              <>
+                「誤りの報告・改善リクエスト」ダイアログを開いた場合に限り、自動送信スパムを防ぐため Cloudflare Turnstile（
+                <code className="px-1 py-0.5 rounded bg-[var(--surface-subtle)] text-xs">
+                  https://challenges.cloudflare.com
+                </code>
+                ）を読み込みます。発行された検証トークンは報告の受付前にサーバー側（Cloudflare Workers）で確認されます。
+              </>
+            )}
+          </li>
+          <li>
+            <strong className="text-[var(--text-primary)]">
               {t('Cookie・広告トラッキングの不使用：', 'No cookies or ad tracking: ')}
             </strong>
             {t(

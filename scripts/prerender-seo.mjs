@@ -1019,8 +1019,14 @@ function verifyGeneratedOutputs(routes, notFoundDescriptors) {
   if (!/\brequire-trusted-types-for\s+'script'/i.test(cspValue)) {
     throw new Error("Missing require-trusted-types-for 'script' in Content-Security-Policy");
   }
-  if (!/\btrusted-types\b[^;]*\bapp-jsonld\b[^;]*\bapp-sw\b/i.test(cspValue)) {
-    throw new Error('Missing trusted-types app-jsonld app-sw in Content-Security-Policy');
+  if (!/\btrusted-types\b[^;]*\bapp-jsonld\b[^;]*\bapp-sw\b[^;]*\bapp-turnstile\b/i.test(cspValue)) {
+    throw new Error('Missing trusted-types app-jsonld app-sw app-turnstile in Content-Security-Policy');
+  }
+  if (!/\bframe-src\b[^;]*https:\/\/challenges\.cloudflare\.com/i.test(cspValue)) {
+    throw new Error('Missing frame-src https://challenges.cloudflare.com in Content-Security-Policy');
+  }
+  if (!/\bscript-src\b[^;]*https:\/\/challenges\.cloudflare\.com/i.test(cspValue)) {
+    throw new Error('Missing script-src https://challenges.cloudflare.com in Content-Security-Policy');
   }
   const regSw = fs.readFileSync(path.join(distDir, 'registerSW.js'), 'utf8');
   if (!regSw.includes('app-sw') || !regSw.includes('createScriptURL')) {
