@@ -21,8 +21,11 @@
   // 対象リポジトリを変更する場合のみ環境変数 `GITHUB_REPO`（デフォルト: skyblueao77/dobokunomanabiya）を設定します。
   // レート制限キーの IP ハッシュを強化する場合は、任意で Secret `IP_HASH_SALT`（ランダムな文字列）を登録してください。
   // 誤り報告 (/api/feedback) の Cloudflare Turnstile 検証を有効化するため、
-  // Secret `TURNSTILE_SECRET` と環境変数 `TURNSTILE_HOSTNAMES`（本番例: dobokunomanabiya.skyblueao77.workers.dev、localhost 等は含めない）を
-  // Cloudflare Dashboard または `wrangler secret put` で設定してください。
+  // Secret `TURNSTILE_SECRET` を Cloudflare Dashboard または `wrangler secret put` で設定してください。
+  // 本番の許可ホスト名は下の `vars.TURNSTILE_HOSTNAMES` で管理します（localhost / 127.0.0.1 は含めない）。
+  "vars": {
+    "TURNSTILE_HOSTNAMES": "dobokunomanabiya.skyblueao77.workers.dev"
+  },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
