@@ -14,9 +14,9 @@ const PROHIBITED_SOURCE_RE =
   /大学|学部|工学部|研究室|講義|第\s*\d+\s*回|university|faculty|department\s+of|lecture\s*#?\d+/i;
 
 describe('syllabusCatalog', () => {
-  it('matches confirmed 4-subject counts (18 published + 15 planned = 33)', () => {
+  it('matches confirmed 4-subject counts (20 published + 13 planned = 33)', () => {
     expect(SYLLABUS_ENTRIES).toHaveLength(33);
-    expect(getPublishedSyllabusCount(SYLLABUS_ENTRIES)).toBe(18);
+    expect(getPublishedSyllabusCount(SYLLABUS_ENTRIES)).toBe(20);
 
     const bySubject = Object.fromEntries(
       SUBJECT_CATALOG.map((s) => {
@@ -33,8 +33,8 @@ describe('syllabusCatalog', () => {
     );
 
     expect(bySubject).toEqual({
-      structural: { total: 9, published: 5, planned: 4 },
-      hydraulics: { total: 10, published: 6, planned: 4 },
+      structural: { total: 9, published: 6, planned: 3 },
+      hydraulics: { total: 10, published: 7, planned: 3 },
       soil: { total: 9, published: 5, planned: 4 },
       'math-programming': { total: 5, published: 2, planned: 3 },
     });

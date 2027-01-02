@@ -122,8 +122,8 @@ export function buildEnergyCh1Exercises(
       difficulty: 'basic',
       intentTag: 'calculation',
       statement: t(
-        'スパン $L = 8$ m の単純梁において、左端 A から $a = 5$ m の位置に下向き集中荷重 $P = 32$ kN が作用している。着目断面 $x_C = 3$ m で平行リンク（相対せん断変位 $\\delta_V = 1$、左側が下向き・右側が上向き＝正のせん断方向と逆）を開放するとき、仮想仕事の原理より $V_C$ (kN) を求めよ。',
-        'A simply supported beam ($L = 8$ m) carries a downward load $P = 32$ kN at $a = 5$ m from A. Release shear at $x_C = 3$ m with unit parallel-link offset $\\delta_V = 1$ to evaluate section shear $V_C$ (kN) via virtual work.'
+        'スパン $L = 8$ m の単純梁において、左端 A から $a = 5$ m の位置に下向き集中荷重 $P = 32$ kN が作用している。着目断面 $x_C = 3$ m で平行リンク（相対せん断変位 $\\delta_V = 1$：左片上向き・右片下向き。両片の傾きが等しく $M_C$ の仕事は 0、正のせん断力 $V_C$ の仕事は $-V_C\\delta_V$）を開放するとき、仮想仕事の原理より $V_C$ (kN) を求めよ。',
+        'A simply supported beam ($L = 8$ m) carries a downward load $P = 32$ kN at $a = 5$ m from A. Release shear at $x_C = 3$ m with a unit parallel-link offset $\\delta_V = 1$ (left segment upward, right segment downward, equal slopes so $M_C$ does zero work, internal shear work $-V_C\\delta_V$) to evaluate section shear $V_C$ (kN) via virtual work.'
       ),
       mathContext: 'V_C\\,\\delta_V - P\\,\\delta y(a) = 0,\\quad \\delta y(a) = \\left(1 - \\frac{a}{L}\\right)\\delta_V\\; (a > x_C)',
       kind: 'numeric',
@@ -132,8 +132,8 @@ export function buildEnergyCh1Exercises(
       unit: 'kN',
       inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
-        '荷重 $P$ が切断面より右側（$a = 5 > x_C = 3$）にあるため、左支点 A を含む剛体部分は動きませんが、右部分が $(L - a)/L \\cdot \\delta_V$ だけ上昇し、外力仕事 $P(L - a)/L$ が得られます。',
-        'Because $a = 5 > x_C = 3$, the right rigid segment moves upward by $(L-a)/L$, giving $V_C = P(L-a)/L$.'
+        '平行リンクでは左片が $(x_C/L)\\delta_V$ だけ上昇し、右片が $((L - x_C)/L)\\delta_V$ だけ下降します。荷重 $P$ は切断面より右側（$a = 5 > x_C = 3$）にあるため下向きに $\\delta y(a) = ((L - a)/L)\\delta_V$ 動き、正の外力仕事 $P(L - a)/L$ が得られます。',
+        'In the parallel-link mechanism the left segment rises by $(x_C/L)\\delta_V$ and the right segment drops by $((L - x_C)/L)\\delta_V$. Because $a = 5 > x_C = 3$, load $P$ moves downward by $((L-a)/L)\\delta_V$, giving $V_C = +P(L-a)/L$.'
       ),
       steps: [
         {

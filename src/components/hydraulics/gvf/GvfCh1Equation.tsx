@@ -5,6 +5,7 @@ import {
   type GvfClassificationInputs,
 } from '../../../utils/hydraulicsGvfPhysics';
 import { useI18n } from '../../../utils/i18n';
+import { scrollToTopSafe } from '../../../utils/mediaQuery';
 import { roundTo } from '../../../utils/parametricEngine';
 import { SliderInput } from '../../SliderInput';
 import { MathFormula } from '../../MathFormula';
@@ -43,7 +44,7 @@ export const GvfCh1Equation: React.FC<StandardChapterProps> = ({
 
   const applyPreset = useCallback((next: GvfClassificationInputs) => {
     setInputs(next);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTopSafe();
   }, []);
 
   const exercises = useMemo(() => buildGvfCh1Exercises(applyPreset, t), [applyPreset, t]);
@@ -69,6 +70,25 @@ export const GvfCh1Equation: React.FC<StandardChapterProps> = ({
 
   return (
     <div className="space-y-6">
+      <section data-unit-tab-section="notes" className="app-surface rounded-xl p-4 sm:p-5 space-y-3">
+        <h2 className="text-base sm:text-lg font-bold">
+          {t('不等流（漸変流）の支配方程式', 'Governing Equation of Gradually Varied Flow')}
+        </h2>
+        <p className="text-xs sm:text-sm app-text-muted leading-relaxed">
+          <MathText
+            text={t(
+              '河床勾配 $I_0$（下り正）・摩擦勾配 $I_e$・フルード数 $Fr$ により、流下方向の水深変化率 $dh/dx$ の符号（せき上げ $dh/dx > 0$ か低下 $dh/dx < 0$ か）が決まります。重力加速度は $g = 9.80665\\text{ m/s}^2$ を使用します。',
+              'The sign of the downstream water-surface slope $dh/dx$ (rising backwater vs. falling drawdown) is governed jointly by bed slope $I_0$ (positive downward), friction slope $I_e$, and Froude number $Fr$, with $g = 9.80665\\text{ m/s}^2$.'
+            )}
+          />
+        </p>
+        <div className="app-surface-subtle rounded-lg px-3 py-2 overflow-x-auto">
+          <MathFormula
+            wrap
+            math="\frac{dh}{dx} = \frac{I_0 - I_e}{1 - Fr^2}, \qquad I_e = \frac{n^2 v^2}{R^{4/3}}, \qquad Fr = \frac{v}{\sqrt{g h}}"
+          />
+        </div>
+      </section>
       <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         <aside className="simulator-controls lg:col-span-4 app-surface rounded-xl p-4 space-y-4">
           <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">

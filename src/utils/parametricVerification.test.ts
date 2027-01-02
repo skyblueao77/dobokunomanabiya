@@ -39,6 +39,20 @@ import {
   solveParametricOptimum,
   type SimplexProblemInput,
 } from './mathProgramming';
+import {
+  solveFixedFixedBeamForceMethod,
+  solveMomentDistribution,
+  solveProppedCantileverForceMethod,
+  solveTwoSpanSlopeDeflection,
+} from './indeterminateStructuresPhysics';
+import {
+  solveJetVaneForce,
+  solveOrificeJet,
+  solvePipeBendForce,
+  solveSuddenExpansion,
+  solveVenturiBernoulli,
+} from './hydraulicsBernoulliPhysics';
+import { STANDARD_GRAVITY } from './civilPhysics';
 
 import { buildBeamParametricTemplates } from '../components/modules/beamDiagramExercises';
 import { buildCantileverParametricTemplates } from '../components/modules/cantileverBeamExercises';
@@ -116,6 +130,30 @@ import {
 import { buildPipeCh1ParametricTemplates } from '../components/hydraulics/pipe/pipeCh1Exercises';
 import { buildPipeCh2ParametricTemplates } from '../components/hydraulics/pipe/pipeCh2Exercises';
 import {
+  buildIndetCh1ParametricTemplates,
+  type IndetCh1Preset,
+} from '../components/structural/indeterminate/indeterminateCh1Exercises';
+import {
+  buildIndetCh2ParametricTemplates,
+  type IndetCh2Preset,
+} from '../components/structural/indeterminate/indeterminateCh2Exercises';
+import {
+  buildIndetCh3ParametricTemplates,
+  type IndetCh3Preset,
+} from '../components/structural/indeterminate/indeterminateCh3Exercises';
+import {
+  buildBernCh1ParametricTemplates,
+  type BernCh1Preset,
+} from '../components/hydraulics/bernoulli/bernoulliCh1Exercises';
+import {
+  buildBernCh2ParametricTemplates,
+  type BernCh2Preset,
+} from '../components/hydraulics/bernoulli/bernoulliCh2Exercises';
+import {
+  buildBernCh3ParametricTemplates,
+  type BernCh3Preset,
+} from '../components/hydraulics/bernoulli/bernoulliCh3Exercises';
+import {
   calculatePipeFrictionLoss,
   calculateReynoldsStress,
   type PipeFrictionInputs,
@@ -139,6 +177,19 @@ import {
   type GvfClassificationInputs,
   type GvfComputationInputs,
 } from './hydraulicsGvfPhysics';
+import {
+  buildConsolidationCh1ParametricTemplates,
+} from '../components/soil/consolidation/consolidationCh1Exercises';
+import {
+  buildConsolidationCh2ParametricTemplates,
+  type ConsolidationCh2Preset,
+} from '../components/soil/consolidation/consolidationCh2Exercises';
+import {
+  computePorePressureRatio,
+  computeTimeFactor,
+  computeUltimateSettlementMv,
+  type ConsolidationInput,
+} from './soilConsolidationPhysics';
 
 const jaT: TranslateFn = (ja) => ja;
 const enT: TranslateFn = (_ja, en) => en;
@@ -711,18 +762,177 @@ function collectAllTemplates(t: TranslateFn): TemplateEntry[] {
     });
   }
 
+  for (const template of buildConsolidationCh1ParametricTemplates(t, (p: Partial<ConsolidationInput>) => {
+    capturedPreset = p;
+  })) {
+    entries.push({
+      unitId: 'soil-consolidation',
+      template,
+      verifyWithSolver: (_preset, expectedValue, tolerance) => {
+        const p = capturedPreset as ConsolidationInput;
+        const tv = computeTimeFactor(p.cvM2PerDay, p.timeDays, p.layerThicknessM, p.drainage);
+        const zNorm = p.drainage === 'double' ? 0.5 : 1.0;
+        const ratio = computePorePressureRatio(zNorm, tv, p.drainage);
+        const actual = p.initialExcessPorePressureKpa * (1 - ratio);
+        expect(Math.abs(actual - expectedValue)).toBeLessThanOrEqual(tolerance);
+      },
+    });
+  }
+
+  for (const template of buildConsolidationCh2ParametricTemplates(t, (p: ConsolidationCh2Preset) => {
+    capturedPreset = p;
+  })) {
+    entries.push({
+      unitId: 'soil-consolidation',
+      template,
+      verifyWithSolver: (_preset, expectedValue, tolerance) => {
+        const p = capturedPreset as Required<
+          Pick<ConsolidationCh2Preset, 'layerThicknessM' | 'mvM2PerKn' | 'deltaSigmaKpa'>
+        >;
+        const actual =
+          computeUltimateSettlementMv({
+            layerThicknessM: p.layerThicknessM,
+            mvM2PerKn: p.mvM2PerKn,
+            deltaSigmaKpa: p.deltaSigmaKpa,
+          }) * 100;
+        expect(Math.abs(actual - expectedValue)).toBeLessThanOrEqual(tolerance);
+      },
+    });
+  }
+
+  for (const template of buildIndetCh1ParametricTemplates((p: IndetCh1Preset) => {
+    capturedPreset = p;
+  }, t)) {
+    entries.push({
+      unitId: 'indeterminate-structures',
+      template,
+      verifyWithSolver: (_preset, expectedValue, tolerance) => {
+        const p = capturedPreset as IndetCh1Preset;
+        const actual =
+          template.id === 'indet-ch1-var-propped-rb'
+            ? solveProppedCantileverForceMethod(p).rB
+            : solveFixedFixedBeamForceMethod(p).mBmdA;
+        expect(Math.abs(actual - expectedValue)).toBeLessThanOrEqual(tolerance);
+      },
+    });
+  }
+
+  for (const template of buildIndetCh2ParametricTemplates((p: IndetCh2Preset) => {
+    capturedPreset = p;
+  }, t)) {
+    entries.push({
+      unitId: 'indeterminate-structures',
+      template,
+      verifyWithSolver: (_preset, expectedValue, tolerance) => {
+        const p = capturedPreset as IndetCh2Preset;
+        const res = solveTwoSpanSlopeDeflection(p);
+        const actual = template.id === 'indet-ch2-var-bmd-b' ? res.bmdB : res.mAB;
+        expect(Math.abs(actual - expectedValue)).toBeLessThanOrEqual(tolerance);
+      },
+    });
+  }
+
+  for (const template of buildIndetCh3ParametricTemplates((p: IndetCh3Preset) => {
+    capturedPreset = p;
+  }, t)) {
+    entries.push({
+      unitId: 'indeterminate-structures',
+      template,
+      verifyWithSolver: (_preset, expectedValue, tolerance) => {
+        const p = capturedPreset as IndetCh3Preset;
+        const res = solveMomentDistribution(p);
+        const actual =
+          template.id === 'indet-ch3-var-df' ? res.distributionFactors[1] : res.exactMomentsCW[1];
+        expect(Math.abs(actual - expectedValue)).toBeLessThanOrEqual(tolerance);
+      },
+    });
+  }
+
+  for (const template of buildBernCh1ParametricTemplates((p: BernCh1Preset) => {
+    capturedPreset = p;
+  }, t)) {
+    entries.push({
+      unitId: 'bernoulli-momentum',
+      template,
+      verifyWithSolver: (_preset, expectedValue, tolerance) => {
+        const p = capturedPreset as BernCh1Preset;
+        const res = solveVenturiBernoulli(p);
+        const actual =
+          template.id === 'bern-ch1-var-p2'
+            ? res.p2Kpa
+            : (res.v1Ms * res.v1Ms) / (2 * STANDARD_GRAVITY);
+        expect(Math.abs(actual - expectedValue)).toBeLessThanOrEqual(tolerance);
+      },
+    });
+  }
+
+  for (const template of buildBernCh2ParametricTemplates((p: BernCh2Preset) => {
+    capturedPreset = p;
+  }, t)) {
+    entries.push({
+      unitId: 'bernoulli-momentum',
+      template,
+      verifyWithSolver: (_preset, expectedValue, tolerance) => {
+        const p = capturedPreset as BernCh2Preset;
+        const actual =
+          template.id === 'bern-ch2-var-orifice-reach'
+            ? solveOrificeJet({
+                headM: p.headM,
+                orificeDiameterMm: p.orificeDiameterMm,
+                cv: p.cv,
+                cc: p.cc,
+                dropY0M: p.dropY0M,
+              }).jetReachXM
+            : solveSuddenExpansion({
+                d1Mm: p.d1Mm,
+                d2Mm: p.d2Mm,
+                dischargeM3s: p.dischargeM3s,
+              }).headLossM;
+        expect(Math.abs(actual - expectedValue)).toBeLessThanOrEqual(tolerance);
+      },
+    });
+  }
+
+  for (const template of buildBernCh3ParametricTemplates((p: BernCh3Preset) => {
+    capturedPreset = p;
+  }, t)) {
+    entries.push({
+      unitId: 'bernoulli-momentum',
+      template,
+      verifyWithSolver: (_preset, expectedValue, tolerance) => {
+        const p = capturedPreset as BernCh3Preset;
+        const actual =
+          template.id === 'bern-ch3-var-bend'
+            ? solvePipeBendForce({
+                d1Mm: p.d1Mm,
+                d2Mm: p.d2Mm,
+                dischargeM3s: p.dischargeM3s,
+                p1Kpa: p.p1Kpa,
+                bendAngleDeg: p.bendAngleDeg,
+                headLossM: p.headLossM,
+              }).fMagKn
+            : solveJetVaneForce({
+                dischargeM3s: p.jetDischargeM3s,
+                velocityMs: p.jetVelocityMs,
+                vaneAngleDeg: p.vaneAngleDeg,
+              }).fMagKn;
+        expect(Math.abs(actual - expectedValue)).toBeLessThanOrEqual(tolerance);
+      },
+    });
+  }
+
   return entries;
 }
 
-describe('Parametric exercise templates verification (120+ seeds across all 17 units)', () => {
+describe('Parametric exercise templates verification (120+ seeds across all 20 units)', () => {
   const jaEntries = collectAllTemplates(jaT);
   const enEntries = collectAllTemplates(enT);
 
-  it('registers all 36 parametric templates covering all 17 units with unique kebab IDs', () => {
-    expect(jaEntries).toHaveLength(36);
-    expect(enEntries).toHaveLength(36);
+  it('registers all 50 parametric templates covering all 20 units with unique kebab IDs', () => {
+    expect(jaEntries).toHaveLength(50);
+    expect(enEntries).toHaveLength(50);
     const uniqueUnits = new Set(jaEntries.map((e) => e.unitId));
-    expect(uniqueUnits.size).toBe(17);
+    expect(uniqueUnits.size).toBe(20);
 
     const ids = jaEntries.map((e) => e.template.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -821,7 +1031,8 @@ describe('Parametric exercise templates verification (120+ seeds across all 17 u
         // Hydraulics standard gravity g = 9.80665 enforcement
         if (
           jaEntry.template.id.startsWith('channel-') ||
-          jaEntry.template.id.startsWith('energy-var-')
+          jaEntry.template.id.startsWith('energy-var-') ||
+          jaEntry.template.id.startsWith('bern-')
         ) {
           const allText = [
             exJa.statement,

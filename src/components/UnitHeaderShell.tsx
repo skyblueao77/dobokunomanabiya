@@ -48,7 +48,7 @@ export const UnitHeaderShell: React.FC<UnitHeaderShellProps> = ({
   onBackToPortal,
   onOpenFeedback,
   onResetDefaults,
-  showPrintButton = false,
+  showPrintButton = true,
   exerciseSummary,
   secondaryLink,
 }) => {
@@ -121,7 +121,7 @@ export const UnitHeaderShell: React.FC<UnitHeaderShellProps> = ({
             aria-label={
               isCompleted
                 ? t('単元完了済み（解除する）', 'Done (unmark unit)')
-                : t('この単元を完了にする', 'Mark unit done')
+                : t('この単元を完了にする', 'Mark done (this unit)')
             }
             className={`interactive-btn inline-flex items-center gap-1 rounded-sm px-2 sm:px-2.5 py-1 min-h-[34px] sm:min-h-[30px] text-xs font-semibold border cursor-pointer whitespace-nowrap ${
               isCompleted
@@ -134,7 +134,7 @@ export const UnitHeaderShell: React.FC<UnitHeaderShellProps> = ({
             ) : (
               <Circle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             )}
-            <span>{isCompleted ? t('完了済', 'Done') : t('完了', 'Done')}</span>
+            <span>{isCompleted ? t('完了済', 'Done') : t('完了', 'Mark done')}</span>
           </button>
 
           <button

@@ -7,6 +7,7 @@ import {
 } from '../../../utils/hydraulicsPipePhysics';
 import { useI18n } from '../../../utils/i18n';
 import { roundTo } from '../../../utils/parametricEngine';
+import { scrollToTopSafe } from '../../../utils/mediaQuery';
 import { SliderInput } from '../../SliderInput';
 import { MathFormula } from '../../MathFormula';
 import { MathText } from '../../MathText';
@@ -50,7 +51,7 @@ export const PipeCh1Reynolds: React.FC<StandardChapterProps> = ({
 
   const applyPreset = useCallback((next: ReynoldsStressInputs) => {
     setInputs(next);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTopSafe();
   }, []);
 
   const exercises = useMemo(() => buildPipeCh1Exercises(applyPreset, t), [applyPreset, t]);

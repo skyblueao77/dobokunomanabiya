@@ -23,6 +23,7 @@ export type GvfStopReason =
   | 'critical-approached'
   | 'critical-boundary'
   | 'uniform-flow'
+  | 'min-depth-reached'
   | 'max-steps';
 
 export interface GvfBaseInputs {
@@ -295,8 +296,14 @@ export function computeGvfDirectStep(
       if (hSign > 0 && currH < h0 && nextH > h0 * 0.99) nextH = h0 * 0.99;
     }
 
+    let hitMinDepthFloor = false;
     if (nextH < 0.05) {
+      if (currH <= 0.05 + 1e-6) {
+        stopReason = 'min-depth-reached';
+        break;
+      }
       nextH = 0.05;
+      hitMinDepthFloor = true;
     }
 
     const ie1 = evalRectFrictionSlope(q, B, n, currH);
@@ -314,7 +321,7 @@ export function computeGvfDirectStep(
     const dxPhys = (e2 - e1) / slopeDiff; // positive downstream
     const absDx = Math.abs(dxPhys);
     if (!Number.isFinite(absDx) || absDx <= 1e-5) {
-      stopReason = 'normal-approached';
+      stopReason = hitMinDepthFloor ? 'min-depth-reached' : 'normal-approached';
       break;
     }
 
@@ -331,7 +338,11 @@ export function computeGvfDirectStep(
     currH = nextH;
     raw.push(makeStation(currDist, currH));
 
-    if (Math.abs(currH - hc) / hc <= 0.025) {
+    if (hitMinDepthFloor) {
+      stopReason = 'min-depth-reached';
+      break;
+    }
+    if ((currH - hc) * hSign < 0 && Math.abs(currH - hc) / hc <= 0.025) {
       stopReason = 'critical-approached';
       break;
     }

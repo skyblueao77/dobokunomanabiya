@@ -160,7 +160,7 @@ export const UnitAssumptionsCard: React.FC<UnitAssumptionsCardProps> = ({
             )}
           </p>
         ) : (
-          <p className="app-text-muted" aria-live="polite">
+          <p className="app-text-muted">
             {t('読み込み中…', 'Loading…')}
           </p>
         )}

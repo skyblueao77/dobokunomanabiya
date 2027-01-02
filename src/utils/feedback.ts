@@ -176,12 +176,13 @@ export function buildPrefilledGitHubIssueUrl(
     const title = `${titleTarget}${catLabel}`;
     const maskedHint = maskPii(input.locationHint?.trim() ?? '');
     const maskedMsg = maskPii(input.message.trim()) || '(Please describe details here)';
+    const maskedPath = maskPii(input.targetPath || '/en');
     const bodyLines = [
       '## Category',
       `- ${catLabel}`,
       '',
       '## Page & Context',
-      `- Target Path: ${formatInlineCode(input.targetPath || '/en', '/en')}`,
+      `- Target Path: ${formatInlineCode(maskedPath, '/en')}`,
       ...(maskedHint ? [`- Section: ${formatInlineCode(maskedHint, '(none)')}`] : []),
       '',
       '## Details',
@@ -196,6 +197,7 @@ export function buildPrefilledGitHubIssueUrl(
 
   const titleTarget = input.unitTitle ? `【${input.unitTitle}】` : '【サイト全体】';
   const title = `${titleTarget}${catLabel}`;
+  const maskedPath = maskPii(input.targetPath || '/');
   const maskedHint = maskPii(input.locationHint?.trim() ?? '');
   const maskedMsg = maskPii(input.message.trim()) || '（詳細をここにご記入ください）';
   const bodyLines = [
@@ -203,7 +205,7 @@ export function buildPrefilledGitHubIssueUrl(
     `- ${catLabel}`,
     '',
     `## 対象ページ・再現条件`,
-    `- 対象パス: ${formatInlineCode(input.targetPath || '/', '/')}`,
+    `- 対象パス: ${formatInlineCode(maskedPath, '/')}`,
     ...(maskedHint ? [`- 該当箇所: ${formatInlineCode(maskedHint)}`] : []),
     '',
     `## 詳細内容`,

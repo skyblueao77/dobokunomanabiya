@@ -98,12 +98,14 @@ export const SYLLABUS_ENTRIES: readonly SyllabusEntry[] = [
   {
     id: 'indeterminate-structures',
     subjectId: 'structural',
-    status: 'planned',
+    status: 'published',
     order: 60,
-    titleJa: '不静定構造物の解法',
-    titleEn: 'Indeterminate Structural Analysis',
-    shortDescJa: '応力法・たわみ角法・固定モーメント法',
-    shortDescEn: 'Force method, slope-deflection, and moment distribution',
+    unitId: 'indeterminate-structures',
+    chapters: [
+      { ch: 1, titleJa: '応力法（適合条件）', titleEn: 'Force Method' },
+      { ch: 2, titleJa: 'たわみ角法', titleEn: 'Slope-Deflection' },
+      { ch: 3, titleJa: '固定モーメント法', titleEn: 'Moment Distribution' },
+    ],
   },
   {
     id: 'matrix-structural-analysis',
@@ -136,7 +138,7 @@ export const SYLLABUS_ENTRIES: readonly SyllabusEntry[] = [
     shortDescEn: 'Euler buckling, slenderness ratio, and end conditions',
   },
 
-  // ── 水理学 (Hydraulics: 6 published + 4 planned = 10) ──
+  // ── 水理学 (Hydraulics: 7 published + 3 planned = 10) ──
   {
     id: 'hydrostatics',
     subjectId: 'hydraulics',
@@ -150,12 +152,14 @@ export const SYLLABUS_ENTRIES: readonly SyllabusEntry[] = [
   {
     id: 'bernoulli-momentum',
     subjectId: 'hydraulics',
-    status: 'planned',
+    status: 'published',
     order: 20,
-    titleJa: 'ベルヌーイの定理と運動量方程式',
-    titleEn: 'Bernoulli & Momentum Equations',
-    shortDescJa: 'オリフィス・せき・局所損失',
-    shortDescEn: 'Orifices, weirs, and local head losses',
+    unitId: 'bernoulli-momentum',
+    chapters: [
+      { ch: 1, titleJa: 'ベルヌーイの定理とEGL・HGL', titleEn: 'Bernoulli & EGL/HGL' },
+      { ch: 2, titleJa: 'オリフィス・堰・局所損失', titleEn: 'Orifice, Weir & Losses' },
+      { ch: 3, titleJa: '運動量方程式とスラスト力', titleEn: 'Momentum & Thrust' },
+    ],
   },
   {
     id: 'fluid-equations-laminar',

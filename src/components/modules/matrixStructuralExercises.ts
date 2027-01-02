@@ -3,6 +3,8 @@ import type { TranslateFn } from '../../utils/i18n';
 import {
   solveEulerBernoulliBeam2El,
   solveSpringSystem,
+  type Beam2ElSupport,
+  type SpringTopology,
 } from '../../utils/matrixFemPhysics';
 import {
   createRng,
@@ -16,8 +18,10 @@ export type MatrixModelMode = 'spring' | 'truss' | 'beam';
 
 export interface MatrixPresetState {
   model: MatrixModelMode;
+  springTopology?: SpringTopology;
   k1: number;
   k2: number;
+  k3?: number;
   f2: number;
   f3: number;
   trussSpanX: number;
@@ -26,6 +30,7 @@ export interface MatrixPresetState {
   trussEA: number;
   trussFx: number;
   trussFy: number;
+  beamSupport?: Beam2ElSupport;
   beamSpan: number;
   beamEI: number;
   beamLoad: number;
@@ -231,8 +236,10 @@ export function buildMatrixStructuralExercises(
       onApplyPreset: () =>
         applyPreset({
           model: 'spring',
+          springTopology: 'parallel-series-3',
           k1: 100,
           k2: 100,
+          k3: 150,
           f2: 0,
           f3: 50,
         }),
@@ -354,6 +361,7 @@ export function buildMatrixStructuralExercises(
       onApplyPreset: () =>
         applyPreset({
           model: 'beam',
+          beamSupport: 'propped-cantilever',
           beamSpan: 8,
           beamEI: 8000,
           beamLoad: 48,

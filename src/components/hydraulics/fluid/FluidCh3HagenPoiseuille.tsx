@@ -5,6 +5,7 @@ import {
   type HagenPoiseuilleInputs,
 } from '../../../utils/hydraulicsFluidPhysics';
 import { useI18n } from '../../../utils/i18n';
+import { scrollToTopSafe } from '../../../utils/mediaQuery';
 import { roundTo } from '../../../utils/parametricEngine';
 import { SliderInput } from '../../SliderInput';
 import { MathFormula } from '../../MathFormula';
@@ -51,7 +52,7 @@ export const FluidCh3HagenPoiseuille: React.FC<StandardChapterProps> = ({
 
   const applyPreset = useCallback((next: HagenPoiseuilleInputs) => {
     setInputs(next);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTopSafe();
   }, []);
 
   const exercises = useMemo(
@@ -82,6 +83,25 @@ export const FluidCh3HagenPoiseuille: React.FC<StandardChapterProps> = ({
 
   return (
     <div className="space-y-6">
+      <section data-unit-tab-section="notes" className="app-surface rounded-xl p-4 sm:p-5 space-y-3">
+        <h2 className="text-base sm:text-lg font-bold">
+          {t('円管内層流（ハーゲン・ポアズイユの法則）', 'Laminar Circular Pipe Flow (Hagen–Poiseuille Law)')}
+        </h2>
+        <p className="text-xs sm:text-sm app-text-muted leading-relaxed">
+          <MathText
+            text={t(
+              '半径 $R$（管径 $D = 2R$）の円管内の定常層流では、流速分布は放物線となり管中心の最大流速は断面平均流速のちょうど 2 倍（$u_{\\max} = 2V$）です。流量は管径の 4 乗に比例し、摩擦損失係数は $f = 64/Re$ となります（重力加速度 $g = 9.80665\\text{ m/s}^2$）。',
+              'In steady laminar flow inside a circular pipe of radius $R$ ($D = 2R$), the velocity profile is parabolic with centerline peak $u_{\\max} = 2V$. Discharge scales with $D^4$, and the Darcy friction factor simplifies to $f = 64/Re$ (using $g = 9.80665\\text{ m/s}^2$).'
+            )}
+          />
+        </p>
+        <div className="app-surface-subtle rounded-lg px-3 py-2 overflow-x-auto">
+          <MathFormula
+            wrap
+            math="u(r) = u_{\max}\left(1 - \frac{r^2}{R^2}\right), \qquad Q = \frac{\pi D^4 \Delta p}{128\mu L}, \qquad f = \frac{64}{Re}"
+          />
+        </div>
+      </section>
       <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         <aside className="simulator-controls lg:col-span-4 app-surface rounded-xl p-4 space-y-4">
           <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">

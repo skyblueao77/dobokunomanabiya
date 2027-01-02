@@ -17,6 +17,7 @@ import { StandaloneIntroCard } from '../StandaloneIntroCard';
 import { SimulatorStageCard } from '../SimulatorStageCard';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
 import { useI18n } from '../../utils/i18n';
+import { scrollToTopSafe } from '../../utils/mediaQuery';
 import { buildBeamExercises, buildBeamParametricTemplates } from './beamDiagramExercises';
 
 const DEFAULT_BEAM: BeamInputs = {
@@ -97,7 +98,7 @@ export const BeamDiagramModule: React.FC<StandardUnitModuleProps> = ({
 
   const applyPresetAndScroll = useCallback((preset: BeamInputs) => {
     setInputs(preset);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTopSafe();
   }, []);
 
   const exercises = useMemo(

@@ -14,6 +14,7 @@ import {
 } from '../utils/exerciseUtils';
 import { useUnitQuerySync } from '../utils/unitQueryParams';
 import { useI18n } from '../utils/i18n';
+import { scrollToTopSafe } from '../utils/mediaQuery';
 import { UnitHeaderShell } from './UnitHeaderShell';
 import { UnitAssumptionsCard } from './UnitAssumptionsCard';
 import { UnitTabsProvider } from './UnitTabs';
@@ -127,7 +128,7 @@ export function CourseModuleShell<TChapter extends number>({
       if (focusTab) el.focus();
     }
     if (!focusTab) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      scrollToTopSafe();
     }
   };
 
@@ -310,6 +311,7 @@ export function CourseModuleShell<TChapter extends number>({
                       ch.id === lastChapterId && (
                         <button
                           type="button"
+                          aria-pressed={isCompleted}
                           onClick={onToggleUnitComplete}
                           className="interactive-btn inline-flex items-center justify-center gap-1.5 rounded-lg bg-emerald-700 text-white px-4 py-2 text-xs sm:text-sm font-semibold cursor-pointer w-full sm:w-auto"
                         >

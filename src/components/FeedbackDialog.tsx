@@ -412,10 +412,10 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
               />
               <span>{t('誤りの報告・改善リクエスト', 'Report error / feedback')}</span>
             </h1>
-            <p className="text-xs app-text-muted">
+            <p className="text-xs app-text-muted leading-relaxed">
               {t(
-                'ログイン不要・匿名で送信できます。いただいた報告は教材の修正・新単元追加の参考にします。',
-                'No login required — submit anonymously. Reports help fix formulas, diagrams, and prioritize new units.'
+                'ログイン不要・匿名で送信できます。送信内容はメールアドレス・電話番号の自動マスク処理後に、公開の GitHub Issues（github.com/skyblueao77/dobokunomanabiya/issues）へ自動登録される場合があります。個人情報・学籍番号・機密資料は絶対に入力しないでください。',
+                'No login required — submit anonymously. After automated email/phone masking, submissions may be automatically published to public GitHub Issues (github.com/skyblueao77/dobokunomanabiya/issues). Never enter personal info, student IDs, or confidential materials.'
               )}
             </p>
           </div>
@@ -469,7 +469,7 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                 onClick={() => closeDialogSafe(dialogRef.current, 'done', onClose)}
                 className="interactive-btn rounded-lg bg-blue-700 text-white px-4 py-2 text-xs sm:text-sm font-semibold cursor-pointer"
               >
-                {t('学習画面に戻る', 'Return to Simulator')}
+                {t('元の画面に戻る', 'Return to page')}
               </button>
             </div>
           </div>
@@ -691,7 +691,7 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                 rel="noopener noreferrer"
                 className="text-xs app-text-muted underline hover:text-[var(--text-primary)] inline-flex items-center gap-1 py-1"
               >
-                <span>{t('GitHub Issues で公開報告する', 'Submit publicly on GitHub Issues')}</span>
+                <span>{t('自分の GitHub アカウントで起票する', 'Open with your GitHub account')}</span>
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
               </a>
 

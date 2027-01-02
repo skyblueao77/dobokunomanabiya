@@ -14,6 +14,7 @@ interface ExerciseNumericInputProps {
   isInvalid: boolean;
   onChange: (value: string) => void;
   secondaryAction?: React.ReactNode;
+  allowNegative?: boolean;
 }
 
 /**
@@ -30,6 +31,7 @@ export const ExerciseNumericInput: React.FC<ExerciseNumericInputProps> = ({
   isInvalid,
   onChange,
   secondaryAction,
+  allowNegative = true,
 }) => {
   const { t } = useI18n();
 
@@ -48,7 +50,7 @@ export const ExerciseNumericInput: React.FC<ExerciseNumericInputProps> = ({
         <input
           id={inputId}
           type="text"
-          inputMode="decimal"
+          inputMode={allowNegative ? undefined : 'decimal'}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={(e) => {

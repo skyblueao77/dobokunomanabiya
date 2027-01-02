@@ -440,6 +440,10 @@ function selectPivotColumnsAndRows(
   let leavingRow: number | null = null;
 
   for (let r = 0; r < rows.length; r++) {
+    if (basis[r] < 0) {
+      ratios.push(null);
+      continue;
+    }
     const a = rows[r][enteringCol];
     if (a > eps) {
       const ratio = rhs[r] / a;
@@ -485,13 +489,14 @@ function performSimplexPivot(
   const pivot = rows[leavingRow][enteringCol];
   const numCols = zRow.length;
   const numRows = rows.length;
+  const bInvCols = bInv?.[0]?.length ?? 0;
 
   for (let j = 0; j < numCols; j++) {
     rows[leavingRow][j] /= pivot;
   }
   rhs[leavingRow] /= pivot;
   if (bInv) {
-    for (let k = 0; k < numRows; k++) {
+    for (let k = 0; k < bInvCols; k++) {
       bInv[leavingRow][k] /= pivot;
     }
   }
@@ -505,7 +510,7 @@ function performSimplexPivot(
     }
     rhs[r] -= factor * rhs[leavingRow];
     if (bInv) {
-      for (let k = 0; k < numRows; k++) {
+      for (let k = 0; k < bInvCols; k++) {
         bInv[r][k] -= factor * bInv[leavingRow][k];
       }
     }
@@ -518,7 +523,7 @@ function performSimplexPivot(
     }
     zValueRef.value -= zFactor * rhs[leavingRow];
     if (piRow && bInv) {
-      for (let k = 0; k < numRows; k++) {
+      for (let k = 0; k < bInvCols; k++) {
         piRow[k] -= zFactor * bInv[leavingRow][k];
       }
     }
@@ -614,7 +619,7 @@ export function runSimplexSteps(
   const steps: SimplexStep[] = [];
   let basis = [...initialBasis];
   let rows = rowMatrix.map((r) => [...r]);
-  const bInv: number[][] = Array.from({ length: m }, (_, i) =>
+  let bInv: number[][] = Array.from({ length: m }, (_, i) =>
     Array.from({ length: m }, (_, j) => (i === j ? 1 : 0))
   );
   let redundantRow: boolean[] = Array<boolean>(m).fill(false);
@@ -756,8 +761,11 @@ export function runSimplexSteps(
       }
     }
 
-    // 冗長な等式制約により人為変数が基底に残った行を Phase II 掃き出し対象から除外する
-    redundantRow = basis.map((bIdx) => artificialSet.has(bIdx));
+    // 冗長な等式制約により人為変数が基底に残った行を Phase II から物理的に除外し、
+    // すべての基底変数インデックスが非負かつ有効列を指す状態を保つ（bInv の列数 m は双対復元のために維持）
+    const keepRowIndices = basis
+      .map((bIdx, r) => (!artificialSet.has(bIdx) ? r : -1))
+      .filter((r) => r >= 0);
 
     // 人為変数列を除去し Phase II 用タブローを構築
     const nonArtCols = activeVarNames
@@ -767,8 +775,11 @@ export function runSimplexSteps(
     nonArtCols.forEach((oldIdx, newIdx) => colRemap.set(oldIdx, newIdx));
 
     activeVarNames = nonArtCols.map((idx) => activeVarNames[idx]);
-    rows = rows.map((row) => nonArtCols.map((idx) => row[idx]));
-    basis = basis.map((bIdx) => colRemap.get(bIdx) ?? 0);
+    rows = keepRowIndices.map((r) => nonArtCols.map((idx) => rows[r][idx]));
+    currentRhs = keepRowIndices.map((r) => currentRhs[r]);
+    bInv = keepRowIndices.map((r) => bInv[r]);
+    basis = keepRowIndices.map((r) => colRemap.get(basis[r])!);
+    redundantRow = keepRowIndices.map(() => false);
   }
 
   // Phase II: 本来の目的関数 z = Σ objMaxCoeffs[j] x_j の最大化
@@ -783,7 +794,7 @@ export function runSimplexSteps(
 
   // 基底変数列の z2Row 係数を 0 に掃き出す
   for (let r = 0; r < rows.length; r++) {
-    if (redundantRow[r]) continue;
+    if (redundantRow[r] || basis[r] < 0) continue;
     const bCol = basis[r];
     const zCoeff = z2Row[bCol];
     if (Math.abs(zCoeff) > 1e-12) {
@@ -798,7 +809,8 @@ export function runSimplexSteps(
   }
 
   let iter2 = 0;
-  let finalStatus: 'optimal' | 'unbounded' | 'infeasible' = 'optimal';
+  let finalStatus: 'optimal' | 'unbounded' | 'infeasible' = 'infeasible';
+  let converged = false;
   while (iter2 < MAX_ITER) {
     const sel = selectPivotColumnsAndRows(z2Row, rows, currentRhs, basis, iter2 > 15);
     if (sel.enteringCol === null) {
@@ -821,6 +833,7 @@ export function runSimplexSteps(
             : 'すべての被約費用が 0 以上となり、最適解に到達しました。',
       });
       finalStatus = 'optimal';
+      converged = true;
       break;
     }
 
@@ -844,6 +857,7 @@ export function runSimplexSteps(
             : `${activeVarNames[sel.enteringCol]} 列の制約係数がすべて 0 以下のため、目的関数は非有界です。`,
       });
       finalStatus = 'unbounded';
+      converged = true;
       break;
     }
 
@@ -878,6 +892,26 @@ export function runSimplexSteps(
       piRow
     );
     iter2++;
+  }
+  if (!converged) {
+    steps.push({
+      phase: 2,
+      iteration: iter2,
+      varNames: [...activeVarNames],
+      basis: [...basis],
+      zRow: [...z2Row],
+      zValue: z2Val.value,
+      rows: rows.map((r) => [...r]),
+      rhs: [...currentRhs],
+      enteringCol: null,
+      ratios: [],
+      leavingRow: null,
+      status: 'infeasible',
+      note:
+        locale === 'en'
+          ? `Phase II stopped after reaching the maximum iteration limit (${MAX_ITER}) without converging.`
+          : `反復上限（${MAX_ITER}回）に到達したため、収束前に探索を打ち切りました。`,
+    });
   }
 
   const primalSolution = Array<number>(n).fill(0);

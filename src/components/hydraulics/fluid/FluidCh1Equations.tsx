@@ -8,6 +8,7 @@ import {
 } from '../../../utils/hydraulicsFluidPhysics';
 import { useI18n } from '../../../utils/i18n';
 import { roundTo } from '../../../utils/parametricEngine';
+import { scrollToTopSafe } from '../../../utils/mediaQuery';
 import { SliderInput } from '../../SliderInput';
 import { MathFormula } from '../../MathFormula';
 import { MathText } from '../../MathText';
@@ -113,7 +114,7 @@ export const FluidCh1Equations: React.FC<StandardChapterProps> = ({
       diameter2: next.diameter2 ?? prev.diameter2,
       pipeVel1: next.pipeVel1 ?? prev.pipeVel1,
     }));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTopSafe();
   }, []);
 
   const exercises = useMemo(

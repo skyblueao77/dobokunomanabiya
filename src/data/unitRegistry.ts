@@ -44,7 +44,7 @@ export const UNIT_METADATA_LIST = [
     subtitle: '圧縮正規約、回転角 2θ、モール・クーロン破壊包絡線、有効応力と間隙水圧',
     level: '重要単元',
     stepLabel: 'Step 1・基本',
-    recommendedOrder: 5,
+    recommendedOrder: 10,
     chapterCount: 1,
     estimatedMinutes: 20,
     tags: ['圧縮正', '破壊規準', '有効応力'],
@@ -75,7 +75,7 @@ export const UNIT_METADATA_LIST = [
     subtitle: '擁壁背面の土圧係数 Ka・Kp、合力の作用位置、粘着力 c の影響',
     level: '応用',
     stepLabel: 'Step 2・応用',
-    recommendedOrder: 6,
+    recommendedOrder: 11,
     chapterCount: 1,
     estimatedMinutes: 15,
     tags: ['擁壁設計', 'Ka / Kp', '土圧合力'],
@@ -107,7 +107,7 @@ export const UNIT_METADATA_LIST = [
       '圧縮正規約によるひずみ定義・圧密との対比・一面せん断・三軸試験・土の破壊条件（3次元破壊曲面）・応力経路とダイレイタンシー（CSL・液状化）',
     level: '重要単元',
     stepLabel: 'Step 3・体系コース',
-    recommendedOrder: 7,
+    recommendedOrder: 12,
     chapterCount: 6,
     estimatedMinutes: 70,
     tags: ['ひずみの定義', '圧縮正', '一面・三軸せん断', '破壊条件・π平面', '応力経路・CSL', 'ダイレイタンシー'],
@@ -161,7 +161,7 @@ export const UNIT_METADATA_LIST = [
       '多次元応力・コーシーの公式・主応力と不変量・モールの応力円と用極法・弾性地盤内の応力（Boussinesq/重ね合わせ）と変形',
     level: '重要単元',
     stepLabel: 'Step 4・発展コース',
-    recommendedOrder: 8,
+    recommendedOrder: 13,
     chapterCount: 6,
     estimatedMinutes: 60,
     tags: ['応力テンソル', 'コーシーの公式', '主応力・不変量', '用極法', 'Boussinesq'],
@@ -311,7 +311,7 @@ export const UNIT_METADATA_LIST = [
       '剛体の仮想仕事（機構法）・弾性体の単位荷重法・マクスウェル/ベッティの相反定理と影響線・カステリアーノの第1/第2定理と最小仕事の原理',
     level: '重要単元',
     stepLabel: 'Step 3・体系コース',
-    recommendedOrder: 11,
+    recommendedOrder: 17,
     chapterCount: 4,
     estimatedMinutes: 50,
     tags: ['仮想仕事', '単位荷重法', '相反定理', '影響線', 'カステリアーノの定理', '最小仕事'],
@@ -348,14 +348,50 @@ export const UNIT_METADATA_LIST = [
     budgetKind: 'course-shell',
   },
   {
+    id: 'indeterminate-structures',
+    subjectId: 'structural',
+    title: '不静定構造物の解法（応力法・たわみ角法・固定モーメント法）',
+    subtitle:
+      '不静定次数の判定・応力法（片持ち支持梁・両端固定梁）・たわみ角法（連続梁・支点沈下）・固定モーメント法（ハーディ・クロス法）の反復収束',
+    level: '重要単元',
+    stepLabel: 'Step 4・不静定解析',
+    recommendedOrder: 18,
+    chapterCount: 3,
+    estimatedMinutes: 45,
+    tags: ['不静定構造', '応力法', 'たわみ角法', '固定モーメント法', 'ハーディ・クロス'],
+    en: {
+      title: 'Indeterminate Structures (Force, Slope-Deflection & Moment Distribution)',
+      subtitle:
+        'Indeterminacy degree, Force Method compatibility, Slope-Deflection with support settlement, and Hardy Cross Moment Distribution convergence',
+      stepLabel: 'Step 4 · Indeterminate',
+      tags: ['Indeterminate', 'Force Method', 'Slope-Deflection', 'Moment Distribution', 'Hardy Cross'],
+    },
+    exerciseIds: [
+      'indet-ch1-q1',
+      'indet-ch1-q2',
+      'indet-ch1-q3',
+      'indet-ch1-q4',
+      'indet-ch2-q1',
+      'indet-ch2-q2',
+      'indet-ch2-q3',
+      'indet-ch2-q4',
+      'indet-ch3-q1',
+      'indet-ch3-q2',
+      'indet-ch3-q3',
+      'indet-ch3-q4',
+    ],
+    previewKind: 'indeterminate-structures',
+    budgetKind: 'course-shell',
+  },
+  {
     id: 'matrix-structural-analysis',
     subjectId: 'structural',
     title: 'マトリックス構造力学（直接剛性法：ばね・2Dトラス・連続梁）',
     subtitle:
       '要素剛性行列の組み立て・座標変換・境界条件適用（Kff uf = ff）から支点反力と部材力・曲げモーメントの回収まで対話学習',
     level: '応用',
-    stepLabel: 'Step 4・解析基礎',
-    recommendedOrder: 12,
+    stepLabel: 'Step 5・解析基礎',
+    recommendedOrder: 19,
     chapterCount: 1,
     estimatedMinutes: 35,
     tags: ['直接剛性法', '全体剛性行列', '座標変換', '2Dトラス', 'Hermite 梁要素'],
@@ -363,7 +399,7 @@ export const UNIT_METADATA_LIST = [
       title: 'Matrix Structural Analysis (Direct Stiffness Method)',
       subtitle:
         'Element stiffness assembly, 2D truss coordinate transformation, boundary-condition reduction, and 2-element Euler-Bernoulli beams',
-      stepLabel: 'Step 4 · Matrix Analysis',
+      stepLabel: 'Step 5 · Matrix Analysis',
       tags: ['Direct Stiffness', 'Global K', 'Transformation', '2D Truss', 'Beam Element'],
     },
     exerciseIds: [
@@ -386,8 +422,8 @@ export const UNIT_METADATA_LIST = [
     subtitle:
       '弱形式とガラーキン法、Excel（MINVERSE/MMULT + CSV出力）による実装、収束性・ロッキング対策・境界条件、定ひずみ三角形 CST 平面弾性解析',
     level: '重要単元',
-    stepLabel: 'Step 5・発展コース',
-    recommendedOrder: 13,
+    stepLabel: 'Step 6・発展コース',
+    recommendedOrder: 20,
     chapterCount: 4,
     estimatedMinutes: 60,
     tags: ['有限要素法', 'ガラーキン法', 'Excel FEM', 'せん断ロッキング', 'CST要素', '平面弾性'],
@@ -395,7 +431,7 @@ export const UNIT_METADATA_LIST = [
       title: 'Finite Element Method (Formulation, Excel FEM, Tips & 2D Plane Elasticity)',
       subtitle:
         'Weak form & Galerkin method, interactive Excel MINVERSE/MMULT workbook with CSV/TSV export, convergence/BC tips, and 2D CST plane stress/strain',
-      stepLabel: 'Step 5 · Advanced Course',
+      stepLabel: 'Step 6 · Advanced Course',
       tags: ['FEM', 'Galerkin Method', 'Excel FEM', 'Convergence', 'CST Element', 'Plane Elasticity'],
     },
     exerciseIds: [
@@ -424,14 +460,50 @@ export const UNIT_METADATA_LIST = [
     budgetKind: 'course-shell',
   },
   {
+    id: 'bernoulli-momentum',
+    subjectId: 'hydraulics',
+    title: 'ベルヌーイの定理と運動量方程式（管路・堰・スラスト力）',
+    subtitle:
+      'EGL/HGL とベンチュリ計・ピトー管・オリフィス・三角/長方形堰・ボルダ–カルノー急拡大損失・ベンド管スラスト力と自由噴流',
+    level: '基礎',
+    stepLabel: 'Step 1・エネルギーと運動量',
+    recommendedOrder: 3,
+    chapterCount: 3,
+    estimatedMinutes: 40,
+    tags: ['ベルヌーイの定理', 'EGL / HGL', 'オリフィス・堰', '急拡大損失', '運動量方程式'],
+    en: {
+      title: 'Bernoulli Equation & Momentum Theorem (Pipes, Weirs & Thrust)',
+      subtitle:
+        'EGL/HGL, Venturi & Pitot meters, orifices, rectangular & V-notch weirs, Borda–Carnot losses, pipe-bend thrust forces, and free jets',
+      stepLabel: 'Step 1 · Energy & Momentum',
+      tags: ['Bernoulli', 'EGL / HGL', 'Orifice & Weir', 'Borda–Carnot', 'Momentum'],
+    },
+    exerciseIds: [
+      'bern-ch1-q1',
+      'bern-ch1-q2',
+      'bern-ch1-q3',
+      'bern-ch1-q4',
+      'bern-ch2-q1',
+      'bern-ch2-q2',
+      'bern-ch2-q3',
+      'bern-ch2-q4',
+      'bern-ch3-q1',
+      'bern-ch3-q2',
+      'bern-ch3-q3',
+      'bern-ch3-q4',
+    ],
+    previewKind: 'bernoulli-momentum',
+    budgetKind: 'course-shell',
+  },
+  {
     id: 'fluid-equations-laminar',
     subjectId: 'hydraulics',
     title: '流体の運動方程式と層流（クエット・ハーゲン・ポアズイユ）',
     subtitle:
       '連続の式・オイラー／ナビエ・ストークス方程式の無次元化、平行平板間流れ（クエット／平板間ポアズイユ）、円管層流（f = 64/Re）',
     level: '基礎',
-    stepLabel: 'Step 1・基礎方程式',
-    recommendedOrder: 3,
+    stepLabel: 'Step 2・基礎方程式',
+    recommendedOrder: 4,
     chapterCount: 3,
     estimatedMinutes: 35,
     tags: ['ナビエ・ストークス', 'クエット流れ', 'ハーゲン・ポアズイユ', '層流'],
@@ -439,7 +511,7 @@ export const UNIT_METADATA_LIST = [
       title: 'Fluid Equations of Motion & Laminar Flow (Couette & Hagen–Poiseuille)',
       subtitle:
         'Nondimensionalized continuity, Euler & Navier–Stokes equations, parallel-plate Couette/Poiseuille flow, and circular pipe laminar flow (f = 64/Re)',
-      stepLabel: 'Step 1 · Equations & Laminar',
+      stepLabel: 'Step 2 · Equations & Laminar',
       tags: ['Navier–Stokes', 'Couette Flow', 'Hagen–Poiseuille', 'Laminar'],
     },
     exerciseIds: [
@@ -466,8 +538,8 @@ export const UNIT_METADATA_LIST = [
     subtitle:
       'レイノルズ分解・レイノルズ応力、ダルシー・ワイズバッハ式、コールブルック・ホワイト式、ムーディ線図、EGL/HGL',
     level: '応用',
-    stepLabel: 'Step 2・乱流と管路',
-    recommendedOrder: 4,
+    stepLabel: 'Step 3・乱流と管路',
+    recommendedOrder: 5,
     chapterCount: 2,
     estimatedMinutes: 30,
     tags: ['レイノルズ応力', 'ダルシー・ワイズバッハ', 'コールブルック式', 'ムーディ線図'],
@@ -475,7 +547,7 @@ export const UNIT_METADATA_LIST = [
       title: 'Turbulence & Pipe Friction Loss (Reynolds, Darcy–Weisbach & Moody)',
       subtitle:
         'Reynolds decomposition & turbulent shear stress, Darcy–Weisbach head loss, Colebrook–White solver, Moody diagram, and EGL/HGL',
-      stepLabel: 'Step 2 · Turbulence & Pipes',
+      stepLabel: 'Step 3 · Turbulence & Pipes',
       tags: ['Reynolds Stress', 'Darcy–Weisbach', 'Colebrook–White', 'Moody Chart'],
     },
     exerciseIds: [
@@ -498,8 +570,8 @@ export const UNIT_METADATA_LIST = [
     title: '開水路等流・マニングの公式',
     subtitle: '台形・長方形断面の径深 R、平均流速 v、流量 Q、常流・射流の判定',
     level: '基礎',
-    stepLabel: 'Step 3・開水路等流',
-    recommendedOrder: 4,
+    stepLabel: 'Step 4・開水路等流',
+    recommendedOrder: 6,
     chapterCount: 1,
     estimatedMinutes: 15,
     tags: ['マニング式', 'フルード数', '常流/射流'],
@@ -507,7 +579,7 @@ export const UNIT_METADATA_LIST = [
       title: "Uniform Open-Channel Flow & Manning's Formula",
       subtitle:
         'Hydraulic radius R, mean velocity v, discharge Q, and Froude regime in trapezoidal & rectangular channels',
-      stepLabel: 'Step 3 · Uniform Flow',
+      stepLabel: 'Step 4 · Uniform Flow',
       tags: ["Manning's Formula", 'Froude Number', 'Subcritical / Supercritical'],
     },
     exerciseIds: [
@@ -530,8 +602,8 @@ export const UNIT_METADATA_LIST = [
     subtitle:
       '低水路・高水敷の領域分割（仮想境界面除外）、合成流量とエネルギー補正係数 α、Horton–Einstein の等価粗度式',
     level: '応用',
-    stepLabel: 'Step 4・複断面と等価粗度',
-    recommendedOrder: 6,
+    stepLabel: 'Step 5・複断面と等価粗度',
+    recommendedOrder: 7,
     chapterCount: 2,
     estimatedMinutes: 25,
     tags: ['複断面水路', '等価粗度', 'Horton–Einstein', 'エネルギー補正係数'],
@@ -539,7 +611,7 @@ export const UNIT_METADATA_LIST = [
       title: 'Compound Open Channels & Equivalent Roughness',
       subtitle:
         'Sub-section division excluding vertical interfaces, Coriolis coefficient α, and Horton–Einstein composite roughness',
-      stepLabel: 'Step 4 · Compound Channels',
+      stepLabel: 'Step 5 · Compound Channels',
       tags: ['Compound Channel', 'Equivalent Roughness', 'Horton–Einstein', 'Coriolis α'],
     },
     exerciseIds: [
@@ -561,8 +633,8 @@ export const UNIT_METADATA_LIST = [
     title: '比エネルギー曲線・限界水深・跳水（Hydraulic Jump）',
     subtitle: '比エネルギー E-h 曲線、限界水深 hc・交代水深、ベランジェ式による共役水深と減勢損失 ΔE',
     level: '応用',
-    stepLabel: 'Step 5・急変流と跳水',
-    recommendedOrder: 5,
+    stepLabel: 'Step 6・急変流と跳水',
+    recommendedOrder: 8,
     chapterCount: 1,
     estimatedMinutes: 20,
     tags: ['比エネルギー', '限界水深', '跳水', 'エネルギー損失'],
@@ -570,7 +642,7 @@ export const UNIT_METADATA_LIST = [
       title: 'Specific Energy Curve, Critical Depth & Hydraulic Jump',
       subtitle:
         'E-h curve, critical depth hc, alternate depths, Belanger sequent depth h2, and energy loss ΔE',
-      stepLabel: 'Step 5 · Rapidly Varied Flow',
+      stepLabel: 'Step 6 · Rapidly Varied Flow',
       tags: ['Specific Energy', 'Critical Depth', 'Hydraulic Jump', 'Energy Loss'],
     },
     exerciseIds: [
@@ -593,8 +665,8 @@ export const UNIT_METADATA_LIST = [
     subtitle:
       '漸変流基礎方程式の符号解析、M1〜S3・C・H・A 水面形分類、直接ステップ法による縦断水面追跡',
     level: '応用',
-    stepLabel: 'Step 6・不等流と水面形',
-    recommendedOrder: 7,
+    stepLabel: 'Step 7・不等流と水面形',
+    recommendedOrder: 9,
     chapterCount: 3,
     estimatedMinutes: 30,
     tags: ['不等流', '漸変流', '水面形分類', '直接ステップ法', '背水曲線'],
@@ -602,7 +674,7 @@ export const UNIT_METADATA_LIST = [
       title: 'Gradually Varied Flow (Profile Classification & Direct Step)',
       subtitle:
         'GVF governing equation sign analysis, M1–S3/C/H/A water-surface profiles, and direct-step longitudinal tracking',
-      stepLabel: 'Step 6 · Gradually Varied Flow',
+      stepLabel: 'Step 7 · Gradually Varied Flow',
       tags: ['Gradually Varied Flow', 'Water Surface Profile', 'Direct Step Method', 'Backwater'],
     },
     exerciseIds: [
@@ -627,7 +699,7 @@ export const UNIT_METADATA_LIST = [
       '定式化・図解法・ピボット掃き出し法・シンプレックスタブロー・双対理論と相補性・感度分析・輸送/割当問題',
     level: '重要単元',
     stepLabel: 'Step 1・体系コース',
-    recommendedOrder: 9,
+    recommendedOrder: 15,
     chapterCount: 5,
     estimatedMinutes: 60,
     tags: ['図解法', 'シンプレックス法', '双対理論', '感度分析', '輸送/割当'],
@@ -676,7 +748,7 @@ export const UNIT_METADATA_LIST = [
       '一階/二階最適性条件とヘッセ行列・狭義凸性とパラメータ感度分析・包絡線定理・多変数ニュートン法',
     level: '応用',
     stepLabel: 'Step 2・発展コース',
-    recommendedOrder: 10,
+    recommendedOrder: 16,
     chapterCount: 3,
     estimatedMinutes: 40,
     tags: ['ヘッセ行列', '狭義凸性', '包絡線定理', 'ニュートン法'],
@@ -760,12 +832,20 @@ export const UNIT_LOADERS: Record<UnitId, UnitModuleLoader> = {
     import('../components/modules/StructuralEnergyCourseModule') as Promise<{
       default: React.ComponentType<StandardUnitModuleProps>;
     }>,
+  'indeterminate-structures': () =>
+    import('../components/modules/IndeterminateStructuresCourseModule') as Promise<{
+      default: React.ComponentType<StandardUnitModuleProps>;
+    }>,
   'matrix-structural-analysis': () =>
     import('../components/modules/MatrixStructuralModule') as Promise<{
       default: React.ComponentType<StandardUnitModuleProps>;
     }>,
   'finite-element-method': () =>
     import('../components/modules/FiniteElementCourseModule') as Promise<{
+      default: React.ComponentType<StandardUnitModuleProps>;
+    }>,
+  'bernoulli-momentum': () =>
+    import('../components/modules/BernoulliMomentumCourseModule') as Promise<{
       default: React.ComponentType<StandardUnitModuleProps>;
     }>,
   'fluid-equations-laminar': () =>

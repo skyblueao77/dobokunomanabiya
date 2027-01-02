@@ -71,8 +71,11 @@ export function calculateCompoundChannelFlow(
   const isOverbank = h > hb + 1e-9;
   const hf = isOverbank ? h - hb : 0;
 
-  // Main channel wetted perimeter stops at bank top hb when overbank (vertical dividing interface excluded!)
-  const pMain = isOverbank ? b1 + 2 * hb : b1 + 2 * h;
+  // Main channel wetted perimeter stops at bank top hb only on sides with an active floodplain (dividing interface excluded)
+  const pMain =
+    b1 +
+    (isOverbank && bfL > 1e-9 ? hb : h) +
+    (isOverbank && bfR > 1e-9 ? hb : h);
   const mainRaw = makeSubSection('main', b1 * h, pMain, n1, I);
 
   const leftRaw = isOverbank && bfL > 1e-9

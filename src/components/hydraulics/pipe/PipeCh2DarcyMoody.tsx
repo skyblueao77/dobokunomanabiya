@@ -6,6 +6,7 @@ import {
   type PipeFrictionInputs,
 } from '../../../utils/hydraulicsPipePhysics';
 import { useI18n } from '../../../utils/i18n';
+import { scrollToTopSafe } from '../../../utils/mediaQuery';
 import { roundTo } from '../../../utils/parametricEngine';
 import { SliderInput } from '../../SliderInput';
 import { MathFormula } from '../../MathFormula';
@@ -47,7 +48,7 @@ export const PipeCh2DarcyMoody: React.FC<StandardChapterProps> = ({
 
   const applyPreset = useCallback((next: PipeFrictionInputs) => {
     setInputs(next);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTopSafe();
   }, []);
 
   const exercises = useMemo(() => buildPipeCh2Exercises(applyPreset, t), [applyPreset, t]);
@@ -90,6 +91,25 @@ export const PipeCh2DarcyMoody: React.FC<StandardChapterProps> = ({
 
   return (
     <div className="space-y-6">
+      <section data-unit-tab-section="notes" className="app-surface rounded-xl p-4 sm:p-5 space-y-3">
+        <h2 className="text-base sm:text-lg font-bold">
+          {t('ダルシー・ワイスバッハの式とムーディ線図', 'Darcy–Weisbach Equation & Moody Chart')}
+        </h2>
+        <p className="text-xs sm:text-sm app-text-muted leading-relaxed">
+          <MathText
+            text={t(
+              '円管の摩擦損失水頭 $h_f$ は管長 $L$・管径 $D$・速度水頭 $V^2/(2g)$（$g = 9.80665\\text{ m/s}^2$）および摩擦損失係数 $f$ で表されます。乱流域ではレイノルズ数 $Re$ と相対粗度 $\\varepsilon/D$ を用いてコールブルック・ホワイト式を反復求解し $f$ を求めます。',
+              'Pipe friction head loss $h_f$ depends on length $L$, diameter $D$, velocity head $V^2/(2g)$ ($g = 9.80665\\text{ m/s}^2$), and Darcy friction factor $f$. In turbulent flow, $f$ is evaluated from Reynolds number $Re$ and relative roughness $\\varepsilon/D$ via the implicit Colebrook–White equation.'
+            )}
+          />
+        </p>
+        <div className="app-surface-subtle rounded-lg px-3 py-2 overflow-x-auto">
+          <MathFormula
+            wrap
+            math="h_f = f \frac{L}{D}\frac{V^2}{2g}, \qquad \frac{1}{\sqrt{f}} = -2\log_{10}\!\left(\frac{\varepsilon/D}{3.7} + \frac{2.51}{Re\sqrt{f}}\right)"
+          />
+        </div>
+      </section>
       <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         <aside className="simulator-controls lg:col-span-4 app-surface rounded-xl p-4 space-y-4">
           <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">

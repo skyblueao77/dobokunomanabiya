@@ -889,6 +889,104 @@
         "Classify M, S, C, H, and A profiles and link them to physical controls",
         "Apply upstream marching for subcritical flow and downstream marching for supercritical flow"
       ]
+    },
+    "indeterminate-structures": {
+      "path": "/en/unit/indeterminate-structures",
+      "markdownPath": "/en/unit/indeterminate-structures.md",
+      "subjectId": "structural",
+      "title": "Indeterminate Structures | Doboku no Manabiya",
+      "shortTitle": "Indeterminate Structures",
+      "description": "Verify indeterminacy degree, Force Method compatibility, Slope-Deflection with settlement, and Hardy Cross Moment Distribution with 12 exercises.",
+      "h1": "Structural Mechanics | Indeterminate Structures",
+      "lead": "Compare Force Method compatibility equations, clockwise-positive Slope-Deflection equations, and iterative Hardy Cross Moment Distribution across 3 interactive chapters.",
+      "keywords": [
+        "Indeterminate Structures",
+        "Force Method",
+        "Compatibility",
+        "Slope-Deflection",
+        "Moment Distribution",
+        "Hardy Cross",
+        "Continuous Beam",
+        "Structural Mechanics"
+      ],
+      "educationalLevel": "Undergraduate Year 2–3 / Applied",
+      "timeRequired": "PT45M",
+      "keyFormulas": [
+        {
+          "name": "Static Indeterminacy Degree",
+          "formula": "n = 3m + r − 3j − h",
+          "tex": "n = 3m + r - 3j - h",
+          "meaning": "Classifies a planar beam or frame using members m, reactions r, joints j, and internal hinges h.",
+          "meaningMath": "Classifies a planar beam or frame using members $m$, reactions $r$, joints $j$, and internal hinges $h$."
+        },
+        {
+          "name": "Slope-Deflection Equation",
+          "formula": "Mij = 2EKij(2θi + θj − 3Rij) + Cij",
+          "tex": "M_{ij} = 2EK_{ij}(2\\theta_i + \\theta_j - 3R_{ij}) + C_{ij}",
+          "meaning": "Expresses clockwise-positive member-end moments from joint rotations, chord rotations, and fixed-end moments."
+        },
+        {
+          "name": "Moment Distribution Factor & Carryover",
+          "formula": "DFji = Kji / ΣK, COij = +(1/2)ΔMji",
+          "tex": "DF_{ji} = \\frac{K_{ji}}{\\sum K},\\quad CO_{ij} = +\\frac{1}{2}\\Delta M_{ji}",
+          "meaning": "Distributes joint unbalance by stiffness ratio and carries half to far fixed ends (3K/4 modified stiffness for exterior pins)."
+        }
+      ],
+      "learningObjectives": [
+        "Determine static indeterminacy and solve propped/fixed-fixed beams via Force Method compatibility",
+        "Analyze 2-span continuous beams and support settlements with Slope-Deflection and convert to tension-side BMD",
+        "Apply modified stiffness, balancing, and carryover in Hardy Cross Moment Distribution to verify convergence"
+      ]
+    },
+    "bernoulli-momentum": {
+      "path": "/en/unit/bernoulli-momentum",
+      "markdownPath": "/en/unit/bernoulli-momentum.md",
+      "subjectId": "hydraulics",
+      "title": "Bernoulli & Momentum | Hydraulics | Doboku no Manabiya",
+      "shortTitle": "Bernoulli & Momentum",
+      "description": "Verify EGL/HGL lines, Venturi & Pitot meters, orifices, weirs, Borda–Carnot losses, pipe-bend thrust forces, and free jets with 12 exercises.",
+      "h1": "Hydraulics | Bernoulli Equation & Momentum Theorem",
+      "lead": "Connect energy conservation (EGL/HGL) with control-volume momentum balance across pipe meters, cavitation warnings, weirs, local losses, and bend thrust forces.",
+      "keywords": [
+        "Bernoulli Equation",
+        "Momentum Theorem",
+        "EGL",
+        "HGL",
+        "Venturi Meter",
+        "Pitot Tube",
+        "Orifice",
+        "V-Notch Weir",
+        "Borda-Carnot",
+        "Thrust Force",
+        "Hydraulics"
+      ],
+      "educationalLevel": "Undergraduate Year 1–2 / KOSEN",
+      "timeRequired": "PT40M",
+      "keyFormulas": [
+        {
+          "name": "Bernoulli Equation with Head Loss",
+          "formula": "z1 + p1/(ρg) + v1²/(2g) = z2 + p2/(ρg) + v2²/(2g) + hL",
+          "tex": "z_1 + \\frac{p_1}{\\rho g} + \\frac{v_1^2}{2g} = z_2 + \\frac{p_2}{\\rho g} + \\frac{v_2^2}{2g} + h_L",
+          "meaning": "Relates total energy head (EGL) and head loss for steady incompressible flow (g = 9.80665 m/s²)."
+        },
+        {
+          "name": "Borda–Carnot Sudden Expansion Loss",
+          "formula": "he = (v1 − v2)² / (2g), Δp = ρ v2 (v1 − v2)",
+          "tex": "h_e = \\frac{(v_1 - v_2)^2}{2g},\\quad \\Delta p = \\rho v_2(v_1 - v_2)",
+          "meaning": "Combines momentum and energy balances to derive sudden-expansion head loss and pressure rise."
+        },
+        {
+          "name": "Pipe-Bend Thrust & Free-Jet Force",
+          "formula": "Fx = p1 A1 + ρQv1 − (p2 A2 + ρQv2)cosθ, |Fjet| = 2ρQv sin(θ/2)",
+          "tex": "F_x = p_1 A_1 + \\rho Q v_1 - (p_2 A_2 + \\rho Q v_2)\\cos\\theta,\\quad |F_{\\text{jet}}| = 2\\rho Q v\\sin\\!\\left(\\frac{\\theta}{2}\\right)",
+          "meaning": "Computes thrust forces exerted by moving water on pipe bends, anchor blocks, and stationary vanes."
+        }
+      ],
+      "learningObjectives": [
+        "Plot EGL/HGL profiles and evaluate Venturi manometers, Pitot velocity heads, and cavitation risk",
+        "Apply orifice discharge, rectangular/V-notch weir formulas, and Borda–Carnot expansion/contraction losses",
+        "Evaluate pipe-bend thrust forces and free-jet forces using the control-volume momentum theorem"
+      ]
     }
   },
   "unitFaqs": {
@@ -1087,6 +1185,26 @@
         "question": "What risks arise in pure Newton's method without a line search?",
         "answer": "Although Newton converges quadratically near a strict minimum, starting far from the solution can step outside the domain (such as x ≤ 0) or move toward saddle points in nonconvex regions unless damped by a line search."
       }
+    ],
+    "indeterminate-structures": [
+      {
+        "question": "How do clockwise-positive member-end moments map to a tension-bottom-positive BMD?",
+        "answer": "For each span, map the left end as +Mij and the right end as −Mji. Joint equilibrium guarantees continuity across interior support B."
+      },
+      {
+        "question": "Why is stiffness multiplied by 3/4 for spans ending at an exterior pin?",
+        "answer": "After releasing the exterior pin once to enforce zero moment, no further carryover is sent back to that pin, reducing its effective stiffness to 3K/4."
+      }
+    ],
+    "bernoulli-momentum": [
+      {
+        "question": "What is the difference between EGL and HGL?",
+        "answer": "The Energy Grade Line (EGL) plots total head (elevation + pressure + velocity head), while the Hydraulic Grade Line (HGL) plots piezometric head (elevation + pressure head). Their vertical gap is always the velocity head v²/(2g)."
+      },
+      {
+        "question": "Which way does pipe-bend thrust force point?",
+        "answer": "The thrust force F exerted by water on the bend or anchor block acts opposite to the reaction force R exerted by the wall on the fluid (F = −R)."
+      }
     ]
   },
   "unitFaqsMath": {
@@ -1247,6 +1365,22 @@
       },
       {
         "answerMath": "Although Newton converges quadratically near a strict minimum, starting far from the solution can step outside the domain (such as $x \\le 0$) or move toward saddle points in nonconvex regions unless damped by a line search."
+      }
+    ],
+    "indeterminate-structures": [
+      {
+        "answerMath": "For each span, map the left end as $+M_{ij}$ and the right end as $-M_{ji}$. Joint equilibrium guarantees continuity across interior support B."
+      },
+      {
+        "answerMath": "After releasing the exterior pin once to enforce zero moment, no further carryover is sent back to that pin, reducing its effective stiffness to $3K/4$."
+      }
+    ],
+    "bernoulli-momentum": [
+      {
+        "answerMath": "The Energy Grade Line (EGL) plots total head (elevation + pressure + velocity head), while the Hydraulic Grade Line (HGL) plots piezometric head (elevation + pressure head). Their vertical gap is always the velocity head $v^2/(2g)$."
+      },
+      {
+        "answerMath": "The thrust force $F$ exerted by water on the bend or anchor block acts opposite to the reaction force $R$ exerted by the wall on the fluid ($F = -R$)."
       }
     ]
   }

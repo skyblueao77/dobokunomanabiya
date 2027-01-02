@@ -21,7 +21,10 @@ import { MathText } from '../../MathText';
 import { ChapterExercisePanel } from '../../continuum/ChapterExercisePanel';
 import type { StandardChapterProps } from '../../CourseModuleShell';
 import { ConsolidationIsochroneSvg } from './ConsolidationIsochroneSvg';
-import { buildConsolidationCh1Exercises } from './consolidationCh1Exercises';
+import {
+  buildConsolidationCh1Exercises,
+  buildConsolidationCh1ParametricTemplates,
+} from './consolidationCh1Exercises';
 
 const TV_PRESETS: { labelJa: string; labelEn: string; tv: number; sub?: string }[] = [
   { labelJa: '載荷直後', labelEn: 'Just loaded', sub: '0.01', tv: 0.01 },
@@ -80,6 +83,13 @@ export const ConsolidationCh1Mechanism: React.FC<StandardChapterProps> = ({
   const exercises = useMemo(
     () =>
       buildConsolidationCh1Exercises(t, (patch) => {
+        setInput((prev) => ({ ...prev, ...patch }));
+      }),
+    [t]
+  );
+  const parametricTemplates = useMemo(
+    () =>
+      buildConsolidationCh1ParametricTemplates(t, (patch) => {
         setInput((prev) => ({ ...prev, ...patch }));
       }),
     [t]
@@ -209,7 +219,7 @@ export const ConsolidationCh1Mechanism: React.FC<StandardChapterProps> = ({
                   >
                     {t(p.labelJa, p.labelEn)}{' '}
                     <span className="font-num app-text-muted">
-                      (<em>T</em><sub>v</sub>={p.sub})
+                      (<MathText text={`$T_v = ${p.sub}$`} />)
                     </span>
                   </button>
                 );
@@ -307,12 +317,12 @@ export const ConsolidationCh1Mechanism: React.FC<StandardChapterProps> = ({
                 {input.drainage === 'double' ? (
                   <>
                     {t('中央部 ', 'Mid-layer ')}
-                    <em>u</em>(<em>H</em>/2)/<em>u</em><sub>0</sub>
+                    <MathText text="$u(H/2)/u_0$" />
                   </>
                 ) : (
                   <>
                     {t('底面 ', 'Base ')}
-                    <em>u</em>(<em>H</em>)/<em>u</em><sub>0</sub>
+                    <MathText text="$u(H)/u_0$" />
                   </>
                 )}
               </div>
@@ -372,7 +382,7 @@ export const ConsolidationCh1Mechanism: React.FC<StandardChapterProps> = ({
                     <tr className="border-b border-[var(--border-subtle)] app-text-muted">
                       <th scope="col" className="py-1.5 pr-3">z / H</th>
                       <th scope="col" className="py-1.5 pr-3">z (m)</th>
-                      <th scope="col" className="py-1.5 pr-3"><em>u</em> / <em>u</em><sub>0</sub></th>
+                      <th scope="col" className="py-1.5 pr-3"><MathText text="$u / u_0$" /></th>
                       <th scope="col" className="py-1.5 pr-3">u (kPa)</th>
                       <th scope="col" className="py-1.5">Δσ′ (kPa)</th>
                     </tr>
@@ -437,6 +447,7 @@ export const ConsolidationCh1Mechanism: React.FC<StandardChapterProps> = ({
       <ChapterExercisePanel
         chapterTitle={t('第1章：圧密メカニズムと等時曲線', 'Ch. 1: Mechanism & Isochrones')}
         exercises={exercises}
+        parametricTemplates={parametricTemplates}
         completedIds={completedIds}
         onToggleDone={onToggleDone}
         onMarkDone={onMarkDone}

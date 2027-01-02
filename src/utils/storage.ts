@@ -508,6 +508,15 @@ export function applyThemePreference(pref: ThemePreference): void {
   if (meta) {
     meta.setAttribute('content', content);
   }
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) {
+    const prefersDark =
+      pref === 'dark' ||
+      (pref === 'system' &&
+        typeof window !== 'undefined' &&
+        Boolean(window.matchMedia?.('(prefers-color-scheme: dark)').matches));
+    themeMeta.setAttribute('content', prefersDark ? '#0f172a' : '#f5f4f0');
+  }
   try {
     window.localStorage.setItem('color-scheme', pref);
   } catch {

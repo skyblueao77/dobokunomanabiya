@@ -7,6 +7,7 @@ export interface NlpCh3Preset {
   modelId: NlpCh3ModelId;
   init: [number, number];
   targetStep: number;
+  theta?: number;
 }
 
 export function buildNlpCh3Exercises(
@@ -196,7 +197,7 @@ export function buildNlpCh3Exercises(
         },
       ],
       answerSummary: '$x_2^{(1)} = 1.5$ ($\\mathbf{x}^{(1)} = (1.0, 1.5)$)',
-      onApplyPreset: () => applyPreset({ modelId: 'infra-cost', init: [2, 2], targetStep: 1 }),
+      onApplyPreset: () => applyPreset({ modelId: 'infra-cost', init: [2, 2], targetStep: 1, theta: 5 }),
     },
     {
       id: 'nlp-ch3-q5',

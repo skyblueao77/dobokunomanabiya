@@ -55,7 +55,7 @@ test.describe('Core routes & interactive simulators E2E', () => {
 
     // Search filters visible published units and slim progress readout stays visible
     await page.getByRole('tab', { name: /すべて/ }).click();
-    await expect(page.getByText(/完了.*0\/18.*演習.*0\/246/)).toBeVisible();
+    await expect(page.getByText(/完了.*0\/20.*演習.*0\/270/)).toBeVisible();
     const search = page.getByLabel('単元・キーワード検索');
     await search.fill('ランキン');
     await expect(page.getByText('表示中: 1 件')).toBeVisible();
@@ -636,7 +636,7 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await dialog.getByLabel(/詳細内容/).fill('コンクリート工学の曲げ強度計算シミュレーターを追加してほしいです。');
     await dialog.getByRole('button', { name: '匿名で送信する' }).click();
     await expect(dialog.getByText('送っていただきありがとうございます')).toBeVisible();
-    await dialog.getByRole('button', { name: '学習画面に戻る' }).click();
+    await dialog.getByRole('button', { name: '元の画面に戻る' }).click();
     await expect(dialog).toBeHidden();
 
     // Verify simulator page captures URL parameters into feedback context
@@ -655,7 +655,7 @@ test.describe('Core routes & interactive simulators E2E', () => {
 
   test('English PortalHome search, tabs, and FeedbackDialog submission work', async ({ page }) => {
     await page.goto('/en', { waitUntil: 'networkidle' });
-    await page.getByRole('tab', { name: /All \(18\)/ }).click();
+    await page.getByRole('tab', { name: /All \(20\)/ }).click();
     const search = page.getByLabel('Search units and keywords');
     await search.fill('Rankine');
     await expect(page.getByText(/Showing\s+1\s+unit/)).toBeVisible();
@@ -668,7 +668,7 @@ test.describe('Core routes & interactive simulators E2E', () => {
       .fill('Please consider adding a structural dynamics modal analysis simulator.');
     await dialog.getByRole('button', { name: 'Submit Anonymously' }).click();
     await expect(dialog.getByText('Thanks for the report')).toBeVisible();
-    await dialog.getByRole('button', { name: 'Return to Simulator' }).click();
+    await dialog.getByRole('button', { name: 'Return to page' }).click();
     await expect(dialog).toBeHidden();
   });
 
@@ -960,7 +960,7 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await expect(page.getByRole('link', { name: '図を動かして検算する' })).toBeVisible();
     await expect(page.getByRole('link', { name: '演習・間違えた問題を解く' })).toBeVisible();
     await expect(page.getByRole('link', { name: '公式・単位をすぐ引く' })).toBeVisible();
-    await expect(page.getByText(/完了.*0\/18.*演習.*0\/246/)).toBeVisible();
+    await expect(page.getByText(/完了.*0\/20.*演習.*0\/270/)).toBeVisible();
 
     // 2. Advanced filters collapsed by default, open in 1 click
     const filterToggle = page.getByRole('button', { name: '絞り込み・並び順' });
@@ -971,12 +971,12 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await expect(page.getByRole('button', { name: '未完了のみ' })).toBeVisible();
     await page.getByRole('button', { name: '未完了のみ' }).click();
     await expect(page.locator('[data-syllabus-status="planned"]')).toHaveCount(0);
-    await expect(page.locator('[data-syllabus-status="published"]')).toHaveCount(18);
+    await expect(page.locator('[data-syllabus-status="published"]')).toHaveCount(20);
     await page.getByRole('button', { name: 'リセット' }).click();
 
-    // 3. Published vs planned counts match 4-subject syllabus (18 + 15 = 33)
-    await expect(page.locator('[data-syllabus-status="published"]')).toHaveCount(18);
-    await expect(page.locator('[data-syllabus-status="planned"]')).toHaveCount(15);
+    // 3. Published vs planned counts match 4-subject syllabus (20 + 13 = 33)
+    await expect(page.locator('[data-syllabus-status="published"]')).toHaveCount(20);
+    await expect(page.locator('[data-syllabus-status="planned"]')).toHaveCount(13);
 
     // 4. Direct search prioritizes published over planned
     const search = page.getByLabel('単元・キーワード検索');
@@ -1019,5 +1019,51 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await page.getByRole('link', { name: /Excel 有限要素法/ }).click();
     await expect(page).toHaveURL(/\/unit\/finite-element-method\?ch=2$/);
     await expect(page.getByRole('tab', { name: /2\. Excel 有限要素法/ })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('new courses (indeterminate-structures & bernoulli-momentum), parametric return bar, and FeedbackDialog public disclosure', async ({
+    page,
+  }) => {
+    // 1. Indeterminate structures Ch.1 -> Ch.2 -> Ch.3 (Hardy Cross table) & EN leak scan
+    await page.goto('/unit/indeterminate-structures', { waitUntil: 'load' });
+    await waitForPageReady(page, '/unit/indeterminate-structures');
+    await expect(page.locator('h1#main-content')).toContainText('不静定構造物');
+    await page.getByRole('tab', { name: /2\. たわみ角法/ }).click();
+    await expect(page.getByRole('heading', { name: /2スパン連続梁と BMD/ })).toBeVisible();
+    await page.getByRole('tab', { name: /3\. 固定モーメント法/ }).click();
+    await expect(page.getByRole('heading', { name: /固定モーメント分配表/ })).toBeVisible();
+    await page.goto('/en/unit/indeterminate-structures', { waitUntil: 'load' });
+    await waitForPageReady(page, '/en/unit/indeterminate-structures');
+    expect(await scanPageForJapaneseLeaks(page, '/en/unit/indeterminate-structures')).toEqual([]);
+
+    // 2. Bernoulli & momentum Ch.1 cavitation alert -> Ch.2 -> Ch.3 & EN leak scan
+    await page.goto('/unit/bernoulli-momentum', { waitUntil: 'load' });
+    await waitForPageReady(page, '/unit/bernoulli-momentum');
+    await page.getByRole('button', { name: /キャビテーション/ }).click();
+    await expect(page.getByRole('alert')).toContainText('キャビテーション');
+    await page.getByRole('tab', { name: /2\. オリフィス/ }).click();
+    await expect(page.getByRole('button', { name: '急拡大' })).toBeVisible();
+    await page.getByRole('tab', { name: /3\. 運動量方程式/ }).click();
+    await expect(page.getByRole('button', { name: '自由噴流' })).toBeVisible();
+    await page.goto('/en/unit/bernoulli-momentum', { waitUntil: 'load' });
+    await waitForPageReady(page, '/en/unit/bernoulli-momentum');
+    expect(await scanPageForJapaneseLeaks(page, '/en/unit/bernoulli-momentum')).toEqual([]);
+
+    // 3. ParametricExerciseSection "Simulate with these values" switches tab and displays UnitReturnBar
+    await page.goto('/en/unit/beam-sfd-bmd?tab=exercise', { waitUntil: 'load' });
+    await waitForPageReady(page, '/en/unit/beam-sfd-bmd');
+    const drillSection = page.locator('#parametric-drill-section');
+    await expect(drillSection).toBeVisible();
+    await drillSection.getByRole('button', { name: /Load into Simulator/i }).first().click();
+    await expect(page.getByRole('tab', { name: /^Simulator$/ })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('button', { name: /Back to drill/i })).toBeVisible();
+
+    // 4. FeedbackDialog discloses public GitHub Issues publication
+    await page.getByRole('button', { name: 'Open feedback and error report' }).click();
+    const dialog = page.locator('dialog[open]');
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText(/github\.com\/skyblueao77\/dobokunomanabiya\/issues/i);
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
   });
 });

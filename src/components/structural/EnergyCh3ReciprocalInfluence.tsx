@@ -88,6 +88,7 @@ export const EnergyCh3ReciprocalInfluence: React.FC<StandardChapterProps> = ({
         if (preset.loadPosX !== undefined) setLoadPosX(preset.loadPosX);
         if (preset.loadP1 !== undefined) setLoadP1(preset.loadP1);
         if (preset.loadP2 !== undefined) setLoadP2(preset.loadP2);
+        if (preset.axleDist !== undefined) setAxleDist(preset.axleDist);
         if (preset.liveUdl !== undefined) setLiveUdl(preset.liveUdl);
       }, t),
     [t]

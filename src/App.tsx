@@ -57,6 +57,7 @@ import { WipNoticeBanner } from './components/WipNoticeBanner';
 import { UpdateAvailableBanner } from './components/UpdateAvailableBanner';
 import { initPwaUpdateWatcher, refreshAppAndClearCaches } from './utils/pwaUpdater';
 import { initStickyControls } from './utils/stickyControls';
+import { scrollToTopSafe } from './utils/mediaQuery';
 
 const emptySubscribe = () => () => {};
 
@@ -358,7 +359,7 @@ export function App({ initialLocation }: AppProps = {}) {
     } else {
       applyStateAndUrl();
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTopSafe();
   };
 
   const handleSelectSubjectOnHome = (subject: SubjectId) => {

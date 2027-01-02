@@ -58,6 +58,8 @@ export const EnergyCh2ElasticVirtualWork: React.FC<StandardChapterProps> = ({
         setPointLoad(preset.pointLoad);
         setUdl(preset.udl);
         setEi(preset.ei);
+        if (preset.trussHeight !== undefined) setTrussHeight(preset.trussHeight);
+        if (preset.trussEA !== undefined) setTrussEA(preset.trussEA);
       }, t),
     [t]
   );
@@ -69,6 +71,8 @@ export const EnergyCh2ElasticVirtualWork: React.FC<StandardChapterProps> = ({
         setPointLoad(preset.pointLoad);
         setUdl(preset.udl);
         setEi(preset.ei);
+        if (preset.trussHeight !== undefined) setTrussHeight(preset.trussHeight);
+        if (preset.trussEA !== undefined) setTrussEA(preset.trussEA);
       }, t),
     [t]
   );

@@ -31,16 +31,16 @@ export const NlpCh3Newton: React.FC<StandardChapterProps> = ({
   const [x0_2, setX0_2] = useState<number>(NLP_MODELS['infra-cost'].defaultX0[1]);
   const [stepIdx, setStepIdx] = useState(0);
   const [showGd, setShowGd] = useState(true);
+  const [theta, setTheta] = useState<number>(NLP_MODELS['infra-cost'].defaultTheta);
 
   const model = NLP_MODELS[modelId];
   const newtonRecords = useMemo(
-    () => runNewtonMethod(modelId, [x0_1, x0_2], 7, model.defaultTheta),
-    [modelId, x0_1, x0_2, model.defaultTheta]
+    () => runNewtonMethod(modelId, [x0_1, x0_2], 7, theta),
+    [modelId, x0_1, x0_2, theta]
   );
   const gdTrail = useMemo(
-    () =>
-      showGd ? runGradientDescent(modelId, [x0_1, x0_2], 0.08, 18, model.defaultTheta) : undefined,
-    [showGd, modelId, x0_1, x0_2, model.defaultTheta]
+    () => (showGd ? runGradientDescent(modelId, [x0_1, x0_2], 0.08, 18, theta) : undefined),
+    [showGd, modelId, x0_1, x0_2, theta]
   );
 
   const safeIdx = Math.min(stepIdx, Math.max(0, newtonRecords.length - 1));
@@ -53,6 +53,7 @@ export const NlpCh3Newton: React.FC<StandardChapterProps> = ({
     setModelId(id);
     setX0_1(ix1);
     setX0_2(ix2);
+    setTheta(m.defaultTheta);
     setStepIdx(targetStep);
   };
 
@@ -62,6 +63,7 @@ export const NlpCh3Newton: React.FC<StandardChapterProps> = ({
         setModelId(preset.modelId);
         setX0_1(preset.init[0]);
         setX0_2(preset.init[1]);
+        setTheta(preset.theta ?? NLP_MODELS[preset.modelId].defaultTheta);
         setStepIdx(preset.targetStep);
       }, t),
     [t]
@@ -267,7 +269,7 @@ export const NlpCh3Newton: React.FC<StandardChapterProps> = ({
             <div className="p-4">
               <NlpContourPlot
                 modelId={modelId}
-                theta={model.defaultTheta}
+                theta={theta}
                 trajectory={visibleTrajectory}
                 activeStepIndex={safeIdx}
                 secondaryTrajectory={gdTrail}

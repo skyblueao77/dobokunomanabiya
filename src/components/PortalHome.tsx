@@ -109,21 +109,33 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
       if (item.isPublished && item.entry.unitId) {
         const unit = unitMap.get(item.entry.unitId);
         if (!unit) return false;
-        if (quickFilter === 'beginner' && unit.level !== '基礎') {
+        if (
+          quickFilter === 'beginner' &&
+          unit.level !== '基礎' &&
+          !unit.stepLabel.startsWith('Step 1')
+        ) {
           return false;
         }
         if (quickFilter === 'incomplete' && progress.completedUnits.includes(unit.id)) {
           return false;
         }
         if (!normalizedQuery) return true;
-        const unitTags = getUnitTags(unit, locale);
+        const jaTags = getUnitTags(unit, 'ja');
+        const enTags = getUnitTags(unit, 'en');
         return (
           item.title.toLowerCase().includes(normalizedQuery) ||
           item.description.toLowerCase().includes(normalizedQuery) ||
-          unitTags.some((tag) => tag.toLowerCase().includes(normalizedQuery)) ||
+          getUnitTitle(unit, 'ja').toLowerCase().includes(normalizedQuery) ||
+          getUnitTitle(unit, 'en').toLowerCase().includes(normalizedQuery) ||
+          getUnitSubtitle(unit, 'ja').toLowerCase().includes(normalizedQuery) ||
+          getUnitSubtitle(unit, 'en').toLowerCase().includes(normalizedQuery) ||
+          jaTags.some((tag) => tag.toLowerCase().includes(normalizedQuery)) ||
+          enTags.some((tag) => tag.toLowerCase().includes(normalizedQuery)) ||
           Boolean(
-            item.entry.chapters?.some((ch) =>
-              (isEn ? ch.titleEn : ch.titleJa).toLowerCase().includes(normalizedQuery)
+            item.entry.chapters?.some(
+              (ch) =>
+                ch.titleJa.toLowerCase().includes(normalizedQuery) ||
+                ch.titleEn.toLowerCase().includes(normalizedQuery)
             )
           )
         );
@@ -134,7 +146,11 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
       if (!normalizedQuery) return true;
       return (
         item.title.toLowerCase().includes(normalizedQuery) ||
-        item.description.toLowerCase().includes(normalizedQuery)
+        item.description.toLowerCase().includes(normalizedQuery) ||
+        (item.entry.titleJa ?? '').toLowerCase().includes(normalizedQuery) ||
+        (item.entry.titleEn ?? '').toLowerCase().includes(normalizedQuery) ||
+        (item.entry.shortDescJa ?? '').toLowerCase().includes(normalizedQuery) ||
+        (item.entry.shortDescEn ?? '').toLowerCase().includes(normalizedQuery)
       );
     },
     [
@@ -142,8 +158,6 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
       quickFilter,
       progress.completedUnits,
       normalizedQuery,
-      locale,
-      isEn,
       isFilteringPublishedOnly,
     ]
   );
@@ -238,14 +252,42 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
           >
         )[selectedSubject];
 
-  const starterUnit = LEARNING_UNITS.find((u) => u.id === 'beam-sfd-bmd') ?? LEARNING_UNITS[0];
-  const hasStudyHistory = Boolean(
+  const subjectUnits = useMemo(
+    () =>
+      selectedSubject === 'all'
+        ? LEARNING_UNITS
+        : LEARNING_UNITS.filter((u) => u.subjectId === selectedSubject),
+    [selectedSubject]
+  );
+  const starterUnit =
+    subjectUnits.find((u) => u.id === 'beam-sfd-bmd') ??
+    subjectUnits[0] ??
+    LEARNING_UNITS[0];
+  const lastVisitedInScope = Boolean(
     progress.lastVisitedUnit &&
+      (selectedSubject === 'all' ||
+        unitMap.get(progress.lastVisitedUnit)?.subjectId === selectedSubject)
+  );
+  const hasStudyHistory = Boolean(
+    lastVisitedInScope &&
       (progress.completedUnits.length > 0 || totalExercises.solved > 0)
   );
   const primaryUnitId: UnitId = hasStudyHistory
     ? progress.lastVisitedUnit!
     : starterUnit.id;
+
+  const { totalMissedCount, firstMissedUnitId } = useMemo(() => {
+    let count = 0;
+    let firstUnit: UnitId | null = null;
+    for (const unit of subjectUnits) {
+      const missed = progress.missedExercisesByUnit?.[unit.id];
+      if (missed && missed.length > 0) {
+        count += missed.length;
+        if (!firstUnit) firstUnit = unit.id;
+      }
+    }
+    return { totalMissedCount: count, firstMissedUnitId: firstUnit };
+  }, [subjectUnits, progress.missedExercisesByUnit]);
 
   const renderSyllabusItem = (item: NumberedSyllabusItem) => {
     if (item.isPublished && item.entry.unitId) {
@@ -325,14 +367,23 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
               <span>{t('図を動かして検算する', 'Simulate & verify')}</span>
             </a>
 
-            <a
-              href={buildRoutePath(primaryUnitId, 'all', '?tab=exercise', locale)}
-              onClick={(e) => handleSpaLinkClick(e, () => onOpenUnit(primaryUnitId, '?tab=exercise'))}
-              className="interactive-btn app-surface inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap"
-            >
-              <ListChecks className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{t('演習・間違えた問題を解く', 'Practice exercises')}</span>
-            </a>
+            {(() => {
+              const exTargetId = firstMissedUnitId ?? primaryUnitId;
+              return (
+                <a
+                  href={buildRoutePath(exTargetId, 'all', '?tab=exercise', locale)}
+                  onClick={(e) => handleSpaLinkClick(e, () => onOpenUnit(exTargetId, '?tab=exercise'))}
+                  className="interactive-btn app-surface inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap"
+                >
+                  <ListChecks className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>
+                    {totalMissedCount > 0
+                      ? t(`間違えた問題を解き直す (${totalMissedCount}問)`, `Retry missed (${totalMissedCount})`)
+                      : t('演習・間違えた問題を解く', 'Practice exercises')}
+                  </span>
+                </a>
+              );
+            })()}
 
             <a
               href={buildRoutePath('reference', 'all', '', locale)}
@@ -439,10 +490,12 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                   <>
                     Showing <strong className="text-[var(--text-primary)]">{filteredPublished.length}</strong>{' '}
                     {filteredPublished.length === 1 ? 'unit' : 'units'}
+                    {filteredPlanned.length > 0 && ` (+${filteredPlanned.length} planned)`}
                   </>
                 ) : (
                   <>
                     表示中: <strong className="text-[var(--text-primary)]">{filteredPublished.length}</strong> 件
+                    {filteredPlanned.length > 0 && `（準備中 ${filteredPlanned.length} 件）`}
                   </>
                 )}
               </span>
@@ -627,8 +680,8 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                         <span>{getSubjectName(subject, locale)}</span>
                         <span className="text-xs font-num font-normal app-text-muted">
                           {isEn
-                            ? `${pubCount} live / ${subjectItems.length} ch`
-                            : `公開 ${pubCount} / 全 ${subjectItems.length} 章`}
+                            ? `${pubCount} live / ${subjectItems.length} units`
+                            : `公開 ${pubCount} / 全 ${subjectItems.length} 単元`}
                         </span>
                       </h2>
                       {selectedSubject === 'all' && (

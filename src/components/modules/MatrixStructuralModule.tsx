@@ -133,7 +133,11 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
   useUnitQuerySync(unitPath, ownParams);
 
   const applyPreset = useCallback((partial: Partial<MatrixPresetState>) => {
-    setState((prev) => ({ ...prev, ...partial }));
+    const { springTopology: nextTopo, k3: nextK3, beamSupport: nextBeamSupport, ...rest } = partial;
+    if (nextTopo !== undefined) setSpringTopology(nextTopo);
+    if (nextK3 !== undefined) setK3(nextK3);
+    if (nextBeamSupport !== undefined) setBeamSupport(nextBeamSupport);
+    setState((prev) => ({ ...prev, ...rest }));
   }, []);
 
   const springRes = useMemo(
@@ -223,6 +227,7 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
         onResetDefaults={() => {
           setState(DEFAULT_STATE);
           setSpringTopology('series-2');
+          setK3(150);
           setBeamSupport('simple');
         }}
         exerciseSummary={

@@ -68,6 +68,7 @@ import { useI18n } from '../../utils/i18n';
 import { UnitHeaderShell } from '../UnitHeaderShell';
 import { SliderInput } from '../SliderInput';
 import { MathText } from '../MathText';
+import { UnitTabsBar, UnitTabsProvider } from '../UnitTabs';
 import { ChapterExercisePanel, type Exercise } from '../continuum/ChapterExercisePanel';
 
 const DEFAULT_PARAM = 10;
@@ -131,47 +132,78 @@ export const ${componentName}: React.FC<StandardUnitModuleProps> = ({
         onOpenFeedback={onOpenFeedback}
       />
 
-      <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
-        <aside className="simulator-controls lg:col-span-4 app-surface rounded-xl p-4 space-y-4">
-          <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
-            {t('パラメータ設定', 'Parameters')}
-          </h2>
-          <SliderInput
-            id="${unitId}-param-a"
-            label={t('サンプルパラメータ', 'Sample Parameter')}
-            symbol="a"
-            symbolTex="a"
-            value={paramA}
-            min={1}
-            max={50}
-            step={1}
-            unit=""
-            onChange={setParamA}
-          />
-        </aside>
+      <UnitTabsProvider exerciseCount={exercises.length} solvedCount={completedExerciseIds.length}>
+        {({ activeTab, panelId, activeTabId }) => (
+          <>
+            <UnitTabsBar />
+            <div
+              id={panelId}
+              role="tabpanel"
+              aria-labelledby={activeTabId}
+              data-active-tab={activeTab}
+              className="unit-tab-content space-y-6"
+            >
+              <section data-unit-tab-section="notes" className="app-surface rounded-xl p-4 sm:p-5 space-y-3">
+                <h2 className="text-base font-bold">{t('要点・支配方程式', 'Key Notes & Governing Equations')}</h2>
+                <p className="text-sm app-text-muted">
+                  <MathText
+                    text={t(
+                      'ここに前提条件・符号規約・支配方程式を記述します。',
+                      'Document sign conventions, assumptions, and governing equations here.'
+                    )}
+                  />
+                </p>
+              </section>
 
-        <section className="lg:col-span-8 app-surface rounded-xl p-4 sm:p-5 space-y-4">
-          <h2 className="text-sm font-bold">{t('図解・計算結果', 'Diagram & Results')}</h2>
-          <p className="text-sm app-text-muted">
-            <MathText
-              text={t(
-                \`現在の設定値：$a = \${paramA}$\`,
-                \`Current parameter value: $a = \${paramA}$\`
-              )}
-            />
-          </p>
-        </section>
-      </div>
+              <div
+                data-unit-tab-section="sim"
+                className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start"
+              >
+                <aside className="simulator-controls lg:col-span-4 app-surface rounded-xl p-4 space-y-4">
+                  <h2 className="text-sm font-bold border-b border-[var(--border-subtle)] pb-2">
+                    {t('パラメータ設定', 'Parameters')}
+                  </h2>
+                  <SliderInput
+                    label={t('サンプルパラメータ', 'Sample Parameter')}
+                    symbol="a"
+                    symbolTex="a"
+                    value={paramA}
+                    min={1}
+                    max={50}
+                    step={1}
+                    unit=""
+                    onChange={setParamA}
+                  />
+                </aside>
 
-      <ChapterExercisePanel
-        chapterTitle={t(${JSON.stringify(title)}, ${JSON.stringify(titleEn)})}
-        heading={t('演習問題（自動採点対応）', 'Practice Problems (Auto-Graded)')}
-        progressLabel={t('演習達成', 'Solved')}
-        exercises={exercises}
-        completedIds={completedExerciseIds}
-        onToggleDone={onToggleExerciseDone}
-        onMarkDone={onMarkExerciseDone}
-      />
+                <section className="lg:col-span-8 app-surface rounded-xl p-4 sm:p-5 space-y-4">
+                  <h2 className="text-sm font-bold">{t('図解・計算結果', 'Diagram & Results')}</h2>
+                  <p className="text-sm app-text-muted">
+                    <MathText
+                      text={t(
+                        \`現在の設定値：$a = \${paramA}$\`,
+                        \`Current parameter value: $a = \${paramA}$\`
+                      )}
+                    />
+                  </p>
+                </section>
+              </div>
+
+              <div data-unit-tab-section="exercise">
+                <ChapterExercisePanel
+                  chapterTitle={t(${JSON.stringify(title)}, ${JSON.stringify(titleEn)})}
+                  heading={t('演習問題（自動採点対応）', 'Practice Problems (Auto-Graded)')}
+                  progressLabel={t('演習達成', 'Solved')}
+                  exercises={exercises}
+                  completedIds={completedExerciseIds}
+                  onToggleDone={onToggleExerciseDone}
+                  onMarkDone={onMarkExerciseDone}
+                />
+              </div>
+            </div>
+          </>
+        )}
+      </UnitTabsProvider>
     </div>
   );
 };
@@ -244,7 +276,7 @@ if (fs.existsSync(seoUnitsEnPath)) {
       shortTitle: titleEn,
       description: `Explore interactive visualizations, step-by-step calculations, and practice exercises for ${titleEn}.`,
       h1: titleEn,
-      lead: `Master ${titleEn} through interactive diagrams and auto-graded exercises.`,
+      lead: `Study ${titleEn} through interactive diagrams and auto-graded exercises.`,
       keywords: [titleEn, subjectEnLabel, 'Civil Engineering', 'Interactive Simulator'],
       educationalLevel: 'Undergraduate & KOSEN',
       timeRequired: `PT${safeMinutes}M`,

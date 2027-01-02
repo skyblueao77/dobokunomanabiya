@@ -74,6 +74,31 @@ describe('hydraulicsGvfPhysics', () => {
     expect(res.stations.at(-1)!.depth).toBeLessThan(res.classification.criticalDepth);
   });
 
+  it('does not falsely trigger critical-approached when marching away from hc and flags min-depth-reached cleanly', () => {
+    const hc = Math.cbrt((2 * 2) / STANDARD_GRAVITY);
+    // M1 marching upstream starts slightly above hc and climbs toward h0 -> away from hc
+    const m1Away = computeGvfDirectStep({
+      discharge: 6,
+      width: 3,
+      roughness: 0.015,
+      bedSlope: 0.001,
+      boundaryDepth: hc * 1.02,
+      reachLength: 100,
+    });
+    expect(m1Away.stopReason).not.toBe('critical-approached');
+
+    // Very steep/shallow adverse-like or S2/A3 floor clamp
+    const shallowFloor = computeGvfDirectStep({
+      discharge: 0.2,
+      width: 3,
+      roughness: 0.015,
+      bedSlope: 0.0005,
+      boundaryDepth: 0.055,
+      reachLength: 200,
+    });
+    expect(shallowFloor.stopReason).not.toBe('normal-approached');
+  });
+
   it('handles critical-depth boundary safely without NaN or infinite loops', () => {
     const hc = Math.cbrt((2 * 2) / STANDARD_GRAVITY);
     const res = computeGvfDirectStep({

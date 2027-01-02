@@ -1,6 +1,18 @@
 import type { Exercise } from '../../../utils/exerciseUtils';
 import type { TranslateFn } from '../../../utils/i18n';
-import type { ConsolidationInput } from '../../../utils/soilConsolidationPhysics';
+import {
+  computePorePressureRatio,
+  computeTimeFactor,
+  type ConsolidationInput,
+  type DrainageCondition,
+} from '../../../utils/soilConsolidationPhysics';
+import {
+  createRng,
+  pickOne,
+  randInt,
+  roundTo,
+  type ParametricExerciseTemplate,
+} from '../../../utils/parametricEngine';
 
 export function buildConsolidationCh1Exercises(
   t: TranslateFn,
@@ -278,6 +290,83 @@ export function buildConsolidationCh1Exercises(
       ],
       answerSummary: '$\\Delta\\sigma^{\\prime} \\approx 62.9\\text{ kPa}$',
       onApplyPreset: applyPreset ? () => applyPreset({ layerThicknessM: 6, drainage: 'double', cvM2PerDay: 0.05, timeDays: 90, initialExcessPorePressureKpa: 100 }) : undefined,
+    },
+  ];
+}
+
+export function buildConsolidationCh1ParametricTemplates(
+  t: TranslateFn,
+  applyPreset: (patch: Partial<ConsolidationInput>) => void
+): ParametricExerciseTemplate[] {
+  return [
+    {
+      id: 'consol-ch1-var-effective',
+      label: t('過剰間隙水圧消散と有効応力類題', 'Excess Pore Pressure & Effective Stress Variant'),
+      difficulty: 'standard',
+      build: (seed) => {
+        const rng = createRng(seed);
+        const drainage: DrainageCondition = pickOne(rng, ['double', 'single']);
+        const layerThicknessM = pickOne(rng, [4, 6, 8, 10]);
+        const cvM2PerDay = pickOne(rng, [0.04, 0.05, 0.08, 0.1]);
+        const timeDays = pickOne(rng, [30, 45, 60, 90, 120, 180]);
+        const initialExcessPorePressureKpa = randInt(rng, 4, 16) * 10;
+        const hdM = drainage === 'double' ? layerThicknessM / 2 : layerThicknessM;
+        const tv = computeTimeFactor(cvM2PerDay, timeDays, layerThicknessM, drainage);
+        const zNorm = drainage === 'double' ? 0.5 : 1.0;
+        const ratio = computePorePressureRatio(zNorm, tv, drainage);
+        const uKpa = initialExcessPorePressureKpa * ratio;
+        const ans = roundTo(initialExcessPorePressureKpa - uKpa, 1);
+
+        const posLabelJa = drainage === 'double' ? '層中央（z = H/2）' : '下面（z = H）';
+        const posLabelEn = drainage === 'double' ? 'mid-layer (z = H/2)' : 'bottom (z = H)';
+        const drainLabelJa = drainage === 'double' ? '両面排水' : '片面排水';
+        const drainLabelEn = drainage === 'double' ? 'double drainage' : 'single drainage';
+
+        return {
+          id: 'consol-ch1-var-effective',
+          isGenerated: true,
+          category: t('類題（有効応力移行）', 'Variant (Effective Stress Transfer)'),
+          difficulty: 'standard',
+          intentTag: 'calculation',
+          title: t(
+            `類題：${drainLabelJa}（H=${layerThicknessM} m, t=${timeDays}日）の有効応力増分`,
+            `Variant: Effective Stress Increment (${drainLabelEn}, H=${layerThicknessM} m, t=${timeDays} d)`
+          ),
+          statement: t(
+            `層厚 $H = ${layerThicknessM}$ m、${drainLabelJa}、圧密係数 $c_v = ${cvM2PerDay}$ m²/day の飽和粘土層（圧縮正）に初期過剰間隙水圧 $u_0 = ${initialExcessPorePressureKpa}$ kPa を瞬間載荷した。経過時間 $t = ${timeDays}$ 日における${posLabelJa}での有効応力増分 $\\Delta\\sigma^{\\prime}$ (kPa) を求めよ。`,
+            `A saturated clay layer ($H = ${layerThicknessM}$ m, ${drainLabelEn}, $c_v = ${cvM2PerDay}$ m²/day, compression positive) receives an instantaneous excess pore pressure $u_0 = ${initialExcessPorePressureKpa}$ kPa. Compute the effective stress increment $\\Delta\\sigma^{\\prime}$ (kPa) at the ${posLabelEn} after $t = ${timeDays}$ days.`
+          ),
+          mathContext: `T_v = \\frac{c_v t}{H_d^2},\\quad \\Delta\\sigma^{\\prime} = u_0\\left(1 - \\frac{u}{u_0}\\right)`,
+          kind: 'numeric',
+          expectedValue: ans,
+          tolerance: Math.max(0.8, Math.abs(ans) * 0.03),
+          unit: 'kPa',
+          inputHint: t('数値を入力', 'Enter a number'),
+          hint: t(
+            `最大排水距離 $H_d = ${hdM}$ m から $T_v = ${roundTo(tv, 3)}$ を求め、等時曲線の水圧比 $u/u_0 = ${roundTo(ratio, 3)}$ を使って $\\Delta\\sigma^{\\prime} = u_0 - u$ を算出します。`,
+            `Compute $T_v = ${roundTo(tv, 3)}$ from $H_d = ${hdM}$ m, read $u/u_0 = ${roundTo(ratio, 3)}$, and evaluate $\\Delta\\sigma^{\\prime} = u_0 - u$.`
+          ),
+          steps: [
+            {
+              label: t('1. 最大排水距離と時間係数 $T_v$', '1. Drainage path and time factor $T_v$'),
+              math: `H_d = ${hdM}\\text{ m},\\quad T_v = \\frac{${cvM2PerDay}\\times ${timeDays}}{${hdM}^2} = ${roundTo(tv, 4)}`,
+            },
+            {
+              label: t('2. 過剰間隙水圧比と有効応力増分', '2. Pore pressure ratio and effective stress increment'),
+              math: `\\frac{u}{u_0} \\approx ${roundTo(ratio, 4)},\\quad \\Delta\\sigma^{\\prime} = ${initialExcessPorePressureKpa}\\times(1 - ${roundTo(ratio, 4)}) \\approx ${ans}\\text{ kPa}`,
+            },
+          ],
+          answerSummary: `$\\Delta\\sigma^{\\prime} \\approx ${ans}$ kPa`,
+          onApplyPreset: () =>
+            applyPreset({
+              layerThicknessM,
+              drainage,
+              cvM2PerDay,
+              timeDays,
+              initialExcessPorePressureKpa,
+            }),
+        };
+      },
     },
   ];
 }

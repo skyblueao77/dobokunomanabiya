@@ -163,6 +163,26 @@ describe('civilPhysics', () => {
     expect(res.regime).toBe('常流 (Subcritical)');
   });
 
+  it('allows submerged unit weight gamma < 10 in Rankine and computes internal maxShear accurately at support', () => {
+    const rankineSub = calculateRankineEarthPressure({
+      height: 4,
+      gamma: 9,
+      phi: 30,
+      c: 0,
+      q: 0,
+    });
+    // Ka = 1/3 -> paBottom = 9 * 4 * (1/3) = 12 kPa (if clamped to 10 it would be 13.33 kPa)
+    expect(rankineSub.paBottom).toBeCloseTo(12, 5);
+
+    const beamSupportLoad = calculateSimplySupportedBeam({
+      span: 6,
+      pointLoad: 30,
+      loadPos: 0,
+      udl: 0,
+    });
+    expect(beamSupportLoad.maxShear).toBe(0);
+  });
+
   it('computes cantilever beam fixed-end reactions, SFD jump, and exact tip deflection PL^3/(3EI)', () => {
     const res = calculateCantileverBeam({
       span: 4,

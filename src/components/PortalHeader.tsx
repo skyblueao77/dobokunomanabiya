@@ -102,6 +102,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
   const [progressNotice, setProgressNotice] = useState<ProgressNotice>(null);
 
   const [resetDialogOpen, setResetDialogOpen] = useState(false);
+  const [openGroups, setOpenGroups] = useState<Readonly<Record<string, boolean>>>({});
   const resetDialogRef = useRef<HTMLDialogElement | null>(null);
 
   useEffect(() => {
@@ -155,8 +156,13 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
         hidePopoverSafe(submenuRefs.current[key]);
       }
     } else {
+      for (const key of NAV_GROUP_KEYS) {
+        const sub = submenuRefs.current[key];
+        if (sub) sub.hidden = true;
+      }
       hidePopoverSafe(menuRef.current);
     }
+    setOpenGroups({});
   };
 
   useEffect(() => {
@@ -177,22 +183,22 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
 
     if (isWide) {
       hidePopoverSafe(menuRef.current);
+      const next: Record<string, boolean> = {};
       for (const key of NAV_GROUP_KEYS) {
         const sub = submenuRefs.current[key];
-        const trig = triggerRefs.current[key];
-        if (!sub || !trig) continue;
+        if (!sub) continue;
         sub.hidden = false;
-        trig.setAttribute('aria-expanded', isPopoverOpen(sub) ? 'true' : 'false');
+        next[key] = isPopoverOpen(sub);
       }
+      setOpenGroups(next);
     } else {
       for (const key of NAV_GROUP_KEYS) {
         const sub = submenuRefs.current[key];
-        const trig = triggerRefs.current[key];
-        if (!sub || !trig) continue;
+        if (!sub) continue;
         hidePopoverSafe(sub);
         sub.hidden = true;
-        trig.setAttribute('aria-expanded', 'false');
       }
+      setOpenGroups({});
     }
   }, [isWide]);
 
@@ -208,7 +214,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
         const toggleEvent = e as Event & { newState?: string };
         const open = toggleEvent.newState === 'open';
         if (isWideRef.current) {
-          trig.setAttribute('aria-expanded', open ? 'true' : 'false');
+          setOpenGroups((prev) => (prev[key] === open ? prev : { ...prev, [key]: open }));
           if (open) {
             positionPopoverFallback(sub, trig, false);
           } else {
@@ -326,13 +332,11 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
       for (const otherKey of NAV_GROUP_KEYS) {
         if (otherKey === groupKey) continue;
         const otherSub = submenuRefs.current[otherKey];
-        const otherTrig = triggerRefs.current[otherKey];
         if (otherSub) otherSub.hidden = true;
-        if (otherTrig) otherTrig.setAttribute('aria-expanded', 'false');
       }
     }
     sub.hidden = !willOpen;
-    trig.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    setOpenGroups(() => (willOpen ? { [groupKey]: true } : {}));
   };
 
   const isPortalAllCurrent = activeRoute === 'home' && activeSubject === 'all';
@@ -340,7 +344,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
 
   return (
     <header
-      className={`site-header sticky top-0 z-30 border-b border-[var(--border-control)] bg-[var(--surface-card)] text-[var(--text-primary)] shadow-xs${
+      className={`site-header sticky top-0 z-30 border-b border-[var(--border-control)] bg-[var(--surface-card)] text-[var(--text-primary)]${
         isWide ? ' is-wide' : ''
       }`}
     >
@@ -422,7 +426,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                       triggerRefs.current[subject.id] = el;
                     }}
                     type="button"
-                    aria-expanded="false"
+                    aria-expanded={Boolean(openGroups[subject.id])}
                     aria-controls={subId}
                     popoverTarget={subId}
                     data-active-subject={isSubjectActive ? 'true' : undefined}
@@ -528,7 +532,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                     triggerRefs.current.__more__ = el;
                   }}
                   type="button"
-                  aria-expanded="false"
+                  aria-expanded={Boolean(openGroups.__more__)}
                   aria-controls={overflowSubId}
                   popoverTarget={overflowSubId}
                   data-active-subject={
@@ -698,7 +702,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                 className="h-4 w-4 shrink-0 text-amber-700 dark:text-amber-400"
                 aria-hidden="true"
               />
-              <span className="hidden 2xl:inline">{t('フィードバック', 'Feedback')}</span>
+              <span className="hidden 2xl:inline">{t('誤り報告', 'Feedback')}</span>
             </button>
           )}
 

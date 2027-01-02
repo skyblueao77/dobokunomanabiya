@@ -47,10 +47,12 @@ describe('curriculum', () => {
       'beam-sfd-bmd',
       'cantilever-beam',
       'structural-energy-influence',
+      'indeterminate-structures',
       'matrix-structural-analysis',
       'finite-element-method',
     ]);
     expect(getUnitsBySubject('hydraulics').map((u) => u.id)).toEqual([
+      'bernoulli-momentum',
       'fluid-equations-laminar',
       'turbulence-pipe-loss',
       'open-channel-flow',
@@ -100,8 +102,8 @@ describe('curriculum', () => {
     }
   });
 
-  it('enables practice sets on all 18 units and aggregates 246 total exercises accurately', () => {
-    expect(LEARNING_UNITS).toHaveLength(18);
+  it('enables practice sets on all 20 units and aggregates 270 total exercises accurately', () => {
+    expect(LEARNING_UNITS).toHaveLength(20);
     for (const unit of LEARNING_UNITS) {
       expect(unit.hasPracticeSet).toBe(true);
       expect(unit.exerciseCount).toBe(UNIT_EXERCISE_IDS[unit.id].length);
@@ -117,8 +119,10 @@ describe('curriculum', () => {
         'beam-sfd-bmd': ['beam-q1'],
         'cantilever-beam': ['cantilever-q1'],
         'structural-energy-influence': ['energy-ch1-q1'],
+        'indeterminate-structures': ['indet-ch1-q1'],
         'matrix-structural-analysis': ['matrix-q1'],
         'finite-element-method': ['fem-ch1-q1'],
+        'bernoulli-momentum': ['bern-ch1-q1'],
         'fluid-equations-laminar': ['fluid-ch1-q1'],
         'turbulence-pipe-loss': ['pipe-ch1-q1'],
         'open-channel-flow': ['channel-q1'],
@@ -134,6 +138,10 @@ describe('curriculum', () => {
       solved: 1,
       total: 20,
     });
+    expect(getUnitExerciseProgress('indeterminate-structures', snapshot)).toEqual({
+      solved: 1,
+      total: 12,
+    });
     expect(getUnitExerciseProgress('matrix-structural-analysis', snapshot)).toEqual({
       solved: 1,
       total: 8,
@@ -141,6 +149,10 @@ describe('curriculum', () => {
     expect(getUnitExerciseProgress('finite-element-method', snapshot)).toEqual({
       solved: 1,
       total: 20,
+    });
+    expect(getUnitExerciseProgress('bernoulli-momentum', snapshot)).toEqual({
+      solved: 1,
+      total: 12,
     });
     expect(getUnitExerciseProgress('fluid-equations-laminar', snapshot)).toEqual({
       solved: 1,
@@ -159,7 +171,7 @@ describe('curriculum', () => {
     expect(getUnitExerciseProgress('soil-strain-shear', snapshot)).toEqual({ solved: 1, total: 30 });
     expect(getUnitExerciseProgress('soil-consolidation', snapshot)).toEqual({ solved: 1, total: 12 });
     expect(getUnitExerciseProgress('mohr-circle', snapshot)).toEqual({ solved: 2, total: 8 });
-    expect(getTotalExerciseProgress(snapshot)).toEqual({ solved: 20, total: 246 });
+    expect(getTotalExerciseProgress(snapshot)).toEqual({ solved: 22, total: 270 });
     expect(getUnitCompletedExerciseIds('mohr-circle', snapshot)).toEqual(['mohr-q1', 'mohr-q3']);
     expect(getUnifiedCompletedExerciseIds(snapshot)).toContain('mohr-q1');
     expect(getUnifiedCompletedExerciseIds(snapshot)).toContain('mohr-q3');

@@ -30,7 +30,7 @@ export interface RankineResult {
 
 export function calculateRankineEarthPressure(inputs: RankineInputs): RankineResult {
   const H = Math.max(0.5, inputs.height);
-  const gamma = Math.max(10, inputs.gamma);
+  const gamma = Math.max(5, inputs.gamma);
   const phi = Math.max(0, Math.min(45, inputs.phi));
   const c = Math.max(0, inputs.c);
   const q = Math.max(0, inputs.q);
@@ -186,7 +186,7 @@ export function calculateSimplySupportedBeam(inputs: BeamInputs): BeamResult {
     }
   }
 
-  const maxShear = Math.max(Math.abs(ra), Math.abs(rb));
+  const maxShear = samples.reduce((acc, s) => Math.max(acc, Math.abs(s.v)), 0);
   const shearAtLoadLeft = evalShear(a, false);
   const shearAtLoadRight = evalShear(a, P > 0);
 

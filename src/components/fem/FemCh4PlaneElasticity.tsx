@@ -59,7 +59,7 @@ export const FemCh4PlaneElasticity: React.FC<StandardChapterProps> = ({
   const [ny, setNy] = useState(2);
   const [height, setHeight] = useState(0.4);
   const [poisson, setPoisson] = useState(0.25);
-  const [loadMagnitude, setLoadMagnitude] = useState(500);
+  const [loadMagnitude, setLoadMagnitude] = useState(25);
   const [selectedElId, setSelectedElId] = useState(0);
 
   const length = 2.0;
@@ -292,7 +292,12 @@ export const FemCh4PlaneElasticity: React.FC<StandardChapterProps> = ({
                   key={lc.id}
                   type="button"
                   aria-pressed={loadCase === lc.id}
-                  onClick={() => setLoadCase(lc.id)}
+                  onClick={() => {
+                    if (lc.id !== loadCase) {
+                      setLoadCase(lc.id);
+                      setLoadMagnitude(lc.id === 'uniaxial-tension' ? 25 : 250);
+                    }
+                  }}
                   className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ${
                     loadCase === lc.id ? 'bg-emerald-700 text-white' : 'app-surface-subtle hover:opacity-80'
                   }`}
@@ -334,7 +339,35 @@ export const FemCh4PlaneElasticity: React.FC<StandardChapterProps> = ({
             <SliderInput label={t('y方向分割数', 'Mesh ny')} symbol="ny" symbolTex="n_y" unit="" value={ny} min={1} max={4} step={1} onChange={setNy} />
             <SliderInput label={t('高さ H', 'Height H')} symbol="H" unit="m" value={height} min={0.2} max={1.2} step={0.1} onChange={setHeight} />
             <SliderInput label={t('ポアソン比', 'Poisson Ratio')} symbol="ν" unit="" value={poisson} min={0.1} max={0.45} step={0.05} onChange={setPoisson} />
-            <SliderInput label={t('右端合計荷重 P', 'Total Load P')} symbol="P" unit="kN" value={loadMagnitude} min={50} max={500} step={50} onChange={setLoadMagnitude} />
+            {loadCase === 'uniaxial-tension' ? (
+              <>
+                <SliderInput
+                  label={t('右端一様引張応力 σx', 'Edge Tension σx')}
+                  symbol="σx"
+                  symbolTex="\sigma_x"
+                  unit="MPa"
+                  value={loadMagnitude}
+                  min={10}
+                  max={400}
+                  step={5}
+                  onChange={setLoadMagnitude}
+                />
+                <p className="text-[11px] app-text-muted font-mono-num -mt-1">
+                  {t('等価軸引張力', 'Equivalent force')}: P = {round2(loadMagnitude * 1000 * height * thickness)} kN
+                </p>
+              </>
+            ) : (
+              <SliderInput
+                label={t('右端合計せん断荷重 P', 'Total Tip Shear P')}
+                symbol="P"
+                unit="kN"
+                value={loadMagnitude}
+                min={50}
+                max={500}
+                step={10}
+                onChange={setLoadMagnitude}
+              />
+            )}
 
             <div className="grid grid-cols-2 gap-2 pt-2 text-xs">
               <div className="app-surface rounded-md p-2">

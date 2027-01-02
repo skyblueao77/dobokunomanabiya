@@ -62,9 +62,9 @@ export const SUBJECT_CATALOG = [
     name: '土質力学',
     englishName: 'Soil Mechanics',
     enShortName: 'Soil',
-    description: '応力状態・破壊規準・土圧・有効応力など地盤工学の基盤単元',
+    description: '応力状態・破壊規準・土圧・有効応力・一次元圧密・せん断など地盤工学の基盤単元',
     descriptionEn:
-      'Stress state, failure criteria, earth pressure, shear testing, and continuum geomechanics',
+      'Stress state, failure criteria, earth pressure, 1D consolidation, shear testing, and continuum geomechanics',
     themeKey: 'soil',
     iconKey: 'layers',
   },

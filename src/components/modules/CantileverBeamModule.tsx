@@ -19,6 +19,7 @@ import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
 import { buildRoutePath } from '../../utils/router';
 import { readLocationClampedParam, useUnitQuerySync } from '../../utils/unitQueryParams';
 import { useI18n } from '../../utils/i18n';
+import { scrollToTopSafe } from '../../utils/mediaQuery';
 import {
   CANTILEVER_PRESETS,
   buildCantileverExercises,
@@ -102,7 +103,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
       buildCantileverExercises(
         (next) => {
           setInputs(next);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          scrollToTopSafe();
         },
         t
       ),
@@ -113,7 +114,7 @@ export const CantileverBeamModule: React.FC<StandardUnitModuleProps> = ({
       buildCantileverParametricTemplates(
         (next) => {
           setInputs(next);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          scrollToTopSafe();
         },
         t
       ),
