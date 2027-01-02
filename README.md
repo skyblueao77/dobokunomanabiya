@@ -36,7 +36,7 @@
 
 - **無料・登録不要・ブラウザ完結**: ログイン不要で全シミュレーターと演習問題を即座に利用可能。PWA によりオフライン環境でも起動・復旧できます。
 - **日英バイリンガル対応**: 日本語（`/` 配下）と英語（`/en` 配下）を宣言型単一レジストリで提供（`hreflang` 相互リンク・言語別 OGP 画像・`sitemap.xml`・`llms.txt` / `en/llms.txt` 出力）。
-- **学習進捗の端末内保存 & JSON バックアップ**: 単元完了・演習達成・テーマ設定を `localStorage`（`dobokunomanabiya-progress-v2`）に保存し、JSON エクスポート／インポートに対応。
+- **学習進捗の端末内保存 & JSON バックアップ**: 単元完了・演習達成・テーマ設定を `localStorage`（`dobokunomanabiya-progress-v2`・移行保護用 `dobokunomanabiya-progress-backup`）に端末内保存し、JSON エクスポート／インポートに対応（データ保持の保証・消失時の補償は行わないため、必要な記録は定期的な JSON 保存を推奨）。
 - **公式チートシート & 単位換算ツール**: 全18単元の代表公式集、応力・荷重・勾配・流量の単位換算、符号規約比較表を `/reference` に集約。
 - **条件リンク共有 & 印刷 / PDF 対応**: 入力パラメータや章番号を URL クエリで再現でき、レポートや配布資料用に印刷最適化済み。
 - **GitHub Issues 連携フィードバック**: 各画面の「誤りを報告」から現在の単元・パラメータ情報を添えて送信可能（`POST /api/feedback`）。
@@ -91,7 +91,7 @@
   - 単体テスト・ソルバー検証: Vitest（物理計算・カタログ整合性・数式デリミタ検証・Worker 防御）
   - E2E・アクセシビリティ: Playwright（Chromium / WebKit / iPad）+ `@axe-core/playwright`（WCAG 2.2 AA、レスポンシブ、日英混入検証）
   - 容量・互換性予算: `scripts/check-budgets.mjs`（Entry JS gzip `<= 115 KiB`、各 CourseShell raw `<= 15 KiB`、SW precache `<= 450 KiB`、iOS 15.0+ / Android 7+ 構文互換）
-  - セキュリティ: 厳格な CSP / Trusted Types（`require-trusted-types-for 'script'`, `trusted-types app-jsonld app-sw`）、CodeQL 静的解析、Dependabot
+  - セキュリティ: 厳格な CSP / Trusted Types（`require-trusted-types-for 'script'`, `trusted-types app-jsonld app-sw app-turnstile`）、CodeQL 静的解析、Dependabot
 
 ---
 
@@ -134,7 +134,7 @@ npm run indexnow:notify -- --submit
 
 - **静的アセット配信**: `/assets/*`・画像・CSS・JS・`.md`・`sw.js` 等は `run_worker_first` 対象外として Cloudflare Assets から配信。
 - **正規化・AEO・OGP**: 末尾スラッシュ付き URL の `301`/`308` 正規化、`Accept: text/markdown` による Markdown 版配信、ビルド時のルート別 JSON-LD・OGP / Twitter Card・`sitemap.xml`・`robots.txt`・`llms.txt` / `en/llms.txt`・`404.html` / `en/404.html` 自動生成（言語別 OGP 画像 `/og-image.png`・`/og-image-en.png`）。
-- **フィードバック API（`POST /api/feedback`）**: 入力長・型検証、`Content-Type: application/json`・`Origin`/`Referer` 検証、Rate Limiting Binding（`FEEDBACK_RATE_LIMITER`：IP ハッシュ単位で 60 秒あたり 5 件超を `429` 制限）、Workers Observability 構造化ログ出力、Secret `GITHUB_TOKEN` 設定時の GitHub Issues 自動起票。
+- **フィードバック API（`POST /api/feedback`）**: 入力長・型検証、`Content-Type: application/json`・`Origin`/`Referer` 検証、ハニーポット、Cloudflare Turnstile 検証（`TURNSTILE_SECRET` / `TURNSTILE_HOSTNAMES`）、Rate Limiting Binding（`FEEDBACK_RATE_LIMITER`：IP ハッシュ単位で 60 秒あたり 5 件超を `429` 制限）、Workers Observability 構造化ログ出力、Secret `GITHUB_TOKEN` 設定時の GitHub Issues 自動起票。
 - **CI / CD**: [.github/workflows/ci.yml](./.github/workflows/ci.yml)（Lint / Test / Build / 容量予算 / Playwright E2E・`axe-core`）、[.github/workflows/codeql.yml](./.github/workflows/codeql.yml)（CodeQL）、[.github/dependabot.yml](./.github/dependabot.yml)、Cloudflare Workers Builds。
 
 ---

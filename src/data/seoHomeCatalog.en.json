@@ -333,7 +333,7 @@
     },
     {
       "question": "Do I need an account or app installation?",
-      "answer": "No login, registration, or app download is required. All interactive simulators run directly in your browser. Your unit/exercise progress and theme preferences are saved locally in localStorage, and PWA caching lets you study offline."
+      "answer": "No login, registration, or app download is required. All interactive simulators run directly in your browser. Your unit/exercise progress and theme preferences are saved locally in localStorage, and PWA caching lets you study offline. Because browser storage may be cleared by device settings, quotas, or future updates, maintainers are not liable for lost data—please use Export JSON to keep backups."
     },
     {
       "question": "Which subjects and units are included?",

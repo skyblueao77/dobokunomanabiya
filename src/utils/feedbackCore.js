@@ -12,18 +12,42 @@ export const MAX_LOCATION_HINT_LENGTH = 120;
 export const MAX_TARGET_PATH_LENGTH = 300;
 export const MAX_UNIT_ID_LENGTH = 64;
 
-const EMAIL_RE = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
-const PHONE_RE = /(^|\D)(0\d{1,4}[-\s]?\d{1,4}[-\s]?\d{3,4})(?!\d)/g;
+const EMAIL_RE =
+  /[A-Za-z0-9Ａ-Ｚａ-ｚ０-９._%+\-＿％＋－]+[@＠][A-Za-z0-9Ａ-Ｚａ-ｚ０-９.\-．－]+[.．][A-Za-zＡ-Ｚａ-ｚ]{2,}/g;
+const INTL_JP_PHONE_RE =
+  /(^|[^0-9０-９])([+＋]81|[+＋]８１)(?:[-\s－ー‐―　]?[（(]?[0０][)）]?|[-\s－ー‐―　])?(?:[0-9０-９]{1,4}[-\s－ー‐―　()（）]?){2,3}[0-9０-９]{3,4}(?![0-9０-９])/g;
+const DOMESTIC_PHONE_RE =
+  /(^|[^0-9０-９])([0０][0-9０-９]{1,4}[-\s－ー‐―　()（）]?[0-9０-９]{1,4}[-\s－ー‐―　()（）]?[0-9０-９]{3,4})(?![0-9０-９])/g;
+
+function countAsciiAndFullWidthDigits(text) {
+  let count = 0;
+  for (let i = 0; i < text.length; i += 1) {
+    const code = text.charCodeAt(i);
+    if ((code >= 48 && code <= 57) || (code >= 65296 && code <= 65305)) {
+      count += 1;
+    }
+  }
+  return count;
+}
 
 /**
  * 万一入力されたメールアドレスや電話番号風の文字列を匿名マスクする。
+ * 全角英数記号、+81 国際表記、括弧付き電話番号にも対応し、7桁未満/12桁超の数値IDは誤マスクしない。
  * @param {string} text
  * @returns {string}
  */
 export function maskPii(text) {
   return String(text ?? '')
     .replace(EMAIL_RE, '[メール非表示]')
-    .replace(PHONE_RE, '$1[電話番号非表示]');
+    .replace(INTL_JP_PHONE_RE, (match, prefix) => {
+      const candidate = match.slice(prefix.length);
+      const digitCount = countAsciiAndFullWidthDigits(candidate);
+      return digitCount >= 10 && digitCount <= 13 ? `${prefix}[電話番号非表示]` : match;
+    })
+    .replace(DOMESTIC_PHONE_RE, (match, prefix, candidate) => {
+      const digitCount = countAsciiAndFullWidthDigits(candidate);
+      return digitCount >= 9 && digitCount <= 11 ? `${prefix}[電話番号非表示]` : match;
+    });
 }
 
 /**
@@ -209,7 +233,7 @@ export function validateFeedbackPayload(raw) {
       category,
       message: maskPii(rawMessage),
       locationHint: maskPii(rawHint),
-      targetPath: normalizeTargetPath(obj.targetPath),
+      targetPath: maskPii(normalizeTargetPath(obj.targetPath)),
       unitId,
     },
   };

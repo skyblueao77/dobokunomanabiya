@@ -59,19 +59,19 @@ test.describe('WCAG 2.2 AA automated accessibility audit (axe-core)', () => {
     expect(enResults.violations).toEqual([]);
   });
 
-  test('audited multi-chapter tabs have zero WCAG 2.2 AA violations (light & dark mode)', async ({
-    page,
-  }) => {
-    const routes = [
-      '/unit/finite-element-method?ch=2',
-      '/en/unit/finite-element-method?ch=2',
-      '/unit/gradually-varied-flow?ch=3',
-      '/en/unit/gradually-varied-flow?ch=3',
-      '/unit/lp-optimization?ch=4',
-      '/en/unit/lp-optimization?ch=4',
-    ];
+  const MULTI_CHAPTER_AUDIT_ROUTES = [
+    '/unit/finite-element-method?ch=2',
+    '/en/unit/finite-element-method?ch=2',
+    '/unit/gradually-varied-flow?ch=3',
+    '/en/unit/gradually-varied-flow?ch=3',
+    '/unit/lp-optimization?ch=4',
+    '/en/unit/lp-optimization?ch=4',
+  ];
 
-    for (const route of routes) {
+  for (const route of MULTI_CHAPTER_AUDIT_ROUTES) {
+    test(`multi-chapter tab ${route} has zero WCAG 2.2 AA violations (light & dark mode)`, async ({
+      page,
+    }) => {
       await page.goto(route, { waitUntil: 'load' });
       await waitForPageReady(page, route);
 
@@ -97,10 +97,6 @@ test.describe('WCAG 2.2 AA automated accessibility audit (axe-core)', () => {
 
       const darkResults = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
       expect(darkResults.violations, `${route} (dark)`).toEqual([]);
-
-      await page.evaluate(() => {
-        window.localStorage.setItem('color-scheme', 'light');
-      });
-    }
-  });
+    });
+  }
 });

@@ -1,5 +1,7 @@
 import {
   MAX_FEEDBACK_BODY_BYTES,
+  formatFencedCodeBlock,
+  formatInlineCode,
   validateFeedbackPayload,
 } from '../src/utils/feedbackCore.js';
 
@@ -160,30 +162,6 @@ function resolveGitHubRepo(env) {
     return null;
   }
   return `${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
-}
-
-function getMaxBacktickRun(text) {
-  const matches = text.match(/`+/g);
-  if (!matches) return 0;
-  let max = 0;
-  for (const run of matches) {
-    if (run.length > max) max = run.length;
-  }
-  return max;
-}
-
-function formatInlineCode(value) {
-  const singleLine = String(value ?? '').replace(/[\r\n]+/g, ' ').trim();
-  const content = singleLine || '（未入力）';
-  const fence = '`'.repeat(Math.max(1, getMaxBacktickRun(content) + 1));
-  const padded = content.startsWith('`') || content.endsWith('`') ? ` ${content} ` : content;
-  return `${fence}${padded}${fence}`;
-}
-
-function formatFencedCodeBlock(value) {
-  const text = String(value ?? '');
-  const fence = '`'.repeat(Math.max(3, getMaxBacktickRun(text) + 1));
-  return `${fence}text\n${text}\n${fence}`;
 }
 
 function buildFeedbackIssueTitle(record) {

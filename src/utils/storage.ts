@@ -7,7 +7,16 @@ import {
 
 export const PROGRESS_KEY_V2 = 'dobokunomanabiya-progress-v2';
 export const PROGRESS_KEY_V1 = 'dobokunomanabiya-progress-v1';
+export const PROGRESS_BACKUP_KEY = 'dobokunomanabiya-progress-backup';
 export const PROGRESS_SYNC_EVENT = 'dobokunomanabiya:progress-sync';
+
+/**
+ * 将来、単元IDや演習IDを改名・統合する際は既存ユーザーの進捗を失わないよう
+ * ここへ旧ID→新IDのエイリアスを追加してください（直接IDを削除・改名しないこと）。
+ */
+export const UNIT_ID_ALIASES: Readonly<Record<string, UnitId>> = {};
+export const EXERCISE_ID_ALIASES: Readonly<Record<string, string>> = {};
+
 const VALID_UNIT_IDS = new Set<string>(LEARNING_UNITS.map((u) => u.id));
 
 const EXERCISE_ID_TO_UNIT = new Map<string, UnitId>();
@@ -26,6 +35,92 @@ for (const [unitId, exerciseIds] of Object.entries(UNIT_EXERCISE_IDS) as [
   VALID_EXERCISE_IDS_BY_UNIT.set(unitId, normalizedIds);
 }
 
+const KNOWN_PROGRESS_ROOT_KEYS = new Set<string>([
+  'schema',
+  'exportedAt',
+  'progress',
+  'completedUnits',
+  'completedExercisesByUnit',
+  'missedExercisesByUnit',
+  'lastVisitedUnit',
+  'completedProblemIds',
+  'completedContinuumExerciseIds',
+  'completedMathProgExerciseIds',
+  'completedBasicExerciseIds',
+]);
+
+function isPlainRecord(val: unknown): val is Record<string, unknown> {
+  return Boolean(val) && typeof val === 'object' && !Array.isArray(val);
+}
+
+function parseJsonObject(raw: string | null): Record<string, unknown> | null {
+  if (!raw) return null;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return isPlainRecord(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function isFutureSchemaObject(obj: Record<string, unknown> | null): boolean {
+  if (!obj) return false;
+  return (
+    typeof obj.schema === 'string' &&
+    obj.schema.startsWith('dobokunomanabiya-progress-') &&
+    obj.schema !== PROGRESS_KEY_V1 &&
+    obj.schema !== PROGRESS_KEY_V2
+  );
+}
+
+function resolveCanonicalUnitId(rawId: string): UnitId | undefined {
+  if (VALID_UNIT_IDS.has(rawId)) return rawId as UnitId;
+  return UNIT_ID_ALIASES[rawId];
+}
+
+function resolveCanonicalExerciseId(unitId: UnitId, rawId: string): string {
+  const trimmed = rawId.trim();
+  const aliased = EXERCISE_ID_ALIASES[trimmed] ?? trimmed;
+  return normalizeExerciseIdForStorage(unitId, aliased);
+}
+
+function hasUnknownCatalogIds(obj: Record<string, unknown>): boolean {
+  const target = isPlainRecord(obj.progress) ? obj.progress : obj;
+  if (Array.isArray(target.completedUnits)) {
+    for (const item of target.completedUnits) {
+      if (typeof item === 'string' && !resolveCanonicalUnitId(item.trim())) return true;
+    }
+  }
+  for (const mapKey of ['completedExercisesByUnit', 'missedExercisesByUnit'] as const) {
+    const rawMap = target[mapKey];
+    if (!isPlainRecord(rawMap)) continue;
+    for (const [unitKey, rawList] of Object.entries(rawMap)) {
+      const unitId = resolveCanonicalUnitId(unitKey);
+      if (!unitId) return true;
+      if (!Array.isArray(rawList)) continue;
+      const validSet = VALID_EXERCISE_IDS_BY_UNIT.get(unitId);
+      for (const ex of rawList) {
+        if (typeof ex === 'string' && ex.trim().length > 0) {
+          const canonical = resolveCanonicalExerciseId(unitId, ex);
+          if (!validSet?.has(canonical)) return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
+function writeBackupRaw(raw: string): void {
+  if (!raw) return;
+  try {
+    if (window.localStorage.getItem(PROGRESS_BACKUP_KEY) !== raw) {
+      window.localStorage.setItem(PROGRESS_BACKUP_KEY, raw);
+    }
+  } catch {
+    // Graceful no-op when storage is full or unavailable
+  }
+}
+
 export interface StudyProgress {
   completedUnits: UnitId[];
   completedExercisesByUnit: Partial<Record<UnitId, string[]>>;
@@ -42,7 +137,8 @@ export const DEFAULT_PROGRESS: StudyProgress = {
 export function resolveUnitIdByExerciseId(exerciseId: string): UnitId | undefined {
   const trimmed = exerciseId.trim();
   if (!trimmed) return undefined;
-  return EXERCISE_ID_TO_UNIT.get(trimmed);
+  const aliased = EXERCISE_ID_ALIASES[trimmed] ?? trimmed;
+  return EXERCISE_ID_TO_UNIT.get(aliased) ?? EXERCISE_ID_TO_UNIT.get(trimmed);
 }
 
 export function notifyProgressSync(): void {
@@ -88,7 +184,7 @@ function addExerciseToMap(
   unitId: UnitId,
   exerciseId: string
 ): void {
-  const normalized = normalizeExerciseIdForStorage(unitId, exerciseId.trim());
+  const normalized = resolveCanonicalExerciseId(unitId, exerciseId);
   if (!normalized || !VALID_EXERCISE_IDS_BY_UNIT.get(unitId)?.has(normalized)) return;
   let set = map.get(unitId);
   if (!set) {
@@ -100,10 +196,10 @@ function addExerciseToMap(
 
 function sanitizeExercisesByUnitRecord(raw: unknown): Partial<Record<UnitId, string[]>> {
   const map = new Map<UnitId, Set<string>>();
-  if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
-    for (const [unitKey, rawList] of Object.entries(raw as Record<string, unknown>)) {
-      if (!VALID_UNIT_IDS.has(unitKey)) continue;
-      const unitId = unitKey as UnitId;
+  if (isPlainRecord(raw)) {
+    for (const [unitKey, rawList] of Object.entries(raw)) {
+      const unitId = resolveCanonicalUnitId(unitKey);
+      if (!unitId) continue;
       for (const exId of sanitizeStringArray(rawList)) {
         addExerciseToMap(map, unitId, exId);
       }
@@ -127,7 +223,7 @@ export function applyExerciseProgressUpdate(
   exerciseId: string,
   mode: 'toggle' | 'mark'
 ): StudyProgress {
-  const normalizedId = normalizeExerciseIdForStorage(unitId, exerciseId.trim());
+  const normalizedId = resolveCanonicalExerciseId(unitId, exerciseId);
   if (!normalizedId || !VALID_EXERCISE_IDS_BY_UNIT.get(unitId)?.has(normalizedId)) return current;
 
   const list = current.completedExercisesByUnit[unitId] ?? [];
@@ -161,7 +257,7 @@ export function applyExerciseMissedUpdate(
   exerciseId: string,
   outcome: 'correct' | 'incorrect'
 ): StudyProgress {
-  const normalizedId = normalizeExerciseIdForStorage(unitId, exerciseId.trim());
+  const normalizedId = resolveCanonicalExerciseId(unitId, exerciseId);
   if (!normalizedId || !VALID_EXERCISE_IDS_BY_UNIT.get(unitId)?.has(normalizedId)) return current;
 
   const currentMissed = current.missedExercisesByUnit ?? {};
@@ -203,22 +299,14 @@ export function applyExerciseMissedUpdate(
 }
 
 export function validateAndNormalizeProgress(raw: unknown): StudyProgress | null {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+  if (!isPlainRecord(raw)) {
     return null;
   }
-  const root = raw as Record<string, unknown>;
-  if (
-    typeof root.schema === 'string' &&
-    root.schema.startsWith('dobokunomanabiya-progress-') &&
-    root.schema !== PROGRESS_KEY_V1 &&
-    root.schema !== PROGRESS_KEY_V2
-  ) {
+  const root = raw;
+  if (isFutureSchemaObject(root)) {
     return null;
   }
-  const obj =
-    root.progress && typeof root.progress === 'object' && !Array.isArray(root.progress)
-      ? (root.progress as Record<string, unknown>)
-      : root;
+  const obj = isPlainRecord(root.progress) ? root.progress : root;
   const hasKnownKey =
     'completedUnits' in obj ||
     'completedExercisesByUnit' in obj ||
@@ -232,27 +320,24 @@ export function validateAndNormalizeProgress(raw: unknown): StudyProgress | null
     return null;
   }
 
-  const completedUnits = sanitizeStringArray(obj.completedUnits).filter((id): id is UnitId =>
-    VALID_UNIT_IDS.has(id)
-  );
+  const completedUnitsSet = new Set<UnitId>();
+  for (const id of sanitizeStringArray(obj.completedUnits)) {
+    const resolved = resolveCanonicalUnitId(id);
+    if (resolved) completedUnitsSet.add(resolved);
+  }
+  const completedUnits = Array.from(completedUnitsSet);
   const lastVisitedUnit =
-    typeof obj.lastVisitedUnit === 'string' && VALID_UNIT_IDS.has(obj.lastVisitedUnit)
-      ? (obj.lastVisitedUnit as UnitId)
+    typeof obj.lastVisitedUnit === 'string'
+      ? (resolveCanonicalUnitId(obj.lastVisitedUnit) ?? null)
       : null;
 
   const byUnitMap = new Map<UnitId, Set<string>>();
 
   // v2 schema: completedExercisesByUnit
-  if (
-    obj.completedExercisesByUnit &&
-    typeof obj.completedExercisesByUnit === 'object' &&
-    !Array.isArray(obj.completedExercisesByUnit)
-  ) {
-    for (const [unitKey, rawList] of Object.entries(
-      obj.completedExercisesByUnit as Record<string, unknown>
-    )) {
-      if (!VALID_UNIT_IDS.has(unitKey)) continue;
-      const unitId = unitKey as UnitId;
+  if (isPlainRecord(obj.completedExercisesByUnit)) {
+    for (const [unitKey, rawList] of Object.entries(obj.completedExercisesByUnit)) {
+      const unitId = resolveCanonicalUnitId(unitKey);
+      if (!unitId) continue;
       for (const exId of sanitizeStringArray(rawList)) {
         addExerciseToMap(byUnitMap, unitId, exId);
       }
@@ -271,7 +356,7 @@ export function validateAndNormalizeProgress(raw: unknown): StudyProgress | null
   for (const bucket of legacyBuckets) {
     for (const rawId of sanitizeStringArray(bucket)) {
       const resolvedUnit =
-        EXERCISE_ID_TO_UNIT.get(rawId) ??
+        resolveUnitIdByExerciseId(rawId) ??
         (/^\d+$/.test(rawId) ? ('mohr-circle' as UnitId) : undefined);
       if (resolvedUnit) {
         addExerciseToMap(byUnitMap, resolvedUnit, rawId);
@@ -321,11 +406,64 @@ export function loadStudyProgress(): StudyProgress {
   }
 }
 
-export function saveStudyProgress(progress: StudyProgress): void {
+/**
+ * JSON インポート等で既存データを明示的に置換する直前に、現在の生データを退避する。
+ */
+export function backupCurrentProgressBeforeReplace(): void {
   try {
-    window.localStorage.setItem(PROGRESS_KEY_V2, JSON.stringify(progress));
+    const existingRaw = window.localStorage.getItem(PROGRESS_KEY_V2);
+    if (existingRaw && !isFutureSchemaObject(parseJsonObject(existingRaw))) {
+      writeBackupRaw(existingRaw);
+    }
   } catch {
     // Graceful no-op when storage is unavailable
+  }
+}
+
+/**
+ * 進捗を localStorage へ保存する。
+ * - 将来スキーマ（v3 等）が存在する場合は上書きせず false を返して保護する。
+ * - 破損データや現行カタログ外の未知 ID が含まれる場合は上書き前に退避する。
+ * - 将来の拡張トップレベルフィールドはそのまま保持する。
+ */
+export function saveStudyProgress(progress: StudyProgress): boolean {
+  try {
+    const existingRaw = window.localStorage.getItem(PROGRESS_KEY_V2);
+    const existingObj = parseJsonObject(existingRaw);
+    if (isFutureSchemaObject(existingObj)) {
+      return false;
+    }
+
+    const extraFields: Record<string, unknown> = {};
+    if (existingRaw) {
+      if (!existingObj || !validateAndNormalizeProgress(existingObj) || hasUnknownCatalogIds(existingObj)) {
+        writeBackupRaw(existingRaw);
+      }
+      if (existingObj) {
+        for (const [k, v] of Object.entries(existingObj)) {
+          if (!KNOWN_PROGRESS_ROOT_KEYS.has(k)) {
+            extraFields[k] = v;
+          }
+        }
+      }
+    }
+
+    const payload: Record<string, unknown> = {
+      ...extraFields,
+      schema: PROGRESS_KEY_V2,
+      completedUnits: progress.completedUnits,
+      completedExercisesByUnit: progress.completedExercisesByUnit,
+      lastVisitedUnit: progress.lastVisitedUnit,
+    };
+    if (progress.missedExercisesByUnit && Object.keys(progress.missedExercisesByUnit).length > 0) {
+      payload.missedExercisesByUnit = progress.missedExercisesByUnit;
+    }
+
+    window.localStorage.setItem(PROGRESS_KEY_V2, JSON.stringify(payload));
+    return true;
+  } catch {
+    // Graceful no-op when storage is unavailable
+    return false;
   }
 }
 
@@ -333,6 +471,7 @@ export function resetStudyProgress(): void {
   try {
     window.localStorage.removeItem(PROGRESS_KEY_V2);
     window.localStorage.removeItem(PROGRESS_KEY_V1);
+    window.localStorage.removeItem(PROGRESS_BACKUP_KEY);
   } catch {
     // Graceful no-op when storage is unavailable
   }
