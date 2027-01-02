@@ -46,10 +46,7 @@ import {
   type AppRoute,
 } from './utils/router';
 import { LocaleProvider, type Locale } from './utils/i18n';
-import {
-  parseFeedbackQueryPrefill,
-  type FeedbackContext,
-} from './utils/feedback';
+import type { FeedbackContext } from './utils/feedback';
 import { PortalHeader } from './components/PortalHeader';
 import { PortalHome } from './components/PortalHome';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -445,21 +442,32 @@ export function App({ initialLocation }: AppProps = {}) {
   useEffect(() => {
     if (hasAppliedFeedbackPrefillRef.current || typeof window === 'undefined') return;
     if (route !== 'home') return;
-    const prefill = parseFeedbackQueryPrefill(window.location.search);
-    if (!prefill) return;
+    const search = window.location.search;
+    if (!search || !search.includes('feedback=')) return;
     hasAppliedFeedbackPrefillRef.current = true;
-    const currentPath = `${window.location.pathname}${window.location.search}`;
+    const currentPath = `${window.location.pathname}${search}`;
     const cleanedPath = buildRoutePath('home', selectedSubject, '', locale);
-    replaceHistoryUrl(cleanedPath);
-    Promise.resolve().then(() => {
-      openFeedback({
-        category: prefill.category,
-        targetPath: currentPath,
-        unitId: null,
-        unitTitle: prefill.topic || undefined,
-        locationHint: prefill.topic,
+    let cancelled = false;
+    import('./utils/feedback')
+      .then(({ parseFeedbackQueryPrefill }) => {
+        if (cancelled) return;
+        const prefill = parseFeedbackQueryPrefill(search);
+        if (!prefill) return;
+        replaceHistoryUrl(cleanedPath);
+        openFeedback({
+          category: prefill.category,
+          targetPath: currentPath,
+          unitId: null,
+          unitTitle: prefill.topic || undefined,
+          locationHint: prefill.topic,
+        });
+      })
+      .catch(() => {
+        // Non-fatal: ignore failed prefill chunk load
       });
-    });
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route, selectedSubject, locale]);
 

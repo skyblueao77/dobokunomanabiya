@@ -100,7 +100,7 @@ describe('continuumPhysics', () => {
       k0: 0.5,
     });
     expect(geo.sigmaVTotal).toBeCloseTo(2 * 18 + 4 * 20, 6);
-    expect(geo.poreWaterU).toBeCloseTo(4 * 9.81, 6);
+    expect(geo.poreWaterU).toBeCloseTo(4 * 9.80665, 6);
     expect(geo.sigmaVEff).toBeCloseTo(geo.sigmaVTotal - geo.poreWaterU, 6);
     expect(geo.sigmaHEff).toBeCloseTo(0.5 * geo.sigmaVEff, 6);
 

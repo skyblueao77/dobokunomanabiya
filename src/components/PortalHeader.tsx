@@ -137,6 +137,9 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
         text: t('学習進捗を初期化しました。', 'Study progress has been reset.'),
       });
     }
+    window.requestAnimationFrame(() => {
+      settingsBtnRef.current?.focus();
+    });
   };
 
   const menuRef = useRef<HTMLUListElement | null>(null);
@@ -171,8 +174,27 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
     const update = (matches: boolean) => {
       isWideRef.current = matches;
       setIsWide(matches);
+      if (matches) {
+        hidePopoverSafe(menuRef.current);
+        const next: Record<string, boolean> = {};
+        for (const key of NAV_GROUP_KEYS) {
+          const sub = submenuRefs.current[key];
+          if (!sub) continue;
+          sub.hidden = false;
+          next[key] = isPopoverOpen(sub);
+        }
+        setOpenGroups(next);
+      } else {
+        for (const key of NAV_GROUP_KEYS) {
+          const sub = submenuRefs.current[key];
+          if (!sub) continue;
+          hidePopoverSafe(sub);
+          sub.hidden = true;
+        }
+        setOpenGroups({});
+      }
     };
-    update(mq.matches);
+    isWideRef.current = mq.matches;
     const onChange = () => update(mq.matches);
     return subscribeMediaQuery(mq, onChange);
   }, []);
@@ -183,14 +205,11 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
 
     if (isWide) {
       hidePopoverSafe(menuRef.current);
-      const next: Record<string, boolean> = {};
       for (const key of NAV_GROUP_KEYS) {
         const sub = submenuRefs.current[key];
         if (!sub) continue;
         sub.hidden = false;
-        next[key] = isPopoverOpen(sub);
       }
-      setOpenGroups(next);
     } else {
       for (const key of NAV_GROUP_KEYS) {
         const sub = submenuRefs.current[key];
@@ -198,7 +217,6 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
         hidePopoverSafe(sub);
         sub.hidden = true;
       }
-      setOpenGroups({});
     }
   }, [isWide]);
 
@@ -647,7 +665,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
             href={altHref}
             hrefLang={altLocale}
             lang={altLocale}
-            aria-label={isEn ? '日本語版へ切り替える' : 'EN (Switch to English)'}
+            aria-label={isEn ? '日本語版へ切り替える (JA)' : 'EN (Switch to English)'}
             onClick={(e) => handleSpaLinkClick(e, () => {
               onSwitchLocale(altLocale);
               closeAllNavigationPopovers();

@@ -1,5 +1,5 @@
 import React, { useCallback, useId, useMemo, useState } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { AlertTriangle, RotateCcw } from 'lucide-react';
 import {
   solveJetVaneForce,
   solvePipeBendForce,
@@ -165,7 +165,7 @@ export const BernoulliCh3MomentumForce: React.FC<StandardChapterProps> = ({
             ))}
           </div>
 
-          <div className="grid grid-cols-2 gap-1.5 text-xs">
+          <div role="group" aria-label={t('解析対象切替', 'Control volume mode')} className="grid grid-cols-2 gap-1.5 text-xs">
             {(
               [
                 { value: 'bend', label: t('ベンド管', 'Pipe Bend') },
@@ -178,7 +178,7 @@ export const BernoulliCh3MomentumForce: React.FC<StandardChapterProps> = ({
                 aria-pressed={state.mode === opt.value}
                 onClick={() => setState((p) => ({ ...p, mode: opt.value }))}
                 className={`interactive-btn rounded-md px-2 py-1.5 font-semibold cursor-pointer ${
-                  state.mode === opt.value ? 'btn-primary' : 'app-surface-subtle'
+                  state.mode === opt.value ? 'bg-blue-700 text-white border border-blue-700' : 'app-surface-subtle'
                 }`}
               >
                 {opt.label}
@@ -205,6 +205,22 @@ export const BernoulliCh3MomentumForce: React.FC<StandardChapterProps> = ({
         </aside>
 
         <div className="lg:col-span-8 space-y-5">
+          {state.mode === 'bend' && bendRes.p2Kpa < -75 && (
+            <div
+              role="alert"
+              className="rounded-xl border border-red-600/60 bg-red-500/10 text-red-800 dark:text-red-300 px-4 py-3 flex items-start gap-2.5 text-xs sm:text-sm"
+            >
+              <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+              <p>
+                <MathText
+                  text={t(
+                    `負圧・キャビテーション注意：出口静圧 $p_2 = ${roundTo(bendRes.p2Kpa, 1)}$ kPa（ゲージ圧）が $-75$ kPa を下回っています。${bendRes.p2Kpa < -101.325 ? '$-101.3$ kPa 未満は絶対真空を下回り、単相液体では実現しません。' : ''}流量または管径を見直してください。`,
+                    `Cavitation warning: outlet gauge pressure $p_2 = ${roundTo(bendRes.p2Kpa, 1)}$ kPa is below $-75$ kPa.${bendRes.p2Kpa < -101.325 ? ' Values below $-101.3$ kPa are below absolute vacuum and unphysical in single-phase liquid.' : ''} Adjust discharge or diameters.`
+                  )}
+                />
+              </p>
+            </div>
+          )}
           <SimulatorStageCard
             title={
               <h2 className="text-sm font-semibold">
@@ -229,8 +245,8 @@ export const BernoulliCh3MomentumForce: React.FC<StandardChapterProps> = ({
                 {/* Inlet line */}
                 <line x1="120" y1={cy} x2={cx} y2={cy} stroke="var(--diagram-blue)" strokeWidth="18" strokeLinecap="round" strokeOpacity="0.35" />
                 <line x1="120" y1={cy} x2={cx} y2={cy} stroke="var(--diagram-blue)" strokeWidth="3" />
-                {/* Outlet line (smooth U-loop when >= 150 deg to avoid overlapping inlet) */}
-                {activeAngle >= 150 ? (
+                {/* Outlet line (offset U-return only near 180°, otherwise true angle θ) */}
+                {activeAngle >= 175 ? (
                   <>
                     <path d={`M ${cx},${cy} C ${cx + 28},${cy} ${cx + 28},${cy - 34} ${cx},${cy - 34} L ${Math.max(150, outX)},${cy - 34}`} fill="none" stroke="var(--diagram-blue)" strokeWidth="18" strokeLinecap="round" strokeOpacity="0.35" />
                     <path d={`M ${cx},${cy} C ${cx + 28},${cy} ${cx + 28},${cy - 34} ${cx},${cy - 34} L ${Math.max(150, outX)},${cy - 34}`} fill="none" stroke="var(--diagram-blue)" strokeWidth="3" />
@@ -261,7 +277,7 @@ export const BernoulliCh3MomentumForce: React.FC<StandardChapterProps> = ({
                 <SvgMathText x="115" y={cy + 24} textAnchor="end" className="text-[11px] font-num font-bold fill-[var(--diagram-blue)]" text={t('流入 +x', 'Inlet +x')} />
                 <SvgMathText
                   x={Math.max(165, Math.min(485, outX))}
-                  y={Math.max(20, (activeAngle >= 150 ? cy - 34 : outY) - 20)}
+                  y={Math.max(20, (activeAngle >= 175 ? cy - 34 : outY) - 20)}
                   textAnchor="middle"
                   className="text-[11px] font-num font-bold fill-[var(--diagram-blue)]"
                   text={`θ = ${activeAngle}°`}

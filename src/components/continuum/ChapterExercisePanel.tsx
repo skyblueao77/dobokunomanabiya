@@ -499,7 +499,7 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
             <span
               role="separator"
               aria-orientation="vertical"
-              className="h-5 w-0 border-l border-[var(--border-subtle)] mx-0.5 max-sm:opacity-0 max-sm:mx-0 max-sm:border-0"
+              className="hidden sm:inline-block h-5 w-0 border-l border-[var(--border-subtle)] mx-0.5"
             />
 
             <div
@@ -789,6 +789,7 @@ export const ChapterExercisePanel: React.FC<ChapterExercisePanelProps> = ({
                       />
                     ) : (
                       <fieldset
+                        role="radiogroup"
                         aria-invalid={isInvalid ? 'true' : 'false'}
                         aria-describedby={sub.status !== 'idle' ? errId : undefined}
                         className="space-y-2"

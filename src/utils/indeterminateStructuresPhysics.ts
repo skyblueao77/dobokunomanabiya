@@ -143,10 +143,11 @@ function evalSpanBeamExact(
   w: number,
   ei: number,
   thetaLeftCW: number,
-  yLeftM: number
+  yLeftM: number,
+  side: 'left' | 'right' = 'right'
 ): { v: number; m: number; yMm: number } {
   const xa = Math.max(0, x - a);
-  const hasP = x > a ? p : 0;
+  const hasP = side === 'left' ? (x > a ? p : 0) : x >= a && p > 0 ? p : 0;
   const v = rLeft - w * x - hasP;
   const m = mIJ + rLeft * x - 0.5 * w * x * x - p * xa;
   const eiY =
@@ -156,6 +157,32 @@ function evalSpanBeamExact(
     (w * x * x * x * x) / 24 +
     (p * xa * xa * xa) / 6;
   return { v, m, yMm: (yLeftM + eiY / ei) * 1000 };
+}
+
+function sampleSpanBeamPoints(
+  span: number,
+  mIJ: number,
+  rLeft: number,
+  p: number,
+  a: number,
+  w: number,
+  ei: number,
+  thetaLeftCW: number,
+  yLeftM: number,
+  segments = 56
+): BeamSamplePoint[] {
+  const hasInteriorP = p > 0 && a > 0 && a < span;
+  const xs = buildSortedPositions(span, a, hasInteriorP, segments);
+  const points: BeamSamplePoint[] = [];
+  for (const x of xs) {
+    if (hasInteriorP && Math.abs(x - a) < 1e-9) {
+      points.push({ x, ...evalSpanBeamExact(x, mIJ, rLeft, p, a, w, ei, thetaLeftCW, yLeftM, 'left') });
+      points.push({ x, ...evalSpanBeamExact(x, mIJ, rLeft, p, a, w, ei, thetaLeftCW, yLeftM, 'right') });
+    } else {
+      points.push({ x, ...evalSpanBeamExact(x, mIJ, rLeft, p, a, w, ei, thetaLeftCW, yLeftM, 'right') });
+    }
+  }
+  return points;
 }
 
 // ============================================================
@@ -212,22 +239,18 @@ export function solveProppedCantileverForceMethod(
   const mA = rB * span - 0.5 * w * span * span - p * a;
   const mAB_CW = mA;
 
-  const xs = buildSortedPositions(span, a, p > 0, 56);
-  const points: BeamSamplePoint[] = xs.map((x) => ({
-    x,
-    ...evalSpanBeamExact(x, mA, rA, p, a, w, ei, 0, 0),
-  }));
+  const points: BeamSamplePoint[] = sampleSpanBeamPoints(span, mA, rA, p, a, w, ei, 0, 0, 56);
 
   let mMaxPos = -Infinity;
   let xMaxPos = 0;
-  let maxDeflectionMm = -Infinity;
+  let maxDeflectionMm = 0;
   let xMaxDeflection = 0;
   for (const pt of points) {
     if (pt.m > mMaxPos) {
       mMaxPos = pt.m;
       xMaxPos = pt.x;
     }
-    if (pt.yMm > maxDeflectionMm) {
+    if (Math.abs(pt.yMm) > Math.abs(maxDeflectionMm)) {
       maxDeflectionMm = pt.yMm;
       xMaxDeflection = pt.x;
     }
@@ -320,24 +343,20 @@ export function solveFixedFixedBeamForceMethod(
   const rA = (p * b + 0.5 * w * span * span - (mAB_CW + mBA_CW)) / span;
   const rB = p + w * span - rA;
 
-  const xs = buildSortedPositions(span, a, p > 0, 56);
-  const points: BeamSamplePoint[] = xs.map((x) => ({
-    x,
-    ...evalSpanBeamExact(x, mBmdA, rA, p, a, w, ei, 0, 0),
-  }));
+  const points: BeamSamplePoint[] = sampleSpanBeamPoints(span, mBmdA, rA, p, a, w, ei, 0, 0, 56);
 
   const mMid = evalSpanBeamExact(span / 2, mBmdA, rA, p, a, w, ei, 0, 0).m;
 
   let mMaxPos = -Infinity;
   let xMaxPos = 0;
-  let maxDeflectionMm = -Infinity;
+  let maxDeflectionMm = 0;
   let xMaxDeflection = 0;
   for (const pt of points) {
     if (pt.m > mMaxPos) {
       mMaxPos = pt.m;
       xMaxPos = pt.x;
     }
-    if (pt.yMm > maxDeflectionMm) {
+    if (Math.abs(pt.yMm) > Math.abs(maxDeflectionMm)) {
       maxDeflectionMm = pt.yMm;
       xMaxDeflection = pt.x;
     }

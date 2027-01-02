@@ -417,6 +417,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
                   type="button"
                   role="tab"
                   aria-selected={isSelected}
+                  aria-controls={`${tabBaseId}-tabpanel`}
                   tabIndex={isSelected ? 0 : -1}
                   onClick={() => handleTabClick(tab.id)}
                   onKeyDown={(e) => handleSubjectTabKeyDown(e, idx)}
@@ -574,7 +575,7 @@ export const PortalHome: React.FC<PortalHomeProps> = ({
         </div>
 
         {/* Textbook Syllabus Table of Contents */}
-        <div role="tabpanel" aria-labelledby={`${tabBaseId}-tab-${selectedSubject}`}>
+        <div id={`${tabBaseId}-tabpanel`} role="tabpanel" aria-labelledby={`${tabBaseId}-tab-${selectedSubject}`}>
           {filteredPublished.length === 0 && filteredPlanned.length === 0 ? (
             <div className="app-surface p-8 text-center text-sm app-text-muted space-y-3">
               <p>

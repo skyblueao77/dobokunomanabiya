@@ -633,9 +633,18 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
         </h2>
         <p className="text-xs leading-relaxed">
           {t(
-            '本サイトのフロントエンド構築および数式・UI 表示には、以下のオープンソースソフトウェアを利用しています：React / React DOM（MIT License）、KaTeX（MIT License）、Lucide React（ISC License）、@oddbird/popover-polyfill（BSD-3-Clause License）。各ライブラリの著作権はそれぞれの開発者に帰属します。',
-            'This frontend is built with React / React DOM (MIT License), KaTeX (MIT License), Lucide React (ISC License), and @oddbird/popover-polyfill (BSD-3-Clause License). All trademarks and copyrights belong to their respective maintainers.'
+            '本サイトのフロントエンド構築および数式・UI 表示には、以下のオープンソースソフトウェアを利用しています：React / React DOM（MIT License）、KaTeX（MIT License）、Lucide React（ISC License）、@oddbird/popover-polyfill（BSD-3-Clause License）。各ライブラリの著作権はそれぞれの開発者に帰属します。著作権表示およびライセンス全文は ',
+            'This frontend is built with React / React DOM (MIT License), KaTeX (MIT License), Lucide React (ISC License), and @oddbird/popover-polyfill (BSD-3-Clause License). Full copyright notices and verbatim license texts are available in '
           )}
+          <a
+            href="/THIRD_PARTY_NOTICES.txt"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline text-[var(--text-primary)] hover:text-blue-700 dark:hover:text-blue-400"
+          >
+            {t('サードパーティ・ライセンス一覧（MIT / ISC / BSD-3-Clause）', 'Third-Party OSS Licenses (MIT / ISC / BSD-3-Clause)')}
+          </a>
+          {t(' で確認できます。', '.')}
         </p>
         <p className="pt-1 text-xs">
           © {CURRENT_YEAR}{' '}

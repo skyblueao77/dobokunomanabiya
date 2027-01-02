@@ -210,6 +210,7 @@ export const ConsolidationCh1Mechanism: React.FC<StandardChapterProps> = ({
                   <button
                     key={p.labelEn}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => setTvDirectly(p.tv)}
                     className={`interactive-btn rounded-md px-2.5 py-1 text-xs font-medium border cursor-pointer ${
                       active
@@ -373,7 +374,7 @@ export const ConsolidationCh1Mechanism: React.FC<StandardChapterProps> = ({
                 </span>
                 <ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
               </summary>
-              <div className="overflow-x-auto pb-2 pt-1">
+              <div tabIndex={0} role="region" aria-label={t('深さ別の数値一覧表', 'Depth-by-depth values table')} className="overflow-x-auto pb-2 pt-1">
                 <table className="w-full text-left font-num border-collapse">
                   <caption className="visually-hidden">
                     {t('深さごとの過剰間隙水圧と有効応力増分', 'Excess pore pressure and effective stress increment by depth')}
