@@ -3,6 +3,31 @@
 All notable changes to **土木の学び舎（Doboku no Manabiya）** are documented in this file.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] - 2027-01-02
+
+### Security
+- **フィードバック API の Cloudflare Turnstile 統合**: 厳格 CSP / Trusted Types（`app-turnstile`）対応でボット検証を導入し、本番 `TURNSTILE_HOSTNAMES` を `wrangler.jsonc` に設定（#120, #121）。
+- **依存関係の脆弱性対応**: `minimatch` を `11.0.31`（CVE-2026-162207）へ更新、`glob` を上書き更新（#119, #120）。
+- **PII マスク強化**: `maskPii()` を全角英数記号メール/電話、国際表記 `+81`、括弧付き国内電話、`targetPath` クエリに対応させ、7 桁 ID 誤マスクを防止・入れ子量指定子を平坦化（#124）。
+
+### Fixed
+- **クライアント保存データ（`localStorage`）保護ガード**: 未知の将来スキーマ（`v3+` 等）の上書き拒否、破損 JSON・未知 ID・インポート置換時の `dobokunomanabiya-progress-backup` への自動退避、未知トップレベルフィールド保持、`schema: dobokunomanabiya-progress-v2` 明示保存、明示リセット時のバックアップ含むクリーン削除、および移行用 `UNIT_ID_ALIASES` / `EXERCISE_ID_ALIASES` を追加（#124）。
+- **ID 互換コントラクトテスト追加**: 公開済み全 18 単元 ID・246 演習 ID を固定する `src/data/storageIdContract.test.ts` を追加（#124）。
+- **Worker / E2E / lint 整理**: `worker/index.js` の重複 Markdown 整形ヘルパーを `feedbackCore.js` へ共通化し、`e2e/accessibility.spec.ts` の多章タブ監査をルート別に分割して並列タイムアウトを解消。SSR エントリ `src/entry-server.tsx` の Fast Refresh 警告を抑制（#124）。
+
+### Changed
+- **AI 利用・検証範囲・保存データ免責文言の整備**: `LegalPage`（最終改定日 `2027-01-02`）、`PortalSettingsPanel`、`seoHomeCatalog*.json` FAQ、`README.md` を実運用に合わせ、端末内保存データの保持保証なし・消失時の非責任（故意または重過失を除く）・`JSON保存` 推奨および `trusted-types app-turnstile` / Turnstile / `dobokunomanabiya-progress-backup` を明記（#123, #124）。
+
+---
+
+### English Summary
+
+- **Security**: Integrated Cloudflare Turnstile with strict CSP / Trusted Types (`app-turnstile`) and production `TURNSTILE_HOSTNAMES` (#120, #121); updated `minimatch` (`11.0.31`, CVE-2026-162207) and `glob` overrides (#119, #120); hardened `maskPii()` for full-width PII, `+81` international & parenthesized JP phone numbers, `targetPath` queries, and 7-digit ID false positives (#124).
+- **Fixed**: Added best-effort `localStorage` protection guards (refuse overwriting future `v3+` schemas, auto-backup malformed/unknown-ID/replaced data to `dobokunomanabiya-progress-backup`, preserve extra root fields, write explicit `schema`, clear backup on explicit reset, and declarative alias maps), added `storageIdContract.test.ts` freezing all 18 unit IDs & 246 exercise IDs, deduplicated Worker Markdown helpers, sharded multi-chapter `axe-core` E2E tests, and silenced the SSR-entry `only-export-components` warning (#124).
+- **Changed**: Aligned AI usage, automated verification, and local-data no-liability disclaimer copy across `LegalPage` (updated `2027-01-02`), `PortalSettingsPanel`, `seoHomeCatalog*.json`, and `README.md` (including `app-turnstile`, Turnstile, and `dobokunomanabiya-progress-backup`) (#123, #124).
+
+---
+
 ## [1.1.0] - 2026-12-30
 
 **4科目・18単元・47章・演習246問（JA / EN）** — 本格公開および低メンテナンス運用に向けた刷新リリース。
