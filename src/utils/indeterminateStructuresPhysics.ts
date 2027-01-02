@@ -87,6 +87,15 @@ function solveLinearSystem(matrix: number[][], rhs: number[]): number[] {
   if (n === 0) return [];
   const a = matrix.map((row, idx) => [...row, rhs[idx]]);
 
+  let maxEntry = 0;
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      const av = Math.abs(matrix[r][c]);
+      if (av > maxEntry) maxEntry = av;
+    }
+  }
+  const tol = 1e-12 * Math.max(1, maxEntry);
+
   for (let col = 0; col < n; col++) {
     let pivotRow = col;
     let pivotAbs = Math.abs(a[col][col]);
@@ -97,7 +106,7 @@ function solveLinearSystem(matrix: number[][], rhs: number[]): number[] {
         pivotRow = r;
       }
     }
-    if (pivotAbs < 1e-12) {
+    if (pivotAbs < tol) {
       throw new Error('Singular structural stiffness matrix');
     }
     if (pivotRow !== col) {

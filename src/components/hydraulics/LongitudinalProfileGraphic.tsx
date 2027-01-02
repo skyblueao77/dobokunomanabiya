@@ -5,7 +5,8 @@ import { useI18n } from '../../utils/i18n';
 import { subscribeMediaQuery } from '../../utils/mediaQuery';
 import { MathText } from '../MathText';
 import { SvgMathText } from '../svg/SvgMathText';
-import { DraftingDefs, WaterLevelSymbol, getDraftingIds } from '../svg/DraftingDefs';
+import { DraftingDefs, WaterLevelSymbol } from '../svg/DraftingDefs';
+import { getDraftingIds } from '../svg/draftingIds';
 import {
   PROFILE_BED_Y,
   PROFILE_VIEW_H,

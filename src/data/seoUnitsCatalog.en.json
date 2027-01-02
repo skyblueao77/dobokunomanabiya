@@ -340,7 +340,7 @@
           "name": "Shear–Moment Integration Relation",
           "formula": "V(x) = RA − wx − P·H(x − a), M(x) = ∫₀ˣ V(ξ)dξ",
           "tex": "V(x) = R_A - wx - P\\cdot H(x - a),\\quad M(x) = \\int_0^x V(\\xi)\\,d\\xi",
-          "meaning": "With tension-side (bottom) positive, M_max occurs where V(x) = 0 or crosses zero at a point load.",
+          "meaning": "With tension-side (bottom) positive, Mmax occurs where V(x) = 0 or crosses zero at a point load.",
           "meaningMath": "With tension-side (bottom) positive, $M_{\\max}$ occurs where $V(x) = 0$ or crosses zero at a point load."
         }
       ],
@@ -494,7 +494,7 @@
       "shortTitle": "Cantilever Beam: SFD, BMD & Deflection",
       "description": "Visualize fixed-end reactions, SFD, tension-side BMD, I = bh³/12, and tip deflection & slope under point load P, UDL w, and end moment M0.",
       "h1": "Structural Mechanics | Cantilever Beam SFD, BMD & Elastic Deflection",
-      "lead": "Inspect fixed-end reactions RA and MA, SFD, BMD, flexural rigidity EI from section dimensions (E, b, h), and tip deflection δ_max / slope θ_max computed by superposition.",
+      "lead": "Inspect fixed-end reactions RA and MA, SFD, BMD, flexural rigidity EI from section dimensions (E, b, h), and tip deflection δmax / slope θmax computed by superposition.",
       "keywords": [
         "Cantilever Beam",
         "SFD",
@@ -517,7 +517,7 @@
         },
         {
           "name": "Rectangular Moment of Inertia & Tip Deflection",
-          "formula": "I = bh³/12, δ_max = Pa²(3L−a)/(6EI) + wL⁴/(8EI) + M₀L²/(2EI)",
+          "formula": "I = bh³/12, δmax = Pa²(3L−a)/(6EI) + wL⁴/(8EI) + M₀L²/(2EI)",
           "tex": "I = \\frac{bh^3}{12},\\quad \\delta_{\\max} = \\frac{Pa^2(3L - a)}{6EI} + \\frac{wL^4}{8EI} + \\frac{M_0 L^2}{2EI}",
           "meaning": "Integrates the elastic curve equation EI y″ = −M(x) and combines load cases by superposition.",
           "meaningMath": "Integrates the elastic curve equation $EI\\,y'' = -M(x)$ and combines load cases by superposition."
@@ -699,7 +699,7 @@
       "keyFormulas": [
         {
           "name": "Specific Energy & Critical Depth (Rectangular Channel)",
-          "formula": "E = h + q²/(2gh²), hc = (q²/g)^(1/3), E_min = (3/2)hc",
+          "formula": "E = h + q²/(2gh²), hc = ∛(q²/g), Emin = (3/2)hc",
           "tex": "E = h + \\frac{q^2}{2gh^2},\\quad h_c = \\left(\\frac{q^2}{g}\\right)^{1/3},\\quad E_{\\min} = \\frac{3}{2}h_c",
           "meaning": "Critical depth hc minimizes specific energy E for a given unit discharge q.",
           "meaningMath": "Critical depth $h_c$ minimizes specific energy $E$ for a given unit discharge $q$."
@@ -714,8 +714,8 @@
       ],
       "learningObjectives": [
         "Read subcritical and supercritical alternate depths at equal specific energy on the E-h curve",
-        "Verify Fr = 1 and E_min = 1.5 hc at critical depth hc",
-        "Distinguish momentum-conserving sequent depth h₂ from energy-conserving alternate depth h_alt"
+        "Verify Fr = 1 and Emin = 1.5 hc at critical depth hc",
+        "Distinguish momentum-conserving sequent depth h₂ from energy-conserving alternate depth halt"
       ]
     },
     "fluid-equations-laminar": {
@@ -788,7 +788,7 @@
       "keyFormulas": [
         {
           "name": "Reynolds Shear Stress",
-          "formula": "τt = −ρ u'v'_bar",
+          "formula": "τt = −ρ ⟨u′v′⟩",
           "tex": "\\tau_t = -\\rho\\overline{u'v'}",
           "meaning": "Apparent turbulent shear stress arising from correlated velocity fluctuations.",
           "meaningMath": "Apparent turbulent shear stress arising from correlated velocity fluctuations."
@@ -829,7 +829,7 @@
       "keyFormulas": [
         {
           "name": "Divided-Channel Discharge & Coriolis Coefficient",
-          "formula": "Q = Σ Qi, α = (Σ Qi vi²) / (Q v_mean²)",
+          "formula": "Q = Σ Qi, α = (Σ Qi vi²) / (Q vmean²)",
           "tex": "Q = \\sum Q_i,\\quad \\alpha = \\frac{\\sum Q_i v_i^2}{Q\\bar{v}^2}",
           "meaning": "Sums sub-section discharges with imaginary vertical dividing interfaces excluded from wetted perimeters.",
           "meaningMath": "Sums sub-section discharges with imaginary vertical dividing interfaces excluded from wetted perimeters."
@@ -1118,8 +1118,8 @@
     ],
     "specific-energy-jump": [
       {
-        "question": "What is the difference between alternate depth (h_alt) and jump sequent depth (h₂)?",
-        "answer": "Alternate depth solves equal specific energy (E₁ = E₂, zero head loss), whereas sequent depth h₂ satisfies momentum conservation (Belanger equation) across a turbulent hydraulic jump with head loss ΔE > 0, so h₂ < h_alt."
+        "question": "What is the difference between alternate depth (halt) and jump sequent depth (h₂)?",
+        "answer": "Alternate depth solves equal specific energy (E₁ = E₂, zero head loss), whereas sequent depth h₂ satisfies momentum conservation (Belanger equation) across a turbulent hydraulic jump with head loss ΔE > 0, so h₂ < halt."
       },
       {
         "question": "Why do spillways and stilling basins intentionally trigger hydraulic jumps?",
