@@ -443,4 +443,60 @@ describe('study progress storage validation & serialization', () => {
     expect(window.localStorage.getItem('color-scheme')).toBe('dark');
     expect(getThemePreference()).toBe('dark');
   });
+
+  it('refuses to overwrite future schema, backs up malformed/unknown-ID data, preserves extra fields, and clears backup on reset', async () => {
+    const { PROGRESS_BACKUP_KEY, backupCurrentProgressBeforeReplace } = await import('./storage');
+
+    // 1. Future schema (v3) must never be overwritten by older app code
+    const futureRaw = JSON.stringify({
+      schema: 'dobokunomanabiya-progress-v3',
+      completedUnits: ['beam-sfd-bmd'],
+    });
+    window.localStorage.setItem(PROGRESS_KEY_V2, futureRaw);
+    expect(saveStudyProgress(DEFAULT_PROGRESS)).toBe(false);
+    expect(window.localStorage.getItem(PROGRESS_KEY_V2)).toBe(futureRaw);
+
+    // 2. Malformed JSON is backed up before replacement
+    window.localStorage.setItem(PROGRESS_KEY_V2, '{broken-json');
+    expect(
+      saveStudyProgress({
+        ...DEFAULT_PROGRESS,
+        completedUnits: ['beam-sfd-bmd'],
+      })
+    ).toBe(true);
+    expect(window.localStorage.getItem(PROGRESS_BACKUP_KEY)).toBe('{broken-json');
+    const savedV2 = JSON.parse(window.localStorage.getItem(PROGRESS_KEY_V2) ?? '{}') as Record<string, unknown>;
+    expect(savedV2.schema).toBe(PROGRESS_KEY_V2);
+
+    // 3. Unknown future top-level fields are preserved on save, and unknown catalog IDs trigger backup
+    const withUnknownAndExtra = JSON.stringify({
+      schema: PROGRESS_KEY_V2,
+      completedUnits: ['beam-sfd-bmd', 'future-renamed-unit'],
+      completedExercisesByUnit: { 'beam-sfd-bmd': ['beam-q1'] },
+      lastVisitedUnit: 'beam-sfd-bmd',
+      futureNotesByUnit: { 'beam-sfd-bmd': 'memo' },
+    });
+    window.localStorage.setItem(PROGRESS_KEY_V2, withUnknownAndExtra);
+    expect(
+      saveStudyProgress({
+        completedUnits: ['beam-sfd-bmd'],
+        completedExercisesByUnit: { 'beam-sfd-bmd': ['beam-q1', 'beam-q2'] },
+        lastVisitedUnit: 'beam-sfd-bmd',
+      })
+    ).toBe(true);
+    expect(window.localStorage.getItem(PROGRESS_BACKUP_KEY)).toBe(withUnknownAndExtra);
+    const merged = JSON.parse(window.localStorage.getItem(PROGRESS_KEY_V2) ?? '{}') as Record<string, unknown>;
+    expect(merged.futureNotesByUnit).toEqual({ 'beam-sfd-bmd': 'memo' });
+    expect(merged.completedExercisesByUnit).toEqual({ 'beam-sfd-bmd': ['beam-q1', 'beam-q2'] });
+
+    // 4. Explicit import backup snapshots current valid v2 data
+    const currentBeforeImport = window.localStorage.getItem(PROGRESS_KEY_V2);
+    backupCurrentProgressBeforeReplace();
+    expect(window.localStorage.getItem(PROGRESS_BACKUP_KEY)).toBe(currentBeforeImport);
+
+    // 5. Explicit reset removes v2, v1, and backup keys cleanly
+    resetStudyProgress();
+    expect(window.localStorage.getItem(PROGRESS_KEY_V2)).toBeNull();
+    expect(window.localStorage.getItem(PROGRESS_BACKUP_KEY)).toBeNull();
+  });
 });

@@ -64,7 +64,7 @@ interface PortalHeaderProps {
   onChangeTheme: (pref: ThemePreference) => void;
   onRefreshApp: () => Promise<{ status: 'reloading' | 'offline' }>;
   progress: StudyProgress;
-  onImportProgress: (next: StudyProgress) => void;
+  onImportProgress: (next: StudyProgress) => boolean | void;
   onResetProgress: () => void;
   onOpenFeedback?: () => void;
   onOpenHelp?: () => void;

@@ -113,4 +113,31 @@ describe('feedback validation, PII masking & GitHub fallback URL', () => {
       MAX_LOCATION_HINT_LENGTH
     );
   });
+
+  it('masks +81 international phones, parenthesized phones, full-width PII, and targetPath queries without false positives', () => {
+    expect(maskPii('+81-90-1234-5678')).toBe('[電話番号非表示]');
+    expect(maskPii('+81 3 1234 5678')).toBe('[電話番号非表示]');
+    expect(maskPii('+81 (0)3-1234-5678')).toBe('[電話番号非表示]');
+    expect(maskPii('03(1234)5678')).toBe('[電話番号非表示]');
+    expect(maskPii('090(1234)5678')).toBe('[電話番号非表示]');
+    expect(maskPii('０９０－１２３４－５６７８')).toBe('[電話番号非表示]');
+    expect(maskPii('ｔｅｓｔ＠ｅｘａｍｐｌｅ．ｃｏｍ')).toBe('[メール非表示]');
+    expect(maskPii('0120-123-456')).toBe('[電話番号非表示]');
+    // 7-digit numeric IDs must not be masked as phone numbers
+    expect(maskPii('0012345')).toBe('0012345');
+    expect(maskPii('ID103-1234-5678')).toBe('ID103-1234-5678');
+
+    const result = validateFeedbackPayload({
+      category: 'typo',
+      message: 'リンク確認のお願い',
+      targetPath: '/unit/beam-sfd-bmd?contact=user@example.com&tel=090-1234-5678',
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.data.targetPath).not.toContain('user@example.com');
+      expect(result.data.targetPath).not.toContain('090-1234-5678');
+      expect(result.data.targetPath).toContain('[メール非表示]');
+      expect(result.data.targetPath).toContain('[電話番号非表示]');
+    }
+  });
 });

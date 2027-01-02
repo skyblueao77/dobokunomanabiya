@@ -75,8 +75,8 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
         </p>
         <p className="text-xs app-text-muted font-num">
           {t(
-            '制定日：2026年11月16日 ／ 最終改定日：2027年1月1日',
-            'Established: Nov 16, 2026 / Last Updated: Jan 1, 2027'
+            '制定日：2026年11月16日 ／ 最終改定日：2027年1月2日',
+            'Established: Nov 16, 2026 / Last Updated: Jan 2, 2027'
           )}
         </p>
       </header>
@@ -205,6 +205,15 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
             </li>
             <li>
               <strong className="text-[var(--text-primary)]">
+                {t('端末内保存データの消失・破損：', 'Loss of locally stored data: ')}
+              </strong>
+              {t(
+                '学習進捗や設定はブラウザの localStorage にのみ保存されます。仕様変更・不具合・ブラウザの設定変更や容量制限・端末故障等によりデータが消失または破損した場合であっても、運営者は復旧や補償等の責任を負いません（故意または重過失による場合を除く）。必要な記録は「JSON保存」機能等で各自バックアップしてください。',
+                'Study progress and preferences are stored solely in your browser’s localStorage. Except in cases of willful misconduct or gross negligence, maintainers are not liable for restoring or compensating data lost or corrupted due to site updates, bugs, browser storage clearing, quotas, or device changes. Please back up important records using "Export JSON".'
+              )}
+            </li>
+            <li>
+              <strong className="text-[var(--text-primary)]">
                 {t('外部リンク：', 'External links: ')}
               </strong>
               {t(
@@ -326,9 +335,13 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
                 <code className="px-1 py-0.5 rounded bg-[var(--surface-subtle)] text-xs">
                   dobokunomanabiya-progress-v2
                 </code>
-                , plus legacy{' '}
+                , legacy{' '}
                 <code className="px-1 py-0.5 rounded bg-[var(--surface-subtle)] text-xs">
                   dobokunomanabiya-progress-v1
+                </code>
+                , and automatic safety backup{' '}
+                <code className="px-1 py-0.5 rounded bg-[var(--surface-subtle)] text-xs">
+                  dobokunomanabiya-progress-backup
                 </code>
                 ) and display theme preferences (
                 <code className="px-1 py-0.5 rounded bg-[var(--surface-subtle)] text-xs">
@@ -339,17 +352,23 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
                   localStorage
                 </code>
                 . This data stays solely on your device and is never sent to external servers; you can
-                clear it anytime in browser site settings.
+                clear it anytime in browser site settings. The automatic backup key is strictly
+                best-effort and does not guarantee recovery if browser storage is cleared or
+                modified—please use &ldquo;Export JSON&rdquo; for your own backups.
               </>
             ) : (
               <>
                 本サイトでは、学習の進捗状況（完了した単元・演習問題：キー{' '}
                 <code className="px-1 py-0.5 rounded bg-[var(--surface-subtle)] text-xs">
                   dobokunomanabiya-progress-v2
-                </code>{' '}
-                および旧{' '}
+                </code>
+                、旧{' '}
                 <code className="px-1 py-0.5 rounded bg-[var(--surface-subtle)] text-xs">
                   dobokunomanabiya-progress-v1
+                </code>
+                、および復元・移行保護用バックアップ{' '}
+                <code className="px-1 py-0.5 rounded bg-[var(--surface-subtle)] text-xs">
+                  dobokunomanabiya-progress-backup
                 </code>
                 ）および画面表示テーマ設定（ライト／ダークモード：キー{' '}
                 <code className="px-1 py-0.5 rounded bg-[var(--surface-subtle)] text-xs">
@@ -359,7 +378,7 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
                 <code className="px-1 py-0.5 rounded bg-[var(--surface-subtle)] text-xs">
                   localStorage
                 </code>{' '}
-                を使用しています。これらのデータはお客様の端末内にのみ保存され、外部サーバーへ送信されることはありません。ブラウザの設定からサイトデータを消去することでいつでも削除可能です。
+                を使用しています。これらのデータはお客様の端末内にのみ保存され、外部サーバーへ送信されることはありません。ブラウザの設定からサイトデータを消去することでいつでも削除可能です。なお、自動バックアップは可能な範囲の保護機構でありデータ消失の完全な防止を保証するものではないため、必要な記録は「JSON保存」機能でバックアップしてください。
               </>
             )}
           </li>

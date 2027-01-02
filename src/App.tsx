@@ -29,6 +29,7 @@ import {
   PROGRESS_SYNC_EVENT,
   applyExerciseProgressUpdate,
   applyThemePreference,
+  backupCurrentProgressBeforeReplace,
   getThemePreference,
   loadStudyProgress,
   resetStudyProgress,
@@ -397,9 +398,12 @@ export function App({ initialLocation }: AppProps = {}) {
     });
   };
 
-  const handleImportProgress = (next: StudyProgress) => {
-    saveStudyProgress(next);
+  const handleImportProgress = (next: StudyProgress): boolean => {
+    backupCurrentProgressBeforeReplace();
+    const saved = saveStudyProgress(next);
+    if (!saved) return false;
     setProgressState({ value: next, source: 'sync' });
+    return true;
   };
 
   const handleResetProgress = () => {

@@ -25,7 +25,7 @@ export interface PortalSettingsPanelProps {
   onChangeTheme: (pref: ThemePreference) => void;
   onRefreshApp: () => Promise<{ status: 'reloading' | 'offline' }>;
   progress: StudyProgress;
-  onImportProgress: (next: StudyProgress) => void;
+  onImportProgress: (next: StudyProgress) => boolean | void;
   progressNotice: ProgressNotice;
   onProgressNoticeChange: (notice: ProgressNotice) => void;
   onRequestResetDialog: () => void;
@@ -108,7 +108,17 @@ const PortalSettingsPanel: React.FC<PortalSettingsPanelProps> = ({
         });
         return;
       }
-      onImportProgress(normalized);
+      const saved = onImportProgress(normalized);
+      if (saved === false) {
+        onProgressNoticeChange({
+          kind: 'err',
+          text: t(
+            '新しい形式の保存データを保護するため上書きを中止しました。ページを更新してからお試しください。',
+            'Import cancelled to protect newer saved data. Reload the page and try again.'
+          ),
+        });
+        return;
+      }
       onProgressNoticeChange({
         kind: 'ok',
         text: t('学習進捗をファイルから復元しました。', 'Study progress restored from file.'),
@@ -219,8 +229,8 @@ const PortalSettingsPanel: React.FC<PortalSettingsPanelProps> = ({
         </button>
         <p className="text-xs app-text-muted">
           {t(
-            '学習進捗やテーマ設定は消えません。',
-            'Your study progress and theme settings stay intact.'
+            'キャッシュ更新では通常そのまま維持されますが、仕様変更やブラウザ設定等で消失する場合があります。大切な記録は「JSON保存」で退避してください（データ消失について運営者は責任を負いません）。',
+            'Cache updates normally preserve your data, though browser settings or future updates may clear it. Use "Export JSON" to back up records; maintainers are not liable for lost data.'
           )}
         </p>
         {refreshNotice && (
