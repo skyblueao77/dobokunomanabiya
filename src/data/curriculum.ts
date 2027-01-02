@@ -39,7 +39,6 @@ export interface LearningUnit {
   en: UnitLocalizedMetadata;
   hasPracticeSet: boolean;
   exerciseCount: number;
-  previewKind: string;
 }
 
 export const SUBJECTS: SubjectMeta[] = [...SUBJECT_CATALOG];
@@ -58,7 +57,6 @@ export const LEARNING_UNITS: LearningUnit[] = UNIT_METADATA_LIST.map((u) => ({
   en: u.en,
   hasPracticeSet: u.exerciseIds.length > 0,
   exerciseCount: u.exerciseIds.length,
-  previewKind: u.previewKind,
 }));
 
 export const UNIT_EXERCISE_IDS = UNIT_METADATA_LIST.reduce(

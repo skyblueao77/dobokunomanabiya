@@ -213,7 +213,7 @@ export const IndeterminateCh3MomentDistribution: React.FC<StandardChapterProps> 
             ))}
           </div>
 
-          <div className="grid grid-cols-2 gap-1.5 text-xs">
+          <div role="group" aria-label={t('スパン数切替', 'Number of spans')} className="grid grid-cols-2 gap-1.5 text-xs">
             {([2, 3] as const).map((cnt) => (
               <button
                 key={cnt}
@@ -221,7 +221,7 @@ export const IndeterminateCh3MomentDistribution: React.FC<StandardChapterProps> 
                 aria-pressed={state.spans.length === cnt}
                 onClick={() => setSpanCount(cnt)}
                 className={`interactive-btn rounded-md px-2 py-1.5 font-semibold cursor-pointer ${
-                  state.spans.length === cnt ? 'btn-primary' : 'app-surface-subtle'
+                  state.spans.length === cnt ? 'bg-blue-700 text-white border border-blue-700' : 'app-surface-subtle'
                 }`}
               >
                 {t(`${cnt}スパン`, `${cnt} Spans`)}
@@ -243,33 +243,33 @@ export const IndeterminateCh3MomentDistribution: React.FC<StandardChapterProps> 
 
           <div className="grid grid-cols-2 gap-2 text-xs">
             <div>
-              <span className="block mb-1 font-medium app-text-muted">{t('左外端', 'Left End')}</span>
-              <div className="grid grid-cols-2 gap-1">
+              <span id={`${uid}-leftEnd`} className="block mb-1 font-medium app-text-muted">{t('左外端', 'Left End')}</span>
+              <div role="group" aria-labelledby={`${uid}-leftEnd`} className="grid grid-cols-2 gap-1">
                 {(['fixed', 'pinned'] as const).map((k) => (
                   <button
                     key={k}
                     type="button"
                     aria-pressed={state.endLeft === k}
                     onClick={() => setState((p) => ({ ...p, endLeft: k }))}
-                    className={`interactive-btn rounded px-2 py-1 font-semibold cursor-pointer ${state.endLeft === k ? 'btn-primary' : 'app-surface-subtle'}`}
+                    className={`interactive-btn rounded px-2 py-1 font-semibold cursor-pointer ${state.endLeft === k ? 'bg-blue-700 text-white border border-blue-700' : 'app-surface-subtle'}`}
                   >
-                    {k === 'fixed' ? t('固定', 'Fix') : t('ピン', 'Pin')}
+                    {k === 'fixed' ? t('固定', 'Fixed') : t('ピン', 'Pin')}
                   </button>
                 ))}
               </div>
             </div>
             <div>
-              <span className="block mb-1 font-medium app-text-muted">{t('右外端', 'Right End')}</span>
-              <div className="grid grid-cols-2 gap-1">
+              <span id={`${uid}-rightEnd`} className="block mb-1 font-medium app-text-muted">{t('右外端', 'Right End')}</span>
+              <div role="group" aria-labelledby={`${uid}-rightEnd`} className="grid grid-cols-2 gap-1">
                 {(['fixed', 'pinned'] as const).map((k) => (
                   <button
                     key={k}
                     type="button"
                     aria-pressed={state.endRight === k}
                     onClick={() => setState((p) => ({ ...p, endRight: k }))}
-                    className={`interactive-btn rounded px-2 py-1 font-semibold cursor-pointer ${state.endRight === k ? 'btn-primary' : 'app-surface-subtle'}`}
+                    className={`interactive-btn rounded px-2 py-1 font-semibold cursor-pointer ${state.endRight === k ? 'bg-blue-700 text-white border border-blue-700' : 'app-surface-subtle'}`}
                   >
-                    {k === 'fixed' ? t('固定', 'Fix') : t('ピン', 'Pin')}
+                    {k === 'fixed' ? t('固定', 'Fixed') : t('ピン', 'Pin')}
                   </button>
                 ))}
               </div>
@@ -341,19 +341,27 @@ export const IndeterminateCh3MomentDistribution: React.FC<StandardChapterProps> 
               <h3 className="text-sm font-semibold">{t('固定モーメント分配表（CW正, kN·m）', 'Moment Distribution Table (CW+, kN·m)')}</h3>
               <span className="text-xs app-text-muted">{t('伝達率 COF = +0.5', 'COF = +0.5')}</span>
             </div>
-            <div className="overflow-x-auto">
+            <div
+              tabIndex={0}
+              role="region"
+              aria-label={t('固定モーメント分配表', 'Moment Distribution Table')}
+              className="overflow-x-auto"
+            >
               <table className="w-full text-xs border-collapse font-num">
+                <caption className="sr-only">
+                  {t('固定モーメント法による材端モーメント分配と伝達テーブル（時計回り正、kN·m）', 'Hardy Cross moment distribution and carry-over table (clockwise positive, kN·m)')}
+                </caption>
                 <thead>
                   <tr className="border-b border-[var(--border-subtle)] bg-[var(--surface-page)]">
-                    <th className="px-3 py-2 text-left font-sans font-semibold whitespace-nowrap">{t('ステップ', 'Step')}</th>
+                    <th scope="col" className="px-3 py-2 text-left font-sans font-semibold whitespace-nowrap">{t('ステップ', 'Step')}</th>
                     {res.memberLabels.map((lbl) => (
-                      <th key={lbl} className="px-2.5 py-2 text-right font-semibold whitespace-nowrap">
+                      <th scope="col" key={lbl} className="px-2.5 py-2 text-right font-semibold whitespace-nowrap">
                         <MathText text={`$M_{${lbl}}$`} />
                       </th>
                     ))}
                   </tr>
                   <tr className="border-b border-[var(--border-subtle)] app-text-muted">
-                    <th className="px-3 py-1.5 text-left font-sans font-medium">{t('分配率 DF', 'DF')}</th>
+                    <th scope="row" className="px-3 py-1.5 text-left font-sans font-medium">{t('分配率 DF', 'DF')}</th>
                     {res.distributionFactors.map((df, i) => (
                       <td key={i} className="px-2.5 py-1.5 text-right">{roundTo(df, 3)}</td>
                     ))}
@@ -364,10 +372,10 @@ export const IndeterminateCh3MomentDistribution: React.FC<StandardChapterProps> 
                     <tr
                       key={rIdx}
                       className={`border-b border-[var(--border-subtle)] ${
-                        row.kind === 'balance' ? 'bg-[var(--accent-soft,transparent)]/40' : ''
+                        row.kind === 'balance' ? 'bg-blue-500/10' : ''
                       }`}
                     >
-                      <td className="px-3 py-1.5 font-sans whitespace-nowrap">{rowLabel(row.kind, row.cycle)}</td>
+                      <th scope="row" className="px-3 py-1.5 text-left font-sans font-normal whitespace-nowrap">{rowLabel(row.kind, row.cycle)}</th>
                       {row.values.map((val, cIdx) => (
                         <td key={cIdx} className="px-2.5 py-1.5 text-right">
                           {Math.abs(val) < 1e-6 ? '—' : roundTo(val, 2)}

@@ -109,8 +109,8 @@ export const BernoulliCh1EnergyLine: React.FC<StandardChapterProps> = ({
         <p className="text-xs sm:text-sm app-text-muted leading-relaxed">
           <MathText
             text={t(
-              '重力加速度 $g = 9.80665\\text{ m/s}^2$、水の密度 $\\rho = 1000\\text{ kg/m}^3$ として、位置水頭 $z$・圧力水頭 $p/(\\rho g)$・速度水頭 $v^2/(2g)$ の和（全水頭＝EGL）と損失水頭 $h_L$ の関係を可視化します。絞り部静圧 $p_2$ がゲージ圧で $-75$ kPa を下回るとキャビテーション警告を表示します。',
-              'Using $g = 9.80665\\text{ m/s}^2$ and $\\rho = 1000\\text{ kg/m}^3$, compare elevation head $z$, pressure head $p/(\\rho g)$, velocity head $v^2/(2g)$, EGL, HGL, and head loss $h_L$. A cavitation warning triggers if throat gauge pressure $p_2 < -75$ kPa.'
+              '重力加速度 $g = 9.80665\\text{ m/s}^2$、水の密度 $\\rho = 1000\\text{ kg/m}^3$ として、位置水頭 $z$・圧力水頭 $p/(\\rho g)$・速度水頭 $v^2/(2g)$ の和（全水頭＝EGL）と損失水頭 $h_L$ の関係を可視化します。差圧マノメータでは測定液の比重 $s_m$（水銀なら $13.6$）と液柱差 $\\Delta h$ から圧力水頭差 $\\Delta H_p$ を換算します。絞り部静圧 $p_2$ がゲージ圧で $-75$ kPa を下回るとキャビテーション警告を表示します（なお $-101.3$ kPa 未満は絶対真空を下回るため単相液体では実現しません）。',
+              'Using $g = 9.80665\\text{ m/s}^2$ and $\\rho = 1000\\text{ kg/m}^3$, compare elevation head $z$, pressure head $p/(\\rho g)$, velocity head $v^2/(2g)$, EGL, HGL, and head loss $h_L$. For a differential manometer, liquid specific gravity $s_m$ (e.g., $13.6$ for mercury) and deflection $\\Delta h$ convert to pressure head difference $\\Delta H_p$. A cavitation warning triggers if throat gauge pressure $p_2 < -75$ kPa (values below $-101.3$ kPa are below absolute vacuum and unphysical in single-phase liquid).'
             )}
           />
         </p>
@@ -158,13 +158,16 @@ export const BernoulliCh1EnergyLine: React.FC<StandardChapterProps> = ({
 
         <div className="lg:col-span-8 space-y-5">
           {res.isCavitationRisk && (
-            <div role="alert" className="alert-danger rounded-xl px-4 py-3 flex items-start gap-2.5 text-xs sm:text-sm">
+            <div
+              role="alert"
+              className="rounded-xl border border-red-600/60 bg-red-500/10 text-red-800 dark:text-red-300 px-4 py-3 flex items-start gap-2.5 text-xs sm:text-sm"
+            >
               <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
               <p>
                 <MathText
                   text={t(
-                    `キャビテーション注意：絞り部ゲージ圧 $p_2 = ${roundTo(res.p2Kpa, 1)}$ kPa が $-75$ kPa を下回っています。実際の設計では蒸気圧（20℃で約 $-99$ kPa ゲージ）に近づく前に管径・圧力を改善します。`,
-                    `Cavitation warning: throat gauge pressure $p_2 = ${roundTo(res.p2Kpa, 1)}$ kPa is below $-75$ kPa. Adjust diameter or inlet pressure to stay well above vapor pressure.`
+                    `キャビテーション注意：絞り部ゲージ圧 $p_2 = ${roundTo(res.p2Kpa, 1)}$ kPa が $-75$ kPa を下回っています。${res.p2Kpa < -101.325 ? '$-101.3$ kPa 未満は絶対真空を下回り、単相液体では実現しません。' : '実際の設計では蒸気圧（20℃で約 $-99$ kPa ゲージ）に近づく前に管径・圧力を改善します。'}`,
+                    `Cavitation warning: throat gauge pressure $p_2 = ${roundTo(res.p2Kpa, 1)}$ kPa is below $-75$ kPa.${res.p2Kpa < -101.325 ? ' Values below $-101.3$ kPa are below absolute vacuum and unphysical in single-phase liquid.' : ' Adjust diameter or inlet pressure to stay well above vapor pressure.'}`
                   )}
                 />
               </p>

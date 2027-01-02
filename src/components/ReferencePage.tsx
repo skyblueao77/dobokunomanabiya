@@ -6,6 +6,7 @@ import {
   SUBJECTS,
   getSubjectName,
   getUnitSubtitle,
+  getUnitTitle,
   type UnitId,
 } from '../data/curriculum';
 import { buildRoutePath, handleSpaLinkClick } from '../utils/router';
@@ -347,7 +348,7 @@ export const ReferencePage: React.FC<ReferencePageProps> = ({
                 onClick={() => handleSelectCategory(key)}
                 className={`interactive-btn rounded-lg px-3 py-1.5 text-xs font-semibold border cursor-pointer ${
                   category === key
-                    ? 'bg-blue-500/15 text-blue-800 dark:text-blue-300 border-blue-500/35'
+                    ? 'bg-blue-700 text-white border-blue-700'
                     : 'app-surface-subtle'
                 }`}
               >
@@ -419,7 +420,7 @@ export const ReferencePage: React.FC<ReferencePageProps> = ({
         <div
           tabIndex={0}
           role="region"
-          aria-labelledby="sign-convention-heading"
+          aria-label={t('符号規約の比較表', 'Sign conventions table')}
           className="table-scroll-region rounded-xl border border-[var(--border-subtle)]"
         >
           <table className="responsive-data-table w-full text-left border-collapse text-xs sm:text-sm">
@@ -496,6 +497,23 @@ export const ReferencePage: React.FC<ReferencePageProps> = ({
               </tr>
               <tr>
                 <th scope="row" className="px-3.5 py-2.5 font-semibold text-left">
+                  {t('構造力学（不静定）', 'Structural (Indeterminate)')}
+                </th>
+                <td data-label={t('物理量', 'Quantity')} className="px-3.5 py-2.5">
+                  {t('材端モーメント・節点角', 'Member-End Moment & Rotation')}
+                </td>
+                <td data-label={t('本サイトの正 (+) 規約', 'Positive (+) Convention')} className="px-3.5 py-2.5">
+                  {t('たわみ角法・固定モーメント法は時計回り正', 'Clockwise positive (slope-deflection & Hardy Cross)')}
+                </td>
+                <td data-label={t('注意点', 'Notes')} className="px-3.5 py-2.5 app-text-muted">
+                  {t(
+                    'BMD 変換時は左端 +Mij、右端 −Mji（下側引張正）。',
+                    'Convert to tension-bottom BMD: left +Mij, right −Mji.'
+                  )}
+                </td>
+              </tr>
+              <tr>
+                <th scope="row" className="px-3.5 py-2.5 font-semibold text-left">
                   {t('水理学', 'Hydraulics')}
                 </th>
                 <td data-label={t('物理量', 'Quantity')} className="px-3.5 py-2.5">
@@ -538,7 +556,7 @@ export const ReferencePage: React.FC<ReferencePageProps> = ({
               onClick={() => setSheetSubject('all')}
               className={`interactive-btn rounded-lg px-2.5 py-1 text-xs font-semibold border cursor-pointer ${
                 sheetSubject === 'all'
-                  ? 'bg-blue-500/15 text-blue-800 dark:text-blue-300 border-blue-500/35'
+                  ? 'bg-blue-700 text-white border-blue-700'
                   : 'app-surface-subtle'
               }`}
             >
@@ -554,7 +572,7 @@ export const ReferencePage: React.FC<ReferencePageProps> = ({
                   onClick={() => setSheetSubject(s.id)}
                   className={`interactive-btn rounded-lg px-2.5 py-1 text-xs font-semibold border cursor-pointer ${
                     sheetSubject === s.id
-                      ? 'bg-blue-500/15 text-blue-800 dark:text-blue-300 border-blue-500/35'
+                      ? 'bg-blue-700 text-white border-blue-700'
                       : 'app-surface-subtle'
                   }`}
                 >
@@ -586,6 +604,10 @@ export const ReferencePage: React.FC<ReferencePageProps> = ({
                     </span>
                     <a
                       href={unitPath}
+                      aria-label={t(
+                        `${getUnitTitle(unit, locale)}のシミュレーターを開く`,
+                        `Open simulator for ${getUnitTitle(unit, locale)}`
+                      )}
                       onClick={(e) => handleSpaLinkClick(e, () => onOpenUnit(unit.id))}
                       className="inline-flex items-center gap-1 text-[var(--accent-color)] font-semibold hover:underline no-print"
                     >

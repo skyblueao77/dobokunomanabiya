@@ -105,6 +105,11 @@ export const PortalUnitCard: React.FC<PortalUnitCardProps> = ({
             return (
               <a
                 href={exerciseHref}
+                aria-label={
+                  isEn
+                    ? `${missedCount} missed to review: ${title}`
+                    : `要復習 ${missedCount} 問（${title}）`
+                }
                 onClick={(e) => handleSpaLinkClick(e, () => onOpenUnit(unit.id, '?tab=exercise'))}
                 className="inline-flex items-center rounded border border-amber-500/45 bg-amber-500/12 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:text-amber-300 whitespace-nowrap hover:underline"
               >

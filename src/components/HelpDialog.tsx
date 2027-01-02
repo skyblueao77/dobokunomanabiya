@@ -99,7 +99,7 @@ export const HelpDialog: React.FC<HelpDialogProps> = ({
         {/* Header */}
         <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-[var(--border-subtle)] shrink-0">
           <div className="space-y-0.5 min-w-0">
-            <h1
+            <h2
               id={titleId}
               className="text-base sm:text-lg font-bold inline-flex items-center gap-2"
             >
@@ -108,7 +108,7 @@ export const HelpDialog: React.FC<HelpDialogProps> = ({
                 aria-hidden="true"
               />
               <span>{t('ヘルプ・よくある質問', 'Help & FAQ')}</span>
-            </h1>
+            </h2>
             <p className="text-xs app-text-muted">
               {t(
                 '公式チートシートへの案内・ご利用方法・符号規約・免責事項',

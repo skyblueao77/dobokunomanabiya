@@ -114,6 +114,30 @@ describe('feedback validation, PII masking & GitHub fallback URL', () => {
     );
   });
 
+  it('rejects protocol-relative URLs, backslashes, and strips bidi control characters in targetPath', () => {
+    const cases = ['//evil.com/phish', '/\\evil.com', 'https://evil.com'];
+    for (const targetPath of cases) {
+      const res = validateFeedbackPayload({
+        category: 'typo',
+        targetPath,
+        message: 'セキュリティ検証テストの本文です。',
+      });
+      expect(res.ok).toBe(true);
+      if (res.ok) {
+        expect(res.data.targetPath).toBe('/');
+      }
+    }
+    const controlRes = validateFeedbackPayload({
+      category: 'typo',
+      targetPath: '/\u202Eunit/mohr-circle\u0007\u202E',
+      message: '制御文字ストリップ検証テストの本文です。',
+    });
+    expect(controlRes.ok).toBe(true);
+    if (controlRes.ok) {
+      expect(controlRes.data.targetPath).toBe('/unit/mohr-circle');
+    }
+  });
+
   it('masks +81 international phones, parenthesized phones, full-width PII, and targetPath queries without false positives', () => {
     expect(maskPii('+81-90-1234-5678')).toBe('[電話番号非表示]');
     expect(maskPii('+81 3 1234 5678')).toBe('[電話番号非表示]');

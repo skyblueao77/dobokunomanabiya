@@ -351,7 +351,7 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
       ],
       limitations: [
         '非ニュートン流体、圧縮性・キャビテーション、助走区間（未発達流れ）は表現しない。',
-        '円管でおおよそ Re > 2300 の遷移・乱流域ではハーゲン・ポアズイユ解が成立しない。',
+        '円管ではおおよそ Re = 2100〜2300 以上で遷移・乱流域に入り（本ソルバは安全側の Re = 2100 を境界に採用）、ハーゲン・ポアズイユ解が成立しない。',
       ],
       pitfallTip:
         'ダルシーの摩擦損失係数 f = 64 / Re とファニングの摩擦係数 Cf = 16 / Re は 4 倍違います。式を引用するときは損失水頭の係数に 4 が入っていないか（hL = f (L/D) vv/(2g) なら f = 64/Re）を最初に確認します。',
@@ -366,7 +366,7 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
       ],
       limitations: [
         'Non-Newtonian fluids, compressibility, cavitation, and entrance regions are not modeled.',
-        'Above roughly Re = 2300 in pipes, transition and turbulence invalidate Hagen–Poiseuille flow.',
+        'Above roughly Re = 2100–2300 in pipes (the solver uses Re = 2100 as the conservative cutoff), transition and turbulence invalidate Hagen–Poiseuille flow.',
       ],
       pitfallTip:
         'Darcy friction factor f = 64 / Re is 4× larger than the Fanning factor Cf = 16 / Re. Always check whether the head-loss equation has a factor of 4 before plugging in a friction coefficient from a textbook table.',
@@ -597,8 +597,8 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
         'たわみ角法・固定モーメント法では材端モーメントと節点角・部材角を時計回り正、BMD では下側引張正で整理する。',
       ],
       limitations: [
-        '塑性ヒンジ形成後の再配分、大変形（P-Δ効果）、せん断変形や支点ばねの柔軟性は対象外。',
-        '固定モーメント法は節点移動のない連続梁（2〜3スパン）を対象とし、横移動を伴う骨組は扱わない。',
+        '塑性ヒンジ形成後の再配分、大変形（P-Δ効果）、せん断変形、温度応力・収縮ひずみ、支点ばねの柔軟性は対象外。',
+        '固定モーメント法は節点移動のない連続梁（2〜3スパン）を対象とし、横移動を伴う骨組は扱わない。両端固定梁の「2次曲げ不静定」は軸力を除いた曲げ自由度のみを数えた次数。',
       ],
       pitfallTip:
         'たわみ角法・固定モーメント法で求めた右端の材端モーメント Mji は時計回り正のため、BMD（下側引張正）へ描くときは符号が反転して −Mji になります。また外端ピン側の剛比修正（3/4 倍）を適用した後は、ピン端への再伝達を行わない点に注意が必要です。',
@@ -611,8 +611,8 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
         'Slope-deflection and moment distribution take member-end moments and rotations clockwise positive, while BMDs plot tension-bottom positive.',
       ],
       limitations: [
-        'Plastic-hinge redistribution, P-Delta geometric nonlinearity, shear deformation, and spring supports are excluded.',
-        'Moment distribution covers non-sway continuous beams (2 to 3 spans) without sidesway frames.',
+        'Plastic-hinge redistribution, P-Delta geometric nonlinearity, shear deformation, thermal/shrinkage effects, and spring supports are excluded.',
+        'Moment distribution covers non-sway continuous beams (2 to 3 spans) without sidesway frames. Fixed-fixed beam indeterminacy n = 2 counts flexural DOFs only (excluding axial force).',
       ],
       pitfallTip:
         'Because member-end moment Mji is clockwise positive, mapping the right end of a span to a tension-bottom-positive BMD flips the sign to −Mji. After applying the 3/4 modified stiffness for an exterior pin, no further moments are carried back to that pin.',
@@ -624,10 +624,10 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
       assumptions: [
         '重力加速度は g = 9.80665 m/s²、水の密度は 1000 kg/m³ の非圧縮・定常流れを仮定する。',
         'エネルギー線（EGL）と動水勾配線（HGL）は1次元断面平均流速（運動量・エネルギー補正係数 1.0）に基づく。',
-        '運動量方程式は検査体積の流入・流出境界で一様圧力・一様流速分布が成り立つとみなす。',
+        '運動量方程式は検査体積の流入・流出境界で一様圧力・一様流速分布が成り立つとみなし、第3章のベンド管は水平面内配置（z1 = z2・流体自重無視）とする。',
       ],
       limitations: [
-        'キャビテーション気泡発生後の二相流・水撃作用（非定常圧力波）・粘性による境界層発達はモデル外。',
+        'キャビテーション気泡発生後の二相流（ゲージ圧 −101.3 kPa 未満は絶対真空以下で非物理的）・水撃作用・粘性による境界層発達はモデル外。',
         '急縮小損失係数 ζc は面積比 A2/A1 の3乗を用いる縮流係数経験式による近似評価で、管入口形状差は扱わない。',
         'せき・オリフィスの流量係数は代表値を用いるため、実測校正が必要な精密流量計には適用できない。',
       ],
@@ -639,10 +639,10 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
       assumptions: [
         'Steady incompressible water flow using standard gravity g = 9.80665 m/s² and density 1000 kg/m³.',
         'EGL and HGL profiles use 1D cross-section mean velocity with unit energy/momentum correction factors.',
-        'Control-volume momentum balance assumes uniform pressure and velocity across inlet and outlet faces.',
+        'Control-volume momentum balance assumes uniform pressure and velocity across inlet and outlet faces; Ch.3 pipe bends lie in a horizontal plane (z1 = z2, fluid self-weight neglected).',
       ],
       limitations: [
-        'Two-phase cavitation flow, water-hammer transients, and boundary-layer growth are excluded.',
+        'Two-phase cavitation flow (below −101.3 kPa gauge is below absolute vacuum and unphysical), water-hammer transients, and boundary-layer growth are excluded.',
         'Sudden contraction uses an empirical vena-contracta relation in the cube of area ratio A2/A1 rather than inlet rounding geometry.',
         'Representative weir and orifice discharge coefficients cannot replace calibrated flow-metering curves.',
       ],

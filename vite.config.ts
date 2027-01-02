@@ -40,9 +40,17 @@ function readSeoCountsFromRegistry() {
   const regText = fs.readFileSync(regPath, 'utf8')
   const listSection = regText.split('export const UNIT_LOADERS')[0] ?? regText
   const subjectIds = Array.from(listSection.matchAll(/subjectId:\s*'([a-z0-9-]+)'/g)).map((m) => m[1])
-  const exerciseBlocks = Array.from(listSection.matchAll(/exerciseIds:\s*\[([^\]]*)\]/g)).map(
-    (m) => Array.from(m[1].matchAll(/'[^']+'/g)).length
-  )
+  const exerciseBlocks = Array.from(
+    listSection.matchAll(
+      /exerciseIds:\s*(?:seqIds\('[^']+',\s*(\d+)\)|chIds\('[^']*',\s*\[([^\]]*)\]\)|\[([^\]]*)\])/g
+    )
+  ).map((m) => {
+    if (m[1]) return Number(m[1])
+    if (m[2]) {
+      return Array.from(m[2].matchAll(/\d+/g)).reduce((acc, n) => acc + Number(n[0]), 0)
+    }
+    return Array.from((m[3] ?? '').matchAll(/'[^']+'/g)).length
+  })
   const units = subjectIds.map((subjectId, idx) => ({
     subjectId,
     exerciseCount: exerciseBlocks[idx] ?? 0,

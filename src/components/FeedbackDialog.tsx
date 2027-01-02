@@ -17,6 +17,7 @@ import {
   getFeedbackCategoryLabel,
   getFeedbackCategoryOptions,
   getFeedbackValidationMessage,
+  maskPii,
   validateFeedbackPayload,
   type FeedbackCategory,
   type FeedbackContext,
@@ -360,18 +361,21 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
   };
 
   const handleCopyReport = async () => {
+    const safePath = maskPii(effectiveTargetPath);
+    const safeHint = maskPii(locationHint.trim());
+    const safeMsg = maskPii(message.trim());
     const summary = isEn
       ? [
           `Category: ${getFeedbackCategoryLabel(category, locale)}`,
-          `Target Path: ${effectiveTargetPath}`,
-          ...(locationHint.trim() ? [`Section: ${locationHint.trim()}`] : []),
-          `Details:\n${message.trim()}`,
+          `Target Path: ${safePath}`,
+          ...(safeHint ? [`Section: ${safeHint}`] : []),
+          `Details:\n${safeMsg}`,
         ].join('\n')
       : [
           `種別: ${getFeedbackCategoryLabel(category, locale)}`,
-          `対象パス: ${effectiveTargetPath}`,
-          ...(locationHint.trim() ? [`該当箇所: ${locationHint.trim()}`] : []),
-          `詳細:\n${message.trim()}`,
+          `対象パス: ${safePath}`,
+          ...(safeHint ? [`該当箇所: ${safeHint}`] : []),
+          `詳細:\n${safeMsg}`,
         ].join('\n');
     await copyReport(summary);
   };
@@ -405,13 +409,13 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
       <div className="p-5 sm:p-6 space-y-4">
         <div className="flex items-start justify-between gap-3 border-b border-[var(--border-subtle)] pb-3">
           <div className="space-y-1">
-            <h1 id={titleId} className="text-base sm:text-lg font-bold inline-flex items-center gap-2">
+            <h2 id={titleId} className="text-base sm:text-lg font-bold inline-flex items-center gap-2">
               <MessageSquareWarning
                 className="h-5 w-5 text-amber-700 dark:text-amber-400 shrink-0"
                 aria-hidden="true"
               />
               <span>{t('誤りの報告・改善リクエスト', 'Report error / feedback')}</span>
-            </h1>
+            </h2>
             <p className="text-xs app-text-muted leading-relaxed">
               {t(
                 'ログイン不要・匿名で送信できます。送信内容はメールアドレス・電話番号の自動マスク処理後に、公開の GitHub Issues（github.com/skyblueao77/dobokunomanabiya/issues）へ自動登録される場合があります。個人情報・学籍番号・機密資料は絶対に入力しないでください。',
@@ -443,7 +447,7 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
               <p className="text-xs sm:text-sm leading-relaxed">
                 {t(
                   '内容を確認して、符号や計算手順にずれがあれば直します。',
-                  'I will check the details and fix any sign, unit, or calculation errors.'
+                  'We will review the details and fix any sign, unit, or calculation errors.'
                 )}
               </p>
               <p className="text-xs font-mono-num app-text-muted">

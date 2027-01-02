@@ -177,33 +177,33 @@ export const IndeterminateCh2SlopeDeflection: React.FC<StandardChapterProps> = (
 
           <div className="grid grid-cols-2 gap-2 text-xs">
             <div>
-              <span className="block mb-1 font-medium app-text-muted">{t('左端 A', 'End A')}</span>
-              <div className="grid grid-cols-2 gap-1">
+              <span id={`${uid}-endA`} className="block mb-1 font-medium app-text-muted">{t('左端 A', 'End A')}</span>
+              <div role="group" aria-labelledby={`${uid}-endA`} className="grid grid-cols-2 gap-1">
                 {(['fixed', 'pinned'] as const).map((k) => (
                   <button
                     key={k}
                     type="button"
                     aria-pressed={state.endA === k}
                     onClick={() => setState((p) => ({ ...p, endA: k }))}
-                    className={`interactive-btn rounded px-2 py-1 font-semibold cursor-pointer ${state.endA === k ? 'btn-primary' : 'app-surface-subtle'}`}
+                    className={`interactive-btn rounded px-2 py-1 font-semibold cursor-pointer ${state.endA === k ? 'bg-blue-700 text-white border border-blue-700' : 'app-surface-subtle'}`}
                   >
-                    {k === 'fixed' ? t('固定', 'Fix') : t('ピン', 'Pin')}
+                    {k === 'fixed' ? t('固定', 'Fixed') : t('ピン', 'Pin')}
                   </button>
                 ))}
               </div>
             </div>
             <div>
-              <span className="block mb-1 font-medium app-text-muted">{t('右端 C', 'End C')}</span>
-              <div className="grid grid-cols-2 gap-1">
+              <span id={`${uid}-endC`} className="block mb-1 font-medium app-text-muted">{t('右端 C', 'End C')}</span>
+              <div role="group" aria-labelledby={`${uid}-endC`} className="grid grid-cols-2 gap-1">
                 {(['fixed', 'pinned'] as const).map((k) => (
                   <button
                     key={k}
                     type="button"
                     aria-pressed={state.endC === k}
                     onClick={() => setState((p) => ({ ...p, endC: k }))}
-                    className={`interactive-btn rounded px-2 py-1 font-semibold cursor-pointer ${state.endC === k ? 'btn-primary' : 'app-surface-subtle'}`}
+                    className={`interactive-btn rounded px-2 py-1 font-semibold cursor-pointer ${state.endC === k ? 'bg-blue-700 text-white border border-blue-700' : 'app-surface-subtle'}`}
                   >
-                    {k === 'fixed' ? t('固定', 'Fix') : t('ピン', 'Pin')}
+                    {k === 'fixed' ? t('固定', 'Fixed') : t('ピン', 'Pin')}
                   </button>
                 ))}
               </div>
@@ -234,8 +234,8 @@ export const IndeterminateCh2SlopeDeflection: React.FC<StandardChapterProps> = (
                 className="w-full h-auto block select-none"
                 role="img"
                 aria-label={t(
-                  `2スパン連続梁。材端モーメント M_AB=${roundTo(res.mAB, 1)}, M_BA=${roundTo(res.mBA, 1)}, M_BC=${roundTo(res.mBC, 1)}, M_CB=${roundTo(res.mCB, 1)} kN·m。`,
-                  `2-span beam. Member-end moments M_AB=${roundTo(res.mAB, 1)}, M_BA=${roundTo(res.mBA, 1)}, M_BC=${roundTo(res.mBC, 1)}, M_CB=${roundTo(res.mCB, 1)} kN·m.`
+                  `2スパン連続梁。材端モーメント MAB=${roundTo(res.mAB, 1)}, MBA=${roundTo(res.mBA, 1)}, MBC=${roundTo(res.mBC, 1)}, MCB=${roundTo(res.mCB, 1)} kN·m。`,
+                  `2-span beam. Member-end moments MAB=${roundTo(res.mAB, 1)}, MBA=${roundTo(res.mBA, 1)}, MBC=${roundTo(res.mBC, 1)}, MCB=${roundTo(res.mCB, 1)} kN·m.`
                 )}
               >
                 <defs>

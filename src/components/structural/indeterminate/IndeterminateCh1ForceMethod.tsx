@@ -38,17 +38,17 @@ const DEFAULT_STATE: IndetCh1Preset = {
 
 const PRESETS: { label: string; labelEn: string; state: IndetCh1Preset }[] = [
   {
-    label: '片持ち支持（UDL）',
+    label: '一端固定・他端支持（UDL）',
     labelEn: 'Propped (UDL)',
     state: DEFAULT_STATE,
   },
   {
-    label: '片持ち支持（中央集中）',
+    label: '一端固定・他端支持（中央集中）',
     labelEn: 'Propped (Midspan P)',
     state: { ...DEFAULT_STATE, loadType: 'point', pointLoad: 48, loadPosA: 3, udl: 0 },
   },
   {
-    label: '片持ち支持（沈下10mm）',
+    label: '一端固定・他端支持（沈下10mm）',
     labelEn: 'Propped (10mm Settle)',
     state: { ...DEFAULT_STATE, settlementBMm: 10 },
   },
@@ -216,12 +216,12 @@ export const IndeterminateCh1ForceMethod: React.FC<StandardChapterProps> = ({
               {t('不静定次数チェック（平面骨組・梁）', 'Indeterminacy Degree Checker (Planar Beam / Frame)')}
             </span>
             <span
-              className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
+              className={`rounded-full px-2.5 py-0.5 text-xs font-bold border ${
                 degRes.classification === 'unstable'
-                  ? 'badge-rose'
+                  ? 'bg-rose-500/15 text-rose-800 dark:text-rose-200 border-rose-600/40'
                   : degRes.classification === 'determinate'
-                    ? 'badge-emerald'
-                    : 'badge-cyan'
+                    ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-200 border-emerald-600/40'
+                    : 'bg-cyan-500/15 text-cyan-800 dark:text-cyan-200 border-cyan-600/40'
               }`}
             >
               <MathText
@@ -230,7 +230,7 @@ export const IndeterminateCh1ForceMethod: React.FC<StandardChapterProps> = ({
                     ? t('不安定', 'Unstable')
                     : degRes.classification === 'determinate'
                       ? t('静定', 'Determinate')
-                      : t(`${degRes.degree}次不静定`, `${degRes.degree}° indeterminate`)
+                      : t(`${degRes.degree}次不静定`, `${degRes.degree}-degree indeterminate`)
                 })`}
               />
             </span>
@@ -291,11 +291,11 @@ export const IndeterminateCh1ForceMethod: React.FC<StandardChapterProps> = ({
             ))}
           </div>
 
-          <div className="grid grid-cols-2 gap-1.5 text-xs">
+          <div role="group" aria-label={t('梁の支持条件', 'Beam support type')} className="grid grid-cols-2 gap-1.5 text-xs">
             {(
               [
-                { value: 'propped', label: t('片持ち支持梁 (1次)', 'Propped (1°)') },
-                { value: 'fixed-fixed', label: t('両端固定梁 (2次曲げ)', 'Fixed-Fixed (2°)') },
+                { value: 'propped', label: t('一端固定・他端支持 (1次)', 'Propped (1st-deg.)') },
+                { value: 'fixed-fixed', label: t('両端固定梁 (2次曲げ)', 'Fixed-Fixed (2nd-deg.)') },
               ] as const
             ).map((opt) => (
               <button
@@ -304,7 +304,7 @@ export const IndeterminateCh1ForceMethod: React.FC<StandardChapterProps> = ({
                 aria-pressed={state.beamType === opt.value}
                 onClick={() => setState((prev) => ({ ...prev, beamType: opt.value }))}
                 className={`interactive-btn rounded-md px-2.5 py-1.5 font-semibold cursor-pointer ${
-                  state.beamType === opt.value ? 'btn-primary' : 'app-surface-subtle'
+                  state.beamType === opt.value ? 'bg-blue-700 text-white border border-blue-700' : 'app-surface-subtle'
                 }`}
               >
                 {opt.label}
@@ -312,7 +312,7 @@ export const IndeterminateCh1ForceMethod: React.FC<StandardChapterProps> = ({
             ))}
           </div>
 
-          <div className="grid grid-cols-3 gap-1.5 text-xs">
+          <div role="group" aria-label={t('荷重形式', 'Load type')} className="grid grid-cols-3 gap-1.5 text-xs">
             {(
               [
                 { value: 'udl', label: t('等分布', 'UDL') },
@@ -328,7 +328,7 @@ export const IndeterminateCh1ForceMethod: React.FC<StandardChapterProps> = ({
                   setState((prev) => ({ ...prev, loadType: opt.value as IndeterminateLoadType }))
                 }
                 className={`interactive-btn rounded-md px-2 py-1 font-semibold cursor-pointer ${
-                  state.loadType === opt.value ? 'btn-primary' : 'app-surface-subtle'
+                  state.loadType === opt.value ? 'bg-blue-700 text-white border border-blue-700' : 'app-surface-subtle'
                 }`}
               >
                 {opt.label}
@@ -420,8 +420,8 @@ export const IndeterminateCh1ForceMethod: React.FC<StandardChapterProps> = ({
             statusBadge={
               <span className="text-xs font-num font-semibold app-text-muted">
                 {state.beamType === 'propped'
-                  ? t('1次不静定', '1° Indeterminate')
-                  : t('2次曲げ不静定', '2° Flexural Indet.')}
+                  ? t('1次不静定', '1st-deg. Indeterminate')
+                  : t('2次曲げ不静定', '2nd-deg. Flexural Indet.')}
               </span>
             }
             footer={<ResultSummaryStrip items={summaryItems} />}
@@ -432,7 +432,7 @@ export const IndeterminateCh1ForceMethod: React.FC<StandardChapterProps> = ({
                 className="w-full h-auto block select-none"
                 role="img"
                 aria-label={t(
-                  `スパン ${state.span}m の不静定梁。反力 R_A=${roundTo(rA, 1)}kN、R_B=${roundTo(rB, 1)}kN、固定端曲げ M_A=${roundTo(mA, 1)}kN·m。`,
+                  `スパン ${state.span}m の不静定梁。反力 RA=${roundTo(rA, 1)}kN、RB=${roundTo(rB, 1)}kN、固定端曲げ MA=${roundTo(mA, 1)}kN·m。`,
                   `Indeterminate beam of span ${state.span} m. RA=${roundTo(rA, 1)} kN, RB=${roundTo(rB, 1)} kN, MA=${roundTo(mA, 1)} kN·m.`
                 )}
               >
@@ -613,7 +613,7 @@ export const IndeterminateCh1ForceMethod: React.FC<StandardChapterProps> = ({
                 <>
                   <MathFormula
                     wrap
-                    math={`R_B = \\frac{\\delta_{B0} - \\delta_{sB}}{\\delta_{BB}} = \\frac{${roundTo(proppedRes.deltaB0Mm, 2)} - ${state.settlementBMm}}{${roundTo(proppedRes.deltaBBMmPerKn, 3)}} = ${roundTo(proppedRes.rB, 2)}\\text{ kN}`}
+                    math={`R_B = \\frac{\\delta_{B0} - \\delta_{sB}}{\\delta_{BB}} = \\frac{${roundTo(proppedRes.deltaB0Mm, 2)} - ${state.settlementBMm < 0 ? `(${state.settlementBMm})` : state.settlementBMm}}{${roundTo(proppedRes.deltaBBMmPerKn, 3)}} = ${roundTo(proppedRes.rB, 2)}\\text{ kN}`}
                   />
                   <p className="app-text-muted">
                     <MathText

@@ -1678,6 +1678,19 @@ dialog::backdrop {
   box-shadow: 0 1px 3px rgb(15 23 42 / 0.35);
 }
 
+@media (forced-colors: active) {
+  .app-range-input::-webkit-slider-runnable-track,
+  .app-range-input::-moz-range-track {
+    border: 1px solid ButtonBorder;
+    background-color: Canvas;
+  }
+  .app-range-input::-webkit-slider-thumb,
+  .app-range-input::-moz-range-thumb {
+    border: 2px solid Highlight;
+    background-color: Highlight;
+  }
+}
+
 .app-range-input:focus-visible {
   outline: 3px solid CanvasText;
   outline-offset: 2px;

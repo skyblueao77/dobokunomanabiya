@@ -95,9 +95,14 @@ export function formatFencedCodeBlock(value) {
  */
 function normalizeTargetPath(raw) {
   if (typeof raw !== 'string') return '/';
-  const trimmed = raw.trim();
-  if (!trimmed.startsWith('/')) return '/';
-  return trimmed.slice(0, MAX_TARGET_PATH_LENGTH);
+  const cleaned = raw
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\u0000-\u001F\u007F\u202A-\u202E\u2066-\u2069]/g, '')
+    .trim();
+  if (!cleaned.startsWith('/') || cleaned.startsWith('//') || cleaned.includes('\\')) {
+    return '/';
+  }
+  return cleaned.slice(0, MAX_TARGET_PATH_LENGTH);
 }
 
 /**

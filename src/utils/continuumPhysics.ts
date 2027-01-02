@@ -1,4 +1,5 @@
 import { degToRad, radToDeg, round2, round4 } from './mathUtils';
+import { STANDARD_GRAVITY } from './civilPhysics';
 
 export { degToRad, radToDeg, round2, round4 };
 
@@ -483,7 +484,7 @@ export function calculateMohrPole2D(inputs: MohrPoleInput): MohrPoleResult {
 export function calculateGeostaticStress(input: GeostaticInput): GeostaticPoint {
   const z = Math.max(0, input.depthZ);
   const zw = Math.max(0, input.waterTableZ);
-  const gammaW = 9.81;
+  const gammaW = STANDARD_GRAVITY;
 
   const aboveWater = Math.min(z, zw);
   const belowWater = Math.max(0, z - zw);

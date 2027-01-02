@@ -172,7 +172,7 @@ export const BernoulliCh2OrificeWeirLoss: React.FC<StandardChapterProps> = ({
               {t('初期値', 'Reset')}
             </button>
           </div>
-          <div className="grid grid-cols-3 gap-1.5 text-xs">
+          <div role="group" aria-label={t('解析モード切替', 'Analysis mode')} className="grid grid-cols-3 gap-1.5 text-xs">
             {(
               [
                 { value: 'orifice', label: t('オリフィス', 'Orifice') },
@@ -188,11 +188,11 @@ export const BernoulliCh2OrificeWeirLoss: React.FC<StandardChapterProps> = ({
                   setState((p) => ({
                     ...p,
                     mode: opt.value,
-                    headM: opt.value === 'weir' ? 0.3 : 4,
+                    headM: opt.value === 'weir' ? Math.min(1.2, Math.max(0.05, p.headM === 4 ? 0.3 : p.headM)) : opt.value === 'orifice' && p.headM < 0.5 ? 4 : p.headM,
                   }))
                 }
                 className={`interactive-btn rounded-md px-2 py-1.5 font-semibold cursor-pointer ${
-                  state.mode === opt.value ? 'btn-primary' : 'app-surface-subtle'
+                  state.mode === opt.value ? 'bg-blue-700 text-white border border-blue-700' : 'app-surface-subtle'
                 }`}
               >
                 {opt.label}
@@ -212,7 +212,7 @@ export const BernoulliCh2OrificeWeirLoss: React.FC<StandardChapterProps> = ({
 
           {state.mode === 'weir' && (
             <>
-              <div className="grid grid-cols-2 gap-1.5 text-xs">
+              <div role="group" aria-label={t('堰の形状', 'Weir type')} className="grid grid-cols-2 gap-1.5 text-xs">
                 {(
                   [
                     { value: 'rectangular', label: t('長方形堰', 'Rectangular') },
@@ -225,14 +225,14 @@ export const BernoulliCh2OrificeWeirLoss: React.FC<StandardChapterProps> = ({
                     aria-pressed={state.weirType === opt.value}
                     onClick={() => setState((p) => ({ ...p, weirType: opt.value }))}
                     className={`interactive-btn rounded-md px-2 py-1 font-semibold cursor-pointer ${
-                      state.weirType === opt.value ? 'btn-primary' : 'app-surface-subtle'
+                      state.weirType === opt.value ? 'bg-blue-700 text-white border border-blue-700' : 'app-surface-subtle'
                     }`}
                   >
                     {opt.label}
                   </button>
                 ))}
               </div>
-              <SliderInput label={t('越流水頭', 'Weir Head')} symbol="H" symbolTex="H" unit="m" value={Math.min(1.2, state.headM)} min={0.05} max={1.2} step={0.05} onChange={(v) => setState((p) => ({ ...p, headM: v }))} />
+              <SliderInput label={t('越流水頭', 'Weir Head')} symbol="H" symbolTex="H" unit="m" value={state.headM} min={0.05} max={1.2} step={0.05} onChange={(v) => setState((p) => ({ ...p, headM: v }))} />
               {state.weirType === 'rectangular' ? (
                 <SliderInput label={t('堰幅', 'Crest Width')} symbol="B" symbolTex="B" unit="m" value={state.widthM} min={0.5} max={4} step={0.1} onChange={(v) => setState((p) => ({ ...p, widthM: v }))} />
               ) : (
@@ -258,7 +258,7 @@ export const BernoulliCh2OrificeWeirLoss: React.FC<StandardChapterProps> = ({
                 {state.mode === 'orifice'
                   ? t('オリフィス水槽と自由噴流軌跡', 'Orifice Tank & Jet Trajectory')
                   : state.mode === 'weir'
-                    ? t('越流堰の断面模式図', 'Weir Flow Schematic')
+                    ? t('越流堰の正面模式図', 'Weir Front Elevation')
                     : t('急拡大管と渦損失（ボルダ–カルノー）', 'Sudden Expansion & Eddy Loss')}
               </h2>
             }

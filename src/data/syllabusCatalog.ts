@@ -47,7 +47,7 @@ export interface NumberedSyllabusItem {
 }
 
 export const SYLLABUS_ENTRIES: readonly SyllabusEntry[] = [
-  // ── 構造力学 (Structural Mechanics: 5 published + 4 planned = 9) ──
+  // ── 構造力学 (Structural Mechanics: 6 published + 3 planned = 9) ──
   {
     id: 'beam-sfd-bmd',
     subjectId: 'structural',

@@ -203,6 +203,9 @@ const PortalSettingsPanel: React.FC<PortalSettingsPanelProps> = ({
             />
             <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{label}</span>
+            {themePref === id && (
+              <span className="ms-auto text-xs font-bold" aria-hidden="true">✓</span>
+            )}
           </label>
         ))}
       </fieldset>
@@ -218,7 +221,7 @@ const PortalSettingsPanel: React.FC<PortalSettingsPanelProps> = ({
           className="interactive-btn app-surface w-full inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
         >
           <RefreshCw
-            className={`h-3.5 w-3.5 shrink-0${isRefreshing ? ' animate-spin' : ''}`}
+            className={`h-3.5 w-3.5 shrink-0${isRefreshing ? ' animate-spin motion-reduce:animate-none' : ''}`}
             aria-hidden="true"
           />
           <span>

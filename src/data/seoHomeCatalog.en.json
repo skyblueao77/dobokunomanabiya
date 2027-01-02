@@ -251,7 +251,7 @@
       "name": "Soil Mechanics",
       "englishName": "Soil Mechanics",
       "title": "Soil Mechanics Simulators | Doboku no Manabiya",
-      "description": "Explore {{SUBJECT_UNITS:soil}} compression-positive soil mechanics units: Mohr circle, Rankine earth pressure, direct/triaxial shear, continuum stress tensors, and 1D consolidation.",
+      "description": "Explore {{SUBJECT_UNITS:soil}} compression-positive soil mechanics units: Mohr circle, Rankine earth pressure, shear tests, continuum stress & 1D consolidation.",
       "h1": "Soil Mechanics | Interactive Learning Units",
       "lead": "Study compression-positive (+) soil mechanics across {{SUBJECT_UNITS:soil}} units: Mohr's circle & failure criterion, Rankine active/passive earth pressure, strain definitions & direct/triaxial shear tests, continuum stress tensors / pole method / Boussinesq ground stresses, and Terzaghi 1D consolidation.",
       "keywords": [

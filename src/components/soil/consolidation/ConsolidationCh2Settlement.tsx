@@ -499,7 +499,7 @@ export const ConsolidationCh2Settlement: React.FC<StandardChapterProps> = ({
                 </span>
                 <ChevronDown className="h-3.5 w-3.5 transition-transform duration-150 group-open:rotate-180" aria-hidden="true" />
               </summary>
-              <div className="overflow-x-auto pb-2 pt-1">
+              <div tabIndex={0} role="region" aria-label={t('両面・片面排水の所要時間比較表', 'Double vs. single drainage time table')} className="overflow-x-auto pb-2 pt-1">
                 <table className="w-full text-left font-num border-collapse">
                   <caption className="visually-hidden">
                     {t('排水条件ごとの代表圧密時間', 'Milestone consolidation times by drainage condition')}

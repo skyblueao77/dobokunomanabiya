@@ -819,7 +819,7 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await page.getByRole('button', { name: 'ヘルプ・よくある質問を開く' }).click();
     const dialog = page.locator('dialog[open]');
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole('heading', { level: 1, name: /ヘルプ・よくある質問/ })).toBeVisible();
+    await expect(dialog.getByRole('heading', { level: 2, name: /ヘルプ・よくある質問/ })).toBeVisible();
 
     // FAQ items start collapsed; toggle individual and expand/collapse all
     const items = dialog.locator('details');
@@ -851,13 +851,13 @@ test.describe('Core routes & interactive simulators E2E', () => {
     await expect(page.locator('#portal-faq-heading')).toHaveCount(0);
     await expect(page.locator('#portal-feedback-heading')).toBeVisible();
     await page.getByRole('button', { name: 'Open help and FAQ' }).click();
-    await expect(dialog.getByRole('heading', { level: 1, name: /Help & FAQ/ })).toBeVisible();
+    await expect(dialog.getByRole('heading', { level: 2, name: /Help & FAQ/ })).toBeVisible();
     await dialog.getByRole('button', { name: 'Close help' }).click();
     await expect(dialog).toBeHidden();
 
     // Header feedback button beside Help opens FeedbackDialog (EN & JA)
     await page.getByRole('button', { name: 'Open feedback and error report' }).click();
-    await expect(dialog.getByRole('heading', { level: 1, name: /Report Error/i })).toBeVisible();
+    await expect(dialog.getByRole('heading', { level: 2, name: /Report Error/i })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(dialog).toBeHidden();
 

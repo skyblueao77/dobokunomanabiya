@@ -229,4 +229,30 @@ describe('indeterminateStructuresPhysics', () => {
     expect(sym.exactMomentsCW[1]).toBeCloseTo(36, 6);
     expect(sym.finalMomentsCW[1]).toBeCloseTo(36, 2);
   });
+
+  it('emits left/right SFD jump samples at interior point loads and preserves uplift deflection sign', () => {
+    const propped = solveProppedCantileverForceMethod({
+      span: 6,
+      loadType: 'point',
+      udl: 0,
+      pointLoad: 48,
+      loadPosA: 2.5,
+      eiKnm2: 12000,
+      settlementBMm: 0,
+    });
+    const atLoad = propped.points.filter((pt) => Math.abs(pt.x - 2.5) < 1e-9);
+    expect(atLoad.length).toBe(2);
+    expect(atLoad[0].v - atLoad[1].v).toBeCloseTo(48, 6);
+
+    const uplift = solveProppedCantileverForceMethod({
+      span: 6,
+      loadType: 'udl',
+      udl: 0,
+      pointLoad: 0,
+      loadPosA: 3,
+      eiKnm2: 12000,
+      settlementBMm: -15,
+    });
+    expect(uplift.maxDeflectionMm).toBeCloseTo(-15, 6);
+  });
 });
