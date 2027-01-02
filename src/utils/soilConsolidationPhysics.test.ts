@@ -176,6 +176,7 @@ describe('soilConsolidationPhysics', () => {
       expect(computePorePressureRatio(1, tv, 'single')).toBeCloseTo(0, 10);
     }
     expect(computeAverageDegreeOfConsolidation(Number.POSITIVE_INFINITY)).toBe(1);
+    expect(computePorePressureRatio(0.5, Number.POSITIVE_INFINITY, 'double')).toBe(0);
   });
 
   it('satisfies single-drainage = 4x double-drainage milestone times', () => {
@@ -211,7 +212,7 @@ describe('soilConsolidationPhysics', () => {
     expect(computeSettlementAtTime(sMv, TV_90)).toBeCloseTo(0.9 * sMv, 12);
     expect(computeSettlementAtTime(sMv, 0)).toBe(0);
 
-    // Non-positive guards
+    // Non-positive / invalid guards
     expect(
       computeUltimateSettlementMv({ layerThicknessM: 0, mvM2PerKn: 1e-4, deltaSigmaKpa: 50 }),
     ).toBe(0);
@@ -221,6 +222,15 @@ describe('soilConsolidationPhysics', () => {
         initialVoidRatio: 1.0,
         compressionIndex: 0.4,
         sigmaV0PrimeKpa: 0,
+        deltaSigmaKpa: 50,
+      }),
+    ).toBe(0);
+    expect(
+      computeUltimateSettlementCc({
+        layerThicknessM: 6,
+        initialVoidRatio: -0.2,
+        compressionIndex: 0.4,
+        sigmaV0PrimeKpa: 100,
         deltaSigmaKpa: 50,
       }),
     ).toBe(0);

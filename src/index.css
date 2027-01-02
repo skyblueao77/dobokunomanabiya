@@ -658,8 +658,8 @@
 /* Course chapters: show notes inside Notes tab, exercises inside Exercises tab, rest inside Simulator tab */
 .course-chapter-body[data-active-tab="sim"] > :is([data-unit-tab-section="notes"], [data-unit-tab-section="exercise"]),
 .course-chapter-body[data-active-tab="sim"] > div > :is([data-unit-tab-section="notes"], [data-unit-tab-section="exercise"]),
-.course-chapter-body[data-active-tab="notes"] > div > :not([data-unit-tab-section="notes"]),
-.course-chapter-body[data-active-tab="exercise"] > div > :not([data-unit-tab-section="exercise"]) {
+.course-chapter-body[data-active-tab="notes"] > div > :not([data-unit-tab-section="notes"]):not([aria-busy="true"]),
+.course-chapter-body[data-active-tab="exercise"] > div > :not([data-unit-tab-section="exercise"]):not([aria-busy="true"]) {
   display: none;
 }
 
@@ -1543,7 +1543,7 @@ dialog::backdrop {
 @media (max-width: 63.999rem) and (min-height: 600px) {
   .simulator-stage:not(.is-unpinned) {
     position: sticky;
-    inset-block-start: var(--mobile-stage-top, 3.65rem);
+    inset-block-start: calc(var(--mobile-stage-top, 3.65rem) + env(safe-area-inset-top, 0px));
     z-index: 20;
     box-shadow: 0 6px 18px -10px rgb(15 23 42 / 0.28);
   }

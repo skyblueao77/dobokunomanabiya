@@ -129,12 +129,15 @@ export function parseLocation(
     const hashPath = qIdx === -1 ? withoutPrefix : withoutPrefix.slice(0, qIdx);
     const hashSearch = qIdx === -1 ? '' : withoutPrefix.slice(qIdx);
     const parsed = parseRawPathAndQuery(hashPath, hashSearch);
-    const redirectPath = buildRoutePath(
-      parsed.route,
-      parsed.subject,
-      parsed.search,
-      parsed.locale
-    );
+    const redirectPath =
+      parsed.route === 'not-found'
+        ? null
+        : buildRoutePath(
+            parsed.route,
+            parsed.subject,
+            parsed.search,
+            parsed.locale
+          );
     return {
       ...parsed,
       legacyHashRedirectPath: redirectPath,

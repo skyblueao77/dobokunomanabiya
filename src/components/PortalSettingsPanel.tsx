@@ -187,7 +187,7 @@ const PortalSettingsPanel: React.FC<PortalSettingsPanelProps> = ({
         ).map(({ id, label, Icon }) => (
           <label
             key={id}
-            className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium cursor-pointer border ${
+            className={`flex items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium cursor-pointer border focus-within:outline-3 focus-within:outline-[CanvasText] focus-within:outline-offset-2 ${
               themePref === id
                 ? 'border-blue-600 dark:border-blue-400 bg-blue-600/10'
                 : 'border-[var(--border-control)]'

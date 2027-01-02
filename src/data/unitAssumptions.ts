@@ -17,7 +17,7 @@ export interface UnitAssumptionSpec {
 }
 
 /**
- * Bilingual basic assumptions, limitations & pitfall notes for all 18 units.
+ * Bilingual basic assumptions, limitations & pitfall notes for all 20 units.
  * Loaded dynamically by UnitAssumptionsCard so this catalog stays out of
  * initial entry JS, SW precache, and CourseModuleShell chunks.
  *
@@ -586,6 +586,68 @@ export const UNIT_ASSUMPTIONS: Record<UnitId, UnitAssumptionSpec> = {
       ],
       pitfallTip:
         '∇f = 0 alone catches maxima and saddle points as well as minima. In 2D verify both det(H) > 0 and fxx > 0, and note that pure Newton steps without line search can jump toward saddle points or diverge in non-convex regions.',
+    },
+  },
+  'indeterminate-structures': {
+    ja: {
+      convention: 'BMD 下側引張正・材端時計回り正',
+      assumptions: [
+        '微小変形・線形弾性のオイラー・ベルヌーイ梁を前提とし、曲げ剛性 EI は各スパン内で一定とする。',
+        '軸方向変形・せん断変形は無視し、重ね合わせの原理が成立する範囲を扱う。',
+        'たわみ角法・固定モーメント法では材端モーメントと節点角・部材角を時計回り正、BMD では下側引張正で整理する。',
+      ],
+      limitations: [
+        '塑性ヒンジ形成後の再配分、大変形（P-Δ効果）、せん断変形や支点ばねの柔軟性は対象外。',
+        '固定モーメント法は節点移動のない連続梁（2〜3スパン）を対象とし、横移動を伴う骨組は扱わない。',
+      ],
+      pitfallTip:
+        'たわみ角法・固定モーメント法で求めた右端の材端モーメント Mji は時計回り正のため、BMD（下側引張正）へ描くときは符号が反転して −Mji になります。また外端ピン側の剛比修正（3/4 倍）を適用した後は、ピン端への再伝達を行わない点に注意が必要です。',
+    },
+    en: {
+      convention: 'BMD Tension-Side (+) / End Moment CW (+)',
+      assumptions: [
+        'Small-deformation linear elastic Euler–Bernoulli beams with constant EI within each span.',
+        'Axial and shear deformations are neglected so linear superposition applies.',
+        'Slope-deflection and moment distribution take member-end moments and rotations clockwise positive, while BMDs plot tension-bottom positive.',
+      ],
+      limitations: [
+        'Plastic-hinge redistribution, P-Delta geometric nonlinearity, shear deformation, and spring supports are excluded.',
+        'Moment distribution covers non-sway continuous beams (2 to 3 spans) without sidesway frames.',
+      ],
+      pitfallTip:
+        'Because member-end moment Mji is clockwise positive, mapping the right end of a span to a tension-bottom-positive BMD flips the sign to −Mji. After applying the 3/4 modified stiffness for an exterior pin, no further moments are carried back to that pin.',
+    },
+  },
+  'bernoulli-momentum': {
+    ja: {
+      convention: 'g = 9.80665 m/s²・ゲージ圧基準',
+      assumptions: [
+        '重力加速度は g = 9.80665 m/s²、水の密度は 1000 kg/m³ の非圧縮・定常流れを仮定する。',
+        'エネルギー線（EGL）と動水勾配線（HGL）は1次元断面平均流速（運動量・エネルギー補正係数 1.0）に基づく。',
+        '運動量方程式は検査体積の流入・流出境界で一様圧力・一様流速分布が成り立つとみなす。',
+      ],
+      limitations: [
+        'キャビテーション気泡発生後の二相流・水撃作用（非定常圧力波）・粘性による境界層発達はモデル外。',
+        '急縮小損失係数 ζc は面積比 A2/A1 の3乗を用いる縮流係数経験式による近似評価で、管入口形状差は扱わない。',
+        'せき・オリフィスの流量係数は代表値を用いるため、実測校正が必要な精密流量計には適用できない。',
+      ],
+      pitfallTip:
+        '圧力水頭とゲージ圧の符号取り違えに注意し、ベンチュリ絞り部で p2 が −75 kPa（ゲージ）を下回るとキャビテーション警告領域になります。ベンド管スラスト力は「流体が管を押す向き」であり、管が流体を押す反力 R と向きが逆になります。',
+    },
+    en: {
+      convention: 'g = 9.80665 m/s² / Gauge Pressure',
+      assumptions: [
+        'Steady incompressible water flow using standard gravity g = 9.80665 m/s² and density 1000 kg/m³.',
+        'EGL and HGL profiles use 1D cross-section mean velocity with unit energy/momentum correction factors.',
+        'Control-volume momentum balance assumes uniform pressure and velocity across inlet and outlet faces.',
+      ],
+      limitations: [
+        'Two-phase cavitation flow, water-hammer transients, and boundary-layer growth are excluded.',
+        'Sudden contraction uses an empirical vena-contracta relation in the cube of area ratio A2/A1 rather than inlet rounding geometry.',
+        'Representative weir and orifice discharge coefficients cannot replace calibrated flow-metering curves.',
+      ],
+      pitfallTip:
+        'Keep gauge pressure signs consistent; throat pressures below −75 kPa gauge enter the cavitation warning zone. Remember that thrust force on a pipe bend or anchor block acts opposite to the reaction force R exerted by the wall on the fluid.',
     },
   },
 };

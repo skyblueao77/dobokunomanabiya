@@ -245,7 +245,7 @@ export function buildFluidCh2ParametricTemplates(
           steps: [
             {
               label: t('1. 公式へ代入して単位換算', '1. Substitute and convert to L/(s·m)'),
-              math: `q = \\frac{${U}\\times${h}}{2} + \\frac{${h}^3 \\times ${-dpdx}}{12 \\times 0.01} = ${qLs}\\text{ L/(s}\\cdot\\text{m)}`,
+              math: `q = \\left(\\frac{${U}\\times${h}}{2} + \\frac{${h}^3 \\times ${-dpdx}}{12 \\times 0.01}\\right)\\times 1000 = ${qLs}\\text{ L/(s}\\cdot\\text{m)}`,
             },
           ],
           answerSummary: `$q = ${qLs}$ L/(s·m)`,

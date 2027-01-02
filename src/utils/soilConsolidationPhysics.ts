@@ -201,7 +201,10 @@ export function computePorePressureRatio(
     return 0;
   }
 
-  if (!Number.isFinite(tv) || tv <= 0) {
+  if (!Number.isFinite(tv)) {
+    return tv === Infinity ? 0 : 1;
+  }
+  if (tv <= 0) {
     return 1;
   }
 
@@ -387,7 +390,7 @@ export function computeUltimateSettlementCc(
     !Number.isFinite(sigmaV0PrimeKpa) ||
     !Number.isFinite(deltaSigmaKpa) ||
     layerThicknessM <= 0 ||
-    initialVoidRatio <= -1 ||
+    initialVoidRatio < 0 ||
     compressionIndex <= 0 ||
     sigmaV0PrimeKpa <= 0 ||
     deltaSigmaKpa <= 0

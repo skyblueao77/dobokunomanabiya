@@ -5,6 +5,7 @@ import {
   type GvfClassificationInputs,
 } from '../../../utils/hydraulicsGvfPhysics';
 import { useI18n } from '../../../utils/i18n';
+import { scrollToTopSafe } from '../../../utils/mediaQuery';
 import { roundTo } from '../../../utils/parametricEngine';
 import { SliderInput } from '../../SliderInput';
 import { MathText } from '../../MathText';
@@ -46,7 +47,7 @@ export const GvfCh2Classification: React.FC<StandardChapterProps> = ({
 
   const applyPreset = useCallback((next: GvfClassificationInputs) => {
     setInputs(next);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTopSafe();
   }, []);
 
   const exercises = useMemo(() => buildGvfCh2Exercises(applyPreset, t), [applyPreset, t]);
@@ -104,6 +105,19 @@ export const GvfCh2Classification: React.FC<StandardChapterProps> = ({
 
   return (
     <div className="space-y-6">
+      <section data-unit-tab-section="notes" className="app-surface rounded-xl p-4 sm:p-5 space-y-3">
+        <h2 className="text-base sm:text-lg font-bold">
+          {t('水面形分類（M・S・C・H・A 型）', 'Water-Surface Profile Classification (M, S, C, H, A)')}
+        </h2>
+        <p className="text-xs sm:text-sm app-text-muted leading-relaxed">
+          <MathText
+            text={t(
+              'まず河床勾配を等流水深 $h_0$ と限界水深 $h_c$ の大小関係から緩勾配（M: $h_0 > h_c$）、急勾配（S: $h_0 < h_c$）、限界勾配（C: $h_0 = h_c$）、水平（H: $I_0 = 0$）、逆勾配（A: $I_0 < 0$）に分け、次に現在水深 $h$ が属する領域（1: 両方より上、2: 間、3: 両方より下）で水面形を判定します。',
+              'First classify the channel slope by comparing normal depth $h_0$ and critical depth $h_c$ into Mild (M), Steep (S), Critical (C), Horizontal (H: $I_0 = 0$), or Adverse (A: $I_0 < 0$). Then determine Zone 1 (above both), Zone 2 (between), or Zone 3 (below both) from water depth $h$.'
+            )}
+          />
+        </p>
+      </section>
       <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         <aside className="simulator-controls lg:col-span-4 app-surface rounded-xl p-4 space-y-4">
           <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">

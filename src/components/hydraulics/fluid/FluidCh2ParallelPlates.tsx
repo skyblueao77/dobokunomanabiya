@@ -5,6 +5,7 @@ import {
   type ParallelPlateInputs,
 } from '../../../utils/hydraulicsFluidPhysics';
 import { useI18n } from '../../../utils/i18n';
+import { scrollToTopSafe } from '../../../utils/mediaQuery';
 import { roundTo } from '../../../utils/parametricEngine';
 import { SliderInput } from '../../SliderInput';
 import { MathFormula } from '../../MathFormula';
@@ -59,7 +60,7 @@ export const FluidCh2ParallelPlates: React.FC<StandardChapterProps> = ({
 
   const applyPreset = useCallback((next: ParallelPlateInputs) => {
     setInputs(next);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTopSafe();
   }, []);
 
   const exercises = useMemo(
@@ -113,6 +114,25 @@ export const FluidCh2ParallelPlates: React.FC<StandardChapterProps> = ({
 
   return (
     <div className="space-y-6">
+      <section data-unit-tab-section="notes" className="app-surface rounded-xl p-4 sm:p-5 space-y-3">
+        <h2 className="text-base sm:text-lg font-bold">
+          {t('平行平板間の層流（クエット・ポアズイユ流れ）', 'Laminar Flow Between Parallel Plates (Couette–Poiseuille)')}
+        </h2>
+        <p className="text-xs sm:text-sm app-text-muted leading-relaxed">
+          <MathText
+            text={t(
+              '隙間高さ $h$ の平行平板間で定常・一様な非圧縮性層流を考えると、ナビエ・ストークス方程式は上板のせん断駆動（クエット項）と圧力勾配駆動（ポアズイユ項）の線形和として厳密に解けます。粘着条件により上下の壁面（$y = 0, h$）で相対速度は 0 になります。',
+              'For steady, fully developed incompressible laminar flow between parallel plates separated by gap $h$, the Navier–Stokes equation yields an exact linear superposition of wall-shear-driven Couette flow and pressure-gradient-driven Poiseuille flow, satisfying no-slip conditions at $y = 0$ and $y = h$.'
+            )}
+          />
+        </p>
+        <div className="app-surface-subtle rounded-lg px-3 py-2 overflow-x-auto">
+          <MathFormula
+            wrap
+            math="u(y) = U\frac{y}{h} - \frac{1}{2\mu}\frac{dp}{dx} y(h - y), \qquad q = \frac{Uh}{2} - \frac{h^3}{12\mu}\frac{dp}{dx}"
+          />
+        </div>
+      </section>
       <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         <aside className="simulator-controls lg:col-span-4 app-surface rounded-xl p-4 space-y-4">
           <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">

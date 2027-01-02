@@ -214,6 +214,23 @@ describe('mathProgramming', () => {
     expect(objSensX2.isBasic).toBe(false);
     expect(objSensX2.maxDelta).toBeCloseTo(1, 6);
     expect(objSensX2.isBasisValid).toBe(true);
+
+    // 冗長な等式制約を含む問題でも Phase II の全基底インデックスが非負で正しく解ける
+    const redundantEq = runSimplexSteps({
+      sense: 'max',
+      c: [3, 2],
+      constraints: [
+        { a: [1, 1], op: '=', b: 4 },
+        { a: [2, 2], op: '=', b: 8 },
+      ],
+    });
+    expect(redundantEq.finalStatus).toBe('optimal');
+    expect(redundantEq.optimalObjective).toBeCloseTo(12, 6);
+    expect(redundantEq.primalSolution[0]).toBeCloseTo(4, 6);
+    expect(redundantEq.primalSolution[1]).toBeCloseTo(0, 6);
+    for (const step of redundantEq.steps.filter((s) => s.phase === 2)) {
+      expect(step.basis.every((idx) => idx >= 0 && idx < step.varNames.length)).toBe(true);
+    }
   });
 
   it('輸送問題と割当問題ソルバーが計画通りの厳密解・シャドー・プライス・貪欲法比較を返す', () => {

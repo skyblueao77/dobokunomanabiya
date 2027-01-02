@@ -23,6 +23,12 @@
         "Virtual Work",
         "Influence Line",
         "Castigliano's Theorem",
+        "Indeterminate Structures",
+        "Force Method",
+        "Slope-Deflection",
+        "Moment Distribution",
+        "Bernoulli Equation",
+        "Momentum Theorem",
         "Matrix Structural Analysis",
         "Finite Element Method",
         "Excel FEM",
@@ -32,10 +38,11 @@
         "Specific Energy",
         "Hydraulic Jump",
         "Triaxial Test",
+        "1D Consolidation",
         "Interactive Simulator"
       ],
       "educationalLevel": "Undergraduate & KOSEN (Intro to Advanced)",
-      "timeRequired": "PT635M",
+      "timeRequired": "PT720M",
       "keyFormulas": [
         {
           "name": "Principal Stresses & Transformation (Compression +)",
@@ -90,9 +97,9 @@
       "name": "Structural Mechanics",
       "englishName": "Structural Mechanics",
       "title": "Structural Mechanics Simulators | Doboku no Manabiya",
-      "description": "Explore {{SUBJECT_UNITS:structural}} interactive structural mechanics units: beam SFD/BMD & deflection, virtual work, influence lines, matrix stiffness, and 2D CST FEM.",
+      "description": "Explore {{SUBJECT_UNITS:structural}} interactive structural mechanics units: beam SFD/BMD, virtual work, influence lines, indeterminate beams, matrix stiffness & 2D CST FEM.",
       "h1": "Structural Mechanics | Interactive Learning Units",
-      "lead": "Explore beam reactions, SFD/BMD, elastic deflection, virtual work, influence lines, Castigliano energy methods, direct stiffness matrix structural analysis, and finite element analysis (Excel FEM & 2D CST) interactively.",
+      "lead": "Explore beam reactions, SFD/BMD, elastic deflection, virtual work, influence lines, Castigliano energy methods, indeterminate beams (Force, Slope-Deflection, Moment Distribution), direct stiffness matrix structural analysis, and finite element analysis (Excel FEM & 2D CST) interactively.",
       "keywords": [
         "Structural Mechanics",
         "Simply Supported Beam",
@@ -106,6 +113,10 @@
         "Influence Line",
         "Castigliano's Theorem",
         "Least Work",
+        "Indeterminate Structures",
+        "Force Method",
+        "Slope-Deflection",
+        "Moment Distribution",
         "Matrix Structural Analysis",
         "Direct Stiffness Method",
         "Finite Element Method",
@@ -114,7 +125,7 @@
         "CST Element"
       ],
       "educationalLevel": "Undergraduate Year 1–4 / KOSEN",
-      "timeRequired": "PT180M",
+      "timeRequired": "PT225M",
       "keyFormulas": [
         {
           "name": "Simple Beam Support Reactions",
@@ -141,6 +152,12 @@
           "meaning": "Computes deflections and solves indeterminate redundants via elastic virtual work and strain-energy derivatives."
         },
         {
+          "name": "Slope-Deflection Equation",
+          "formula": "Mij = 2EKij(2θi + θj − 3Rij) + Cij",
+          "tex": "M_{ij} = 2EK_{ij}(2\\theta_i + \\theta_j - 3R_{ij}) + C_{ij}",
+          "meaning": "Solves continuous beams using clockwise-positive member-end moments, joint rotations, chord rotations, and fixed-end moments."
+        },
+        {
           "name": "Direct Stiffness Method & 2D CST Plane Elasticity",
           "formula": "Kff uf = ff, ke = t A Bᵀ D B, σ = D B ue",
           "tex": "\\mathbf{K}_{ff}\\mathbf{u}_f = \\mathbf{f}_f,\\quad \\mathbf{k}_e = tA\\,\\mathbf{B}^\\top\\mathbf{D}\\mathbf{B},\\quad \\boldsymbol{\\sigma} = \\mathbf{D}\\mathbf{B}\\mathbf{u}_e",
@@ -150,6 +167,7 @@
       "learningObjectives": [
         "Apply SFD and tension-side positive BMD sign conventions",
         "Apply rigid/elastic virtual work, Maxwell-Betti reciprocity, influence lines, and Castigliano's theorems",
+        "Solve statically indeterminate beams using Force Method, Slope-Deflection, and Hardy Cross Moment Distribution",
         "Trace direct stiffness matrix assembly through Excel MINVERSE/MMULT FEM sheets and 2D CST plane elasticity"
       ]
     },
@@ -157,12 +175,16 @@
       "path": "/en/subject/hydraulics",
       "name": "Hydraulics",
       "englishName": "Hydraulics",
-      "title": "Hydraulics Simulators ({{SUBJECT_UNITS:hydraulics}} Units) | Doboku no Manabiya",
-      "description": "Explore {{SUBJECT_UNITS:hydraulics}} hydraulics units: Navier-Stokes laminar flow, Moody pipe loss, Manning uniform flow, compound channels, hydraulic jumps, and GVF profiles.",
+      "title": "Hydraulics Simulators | Doboku no Manabiya",
+      "description": "Explore {{SUBJECT_UNITS:hydraulics}} hydraulics units: Bernoulli & momentum, laminar flow, Moody pipe loss, Manning uniform & compound flow, jumps, and GVF.",
       "h1": "Hydraulics | Interactive Learning Units",
-      "lead": "Study civil engineering hydraulics across {{SUBJECT_UNITS:hydraulics}} structured units: fluid equations & laminar flow, turbulent pipe loss & Moody chart, Manning uniform flow, compound channels & equivalent roughness, specific energy / momentum / transitions / hydraulic jumps, and gradually varied flow.",
+      "lead": "Study civil engineering hydraulics across {{SUBJECT_UNITS:hydraulics}} structured units: Bernoulli equation, EGL/HGL, orifices, weirs & momentum thrust, fluid equations & laminar flow, turbulent pipe loss & Moody chart, Manning uniform flow, compound channels & equivalent roughness, specific energy / hydraulic jumps, and gradually varied flow.",
       "keywords": [
         "Hydraulics",
+        "Bernoulli Equation",
+        "Momentum Theorem",
+        "Orifice",
+        "Weir",
         "Navier-Stokes Equation",
         "Laminar Flow",
         "Hagen-Poiseuille Flow",
@@ -180,8 +202,14 @@
         "Direct Step Method"
       ],
       "educationalLevel": "Undergraduate Year 1–3 / KOSEN",
-      "timeRequired": "PT155M",
+      "timeRequired": "PT195M",
       "keyFormulas": [
+        {
+          "name": "Bernoulli Equation & Total Head (EGL)",
+          "formula": "z1 + p1/(ρg) + v1²/(2g) = z2 + p2/(ρg) + v2²/(2g) + hL",
+          "tex": "z_1 + \\frac{p_1}{\\rho g} + \\frac{v_1^2}{2g} = z_2 + \\frac{p_2}{\\rho g} + \\frac{v_2^2}{2g} + h_L",
+          "meaning": "Tracks elevation, pressure, velocity head, and head loss across pipe sections using g = 9.80665 m/s²."
+        },
         {
           "name": "Navier–Stokes & Laminar Pipe Flow",
           "formula": "f = 64/Re, Q = π D⁴ Δp / (128 μ L)",
@@ -212,6 +240,7 @@
         }
       ],
       "learningObjectives": [
+        "Apply Bernoulli's equation, EGL/HGL, orifices, weirs, Borda–Carnot losses, and control-volume thrust forces",
         "Connect continuity, Euler/Navier–Stokes laminar solutions, and Colebrook–White Moody pipe friction",
         "Apply Manning's formula, compound channel division, and Horton–Einstein equivalent roughness",
         "Analyze specific energy, momentum M–h conservation, choking transitions, hydraulic jumps, and direct-step GVF"
@@ -275,7 +304,7 @@
         "Apply compression-positive (+) sign conventions accurately for soil stress, axial/volumetric strain, and shear strain γ vs. γ/2",
         "Interpret dilatancy, pore pressure, and p′–q effective stress paths in direct shear and triaxial (CD/CŪ/UU) tests",
         "Separate total and effective stresses and evaluate shear failure via the Mohr–Coulomb envelope",
-        "Analyze Rankine active/passive retaining wall pressures and Boussinesq subsurface stress increments"
+        "Analyze Rankine active/passive retaining wall pressures, Boussinesq subsurface stress increments, and 1D consolidation settlement"
       ]
     },
     "math-programming": {
@@ -337,7 +366,7 @@
     },
     {
       "question": "Which subjects and units are included?",
-      "answer": "The portal covers {{SUBJECT_COUNT}} subjects and {{UNIT_COUNT}} units plus a formula cheat sheet & unit converter: Structural Mechanics (Simple Beam SFD/BMD, Cantilever Beam SFD/BMD & Deflection, Virtual Work / Energy Methods & Influence Lines, Matrix Structural Analysis, Finite Element Method), Hydraulics (Fluid Equations & Laminar Flow, Turbulence & Pipe Friction Loss, Uniform Open-Channel Flow / Manning's Formula, Compound Channels & Equivalent Roughness, Specific Energy & Hydraulic Jump, Gradually Varied Flow), Soil Mechanics (Mohr's Circle, Rankine Earth Pressure, Strain Definitions & Direct/Triaxial Shear, Ground Continuum Stress & Deformation, 1D Consolidation), and Optimization (Linear Programming, Nonlinear Programming)."
+      "answer": "The portal covers {{SUBJECT_COUNT}} subjects and {{UNIT_COUNT}} units plus a formula cheat sheet & unit converter: Structural Mechanics (Simple Beam SFD/BMD, Cantilever Beam SFD/BMD & Deflection, Virtual Work / Energy Methods & Influence Lines, Indeterminate Structures, Matrix Structural Analysis, Finite Element Method), Hydraulics (Bernoulli & Momentum Equations, Fluid Equations & Laminar Flow, Turbulence & Pipe Friction Loss, Uniform Open-Channel Flow / Manning's Formula, Compound Channels & Equivalent Roughness, Specific Energy & Hydraulic Jump, Gradually Varied Flow), Soil Mechanics (Mohr's Circle, Rankine Earth Pressure, Strain Definitions & Direct/Triaxial Shear, Ground Continuum Stress & Deformation, 1D Consolidation), and Optimization (Linear Programming, Nonlinear Programming)."
     },
     {
       "question": "Which sign conventions are used in Soil Mechanics and Structural Mechanics?",

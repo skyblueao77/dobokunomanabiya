@@ -13,6 +13,7 @@ export interface EnergyCh3Preset {
   loadPosX?: number;
   loadP1?: number;
   loadP2?: number;
+  axleDist?: number;
   liveUdl?: number;
 }
 
@@ -192,6 +193,7 @@ export function buildEnergyCh3Exercises(
           loadPosX: 4,
           loadP1: 40,
           loadP2: 20,
+          axleDist: 2,
           liveUdl: 0,
         }),
     },

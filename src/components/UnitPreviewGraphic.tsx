@@ -66,6 +66,25 @@ export const UnitPreviewGraphic: React.FC<UnitPreviewGraphicProps> = ({
             <polygon points="172,12 172,44 100,44" fill="var(--diagram-blue)" fillOpacity="0.24" stroke="currentColor" strokeWidth="1.8" />
           </>
         );
+      case 'indeterminate-structures':
+        return (
+          <>
+            <line x1="22" y1="6" x2="22" y2="32" stroke="currentColor" strokeWidth="3.2" />
+            <line x1="22" y1="18" x2="178" y2="18" stroke="currentColor" strokeWidth="2.4" />
+            <polygon points="100,19 94,28 106,28" fill="none" stroke="currentColor" strokeWidth="1.7" />
+            <polygon points="176,19 170,28 182,28" fill="none" stroke="currentColor" strokeWidth="1.7" />
+            <path d="M 22,28 Q 62,54 100,26 Q 140,52 178,38" fill="none" stroke="var(--subj-accent)" strokeWidth="2.4" />
+            <line x1="22" y1="38" x2="178" y2="38" stroke="currentColor" strokeWidth="1" strokeDasharray="3 2" opacity="0.55" />
+          </>
+        );
+      case 'bernoulli-momentum':
+        return (
+          <>
+            <line x1="20" y1="10" x2="180" y2="16" stroke="var(--diagram-emerald)" strokeWidth="1.8" strokeDasharray="4 2" />
+            <path d="M 20,18 L 68,18 Q 92,28 112,28 L 180,22" fill="none" stroke="var(--diagram-blue)" strokeWidth="2" />
+            <polygon points="20,30 70,30 92,36 112,36 134,30 180,30 180,46 134,46 112,42 92,42 70,46 20,46" fill="var(--subj-accent)" fillOpacity="0.26" stroke="currentColor" strokeWidth="1.8" />
+          </>
+        );
       case 'fluid-equations-laminar':
         return (
           <>

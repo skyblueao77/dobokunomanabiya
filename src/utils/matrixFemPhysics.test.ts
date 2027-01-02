@@ -286,6 +286,23 @@ describe('matrixFemPhysics', () => {
     });
     expect(fineCant.reactionSumX_kN + fineCant.appliedSumX_kN).toBeCloseTo(0, 5);
     expect(fineCant.reactionSumY_kN + fineCant.appliedSumY_kN).toBeCloseTo(0, 5);
+
+    const fineCantStrain = solvePlaneElasticityMesh({
+      length: 4,
+      height: 1,
+      thickness: 0.2,
+      youngsGPa: 30,
+      poisson: 0.2,
+      nx: 6,
+      ny: 3,
+      mode: 'plane-strain',
+      loadCase: 'cantilever-tip-shear',
+      loadMagnitude: 50,
+    });
+    expect(fineCantStrain.beamTheoryTipDeflectionMm).toBeCloseTo(
+      fineCant.beamTheoryTipDeflectionMm * (1 - 0.2 * 0.2),
+      6
+    );
   });
 
   it('returns finite zeroed matrices for collinear zero-area CST elements', () => {

@@ -316,7 +316,7 @@ export function buildLpCh3ParametricTemplates(
           .filter((item) => item.val > 0.05);
         const chosen = pickOne(rng, activeIndices);
         const shadowPrice = roundTo(chosen.val, 4);
-        const deltaB = randStep(rng, 0.5, 4.0, 0.5);
+        const deltaB = randStep(rng, 0.2, 1.4, 0.2);
         const ans = roundTo(shadowPrice * deltaB, 3);
         const cNum = chosen.idx + 1;
 

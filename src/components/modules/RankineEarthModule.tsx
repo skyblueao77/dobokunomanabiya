@@ -20,6 +20,7 @@ import { StandaloneIntroCard } from '../StandaloneIntroCard';
 import { SimulatorStageCard } from '../SimulatorStageCard';
 import { ChapterExercisePanel } from '../continuum/ChapterExercisePanel';
 import { useI18n } from '../../utils/i18n';
+import { scrollToTopSafe } from '../../utils/mediaQuery';
 import { buildRankineExercises, buildRankineParametricTemplates } from './rankineEarthExercises';
 
 const DEFAULT_RANKINE: RankineInputs = {
@@ -126,7 +127,7 @@ export const RankineEarthModule: React.FC<StandardUnitModuleProps> = ({
     (preset: RankineInputs, nextMode: 'active' | 'passive' = 'active') => {
       setInputs(preset);
       setMode(nextMode);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      scrollToTopSafe();
     },
     []
   );

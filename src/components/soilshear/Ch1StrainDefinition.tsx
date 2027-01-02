@@ -52,6 +52,8 @@ export const Ch1StrainDefinition: React.FC<StandardChapterProps> = ({
         setConvention(preset.convention);
         setH0Mm(preset.h0Mm);
         setDeltaHMm(preset.deltaHMm);
+        if (preset.deltaDMm !== undefined) setDeltaDMm(preset.deltaDMm);
+        if (preset.gammaXYPct !== undefined) setGammaXYPct(preset.gammaXYPct);
       }, t),
     [t]
   );
@@ -61,6 +63,8 @@ export const Ch1StrainDefinition: React.FC<StandardChapterProps> = ({
         setConvention(preset.convention);
         setH0Mm(preset.h0Mm);
         setDeltaHMm(preset.deltaHMm);
+        if (preset.deltaDMm !== undefined) setDeltaDMm(preset.deltaDMm);
+        if (preset.gammaXYPct !== undefined) setGammaXYPct(preset.gammaXYPct);
       }, t),
     [t]
   );
@@ -630,15 +634,10 @@ export const Ch1StrainDefinition: React.FC<StandardChapterProps> = ({
               </div>
             </div>
             <p className="text-xs app-text-muted">
-              {convention === 'compression'
-                ? t('三軸最大せん断ひずみ（圧縮正）: ', 'Triaxial max shear strain (comp. +): ')
-                : t('三軸最大せん断ひずみ（引張正）: ', 'Triaxial max shear strain (tens. +): ')}
+              {t('最大せん断ひずみ（符号不変）: ', 'Maximum shear strain (magnitude): ')}
               <strong className="font-num">
                 <MathFormula
-                  math={`\\gamma_{\\max} = \\varepsilon_a - \\varepsilon_r = ${(() => {
-                    const v = round3((convention === 'compression' ? 1 : -1) * res.gammaMaxCompPct);
-                    return Object.is(v, -0) ? 0 : v;
-                  })()}\\text{ \\%}`}
+                  math={`\\gamma_{\\max} = \\varepsilon_1 - \\varepsilon_3 = ${round3(res.gammaMaxCompPct)}\\text{ \\%}`}
                 />
               </strong>
               {t('（非排水飽和土 ', ' (for undrained saturated soil ')}
@@ -646,10 +645,7 @@ export const Ch1StrainDefinition: React.FC<StandardChapterProps> = ({
               {t(' 換算なら ', ', this equals ')}
               <strong className="font-num">
                 <MathFormula
-                  math={`1.5\\varepsilon_a = ${(() => {
-                    const v = round3((convention === 'compression' ? 1 : -1) * res.undrainedGammaEquivPct);
-                    return Object.is(v, -0) ? 0 : v;
-                  })()}\\text{ \\%}`}
+                  math={`1.5|\\varepsilon_a| = ${round3(res.undrainedGammaEquivPct)}\\text{ \\%}`}
                 />
               </strong>
               {t('）', ')')}

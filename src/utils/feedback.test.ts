@@ -119,13 +119,46 @@ describe('feedback validation, PII masking & GitHub fallback URL', () => {
     expect(maskPii('+81 3 1234 5678')).toBe('[電話番号非表示]');
     expect(maskPii('+81 (0)3-1234-5678')).toBe('[電話番号非表示]');
     expect(maskPii('03(1234)5678')).toBe('[電話番号非表示]');
+    expect(maskPii('(03) 1234-5678')).toBe('[電話番号非表示]');
+    expect(maskPii('(03)-1234-5678')).toBe('[電話番号非表示]');
+    expect(maskPii('(03)1234-5678')).toBe('[電話番号非表示]');
+    expect(maskPii('03-(1234)-5678')).toBe('[電話番号非表示]');
+    expect(maskPii('（03）1234-5678')).toBe('[電話番号非表示]');
+    expect(maskPii('連絡先(03-1234-5678)')).toBe('連絡先([電話番号非表示])');
     expect(maskPii('090(1234)5678')).toBe('[電話番号非表示]');
     expect(maskPii('０９０－１２３４－５６７８')).toBe('[電話番号非表示]');
     expect(maskPii('ｔｅｓｔ＠ｅｘａｍｐｌｅ．ｃｏｍ')).toBe('[メール非表示]');
     expect(maskPii('0120-123-456')).toBe('[電話番号非表示]');
-    // 7-digit numeric IDs must not be masked as phone numbers
+    // 7-digit numeric IDs and >11-digit numbers must not be masked as phone numbers
     expect(maskPii('0012345')).toBe('0012345');
+    expect(maskPii('012345678901')).toBe('012345678901');
     expect(maskPii('ID103-1234-5678')).toBe('ID103-1234-5678');
+
+    const issueUrl = buildPrefilledGitHubIssueUrl(
+      {
+        category: 'typo',
+        targetPath: '/unit/beam-sfd-bmd?email=user@example.com&tel=(03) 1234-5678',
+        message: 'Check path masking',
+      },
+      'ja'
+    );
+    const issueBody = new URL(issueUrl).searchParams.get('body') ?? '';
+    expect(issueBody).not.toContain('user@example.com');
+    expect(issueBody).not.toContain('(03) 1234-5678');
+    expect(issueBody).toContain('[メール非表示]');
+    expect(issueBody).toContain('[電話番号非表示]');
+
+    const enIssueUrl = buildPrefilledGitHubIssueUrl(
+      {
+        category: 'typo',
+        targetPath: '/en/unit/beam-sfd-bmd?email=user@example.com&tel=（03）1234-5678',
+        message: 'Check path masking',
+      },
+      'en'
+    );
+    const enIssueBody = new URL(enIssueUrl).searchParams.get('body') ?? '';
+    expect(enIssueBody).not.toContain('user@example.com');
+    expect(enIssueBody).not.toContain('（03）1234-5678');
 
     const result = validateFeedbackPayload({
       category: 'typo',

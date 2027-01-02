@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 
 import { ArrowLeft, BookOpen, ListChecks, SlidersHorizontal, X } from 'lucide-react';
 import { getNextTabIndex } from '../utils/router';
 import { useI18n } from '../utils/i18n';
+import { scrollToTopSafe } from '../utils/mediaQuery';
 import {
   UnitTabsContext,
   resolveInitialUnitTabFromLocation,
@@ -145,10 +146,12 @@ export const UnitReturnBar: React.FC = () => {
         >
           <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>
-            {t(
-              `演習の問${returnTarget.exNumber}に戻る`,
-              `Back to Q${returnTarget.exNumber}`
-            )}
+            {returnTarget.exNumber === 0
+              ? t('類題ドリルに戻る', 'Back to drill')
+              : t(
+                  `演習の問${returnTarget.exNumber}に戻る`,
+                  `Back to Q${returnTarget.exNumber}`
+                )}
           </span>
         </button>
         <span className="hidden sm:inline truncate app-text-muted">
@@ -239,7 +242,7 @@ export const UnitTabsProvider: React.FC<UnitTabsProviderProps> = ({
       }
       if (typeof window !== 'undefined') {
         window.requestAnimationFrame(() => {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          scrollToTopSafe();
         });
       }
     },

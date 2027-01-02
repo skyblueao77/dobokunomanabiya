@@ -16,11 +16,11 @@ const PROHIBITED_SOURCE_RE =
   /大学|学部|工学部|研究室|講義|第\s*\d+\s*回|university|faculty|department\s+of|lecture\s*#?\d+/i;
 
 describe('UNIT_ASSUMPTIONS catalog', () => {
-  it('covers all 18 units in UNIT_METADATA_LIST with no missing or extra entries', () => {
+  it('covers all 20 units in UNIT_METADATA_LIST with no missing or extra entries', () => {
     const expectedIds = UNIT_METADATA_LIST.map((u) => u.id).sort();
     const actualIds = Object.keys(UNIT_ASSUMPTIONS).sort();
     expect(actualIds).toEqual(expectedIds);
-    expect(actualIds.length).toBe(18);
+    expect(actualIds.length).toBe(20);
   });
 
   it('provides concise, non-empty bilingual assumptions & limitations for every unit', () => {
@@ -80,7 +80,7 @@ describe('UNIT_ASSUMPTIONS catalog', () => {
     }
   });
 
-  it('includes bilingual TA-style pitfallTip for all 18 units without CTA boilerplate', () => {
+  it('includes bilingual TA-style pitfallTip for all 20 units without CTA boilerplate', () => {
     const countPairs = new Set<string>();
     for (const meta of UNIT_METADATA_LIST) {
       const ja = UNIT_ASSUMPTIONS[meta.id].ja;
@@ -109,12 +109,14 @@ describe('UNIT_ASSUMPTIONS catalog', () => {
       'beam-sfd-bmd',
       'cantilever-beam',
       'structural-energy-influence',
+      'indeterminate-structures',
     ] as const) {
       expect(UNIT_ASSUMPTIONS[id].ja.convention).toContain('下側引張正');
       expect(UNIT_ASSUMPTIONS[id].en.convention).toContain('Tension-Side (+)');
     }
 
     for (const id of [
+      'bernoulli-momentum',
       'fluid-equations-laminar',
       'turbulence-pipe-loss',
       'open-channel-flow',

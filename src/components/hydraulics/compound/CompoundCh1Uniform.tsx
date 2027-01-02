@@ -5,6 +5,7 @@ import {
   type CompoundChannelInputs,
 } from '../../../utils/hydraulicsCompoundPhysics';
 import { useI18n } from '../../../utils/i18n';
+import { scrollToTopSafe } from '../../../utils/mediaQuery';
 import { roundTo } from '../../../utils/parametricEngine';
 import { SliderInput } from '../../SliderInput';
 import { MathFormula } from '../../MathFormula';
@@ -46,7 +47,7 @@ export const CompoundCh1Uniform: React.FC<StandardChapterProps> = ({
 
   const applyPreset = useCallback((next: CompoundChannelInputs) => {
     setInputs(next);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTopSafe();
   }, []);
 
   const exercises = useMemo(() => buildCompoundCh1Exercises(applyPreset, t), [applyPreset, t]);
@@ -76,6 +77,25 @@ export const CompoundCh1Uniform: React.FC<StandardChapterProps> = ({
 
   return (
     <div className="space-y-6">
+      <section data-unit-tab-section="notes" className="app-surface rounded-xl p-4 sm:p-5 space-y-3">
+        <h2 className="text-base sm:text-lg font-bold">
+          {t('複断面開水路の等流計算（分割断面法）', 'Uniform Flow in Compound Open Channels (Divided-Channel Method)')}
+        </h2>
+        <p className="text-xs sm:text-sm app-text-muted leading-relaxed">
+          <MathText
+            text={t(
+              '低水路と高水敷で粗度係数や水深が大きく異なる場合、断面を分割して各副断面のマニング則流量を合算します。その際、低水路と高水敷の間の仮想鉛直境界面は水同士が接する面であるため、潤辺 $P_i$ には含めません。片側のみ高水敷がない場合は、壁側を水面高さ $h$ まで潤辺に加算します。',
+              'When the main channel and floodplains differ significantly in depth or Manning roughness, split the cross-section and sum each sub-section discharge. Exclude imaginary vertical water-to-water dividing planes from each wetted perimeter $P_i$; on sides without a floodplain, include the full vertical wall up to water depth $h$.'
+            )}
+          />
+        </p>
+        <div className="app-surface-subtle rounded-lg px-3 py-2 overflow-x-auto">
+          <MathFormula
+            wrap
+            math="Q = \sum_{i} \frac{1}{n_i} A_i R_i^{2/3} I^{1/2}, \qquad \alpha = \frac{\sum Q_i v_i^2}{Q V^2} \ge 1"
+          />
+        </div>
+      </section>
       <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         <aside className="simulator-controls lg:col-span-4 app-surface rounded-xl p-4 space-y-4">
           <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">

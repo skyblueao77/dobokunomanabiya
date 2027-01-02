@@ -99,6 +99,19 @@ export const PortalUnitCard: React.FC<PortalUnitCardProps> = ({
 
         {/* Col 3: Discreet auxiliary exercise link (title itself opens the simulator) */}
         <div className="col-start-2 md:col-start-auto flex items-center gap-3 shrink-0">
+          {(() => {
+            const missedCount = progress.missedExercisesByUnit?.[unit.id]?.length ?? 0;
+            if (missedCount <= 0) return null;
+            return (
+              <a
+                href={exerciseHref}
+                onClick={(e) => handleSpaLinkClick(e, () => onOpenUnit(unit.id, '?tab=exercise'))}
+                className="inline-flex items-center rounded border border-amber-500/45 bg-amber-500/12 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:text-amber-300 whitespace-nowrap hover:underline"
+              >
+                {t(`要復習 ${missedCount}`, `${missedCount} missed`)}
+              </a>
+            );
+          })()}
           <a
             href={exerciseHref}
             onClick={(e) => handleSpaLinkClick(e, () => onOpenUnit(unit.id, '?tab=exercise'))}
@@ -195,7 +208,7 @@ export const PlannedSyllabusRow: React.FC<PlannedSyllabusRowProps> = ({
         </span>
 
         {/* Col 2: Non-clickable title + Planned badge + short 1-line summary */}
-        <div className="min-w-0 space-y-0.5" aria-disabled="true">
+        <div className="min-w-0 space-y-0.5">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <span className="text-sm sm:text-[15px] font-normal app-text-muted leading-snug">
               {title}

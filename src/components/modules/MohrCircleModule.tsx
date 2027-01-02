@@ -19,6 +19,7 @@ import { SimulatorStageCard } from '../SimulatorStageCard';
 import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
 import { useI18n } from '../../utils/i18n';
+import { scrollToTopSafe } from '../../utils/mediaQuery';
 
 const DEFAULT_INPUTS: MohrInputs = {
   sigma1: 200,
@@ -105,7 +106,7 @@ export const MohrCircleModule: React.FC<StandardUnitModuleProps> = ({
       ...prev,
       ...preset,
     }));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTopSafe();
   }, []);
 
   const exercises = useMemo(

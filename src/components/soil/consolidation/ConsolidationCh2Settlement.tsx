@@ -20,7 +20,10 @@ import { MathText } from '../../MathText';
 import { ChapterExercisePanel } from '../../continuum/ChapterExercisePanel';
 import type { StandardChapterProps } from '../../CourseModuleShell';
 import { ConsolidationCurveSvg } from './ConsolidationCurveSvg';
-import { buildConsolidationCh2Exercises } from './consolidationCh2Exercises';
+import {
+  buildConsolidationCh2Exercises,
+  buildConsolidationCh2ParametricTemplates,
+} from './consolidationCh2Exercises';
 
 interface Ch2State {
   layerThicknessM: number;
@@ -121,6 +124,13 @@ export const ConsolidationCh2Settlement: React.FC<StandardChapterProps> = ({
       }),
     [t]
   );
+  const parametricTemplates = useMemo(
+    () =>
+      buildConsolidationCh2ParametricTemplates(t, (patch) => {
+        setState((prev) => ({ ...prev, ...patch }));
+      }),
+    [t]
+  );
 
   return (
     <div className="space-y-6">
@@ -205,7 +215,7 @@ export const ConsolidationCh2Settlement: React.FC<StandardChapterProps> = ({
                   className="interactive-btn app-surface-subtle rounded-lg border px-2 py-1.5 text-xs font-semibold font-num cursor-pointer"
                 >
                   <div>
-                    <em>t</em><sub>{m.sub}</sub>
+                    <MathText text={`$t_{${m.sub}}$`} />
                   </div>
                   <div className="text-[10px] app-text-muted">{`${m.val.toFixed(0)} ${t('日', 'd')}`}</div>
                 </button>
@@ -275,7 +285,7 @@ export const ConsolidationCh2Settlement: React.FC<StandardChapterProps> = ({
                     : 'app-surface'
                 }`}
               >
-                <em>m</em><sub>v</sub>{t(' 法', ' method')}
+                <span>m<sub>v</sub></span>{t(' 法', ' method')}
               </button>
               <button
                 type="button"
@@ -287,7 +297,7 @@ export const ConsolidationCh2Settlement: React.FC<StandardChapterProps> = ({
                     : 'app-surface'
                 }`}
               >
-                <em>C</em><sub>c</sub>–<em>e</em><sub>0</sub>{t(' 法', ' method')}
+                <span>C<sub>c</sub>–e<sub>0</sub></span>{t(' 法', ' method')}
               </button>
             </div>
           </div>
@@ -377,12 +387,12 @@ export const ConsolidationCh2Settlement: React.FC<StandardChapterProps> = ({
               </div>
               <div className="text-lg font-bold font-num mt-0.5">{tv.toFixed(3)}</div>
               <div className="text-[11px] app-text-muted font-num">
-                <em>H</em><sub>d</sub> = {hdM.toFixed(2)} m
+                <MathText text={`$H_d = ${hdM.toFixed(2)}$ m`} />
               </div>
             </div>
             <div className="app-surface rounded-xl p-3">
               <div className="text-[11px] app-text-muted">
-                <em>U</em>(<em>T</em><sub>v</sub>){t(' 厳密 / 近似', ' Exact / Approx.')}
+                <MathText text={t('$U(T_v)$ 厳密 / 近似', '$U(T_v)$ Exact / Approx.')} />
               </div>
               <div className="text-lg font-bold font-num mt-0.5" style={{ color: 'var(--diagram-blue)' }}>
                 {(uExact * 100).toFixed(1)}%
@@ -426,15 +436,14 @@ export const ConsolidationCh2Settlement: React.FC<StandardChapterProps> = ({
             </div>
             <div className="app-surface rounded-xl p-3">
               <div className="text-[11px] app-text-muted">
-                {t('代表時間 ', 'Milestones ')}
-                <em>t</em><sub>50</sub> / <em>t</em><sub>90</sub>
+                <MathText text={t('代表時間 $t_{50} / t_{90}$', 'Milestones $t_{50} / t_{90}$')} />
               </div>
               <div className="text-xs font-bold font-num mt-1 space-y-0.5">
                 <div>
-                  <em>t</em><sub>50</sub>: {formatDaysAndYears(milestones.t50Days, t)}
+                  <MathText text="$t_{50}$" />: {formatDaysAndYears(milestones.t50Days, t)}
                 </div>
                 <div>
-                  <em>t</em><sub>90</sub>: {formatDaysAndYears(milestones.t90Days, t)}
+                  <MathText text="$t_{90}$" />: {formatDaysAndYears(milestones.t90Days, t)}
                 </div>
               </div>
             </div>
@@ -458,7 +467,7 @@ export const ConsolidationCh2Settlement: React.FC<StandardChapterProps> = ({
               <span>{t(`経過時間: ${state.timeDays.toFixed(1)} 日`, `Elapsed: ${state.timeDays.toFixed(1)} days`)}</span>
               <span>
                 {t('95%完了目安 ', '95% mark ')}
-                <em>t</em><sub>95</sub>: {milestones.t95Days.toFixed(1)} {t('日', 'days')}
+                <MathText text="$t_{95}$" />: {milestones.t95Days.toFixed(1)} {t('日', 'days')}
               </span>
             </div>
           </div>
@@ -498,7 +507,7 @@ export const ConsolidationCh2Settlement: React.FC<StandardChapterProps> = ({
                   <thead>
                     <tr className="border-b border-[var(--border-subtle)] app-text-muted">
                       <th scope="col" className="py-1.5 pr-3">{t('達成度', 'Target U')}</th>
-                      <th scope="col" className="py-1.5 pr-3"><em>T</em><sub>v</sub></th>
+                      <th scope="col" className="py-1.5 pr-3"><MathText text="$T_v$" /></th>
                       <th scope="col" className="py-1.5 pr-3">{t('両面 (H/2)', 'Double (H/2)')}</th>
                       <th scope="col" className="py-1.5 pr-3">{t('片面 (H)', 'Single (H)')}</th>
                       <th scope="col" className="py-1.5">{t('時間比', 'Ratio')}</th>
@@ -559,10 +568,9 @@ export const ConsolidationCh2Settlement: React.FC<StandardChapterProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div className="app-surface-subtle rounded-lg p-3 overflow-x-auto space-y-1">
                 <div className="text-[11px] font-semibold app-text-muted">
-                  {t('最終沈下量（', 'Ultimate Settlement (')}
-                  <em>m</em><sub>v</sub>{t(' 法 / ', ' / ')}
-                  <em>C</em><sub>c</sub>–<em>e</em><sub>0</sub>
-                  {t(' 法）', ')')}
+                  <MathText
+                    text={t('最終沈下量（$m_v$ 法 / $C_c\\text{–}e_0$ 法）', 'Ultimate Settlement ($m_v$ / $C_c\\text{–}e_0$)')}
+                  />
                 </div>
                 <MathFormula
                   wrap
@@ -587,6 +595,7 @@ export const ConsolidationCh2Settlement: React.FC<StandardChapterProps> = ({
       <ChapterExercisePanel
         chapterTitle={t('第2章：時間係数・圧密度と沈下予測', 'Ch. 2: Time Factor & Settlement')}
         exercises={exercises}
+        parametricTemplates={parametricTemplates}
         completedIds={completedIds}
         onToggleDone={onToggleDone}
         onMarkDone={onMarkDone}

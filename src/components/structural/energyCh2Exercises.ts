@@ -18,6 +18,8 @@ export interface EnergyCh2Preset {
   pointLoad: number;
   udl: number;
   ei: number;
+  trussHeight?: number;
+  trussEA?: number;
 }
 
 export function buildEnergyCh2Exercises(
@@ -191,6 +193,8 @@ export function buildEnergyCh2Exercises(
           pointLoad: 36,
           udl: 0,
           ei: 5000,
+          trussHeight: 3,
+          trussEA: 50000,
         }),
     },
     {

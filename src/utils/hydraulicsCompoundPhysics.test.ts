@@ -51,6 +51,23 @@ describe('hydraulicsCompoundPhysics', () => {
       );
       expect(res.alpha).toBeGreaterThan(1.0);
     });
+
+    it('preserves full vertical wall height on sides without a floodplain during overbank flow', () => {
+      const res = calculateCompoundChannelFlow({
+        mainWidth: 4,
+        bankHeight: 1.5,
+        floodWidthLeft: 0,
+        floodWidthRight: 6,
+        depth: 2.5,
+        slope: 0.001,
+        mainRoughness: 0.025,
+        floodRoughness: 0.04,
+      });
+      // Left has no floodplain (wetted wall = h = 2.5), right has floodplain (wetted wall = hb = 1.5)
+      expect(res.main.wettedPerimeter).toBeCloseTo(4 + 2.5 + 1.5, 8);
+      expect(res.left.wettedPerimeter).toBe(0);
+      expect(res.right.wettedPerimeter).toBeCloseTo(6 + 1.0, 8);
+    });
   });
 
   describe('calculateEquivalentRoughness', () => {

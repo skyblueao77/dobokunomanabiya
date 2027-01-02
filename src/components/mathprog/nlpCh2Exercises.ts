@@ -118,34 +118,34 @@ export function buildNlpCh2Exercises(
     {
       id: 'nlp-ch2-q3',
       title: t(
-        '問3：対数障壁モデルの最適値に対する包絡線定理（$\\left.\\frac{df^*}{d\\theta}\\right|_{\\theta=1}$）',
-        'Q3: Envelope Theorem Sensitivity $df^*/d\\theta$ at $\\theta = 1$ for Log-Barrier Quadratic Model'
+        '問3：インフラ維持配分モデルの最適値に対する包絡線定理（$\\left.\\frac{df^*}{d\\theta}\\right|_{\\theta=2}$）',
+        'Q3: Envelope Theorem Sensitivity $df^*/d\\theta$ at $\\theta = 2$ for Infrastructure Allocation Model'
       ),
       category: t('包絡線定理の適用', 'Envelope Theorem Application'),
       difficulty: 'standard',
       intentTag: 'calculation',
       statement: t(
-        'パラメータ付き狭義凸問題 $\\min f(x_1, x_2; \\theta) = \\theta x_1^2 + 2x_2^2 - 6\\ln x_1 - 2\\ln x_2 - x_1 x_2$ について、$\\theta = 1$ のときの最適解は $(x_1^*, x_2^*) = (2, 1)$ である。包絡線定理を用いて最適目的値の変化率 $\\left.\\frac{df^*}{d\\theta}\\right|_{\\theta=1}$ を求めよ。',
-        'For parametric strictly convex model $f(x_1, x_2; \\theta) = \\theta x_1^2 + 2x_2^2 - 6\\ln x_1 - 2\\ln x_2 - x_1 x_2$, the optimum at $\\theta = 1$ is $(x_1^*, x_2^*) = (2, 1)$. Use the Envelope Theorem to compute $df^*/d\\theta$ at $\\theta = 1$.'
+        '狭義凸問題 $\\min f(x_1, x_2; \\theta) = \\theta x_1 + 2x_2 + \\frac{8}{x_1} + \\frac{8}{x_2} + (x_1 - x_2)^2$ について、$\\theta = 2$ のときの最適解は対称性より $(x_1^*, x_2^*) = (2, 2)$ である。包絡線定理を用いて最適目的値の変化率 $\\left.\\frac{df^*}{d\\theta}\\right|_{\\theta=2}$ を求めよ。',
+        'For strictly convex model $f(x_1, x_2; \\theta) = \\theta x_1 + 2x_2 + \\frac{8}{x_1} + \\frac{8}{x_2} + (x_1 - x_2)^2$, symmetry yields optimum $(x_1^*, x_2^*) = (2, 2)$ at $\\theta = 2$. Use the Envelope Theorem to compute $df^*/d\\theta$ at $\\theta = 2$.'
       ),
-      mathContext: '\\frac{df^*}{d\\theta} = \\left.\\frac{\\partial f}{\\partial\\theta}\\right|_{\\mathbf{x}=\\mathbf{x}^*} = (x_1^*)^2',
+      mathContext: '\\frac{df^*}{d\\theta} = \\left.\\frac{\\partial f}{\\partial\\theta}\\right|_{\\mathbf{x}=\\mathbf{x}^*} = x_1^*',
       kind: 'numeric',
-      expectedValue: 4,
+      expectedValue: 2,
       tolerance: 0.05,
       unit: '',
       inputHint: t('数値を入力', 'Enter a number'),
       hint: t(
-        '最適点では $\\nabla_\\mathbf{x} f = \\mathbf{0}$ となるため、間接項 $\\nabla_\\mathbf{x} f \\cdot (d\\mathbf{x}^*/d\\theta)$ が消え、偏微分 $\\partial f / \\partial\\theta = x_1^2$ に $x_1^* = 2$ を代入するだけで求まります。',
-        'At optimality $\\nabla_\\mathbf{x} f = \\mathbf{0}$ cancels indirect derivative terms, leaving $\\partial f / \\partial\\theta = (x_1^*)^2$ evaluated at $x_1^* = 2$.'
+        '最適点では $\\nabla_\\mathbf{x} f = \\mathbf{0}$ となるため、間接項 $\\nabla_\\mathbf{x} f \\cdot (d\\mathbf{x}^*/d\\theta)$ が消え、偏微分 $\\partial f / \\partial\\theta = x_1$ に $x_1^* = 2$ を代入するだけで求まります。',
+        'At optimality $\\nabla_\\mathbf{x} f = \\mathbf{0}$ cancels indirect derivative terms, leaving $\\partial f / \\partial\\theta = x_1^*$ evaluated at $x_1^* = 2$.'
       ),
       steps: [
         {
-          label: t('最適点の1階条件と包絡線定理から $df^*/d\\theta$ を算出する', 'Apply the Envelope Theorem at $(x_1^*, x_2^*) = (2, 1)$'),
-          math: '\\left.\\frac{df^*}{d\\theta}\\right|_{\\theta=1} = \\frac{\\partial f}{\\partial\\theta}(2, 1; 1) = 2^2 = 4.0',
+          label: t('最適点の1階条件と包絡線定理から $df^*/d\\theta$ を算出する', 'Apply the Envelope Theorem at $(x_1^*, x_2^*) = (2, 2)$'),
+          math: '\\left.\\frac{df^*}{d\\theta}\\right|_{\\theta=2} = \\frac{\\partial f}{\\partial\\theta}(2, 2; 2) = 2.0',
         },
       ],
-      answerSummary: '$\\left.\\frac{df^*}{d\\theta}\\right|_{\\theta=1} = 4.0$',
-      onApplyPreset: () => applyPreset({ modelId: 'log-quad', theta: 1 }),
+      answerSummary: '$\\left.\\frac{df^*}{d\\theta}\\right|_{\\theta=2} = 2.0$',
+      onApplyPreset: () => applyPreset({ modelId: 'infra-cost', theta: 2 }),
     },
     {
       id: 'nlp-ch2-q4',

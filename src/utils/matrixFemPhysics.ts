@@ -1252,9 +1252,10 @@ export function solvePlaneElasticityMesh(
   const rightEdgeMeanDownwardVyMm = sumRightDownVy / nRows;
 
   const inertia = (thickness * height ** 3) / 12;
+  const planeFactor = raw.mode === 'plane-strain' ? 1 - poisson * poisson : 1;
   const beamTheoryTipDeflectionMm =
     raw.loadCase === 'cantilever-tip-shear'
-      ? ((loadMag * length ** 3) / (3 * E_kPa * inertia)) * 1000
+      ? ((loadMag * length ** 3 * planeFactor) / (3 * E_kPa * inertia)) * 1000
       : 0;
   const beamTheoryRatio =
     beamTheoryTipDeflectionMm > 0

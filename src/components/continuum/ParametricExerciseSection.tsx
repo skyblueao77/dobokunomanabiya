@@ -19,6 +19,7 @@ import { useI18n } from '../../utils/i18n';
 import { CopyShareButton } from '../CopyShareButton';
 import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
+import { useUnitTabs } from '../../utils/unitTabs';
 import {
   ExerciseFeedbackAlert,
   ExerciseHintAndSteps,
@@ -40,6 +41,7 @@ export const ParametricExerciseSection: React.FC<ParametricExerciseSectionProps>
   templates,
 }) => {
   const { isEn, locale, t } = useI18n();
+  const unitTabs = useUnitTabs();
 
   const resolveInitialState = useCallback(() => {
     const urlGen = parseSafeGenIdParam(getSearchParamFromLocation('gen'));
@@ -230,7 +232,7 @@ export const ParametricExerciseSection: React.FC<ParametricExerciseSectionProps>
         {liveMessage}
       </div>
 
-      <div className="p-4 sm:p-5 space-y-3.5">
+      <div id="exercise-parametric-drill" className="p-4 sm:p-5 space-y-3.5 scroll-mt-24">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-1.5">
             {templates.length > 1 && (
@@ -294,7 +296,21 @@ export const ParametricExerciseSection: React.FC<ParametricExerciseSectionProps>
             {generatedEx.onApplyPreset && (
               <button
                 type="button"
-                onClick={generatedEx.onApplyPreset}
+                onClick={() => {
+                  const apply = generatedEx.onApplyPreset!;
+                  if (unitTabs) {
+                    unitTabs.openSimulatorFromExercise(
+                      {
+                        exId: 'parametric-drill',
+                        exNumber: 0,
+                        exTitle: activeTemplate.label,
+                      },
+                      apply
+                    );
+                  } else {
+                    apply();
+                  }
+                }}
                 className="interactive-btn app-surface-subtle inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer min-h-7"
               >
                 <Play className="w-3.5 h-3.5" aria-hidden="true" />

@@ -75,7 +75,7 @@ test.describe('Responsive layout verification across mobile and desktop', () => 
     // Menu button hidden on wide desktop
     await expect(page.getByRole('button', { name: 'メニュー' })).toBeHidden();
 
-    // Swiss 1px-ruled index ledger on wide desktop (18 sequential rows)
+    // Swiss 1px-ruled index ledger on wide desktop (20 sequential rows)
     const ledgerMetrics = await page
       .locator('[role="tabpanel"] .unit-grid')
       .first()
@@ -136,7 +136,7 @@ test.describe('Responsive layout verification across mobile and desktop', () => 
     expect(firstCardBox).not.toBeNull();
     expect(firstCardBox!.y).toBeLessThan(812);
 
-    // 4. All 18 published rows + 15 planned rows render cleanly at compact height
+    // 4. All 20 published rows + 13 planned rows render cleanly at compact height
     const cardStats = await page.evaluate(() => {
       const pubRows = Array.from(document.querySelectorAll('[data-syllabus-status="published"]'));
       const plannedRows = Array.from(document.querySelectorAll('[data-syllabus-status="planned"]'));
@@ -144,8 +144,8 @@ test.describe('Responsive layout verification across mobile and desktop', () => 
       const avg = heights.reduce((a, b) => a + b, 0) / heights.length;
       return { pubCount: pubRows.length, plannedCount: plannedRows.length, avg };
     });
-    expect(cardStats.pubCount).toBe(18);
-    expect(cardStats.plannedCount).toBe(15);
+    expect(cardStats.pubCount).toBe(20);
+    expect(cardStats.plannedCount).toBe(13);
     expect(cardStats.avg).toBeLessThanOrEqual(265);
 
     // 5. Mobile header controls & category tabs meet 44px touch height and single-row layout

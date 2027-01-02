@@ -64,7 +64,7 @@ export function buildFemCh4Exercises(
           loadCase: 'uniaxial-tension',
           height: 0.4,
           poisson: 0.25,
-          loadMagnitude: 500,
+          loadMagnitude: 25,
           field: 'sigmaX',
         }),
     },
@@ -105,7 +105,7 @@ export function buildFemCh4Exercises(
           loadCase: 'uniaxial-tension',
           poisson: 0.25,
           height: 0.4,
-          loadMagnitude: 500,
+          loadMagnitude: 25,
         }),
     },
     {

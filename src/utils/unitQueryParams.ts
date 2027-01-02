@@ -12,7 +12,7 @@ export function readClampedSearchParam(
 ): number {
   const raw = params.get(key);
   if (raw === null) return fallback;
-  if (options?.emptyAsFallback && raw.trim() === '') return fallback;
+  if ((options?.emptyAsFallback ?? true) && raw.trim() === '') return fallback;
   const num = Number(raw);
   if (!Number.isFinite(num)) return fallback;
   return Math.min(max, Math.max(min, num));

@@ -19,7 +19,7 @@ interface ReferencePageProps {
   onOpenFeedback?: () => void;
 }
 
-type ConverterCategory = 'stress' | 'force' | 'slope' | 'discharge';
+type ConverterCategory = 'stress' | 'force' | 'slope' | 'discharge' | 'permeability';
 
 interface UnitOption {
   id: string;
@@ -39,13 +39,19 @@ function getConverterDefs(
     stress: {
       title: isEn ? 'Stress & Earth Pressure' : '応力・圧力・土圧',
       subtitle: isEn
-        ? 'Convert between SI units (kPa = kN/m², MPa = N/mm²) and gravitational units'
-        : 'SI 単位（kPa = kN/m², MPa = N/mm²）と重力単位系の相互換算',
+        ? 'Convert between SI units (kPa = kN/m², MPa = N/mm²), water head (mAq), and gravitational units'
+        : 'SI 単位（kPa = kN/m², MPa = N/mm²）・水頭（mAq）・重力単位系の相互換算',
       defaultValue: 100,
       units: [
         { id: 'kPa', label: 'kPa (= kN/m²)', toBase: (v) => v, fromBase: (v) => v },
         { id: 'MPa', label: 'MPa (= N/mm²)', toBase: (v) => v * 1000, fromBase: (v) => v / 1000 },
         { id: 'Pa', label: 'Pa (= N/m²)', toBase: (v) => v / 1000, fromBase: (v) => v * 1000 },
+        {
+          id: 'mAq',
+          label: isEn ? 'mAq (water head, 1 m = 9.80665 kPa)' : 'mAq (水頭, 1 m = 9.80665 kPa)',
+          toBase: (v) => v * 9.80665,
+          fromBase: (v) => v / 9.80665,
+        },
         {
           id: 'tf_m2',
           label: 'tf/m²',
@@ -107,13 +113,13 @@ function getConverterDefs(
         {
           id: 'deg',
           label: isEn ? 'Angle θ (deg)' : '角度 θ (deg)',
-          toBase: (v) => Math.tan((v * Math.PI) / 180),
+          toBase: (v) => (Math.abs(v) % 180 === 90 ? Infinity : Math.tan((v * Math.PI) / 180)),
           fromBase: (v) => (Math.atan(v) * 180) / Math.PI,
         },
         {
           id: 'rad',
           label: isEn ? 'Angle θ (rad)' : '角度 θ (rad)',
-          toBase: (v) => Math.tan(v),
+          toBase: (v) => (Math.abs(Math.cos(v)) < 1e-12 ? Infinity : Math.tan(v)),
           fromBase: (v) => Math.atan(v),
         },
       ],
@@ -131,17 +137,29 @@ function getConverterDefs(
         { id: 'm3_h', label: 'm³/h', toBase: (v) => v / 3600, fromBase: (v) => v * 3600 },
       ],
     },
+    permeability: {
+      title: isEn ? 'Permeability' : '透水係数',
+      subtitle: isEn
+        ? 'Convert hydraulic conductivity k across soil testing and drainage design units'
+        : '土質試験・排水計算で頻出する透水係数 k の換算',
+      defaultValue: 1e-4,
+      units: [
+        { id: 'm_s', label: 'm/s', toBase: (v) => v, fromBase: (v) => v },
+        { id: 'cm_s', label: 'cm/s', toBase: (v) => v / 100, fromBase: (v) => v * 100 },
+        { id: 'm_day', label: 'm/day', toBase: (v) => v / 86400, fromBase: (v) => v * 86400 },
+        { id: 'mm_h', label: 'mm/h', toBase: (v) => v / 3.6e6, fromBase: (v) => v * 3.6e6 },
+      ],
+    },
   };
 }
 
-function getRepresentativeFormulaForUnit(
+function getAllFormulasForUnit(
   seoUnitsCatalog: SeoUnitsCatalog,
   unitId: UnitId,
   fallbackNote: string
 ): {
-  name: string;
-  formula: string;
-  note: string;
+  primary: { name: string; formula: string; note: string };
+  extras: { name: string; formula: string; note: string }[];
 } {
   const unitSeo = (
     seoUnitsCatalog.units as Record<
@@ -149,18 +167,25 @@ function getRepresentativeFormulaForUnit(
       { shortTitle?: string; keyFormulas?: SeoKeyFormula[] } | undefined
     >
   )[unitId];
-  const first = unitSeo?.keyFormulas?.[0];
-  if (!first) {
+  const list = unitSeo?.keyFormulas ?? [];
+  if (list.length === 0) {
     return {
-      name: unitSeo?.shortTitle ?? unitId,
-      formula: '',
-      note: fallbackNote,
+      primary: {
+        name: unitSeo?.shortTitle ?? unitId,
+        formula: '',
+        note: fallbackNote,
+      },
+      extras: [],
     };
   }
+  const mapFormula = (f: SeoKeyFormula) => ({
+    name: f.name,
+    formula: f.tex ?? f.formula,
+    note: f.meaningMath ?? f.meaning,
+  });
   return {
-    name: first.name,
-    formula: first.tex ?? first.formula,
-    note: first.meaningMath ?? first.meaning,
+    primary: mapFormula(list[0]),
+    extras: list.slice(1).map(mapFormula),
   };
 }
 
@@ -184,6 +209,7 @@ export const ReferencePage: React.FC<ReferencePageProps> = ({
   const [category, setCategory] = useState<ConverterCategory>('stress');
   const [fromUnitId, setFromUnitId] = useState<string>('kPa');
   const [inputText, setInputText] = useState<string>('100');
+  const [sheetSubject, setSheetSubject] = useState<string>('all');
 
   const currentDef = converterDefs[category];
 
@@ -199,6 +225,20 @@ export const ReferencePage: React.FC<ReferencePageProps> = ({
       return currentDef.units.map((u) => ({ id: u.id, label: u.label, display: '—' }));
     }
     const sourceUnit = currentDef.units.find((u) => u.id === fromUnitId) ?? currentDef.units[0];
+    const isVerticalSlope =
+      category === 'slope' &&
+      ((fromUnitId === 'deg' && Math.abs(parsed) % 180 === 90) ||
+        (fromUnitId === 'rad' && Math.abs(Math.cos(parsed)) < 1e-12));
+    if (isVerticalSlope) {
+      return [
+        ...currentDef.units.map((u) => ({
+          id: u.id,
+          label: u.label,
+          display: u.id === 'deg' || u.id === 'rad' ? formatConverted(u.id === fromUnitId ? parsed : fromUnitId === 'deg' ? (parsed * Math.PI) / 180 : (parsed * 180) / Math.PI) : '∞',
+        })),
+        { id: 'inv_n', label: isEn ? 'Ratio form (1 / N)' : '分数勾配 (1 / N)', display: '1 / 0 (∞)' },
+      ];
+    }
     const baseValue = sourceUnit.toBase(parsed);
     const rows = currentDef.units.map((u) => ({
       id: u.id,
@@ -220,6 +260,18 @@ export const ReferencePage: React.FC<ReferencePageProps> = ({
     }
     return rows;
   }, [category, currentDef, fromUnitId, inputText, isEn]);
+
+  const orderedUnits = useMemo(() => {
+    const subjectOrder = new Map<string, number>(SUBJECTS.map((s, idx) => [s.id, idx]));
+    return [...LEARNING_UNITS]
+      .sort((a, b) => {
+        const sa = subjectOrder.get(a.subjectId) ?? 99;
+        const sb = subjectOrder.get(b.subjectId) ?? 99;
+        if (sa !== sb) return sa - sb;
+        return a.recommendedOrder - b.recommendedOrder;
+      })
+      .filter((u) => sheetSubject === 'all' || u.subjectId === sheetSubject);
+  }, [sheetSubject]);
 
   return (
     <div className="space-y-6">
@@ -316,7 +368,7 @@ export const ReferencePage: React.FC<ReferencePageProps> = ({
               step="any"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
-              className="app-surface w-full rounded-lg px-3 py-2 text-sm font-num"
+              className="app-surface w-full rounded-lg px-3 py-2 text-base sm:text-sm font-num"
             />
           </div>
           <div className="md:col-span-7 space-y-1">
@@ -327,7 +379,7 @@ export const ReferencePage: React.FC<ReferencePageProps> = ({
               id="unit-conv-source"
               value={fromUnitId}
               onChange={(e) => setFromUnitId(e.target.value)}
-              className="app-surface w-full rounded-lg px-3 py-2 text-sm"
+              className="app-surface w-full rounded-lg px-3 py-2 text-base sm:text-sm"
             >
               {currentDef.units.map((u) => (
                 <option key={u.id} value={u.id}>
@@ -469,16 +521,54 @@ export const ReferencePage: React.FC<ReferencePageProps> = ({
 
       {/* 3. 全収録単元の代表公式チートシート */}
       <section aria-labelledby="formula-sheet-heading" className="space-y-4">
-        <h2 id="formula-sheet-heading" className="text-base font-bold">
-          {isEn
-            ? `Representative Formula Cheat Sheet (All ${LEARNING_UNITS.length} Units)`
-            : `全 ${LEARNING_UNITS.length} 単元 代表公式チートシート`}
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 id="formula-sheet-heading" className="text-base font-bold">
+            {isEn
+              ? `Representative Formula Cheat Sheet (All ${LEARNING_UNITS.length} Units)`
+              : `全 ${LEARNING_UNITS.length} 単元 代表公式チートシート`}
+          </h2>
+          <div
+            className="flex flex-wrap gap-1.5 no-print"
+            role="group"
+            aria-label={t('公式一覧の科目フィルター', 'Filter formulas by subject')}
+          >
+            <button
+              type="button"
+              aria-pressed={sheetSubject === 'all'}
+              onClick={() => setSheetSubject('all')}
+              className={`interactive-btn rounded-lg px-2.5 py-1 text-xs font-semibold border cursor-pointer ${
+                sheetSubject === 'all'
+                  ? 'bg-blue-500/15 text-blue-800 dark:text-blue-300 border-blue-500/35'
+                  : 'app-surface-subtle'
+              }`}
+            >
+              {t(`すべて (${LEARNING_UNITS.length})`, `All (${LEARNING_UNITS.length})`)}
+            </button>
+            {SUBJECTS.map((s) => {
+              const cnt = LEARNING_UNITS.filter((u) => u.subjectId === s.id).length;
+              return (
+                <button
+                  key={s.id}
+                  type="button"
+                  aria-pressed={sheetSubject === s.id}
+                  onClick={() => setSheetSubject(s.id)}
+                  className={`interactive-btn rounded-lg px-2.5 py-1 text-xs font-semibold border cursor-pointer ${
+                    sheetSubject === s.id
+                      ? 'bg-blue-500/15 text-blue-800 dark:text-blue-300 border-blue-500/35'
+                      : 'app-surface-subtle'
+                  }`}
+                >
+                  {`${getSubjectName(s, locale)} (${cnt})`}
+                </button>
+              );
+            })}
+          </div>
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {LEARNING_UNITS.map((unit) => {
+          {orderedUnits.map((unit) => {
             const subject = SUBJECTS.find((s) => s.id === unit.subjectId);
             const unitPath = buildRoutePath(unit.id, 'all', '', locale);
-            const item = getRepresentativeFormulaForUnit(
+            const { primary, extras } = getAllFormulasForUnit(
               seoUnitsCatalog,
               unit.id,
               getUnitSubtitle(unit, locale)
@@ -503,16 +593,38 @@ export const ReferencePage: React.FC<ReferencePageProps> = ({
                       <ArrowRight className="h-3 w-3" aria-hidden="true" />
                     </a>
                   </div>
-                  <h3 className="text-sm font-bold">{item.name}</h3>
-                  {item.formula && (
+                  <h3 className="text-sm font-bold">{primary.name}</h3>
+                  {primary.formula && (
                     <div className="app-surface-subtle rounded-lg px-3 py-2 my-2">
-                      <MathFormula wrap math={item.formula} />
+                      <MathFormula wrap math={primary.formula} />
                     </div>
                   )}
                 </div>
                 <p className="text-xs app-text-muted">
-                  <MathText text={item.note} />
+                  <MathText text={primary.note} />
                 </p>
+                {extras.length > 0 && (
+                  <details className="border-t border-[var(--border-subtle)] pt-2 mt-1 text-xs">
+                    <summary className="cursor-pointer font-semibold text-[var(--accent-color)] hover:underline">
+                      {t(`その他の公式を表示（+${extras.length}件）`, `Show additional formulas (+${extras.length})`)}
+                    </summary>
+                    <div className="space-y-2.5 pt-2">
+                      {extras.map((f, idx) => (
+                        <div key={`${unit.id}-extra-${idx}`} className="space-y-1">
+                          <div className="font-semibold text-[var(--text-primary)]">{f.name}</div>
+                          {f.formula && (
+                            <div className="app-surface-subtle rounded-lg px-2.5 py-1.5">
+                              <MathFormula wrap math={f.formula} />
+                            </div>
+                          )}
+                          <p className="app-text-muted">
+                            <MathText text={f.note} />
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </details>
+                )}
               </article>
             );
           })}

@@ -6,6 +6,7 @@ import {
   type GvfStopReason,
 } from '../../../utils/hydraulicsGvfPhysics';
 import { useI18n } from '../../../utils/i18n';
+import { scrollToTopSafe } from '../../../utils/mediaQuery';
 import { roundTo } from '../../../utils/parametricEngine';
 import { getSearchParamFromLocation } from '../../../utils/router';
 import { readClampedSearchParam } from '../../../utils/unitQueryParams';
@@ -66,7 +67,7 @@ export const GvfCh3Computation: React.FC<StandardChapterProps> = ({
 
   const applyPreset = useCallback((next: GvfComputationInputs) => {
     setInputs(next);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTopSafe();
   }, []);
 
   const exercises = useMemo(() => buildGvfCh3Exercises(applyPreset, t), [applyPreset, t]);
@@ -99,6 +100,8 @@ export const GvfCh3Computation: React.FC<StandardChapterProps> = ({
         return t('境界水深が限界付近', 'Boundary depth near critical');
       case 'uniform-flow':
         return t('等流状態', 'Uniform flow');
+      case 'min-depth-reached':
+        return t('最小計算水深に到達', 'Reached minimum depth');
       case 'max-steps':
         return t('最大ステップ到達', 'Reached max steps');
     }
@@ -146,6 +149,25 @@ export const GvfCh3Computation: React.FC<StandardChapterProps> = ({
 
   return (
     <div className="space-y-6">
+      <section data-unit-tab-section="notes" className="app-surface rounded-xl p-4 sm:p-5 space-y-3">
+        <h2 className="text-base sm:text-lg font-bold">
+          {t('直接ステップ法（Direct Step Method）', 'Direct Step Method for Water-Surface Profiles')}
+        </h2>
+        <p className="text-xs sm:text-sm app-text-muted leading-relaxed">
+          <MathText
+            text={t(
+              '断面変化が一様な水路では、水深を少しずつ変化させたときの比エネルギー差 $\\Delta E$ と平均摩擦勾配 $\\bar{I}_e$ から区間距離 $\\Delta x$ を直接求められます。数値安定性のため、常流（$Fr < 1$）は下流支配断面から上流へ、射流（$Fr > 1$）は上流支配断面から下流へ追跡します。',
+              'In prismatic channels, step water depth incrementally and compute reach distance $\\Delta x$ directly from the specific-energy change $\\Delta E$ and mean friction slope $\\bar{I}_e$. March upstream from a downstream control in subcritical flow ($Fr < 1$), and downstream from an upstream control in supercritical flow ($Fr > 1$).'
+            )}
+          />
+        </p>
+        <div className="app-surface-subtle rounded-lg px-3 py-2 overflow-x-auto">
+          <MathFormula
+            wrap
+            math="\Delta x = \frac{E_2 - E_1}{I_0 - \bar{I}_e}, \qquad \bar{I}_e = \frac{I_{e1} + I_{e2}}{2}"
+          />
+        </div>
+      </section>
       <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         <aside className="simulator-controls lg:col-span-4 app-surface rounded-xl p-4 space-y-4">
           <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">

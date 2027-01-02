@@ -243,7 +243,7 @@ export function buildFluidCh1ParametricTemplates(
             },
             {
               label: t('2. 圧力降下 $\\Delta p$', '2. Pressure drop $\\Delta p$'),
-              math: `p_1 - p_2 = \\frac{1}{2}(1000)(${roundTo(res.velocity2, 3)}^2 - ${v1}^2) = ${dpKpa}\\text{ kPa}`,
+              math: `p_1 - p_2 = \\frac{1}{2}(1000)(${roundTo(res.velocity2, 3)}^2 - ${v1}^2) \\div 1000 = ${dpKpa}\\text{ kPa}`,
             },
           ],
           answerSummary: `$p_1 - p_2 = ${dpKpa}$ kPa`,

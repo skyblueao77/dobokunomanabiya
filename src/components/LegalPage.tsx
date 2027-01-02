@@ -1,8 +1,10 @@
 import { Accessibility, ArrowLeft, BookOpen, ExternalLink, Lock, Scale, ShieldAlert } from 'lucide-react';
+import { UNIT_METADATA_LIST } from '../data/unitRegistry';
 import { buildRoutePath, handleSpaLinkClick } from '../utils/router';
 import { useI18n } from '../utils/i18n';
 
 const CURRENT_YEAR = new Date().getFullYear();
+const TOTAL_EXERCISE_COUNT = UNIT_METADATA_LIST.reduce((sum, unit) => sum + unit.exerciseIds.length, 0);
 
 const LEGAL_TOC_SECTIONS = [
   { id: 'about', ja: 'このノートについて', en: 'About' },
@@ -11,6 +13,7 @@ const LEGAL_TOC_SECTIONS = [
   { id: 'privacy', ja: 'プライバシー・外部送信', en: 'Privacy' },
   { id: 'ethics', ja: '技術者倫理', en: 'Engineering Ethics' },
   { id: 'accessibility', ja: 'アクセシビリティ方針', en: 'Accessibility' },
+  { id: 'copyright', ja: '著作権・OSSライセンス', en: 'Copyright & OSS' },
 ] as const;
 
 interface LegalPageProps {
@@ -111,8 +114,8 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
                 {t('自動テストと確認範囲：', 'Automated tests & verification scope: ')}
               </strong>
               {t(
-                '主要ソルバーと演習246問の数値・境界条件・符号規約（土質力学＝圧縮正、BMD＝下側引張正）は、Vitest 単体テストおよび Playwright E2E テストによる自動検証でチェックしています（すべての問を網羅的に手計算で再検算しているわけではないため、誤りがあればお知らせください）。',
-                'Core solvers and all 246 exercises—including sign conventions (soil compression+, tension-side BMD) and boundary cases—are checked through automated verification via Vitest unit tests and Playwright E2E tests (not every problem has been exhaustively re-checked by hand, so please let us know if you find any errors).'
+                `主要ソルバーと演習${TOTAL_EXERCISE_COUNT}問の数値・境界条件・符号規約（土質力学＝圧縮正、BMD＝下側引張正）は、Vitest 単体テストおよび Playwright E2E テストによる自動検証でチェックしています（すべての問を網羅的に手計算で再検算しているわけではないため、誤りがあればお知らせください）。`,
+                `Core solvers and all ${TOTAL_EXERCISE_COUNT} exercises—including sign conventions (soil compression+, tension-side BMD) and boundary cases—are checked through automated verification via Vitest unit tests and Playwright E2E tests (not every problem has been exhaustively re-checked by hand, so please let us know if you find any errors).`
               )}
             </li>
             <li>
@@ -321,8 +324,8 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
               )}
             </strong>
             {t(
-              '本サイトは通常の閲覧・学習においてブラウザ上で完結する静的ウェブアプリケーションであり、氏名、メールアドレス、アカウント情報などの個人情報をサーバー側で収集・保存することはありません。ただし、利用者が任意で「誤りの報告・改善リクエスト」フォームを送信した場合に限り、入力された報告内容および再現確認用の対象ページURL（個人情報を除いた技術情報）が本サイトのサーバー（Cloudflare Workers）へ送信・記録されます。送信されたデータは内容の確認および教材・機能の改善目的のみに使用し、対応完了等により不要になり次第速やかに削除します。報告フォームには氏名や連絡先などの個人情報を入力しないでください。',
-              'This site runs client-side in your browser during normal browsing and study and collects no names, emails, or account credentials on a server. Only when you voluntarily submit the "Report Error / Feedback" form are the report text and target route/parameters (with automated email/phone masking) sent to our Cloudflare Workers backend. Submitted data is used solely to verify and improve the site and is promptly deleted once no longer needed. Please do not enter personal contact information in feedback submissions.'
+              '本サイトは通常の閲覧・学習においてブラウザ上で完結する静的ウェブアプリケーションであり、氏名、メールアドレス、アカウント情報などの個人情報をサーバー側で収集・保存することはありません。ただし、利用者が任意で「誤りの報告・改善リクエスト」フォームを送信した場合に限り、入力された報告内容および再現確認用の対象ページURL（メールアドレス・電話番号の自動マスク処理後の技術情報）が本サイトのサーバー（Cloudflare Workers）へ送信・記録されます。さらに、自動起票設定が有効な運用環境では、送信内容が GitHub, Inc.（米国）の API（https://api.github.com）へ送信され、公開の GitHub Issues（https://github.com/skyblueao77/dobokunomanabiya/issues）として全世界に公開登録される場合があります（自動マスクは完全な除去を保証するものではありません）。送信されたデータは内容の確認および教材・機能の改善目的のみに使用し、Workers 側の記録は運用上不要になり次第削除しますが、公開 Issue として登録された内容は GitHub 上の履歴として残る場合があります。報告フォームには氏名・学籍番号・連絡先などの個人情報や機密資料を絶対に入力しないでください。',
+              'This site runs client-side in your browser during normal browsing and study and collects no names, emails, or account credentials on a server. Only when you voluntarily submit the "Report Error / Feedback" form are the report text and target route/parameters (after best-effort automated email/phone masking) sent to our Cloudflare Workers backend. In deployments with issue automation enabled, submissions are also forwarded to GitHub, Inc. (USA) via https://api.github.com and published as public GitHub Issues at https://github.com/skyblueao77/dobokunomanabiya/issues (automated masking does not guarantee complete removal). Submitted data is used solely to verify and improve the site; while Worker logs are removed once no longer needed, published GitHub Issues may remain in GitHub history. Never enter personal information, student IDs, contact details, or confidential materials.'
             )}
           </li>
           <li>
@@ -506,6 +509,15 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
             </li>
             <li>
               <strong className="text-[var(--text-primary)]">
+                {t('公衆の安全と土木技術者倫理：', 'Public safety & civil engineering ethics: ')}
+              </strong>
+              {t(
+                '社会インフラの設計・維持管理は人命と公共の安全に直結します。計算値の不確かさ・安全率・地盤や水理の現地条件のばらつきを軽視せず、公的な設計基準や倫理綱領（土木学会「土木技術者の倫理規定」等）の考え方を踏まえた誠実な判断が求められます。',
+                'Infrastructure design and maintenance directly affect human life and public safety. Never overlook calculation uncertainty, safety factors, or field variability in soil and hydraulic conditions; exercise honest judgment aligned with official design codes and professional ethics (e.g., JSCE Code of Ethics).'
+              )}
+            </li>
+            <li>
+              <strong className="text-[var(--text-primary)]">
                 {t('最適化モデルの前提：', 'Limits of optimization models: ')}
               </strong>
               {t(
@@ -612,7 +624,7 @@ export default function LegalPage({ onBackToPortal }: LegalPageProps) {
       </section>
 
       {/* 6. 著作権表記およびオープンソースライセンス */}
-      <section className="app-surface rounded-xl p-4 sm:p-6 space-y-3 text-sm app-text-muted">
+      <section id="copyright" className="app-surface rounded-xl p-4 sm:p-6 space-y-3 text-sm app-text-muted scroll-mt-24">
         <h2 className="text-base font-bold text-[var(--text-primary)]">
           {t(
             '6. 著作権表記およびオープンソースソフトウェア（OSS）ライセンス',

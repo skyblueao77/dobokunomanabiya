@@ -54,14 +54,13 @@ export function calculateStrainDefinitions(input: StrainInput): StrainResult {
 
   const epsAComp = -(input.deltaHMm / h0) * 100;
   const epsRComp = -(input.deltaDMm / d0) * 100;
-  const gammaMaxCompPct = epsAComp - epsRComp;
-  const epsDeviatoricCompPct = (2 / 3) * (epsAComp - epsRComp);
-  const undrainedGammaEquivPct = 1.5 * epsAComp;
-
   const mohrStrainCenterPct = (epsAxialPct + epsRadialPct) / 2;
   const mohrStrainRadiusPct = Math.hypot((epsAxialPct - epsRadialPct) / 2, epsTensorXYPct);
   const epsPrincipal1Pct = mohrStrainCenterPct + mohrStrainRadiusPct;
   const epsPrincipal3Pct = mohrStrainCenterPct - mohrStrainRadiusPct;
+  const gammaMaxCompPct = epsPrincipal1Pct - epsPrincipal3Pct;
+  const epsDeviatoricCompPct = (2 / 3) * (epsAComp - epsRComp);
+  const undrainedGammaEquivPct = 1.5 * Math.abs(epsAComp);
 
   return {
     convention: input.convention,

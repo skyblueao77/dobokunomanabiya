@@ -23,9 +23,31 @@ describe('soilShearPhysics', () => {
     expect(comp.epsVolPct).toBe(0);
     expect(comp.deltaE).toBe(0);
     expect(comp.epsTensorXYPct).toBe(0.8);
-    expect(comp.gammaMaxCompPct).toBe(3.0);
+    expect(comp.gammaMaxCompPct).toBe(3.4);
     expect(comp.epsDeviatoricCompPct).toBe(2.0);
     expect(comp.undrainedGammaEquivPct).toBe(3.0);
+
+    const pureShear = calculateStrainDefinitions({
+      convention: 'compression',
+      h0Mm: 100,
+      deltaHMm: 0,
+      d0Mm: 50,
+      deltaDMm: 0,
+      gammaXYPct: 2.0,
+      e0: 0.8,
+    });
+    expect(pureShear.gammaMaxCompPct).toBe(2.0);
+
+    const extension = calculateStrainDefinitions({
+      convention: 'compression',
+      h0Mm: 100,
+      deltaHMm: 2.0,
+      d0Mm: 50,
+      deltaDMm: -0.5,
+      gammaXYPct: 0,
+      e0: 0.8,
+    });
+    expect(extension.undrainedGammaEquivPct).toBe(3.0);
 
     const tens = calculateStrainDefinitions({
       convention: 'tension',

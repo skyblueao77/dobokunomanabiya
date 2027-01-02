@@ -1,6 +1,18 @@
 import type { Exercise } from '../../../utils/exerciseUtils';
 import type { TranslateFn } from '../../../utils/i18n';
-import type { DrainageCondition, SettlementMethod } from '../../../utils/soilConsolidationPhysics';
+import {
+  computeMilestoneTimes,
+  computeUltimateSettlementMv,
+  type DrainageCondition,
+  type SettlementMethod,
+} from '../../../utils/soilConsolidationPhysics';
+import {
+  createRng,
+  pickOne,
+  randInt,
+  roundTo,
+  type ParametricExerciseTemplate,
+} from '../../../utils/parametricEngine';
 
 export interface ConsolidationCh2Preset {
   layerThicknessM?: number;
@@ -255,6 +267,81 @@ export function buildConsolidationCh2Exercises(
         '$S(t) \\approx 23.0\\text{ cm}$ ($S_{\\infty} = 30.1\\text{ cm}$, $U \\approx 76.4\\%$)'
       ),
       onApplyPreset: applyPreset ? () => applyPreset({ method: 'cc', layerThicknessM: 5, drainage: 'double', cvM2PerDay: 0.05, timeDays: 62.5, initialVoidRatio: 1.0, compressionIndex: 0.4, sigmaV0PrimeKpa: 100, deltaSigmaKpa: 100 }) : undefined,
+    },
+  ];
+}
+
+export function buildConsolidationCh2ParametricTemplates(
+  t: TranslateFn,
+  applyPreset: (patch: ConsolidationCh2Preset) => void
+): ParametricExerciseTemplate[] {
+  return [
+    {
+      id: 'consol-ch2-var-settlement',
+      label: t('圧密沈下量と到達日数類題', 'Settlement & Consolidation Time Variant'),
+      difficulty: 'standard',
+      build: (seed) => {
+        const rng = createRng(seed);
+        const layerThicknessM = pickOne(rng, [4, 5, 6, 8, 10]);
+        const drainage: DrainageCondition = pickOne(rng, ['double', 'single']);
+        const cvM2PerDay = pickOne(rng, [0.04, 0.05, 0.08, 0.1]);
+        const mvUnits = randInt(rng, 2, 8); // x 10^-4 m^2/kN
+        const mvM2PerKn = roundTo(mvUnits * 1e-4, 5);
+        const deltaSigmaKpa = randInt(rng, 4, 15) * 10;
+        const milestones = computeMilestoneTimes(cvM2PerDay, layerThicknessM, drainage);
+        const sInfCm = roundTo(
+          computeUltimateSettlementMv({ layerThicknessM, mvM2PerKn, deltaSigmaKpa }) * 100,
+          1
+        );
+        const t50Days = roundTo(milestones.t50Days, 1);
+
+        return {
+          id: 'consol-ch2-var-settlement',
+          isGenerated: true,
+          category: t('類題（mv 法による最終沈下量）', 'Variant (Ultimate Settlement via mv)'),
+          difficulty: 'standard',
+          intentTag: 'calculation',
+          title: t(
+            `類題：mv 法による最終圧密沈下量（H=${layerThicknessM} m, Δσ′=${deltaSigmaKpa} kPa）`,
+            `Variant: Ultimate Settlement via mv (H=${layerThicknessM} m, Δσ′=${deltaSigmaKpa} kPa)`
+          ),
+          statement: t(
+            `層厚 $H = ${layerThicknessM}$ m、体積圧縮係数 $m_v = ${mvUnits}.0 \\times 10^{-4}$ m²/kN の飽和粘土層に、有効応力増分 $\\Delta\\sigma^{\\prime} = ${deltaSigmaKpa}$ kPa（圧縮正）が加わるときの最終圧密沈下量 $S_{\\infty}$（cm）を求めよ。`,
+            `A saturated clay layer of thickness $H = ${layerThicknessM}$ m has coefficient of volume compressibility $m_v = ${mvUnits}.0 \\times 10^{-4}$ m²/kN. Under an effective stress increment $\\Delta\\sigma^{\\prime} = ${deltaSigmaKpa}$ kPa (compression positive), compute the ultimate consolidation settlement $S_{\\infty}$ (cm).`
+          ),
+          mathContext: 'S_{\\infty} = m_v H \\Delta\\sigma^{\\prime} \\times 100\\;(\\text{cm})',
+          kind: 'numeric',
+          expectedValue: sInfCm,
+          tolerance: Math.max(0.3, sInfCm * 0.02),
+          unit: 'cm',
+          inputHint: t('数値を入力', 'Enter a number'),
+          hint: t(
+            `まず m 単位で $S_{\\infty} = (${mvUnits}\\times 10^{-4})\\times ${layerThicknessM}\\times ${deltaSigmaKpa}$ を計算し、100倍して cm に換算します（参考：$t_{50} \\approx ${t50Days}$ 日）。`,
+            `Evaluate $S_{\\infty}$ in meters first and multiply by 100 for cm (for reference, $t_{50} \\approx ${t50Days}$ days).`
+          ),
+          steps: [
+            {
+              label: t('1. 最終沈下量を m 単位で算出', '1. Compute ultimate settlement in meters'),
+              math: `S_{\\infty} = (${mvUnits}.0 \\times 10^{-4}) \\times ${layerThicknessM} \\times ${deltaSigmaKpa} = ${roundTo(sInfCm / 100, 4)}\\text{ m}`,
+            },
+            {
+              label: t('2. cm 単位へ換算', '2. Convert to centimeters'),
+              math: `S_{\\infty} = ${sInfCm}\\text{ cm}`,
+            },
+          ],
+          answerSummary: `$S_{\\infty} = ${sInfCm}$ cm`,
+          onApplyPreset: () =>
+            applyPreset({
+              method: 'mv',
+              layerThicknessM,
+              drainage,
+              cvM2PerDay,
+              timeDays: t50Days,
+              mvM2PerKn,
+              deltaSigmaKpa,
+            }),
+        };
+      },
     },
   ];
 }

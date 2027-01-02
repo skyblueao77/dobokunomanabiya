@@ -25,6 +25,7 @@ import { buildRoutePath } from '../../utils/router';
 import { readLocationClampedParam, useUnitQuerySync } from '../../utils/unitQueryParams';
 import { mathMarkupToPlain } from '../../utils/mathMarkup';
 import { useI18n } from '../../utils/i18n';
+import { scrollToTopSafe } from '../../utils/mediaQuery';
 import {
   ENERGY_PRESETS,
   buildEnergyExercises,
@@ -84,7 +85,7 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
       buildEnergyExercises(
         (next) => {
           setInputs(next);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          scrollToTopSafe();
         },
         t
       ),
@@ -95,7 +96,7 @@ export const SpecificEnergyModule: React.FC<StandardUnitModuleProps> = ({
       buildEnergyParametricTemplates(
         (next) => {
           setInputs(next);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          scrollToTopSafe();
         },
         t
       ),

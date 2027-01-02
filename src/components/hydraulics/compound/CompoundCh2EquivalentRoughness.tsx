@@ -5,6 +5,7 @@ import {
   type EquivalentRoughnessInputs,
 } from '../../../utils/hydraulicsCompoundPhysics';
 import { useI18n } from '../../../utils/i18n';
+import { scrollToTopSafe } from '../../../utils/mediaQuery';
 import { roundTo } from '../../../utils/parametricEngine';
 import { SliderInput } from '../../SliderInput';
 import { MathFormula } from '../../MathFormula';
@@ -44,7 +45,7 @@ export const CompoundCh2EquivalentRoughness: React.FC<StandardChapterProps> = ({
       next.segments[2] ?? { perimeter: 0, roughness: 0.03 },
     ];
     setInputs({ ...next, segments: padded });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTopSafe();
   }, []);
 
   const exercises = useMemo(() => buildCompoundCh2Exercises(applyPreset, t), [applyPreset, t]);
@@ -69,6 +70,25 @@ export const CompoundCh2EquivalentRoughness: React.FC<StandardChapterProps> = ({
 
   return (
     <div className="space-y-6">
+      <section data-unit-tab-section="notes" className="app-surface rounded-xl p-4 sm:p-5 space-y-3">
+        <h2 className="text-base sm:text-lg font-bold">
+          {t('合成粗度係数（Horton–Einstein 式）', 'Equivalent Roughness (Horton–Einstein Formula)')}
+        </h2>
+        <p className="text-xs sm:text-sm app-text-muted leading-relaxed">
+          <MathText
+            text={t(
+              '河床・護岸・植生帯のように潤辺ごとの粗度係数 $n_i$ が異なる単断面水路では、各副断面の平均流速が等しいという仮定から等価粗度係数 $n_{\\text{eq}}$ を導きます。べき乗 $3/2$ の凸性により、$n_{\\text{eq}}$ は常に潤辺加重算術平均以上になります。',
+              'When bed, banks, and vegetation zones carry different Manning roughness values $n_i$, assuming equal sub-area mean velocities gives the Horton–Einstein equivalent roughness $n_{\\text{eq}}$. By convexity of $n^{3/2}$, $n_{\\text{eq}}$ is always greater than or equal to the perimeter-weighted arithmetic mean.'
+            )}
+          />
+        </p>
+        <div className="app-surface-subtle rounded-lg px-3 py-2 overflow-x-auto">
+          <MathFormula
+            wrap
+            math="n_{\text{eq}} = \left(\frac{\sum_i P_i n_i^{3/2}}{\sum_i P_i}\right)^{2/3}"
+          />
+        </div>
+      </section>
       <div className="simulator-grid grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
         <aside className="simulator-controls lg:col-span-4 app-surface rounded-xl p-4 space-y-4">
           <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">

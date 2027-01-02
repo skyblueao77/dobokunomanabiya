@@ -10,6 +10,7 @@ import {
 import { buildRoutePath } from '../../utils/router';
 import { readLocationClampedParam, useUnitQuerySync } from '../../utils/unitQueryParams';
 import { useI18n } from '../../utils/i18n';
+import { scrollToTopSafe } from '../../utils/mediaQuery';
 import { SliderInput } from '../SliderInput';
 import { MathFormula } from '../MathFormula';
 import { MathText } from '../MathText';
@@ -100,7 +101,7 @@ export const OpenChannelModule: React.FC<StandardUnitModuleProps> = ({
 
   const applyPresetAndScroll = useCallback((preset: ChannelInputs) => {
     setInputs(preset);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTopSafe();
   }, []);
 
   const exercises = useMemo(

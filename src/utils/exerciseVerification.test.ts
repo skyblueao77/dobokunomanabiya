@@ -138,6 +138,26 @@ import {
   calculateRigidVirtualWork,
   evaluateInfluenceOrdinate,
 } from './structuralEnergyPhysics';
+import { buildIndetCh1Exercises } from '../components/structural/indeterminate/indeterminateCh1Exercises';
+import { buildIndetCh2Exercises } from '../components/structural/indeterminate/indeterminateCh2Exercises';
+import { buildIndetCh3Exercises } from '../components/structural/indeterminate/indeterminateCh3Exercises';
+import {
+  solveFixedFixedBeamForceMethod,
+  solveMomentDistribution,
+  solveProppedCantileverForceMethod,
+  solveTwoSpanSlopeDeflection,
+} from './indeterminateStructuresPhysics';
+import { buildBernCh1Exercises } from '../components/hydraulics/bernoulli/bernoulliCh1Exercises';
+import { buildBernCh2Exercises } from '../components/hydraulics/bernoulli/bernoulliCh2Exercises';
+import { buildBernCh3Exercises } from '../components/hydraulics/bernoulli/bernoulliCh3Exercises';
+import {
+  solveJetVaneForce,
+  solveOrificeJet,
+  solvePipeBendForce,
+  solveSuddenExpansion,
+  solveVenturiBernoulli,
+  solveWeirFlow,
+} from './hydraulicsBernoulliPhysics';
 
 const HAS_JAPANESE_OR_FULLWIDTH_RE =
   /[\u3000-\u303F\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF\uFF00-\uFFEF]/;
@@ -258,6 +278,8 @@ const LEGACY_73_IDS: Record<UnitId, readonly string[]> = {
     'nlp-ch3-q2',
   ],
   'soil-consolidation': [],
+  'indeterminate-structures': [],
+  'bernoulli-momentum': [],
 };
 
 const ALL_UNIT_BUILDERS: Record<UnitId, (t: TranslateFn) => Exercise[]> = {
@@ -291,12 +313,22 @@ const ALL_UNIT_BUILDERS: Record<UnitId, (t: TranslateFn) => Exercise[]> = {
     ...buildEnergyCh3Exercises(noop, t),
     ...buildEnergyCh4Exercises(noop, t),
   ],
+  'indeterminate-structures': (t) => [
+    ...buildIndetCh1Exercises(noop, t),
+    ...buildIndetCh2Exercises(noop, t),
+    ...buildIndetCh3Exercises(noop, t),
+  ],
   'matrix-structural-analysis': (t) => buildMatrixStructuralExercises(noop, t),
   'finite-element-method': (t) => [
     ...buildFemCh1Exercises(noop, t),
     ...buildFemCh2Exercises(noop, t),
     ...buildFemCh3Exercises(t),
     ...buildFemCh4Exercises(noop, t),
+  ],
+  'bernoulli-momentum': (t) => [
+    ...buildBernCh1Exercises(noop, t),
+    ...buildBernCh2Exercises(noop, t),
+    ...buildBernCh3Exercises(noop, t),
   ],
   'fluid-equations-laminar': (t) => [
     ...buildFluidCh1Exercises(noop, t),
@@ -342,12 +374,12 @@ function getById(exercises: Exercise[], id: string): Exercise {
   return found!;
 }
 
-describe('all 18 units exercise integrity, i18n hygiene & solver verification', () => {
-  it('covers all 18 units, keeps IDs synchronized with UNIT_EXERCISE_IDS, and preserves all 93 key IDs', () => {
+describe('all 20 units exercise integrity, i18n hygiene & solver verification', () => {
+  it('covers all 20 units, keeps IDs synchronized with UNIT_EXERCISE_IDS, and preserves all 93 key IDs', () => {
     const metadataUnitIds = UNIT_METADATA_LIST.map((u) => u.id).sort();
     const builderUnitIds = Object.keys(ALL_UNIT_BUILDERS).sort();
     expect(builderUnitIds).toEqual(metadataUnitIds);
-    expect(metadataUnitIds.length).toBe(18);
+    expect(metadataUnitIds.length).toBe(20);
 
     const legacyCount = Object.values(LEGACY_73_IDS).reduce((sum, list) => sum + list.length, 0);
     expect(legacyCount).toBe(93);
@@ -1775,7 +1807,7 @@ describe('all 18 units exercise integrity, i18n hygiene & solver verification', 
     const pr4Nlp = unitExercises['nlp-optimization'];
     verifyNumeric(pr4Nlp, 'nlp-ch1-q3', evaluateNlpPoint('cubic-saddle', 1, 1).d2);
     verifyNumeric(pr4Nlp, 'nlp-ch1-q4', evaluateNlpPoint('double-well', 0, 1).d2);
-    verifyNumeric(pr4Nlp, 'nlp-ch2-q3', solveParametricOptimum('log-quad', 1).dFDtheta);
+    verifyNumeric(pr4Nlp, 'nlp-ch2-q3', solveParametricOptimum('infra-cost', 2).dFDtheta);
     verifyNumeric(pr4Nlp, 'nlp-ch2-q4', solveParametricOptimum('infra-cost', 2).fStar);
     verifyNumeric(pr4Nlp, 'nlp-ch3-q3', runNewtonMethod('quad-convex', [0, 0], 2)[1].x[0]);
     verifyNumeric(pr4Nlp, 'nlp-ch3-q4', runNewtonMethod('infra-cost', [2, 2], 2, 5)[1].x[1]);
@@ -1960,14 +1992,131 @@ describe('all 18 units exercise integrity, i18n hygiene & solver verification', 
       ) * 100
     );
 
+    const indetEx = unitExercises['indeterminate-structures'];
+    const proppedUdl = solveProppedCantileverForceMethod({
+      span: 6, loadType: 'udl', pointLoad: 0, loadPosA: 3, udl: 12, eiKnm2: 12000, settlementBMm: 0,
+    });
+    verifyNumeric(indetEx, 'indet-ch1-q1', proppedUdl.rB);
+    verifyNumeric(indetEx, 'indet-ch1-q2', proppedUdl.mA);
+    const proppedPt = solveProppedCantileverForceMethod({
+      span: 6, loadType: 'point', pointLoad: 48, loadPosA: 3, udl: 0, eiKnm2: 12000, settlementBMm: 0,
+    });
+    verifyNumeric(indetEx, 'indet-ch1-q3', proppedPt.rB);
+    const fixedUdl = solveFixedFixedBeamForceMethod({
+      span: 8, loadType: 'udl', pointLoad: 0, loadPosA: 4, udl: 15, eiKnm2: 20000, settlementBMm: 0,
+    });
+    verifyNumeric(indetEx, 'indet-ch1-q4', fixedUdl.mMid);
+    const sdSym = solveTwoSpanSlopeDeflection({
+      span1: 6, span2: 6, ei1Knm2: 12000, ei2Knm2: 12000, endA: 'fixed', endC: 'fixed',
+      udl1: 12, pointLoad1: 0, loadPos1: 3, udl2: 12, pointLoad2: 0, loadPos2: 3, settlementBMm: 0,
+    });
+    verifyNumeric(indetEx, 'indet-ch2-q1', sdSym.mBA);
+    const sdFixPin = solveTwoSpanSlopeDeflection({
+      span1: 6, span2: 6, ei1Knm2: 12000, ei2Knm2: 12000, endA: 'fixed', endC: 'pinned',
+      udl1: 14, pointLoad1: 0, loadPos1: 3, udl2: 14, pointLoad2: 0, loadPos2: 3, settlementBMm: 0,
+    });
+    verifyNumeric(indetEx, 'indet-ch2-q2', sdFixPin.bmdB);
+    verifyNumeric(indetEx, 'indet-ch2-q3', sdFixPin.mAB);
+    const sdSettle = solveTwoSpanSlopeDeflection({
+      span1: 5, span2: 5, ei1Knm2: 10000, ei2Knm2: 10000, endA: 'fixed', endC: 'fixed',
+      udl1: 0, pointLoad1: 0, loadPos1: 2.5, udl2: 0, pointLoad2: 0, loadPos2: 2.5, settlementBMm: 10,
+    });
+    verifyNumeric(indetEx, 'indet-ch2-q4', sdSettle.mAB);
+    const hcDf = solveMomentDistribution({
+      spans: [
+        { length: 6, eiKnm2: 12000, udl: 12, pointLoad: 0, loadPos: 3 },
+        { length: 6, eiKnm2: 12000, udl: 12, pointLoad: 0, loadPos: 3 },
+      ],
+      endLeft: 'fixed', endRight: 'pinned', cycles: 1,
+    });
+    verifyNumeric(indetEx, 'indet-ch3-q1', hcDf.distributionFactors[1]);
+    const hc3Sym = solveMomentDistribution({
+      spans: [
+        { length: 6, eiKnm2: 12000, udl: 10, pointLoad: 0, loadPos: 3 },
+        { length: 6, eiKnm2: 12000, udl: 10, pointLoad: 0, loadPos: 3 },
+        { length: 6, eiKnm2: 12000, udl: 10, pointLoad: 0, loadPos: 3 },
+      ],
+      endLeft: 'pinned', endRight: 'pinned', cycles: 8,
+    });
+    verifyNumeric(indetEx, 'indet-ch3-q2', hc3Sym.finalMomentsCW[1]);
+    const hc3C1 = solveMomentDistribution({
+      spans: [
+        { length: 6, eiKnm2: 12000, udl: 14, pointLoad: 0, loadPos: 3 },
+        { length: 6, eiKnm2: 12000, udl: 14, pointLoad: 0, loadPos: 3 },
+        { length: 6, eiKnm2: 12000, udl: 14, pointLoad: 0, loadPos: 3 },
+      ],
+      endLeft: 'pinned', endRight: 'pinned', cycles: 1,
+    });
+    verifyNumeric(indetEx, 'indet-ch3-q3', hc3C1.finalMomentsCW[1]);
+    const hc2Fix = solveMomentDistribution({
+      spans: [
+        { length: 6, eiKnm2: 12000, udl: 12, pointLoad: 0, loadPos: 3 },
+        { length: 6, eiKnm2: 12000, udl: 0, pointLoad: 64, loadPos: 3 },
+      ],
+      endLeft: 'fixed', endRight: 'fixed', cycles: 1,
+    });
+    verifyNumeric(indetEx, 'indet-ch3-q4', hc2Fix.finalMomentsCW[3]);
+
+    const bernEx = unitExercises['bernoulli-momentum'];
+    const vent1 = solveVenturiBernoulli({
+      d1Mm: 200, d2Mm: 100, dischargeM3s: 0.05, z1M: 2, z2M: 2, p1Kpa: 150, headLossM: 0, manometerSG: 13.6,
+    });
+    verifyNumeric(bernEx, 'bern-ch1-q1', vent1.v2Ms);
+    const vent2 = solveVenturiBernoulli({
+      d1Mm: 200, d2Mm: 100, dischargeM3s: 0.04, z1M: 2, z2M: 2, p1Kpa: 150, headLossM: 0, manometerSG: 13.6,
+    });
+    verifyNumeric(bernEx, 'bern-ch1-q2', vent2.p2Kpa);
+    verifyNumeric(bernEx, 'bern-ch1-q3', (4.0 * 4.0) / (2 * STANDARD_GRAVITY));
+    verifyNumeric(bernEx, 'bern-ch1-q4', 1.26 / (13.6 - 1));
+    verifyNumeric(
+      bernEx,
+      'bern-ch2-q1',
+      solveOrificeJet({ headM: 4, orificeDiameterMm: 100, cv: 0.98, cc: 0.62, dropY0M: 1 }).qLs
+    );
+    verifyNumeric(
+      bernEx,
+      'bern-ch2-q2',
+      solveWeirFlow({ weirType: 'rectangular', headM: 0.3, widthM: 1.5, notchAngleDeg: 90, cd: 0.62 }).qM3s
+    );
+    verifyNumeric(
+      bernEx,
+      'bern-ch2-q3',
+      solveWeirFlow({ weirType: 'v-notch', headM: 0.25, widthM: 1.0, notchAngleDeg: 90, cd: 0.6 }).qLs
+    );
+    verifyNumeric(
+      bernEx,
+      'bern-ch2-q4',
+      solveSuddenExpansion({ d1Mm: 100, d2Mm: 200, dischargeM3s: 0.04 }).headLossM
+    );
+    verifyNumeric(
+      bernEx,
+      'bern-ch3-q1',
+      solvePipeBendForce({ d1Mm: 200, d2Mm: 200, dischargeM3s: 0.1, p1Kpa: 120, bendAngleDeg: 90, headLossM: 0 }).fxOnBendKn
+    );
+    verifyNumeric(
+      bernEx,
+      'bern-ch3-q2',
+      solvePipeBendForce({ d1Mm: 200, d2Mm: 200, dischargeM3s: 0.1, p1Kpa: 100, bendAngleDeg: 180, headLossM: 0 }).fxOnBendKn
+    );
+    verifyNumeric(
+      bernEx,
+      'bern-ch3-q3',
+      solveJetVaneForce({ dischargeM3s: 0.05, velocityMs: 10, vaneAngleDeg: 90 }).fxOnVaneKn
+    );
+    verifyNumeric(
+      bernEx,
+      'bern-ch3-q4',
+      solveJetVaneForce({ dischargeM3s: 0.04, velocityMs: 15, vaneAngleDeg: 180 }).fMagKn
+    );
+
     const totalFixedExercises = UNIT_METADATA_LIST.reduce(
       (sum, unit) => sum + unit.exerciseIds.length,
       0
     );
-    expect(totalFixedExercises).toBe(246);
+    expect(totalFixedExercises).toBe(270);
     expect(totalFixedExercises).toBeGreaterThanOrEqual(180);
 
-    // Exhaustiveness guarantee: every numeric exercise across all 18 units was checked
+    // Exhaustiveness guarantee: every numeric exercise across all 20 units was checked
     expect([...verifiedNumericIds].sort()).toEqual([...allNumericIds].sort());
   });
 });

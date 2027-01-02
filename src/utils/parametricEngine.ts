@@ -67,5 +67,6 @@ export function generateRandomSeed(excludeSeed?: number): number {
 
 export function roundTo(value: number, decimals = 2): number {
   const factor = 10 ** decimals;
-  return Math.round((value + Number.EPSILON) * factor) / factor;
+  const rounded = Math.round((value + Number.EPSILON) * factor) / factor;
+  return Object.is(rounded, -0) ? 0 : rounded;
 }

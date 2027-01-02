@@ -16,6 +16,8 @@ export interface SoilShearCh1Preset {
   convention: StrainSignConvention;
   h0Mm: number;
   deltaHMm: number;
+  deltaDMm?: number;
+  gammaXYPct?: number;
 }
 
 export function buildSoilShearCh1Exercises(
@@ -180,6 +182,7 @@ export function buildSoilShearCh1Exercises(
           convention: 'compression',
           h0Mm: 100,
           deltaHMm: -4.0,
+          deltaDMm: 0.5,
         }),
     },
     {
@@ -216,6 +219,8 @@ export function buildSoilShearCh1Exercises(
           convention: 'compression',
           h0Mm: 100,
           deltaHMm: -6.0,
+          deltaDMm: 1.5,
+          gammaXYPct: 0,
         }),
     },
     {
