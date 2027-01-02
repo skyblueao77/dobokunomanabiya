@@ -3,7 +3,8 @@ import { degToRad, type MohrInputs, type MohrResult } from '../utils/mohrPhysics
 import { useI18n } from '../utils/i18n';
 import { SvgMathText } from './svg/SvgMathText';
 import { MathText } from './MathText';
-import { DraftingDefs, getDraftingIds } from './svg/DraftingDefs';
+import { DraftingDefs } from './svg/DraftingDefs';
+import { getDraftingIds } from './svg/draftingIds';
 
 interface MohrCircleSVGProps {
   inputs: MohrInputs;

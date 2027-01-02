@@ -47,5 +47,25 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "公式・単位換算シート",
+      "short_name": "公式・換算",
+      "url": "/reference",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "単純梁 SFD・BMD",
+      "short_name": "単純梁",
+      "url": "/unit/beam-sfd-bmd",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "モールの応力円",
+      "short_name": "モール円",
+      "url": "/unit/mohr-circle",
+      "icons": [{ "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
   ]
 }

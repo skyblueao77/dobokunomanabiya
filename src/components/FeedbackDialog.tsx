@@ -527,7 +527,7 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
             <fieldset className="space-y-2">
               <legend className="text-xs sm:text-sm font-bold mb-1">
                 {t('報告・リクエストの種別', 'Feedback Category')}{' '}
-                <span className="text-red-700 dark:text-red-400">*</span>
+                <span className="text-red-700 dark:text-red-400" aria-hidden="true">*</span>
               </legend>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {categoryOptions.map((opt) => {

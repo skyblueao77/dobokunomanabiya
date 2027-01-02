@@ -1,17 +1,8 @@
 import React from 'react';
+import { getDraftingIds } from './draftingIds';
 
 interface DraftingDefsProps {
   idPrefix: string;
-}
-
-export function getDraftingIds(idPrefix: string) {
-  return {
-    hatchGround: `${idPrefix}-hatch-ground`,
-    hatchConcrete: `${idPrefix}-hatch-concrete`,
-    soilDots: `${idPrefix}-soil-dots`,
-    axisArrow: `${idPrefix}-axis-arrow`,
-    harpoonTeal: `${idPrefix}-harpoon-teal`,
-  };
 }
 
 /**

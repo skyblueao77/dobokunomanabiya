@@ -725,7 +725,7 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
                 <div
                   tabIndex={0}
                   role="region"
-                  aria-label={t('トラス縮小剛性行列 K_ff', 'Reduced truss stiffness matrix K_ff')}
+                  aria-label={t('トラス縮小剛性行列 Kff', 'Reduced truss stiffness matrix Kff')}
                   className="table-scroll-region matrix-table-scroll rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)]"
                 >
                   <table className="w-full border-separate border-spacing-0 text-center text-xs font-mono-num">
@@ -764,7 +764,7 @@ export const MatrixStructuralModule: React.FC<StandardUnitModuleProps> = ({
                 <div
                   tabIndex={0}
                   role="region"
-                  aria-label={t('梁要素剛性行列 k_e', 'Beam element stiffness matrix k_e')}
+                  aria-label={t('梁要素剛性行列 ke', 'Beam element stiffness matrix ke')}
                   className="table-scroll-region matrix-table-scroll rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)]"
                 >
                   <table className="w-full border-separate border-spacing-0 text-center text-xs font-mono-num">

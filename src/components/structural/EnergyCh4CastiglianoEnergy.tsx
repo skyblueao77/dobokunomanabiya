@@ -464,7 +464,7 @@ export const EnergyCh4CastiglianoEnergy: React.FC<StandardChapterProps> = ({
                 viewBox="0 0 640 232"
                 className="w-full h-auto"
                 role="img"
-                aria-label={t('余力 R_B に対するひずみエネルギー U(R_B) の放物線と最小点', 'Strain energy parabola U(RB) showing minimum at exact reaction')}
+                aria-label={t('余力 RB に対するひずみエネルギー U(RB) の放物線と最小点', 'Strain energy parabola U(RB) showing minimum at exact reaction')}
               >
                 <SvgMathText
                   x={320}
